@@ -16,7 +16,7 @@
     <span class="eyebrow">BMS · P113</span>
     <h1>Trace a Siemens Desigo point from PXC to Desigo CC</h1>
     <p class="lede">Use a PXC or DXR training project to compare hardware I/O, BACnet objects and the management station at three different layers.</p>
-    <div class="meta"><span><b>Time</b> 75–120 minutes</span><span><b>Before this</b> <a href="../practice/p38-bacnet-point-commissioning.html">P38</a>, <a href="../practice/p63-bms-point-to-point.html">P63</a>, <a href="../practice/p111-ahu-sequence-trends-and-commissioning.html">P111</a></span></div>
+    <div class="meta"><span><b>Time</b> 75–120 minutes</span><span><b>Status</b> From Siemens documentation; not yet tested on Siemens hardware for this page</span><span><b>Before this</b> <a href="../practice/p38-bacnet-point-commissioning.html">P38</a>, <a href="../practice/p63-bms-point-to-point.html">P63</a>, <a href="../practice/p111-ahu-sequence-trends-and-commissioning.html">P111</a></span></div>
     <nav class="otp" aria-label="On this page" data-auto></nav>
 
     <h2>Choose the tool that owns the layer</h2>
@@ -33,8 +33,88 @@
     </div>
     <p class="course-video"><a href="https://www.youtube.com/watch?v=Npi-Nb5GRt0">Siemens demonstrates the Desigo ABT Site engineering workflow</a>.</p>
 
+    <figure>
+      <svg viewBox="0 0 660 230" role="img" aria-label="Three layers. Field: a supply-air sensor wired to a controller input terminal, giving a raw voltage. Controller, engineered in ABT Site: the raw input is scaled to engineering units and held in a BACnet analog input object with a value, units and status flags. Management station, Desigo CC: the same object appears in System Browser with a trend and an alarm. Under each layer, what to check if that layer is the first to be wrong: wiring, sensor and input type; input type, scaling and override; mapping, units and update rule.">
+        <rect class="f-panel s-line" x="14" y="30" width="180" height="110" rx="6"/><text class="t t-small t-bold" x="24" y="50">1 · Field</text>
+        <text class="t t-small" x="24" y="72">sensor on supply duct</text><text class="t t-small" x="24" y="90">wired to input X3</text><text class="t t-small t-bold" x="24" y="116">raw: 2.50 V</text>
+        <rect class="f-accent-soft s-line" x="240" y="30" width="190" height="110" rx="6"/><text class="t t-small t-bold" x="250" y="50">2 · Controller (PXC)</text>
+        <text class="t t-small" x="250" y="72">input type 0–10 V</text><text class="t t-small" x="250" y="90">scale 0–50 °C</text><text class="t t-small t-bold" x="250" y="112">AI 3 = 12.5 °C</text><text class="t t-small" x="250" y="128">status flags all clear</text>
+        <rect class="f-panel s-line" x="476" y="30" width="170" height="110" rx="6"/><text class="t t-small t-bold" x="486" y="50">3 · Desigo CC</text>
+        <text class="t t-small" x="486" y="72">System Browser object</text><text class="t t-small" x="486" y="90">trend and alarm</text><text class="t t-small t-bold" x="486" y="116">12.5 °C, same time</text>
+        <path class="s-line" d="M194 85 H232 M430 85 H468" style="stroke-width:2"/><path class="f-ink" d="M240 85 l-8 -5 v10 z M476 85 l-8 -5 v10 z"/>
+        <text class="t t-small t-accent t-bold" x="250" y="160">engineered in ABT Site</text>
+        <text class="t t-small t-bold" x="14" y="186">If this is the first wrong layer, check:</text>
+        <text class="t t-small" x="14" y="206">wiring, sensor, terminal</text><text class="t t-small" x="240" y="206">input type, scaling, override</text><text class="t t-small" x="476" y="206">mapping, units, update rule</text>
+      </svg>
+      <figcaption>Figure 1. One reading at three layers. Compare them at the same moment; the first layer that disagrees with the one before it is where the fault is. The terminal name and object number are examples. Drawn for explanation.</figcaption>
+    </figure>
+
     <h2>Commission three readings in order</h2>
     <ol class="steps"><li>Use a licensed PXC/DXR training controller and lab project, a supervised training environment or the document-only equivalent. Select one temperature input, one fan proof and one training command. Record input type, terminal, scaling, device instance and object instance in a single map.</li><li>Using a documented simulator or safe ELV input approved for that hardware, create two values within the selected range. Confirm raw input and engineering value locally in the controller commissioning view. For example, a simulated 0–10 V point configured for 0–50 °C displays about 12.5 °C at 2.5 V and 37.5 °C at 7.5 V. Use a common return only on the documented input configuration.</li><li>Match the BACnet object in the training Desigo CC project and identify it in System Browser or the assigned view. Compare value, units and quality at the same moment. Expose the point on a training graphic and trend those steps. Change the proof input while keeping the command fixed and log both timestamps.</li><li>If the controller reads correctly but the management value is wrong, check mapping, quality and update rules first. If the controller is wrong too, return to the selected hardware input and scale. Restore the training values, review remaining overrides and save the controller project and management project according to the assigned handover procedure.</li></ol><p>Document-only exercise. Use <a href="../practice/p111-ahu-sequence-trends-and-commissioning.html">P111 · Commission one complete air-handler sequence</a> to obtain the expected fan result and fill the three-layer worksheet with the Siemens model and feature references. Mark which rows still require hardware.</p>
+
+    <h2>Check a scaling before you blame the sensor</h2>
+    <p>The controller turns the raw input into engineering units with a straight line between the two ends of the range. Set the sensor's real output type and the type configured in the controller, and see the error when they differ.</p>
+    <div class="widget" id="p113-w">
+      <span class="label">Interactive · Input scaling</span>
+      <label>Sensor's real output <select id="p113-a"><option value="0">0–10 V</option><option value="2">2–10 V</option><option value="4">4–20 mA</option></select></label>
+      <label>Input type configured <select id="p113-c"><option value="0">0–10 V</option><option value="2">2–10 V</option><option value="4">4–20 mA</option></select></label>
+      <label>Range 0 to <span class="out" id="p113-ho">–</span><input type="range" id="p113-h" min="20" max="100" step="5" value="50"></label>
+      <label>True temperature <span class="out" id="p113-to">–</span><input type="range" id="p113-t" min="0" max="100" step="0.5" value="12.5"></label>
+      <div class="readings">
+        <div><small>Raw signal at the terminal</small><span class="out" id="p113-r">–</span></div>
+        <div><small>Controller shows</small><span class="out" id="p113-v">–</span></div>
+        <div><small>Error</small><span class="out" id="p113-e">–</span></div>
+      </div>
+      <p id="p113-n"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var LO = { 0: 0, 2: 2, 4: 4 }, HI = { 0: 10, 2: 10, 4: 20 }, U = { 0: 'V', 2: 'V', 4: 'mA' };
+      function draw() {
+        var a = g('p113-a').value, c = g('p113-c').value, H = +g('p113-h').value, T = Math.min(+g('p113-t').value, H);
+        g('p113-ho').textContent = H + ' °C'; g('p113-to').textContent = T.toFixed(1) + ' °C';
+        var raw = LO[a] + (HI[a] - LO[a]) * T / H;
+        g('p113-r').textContent = raw.toFixed(2) + ' ' + U[a];
+        var n = '';
+        if ((a === '4') !== (c === '4')) { g('p113-v').textContent = 'no valid value'; g('p113-e').textContent = '–'; n = 'A current input and a voltage input are wired and configured differently; the controller cannot read one as the other. Match the input type to the sensor before anything else.'; }
+        else {
+          var v = (raw - LO[c]) / (HI[c] - LO[c]) * H, e = v - T;
+          g('p113-v').textContent = v.toFixed(1) + ' °C'; g('p113-e').textContent = (e >= 0 ? '+' : '') + e.toFixed(1) + ' K';
+          n = Math.abs(e) < 0.05 ? 'Configuration matches the sensor: the controller shows the true value.' : (a === '2' ? 'A 2–10 V sensor read as 0–10 V reads high at the bottom of the range and correct at the top. The error is largest at low temperatures.' : 'A 0–10 V sensor read as 2–10 V reads low, and below about a fifth of the range it falls under zero.');
+        }
+        g('p113-n').textContent = n;
+      }
+      ['p113-h', 'p113-t'].forEach(function (id) { g(id).addEventListener('input', draw); }); ['p113-a', 'p113-c'].forEach(function (id) { g(id).addEventListener('change', draw); }); draw();
+    })();
+    </script>
+    <p>A "live zero" (2 V or 4 mA at the bottom of the range) has a further use: a reading well below it means a broken wire or a dead sensor, not a cold room. A 0–10 V input cannot tell 0 °C from an open circuit.</p>
+
+    <h2>Fill the three-layer worksheet</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Step</th><th scope="col">Raw at terminal</th><th scope="col">Controller value and flags</th><th scope="col">Desigo CC value, units and time</th><th scope="col">First layer that differs</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Test value 1 (e.g. 2.5 V)</th><td>______</td><td>______</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row">Test value 2 (e.g. 7.5 V)</th><td>______</td><td>______</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row">Fan proof changed, command fixed</th><td>______</td><td>______</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row">After restoring the training values</th><td>______</td><td>______</td><td>______</td><td>______</td></tr>
+      </tbody>
+    </table></div>
+    <p>BACnet objects carry four status flags: in alarm, fault, overridden and out of service. Record them with each value; an out-of-service or overridden point can show a believable number that no longer comes from the sensor.</p>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>A 4–20 mA input is scaled 0–50 °C. What temperature does 12 mA give?</summary><div class="answer"><p>(12 − 4) ÷ 16 × 50 = <strong>25 °C</strong>.</p></div></details>
+    <details class="quiz"><summary>The controller shows 21.0 °C and Desigo CC shows 70 °F for the same point at the same moment. Is anything wrong?</summary><div class="answer"><p>Probably not with the value: 21 °C is about 70 °F. The <strong>units</strong> differ between layers; record which units each layer is set to show.</p></div></details>
+    <details class="quiz"><summary>The controller value is correct, but Desigo CC still shows the value from an hour ago. Where do you look?</summary><div class="answer"><p>At the <strong>management layer</strong>: the object mapping, its update rule (polling or change of value) and its status. Not at the sensor.</p></div></details>
+    <details class="quiz"><summary>A point shows a steady 22.0 °C while the room warms up. What flag do you check first?</summary><div class="answer"><p><strong>Out of service</strong> or <strong>overridden</strong>: either one can hold a value that no longer follows the input.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can name the tool that owns each layer on a PXC and Desigo CC project.</span></li>
+      <li><input type="checkbox"><span>I can predict a scaled value from the raw input and spot a wrong input type.</span></li>
+      <li><input type="checkbox"><span>I compared a value at three layers at the same moment and found the first that differed.</span></li>
+      <li><input type="checkbox"><span>I recorded the status flags and restored every training value and override afterwards.</span></li>
+    </ul>
 
     <h2>Related lesson and source material</h2>
     <p><a href="../theory/t56-building-controls-commands-quality-and-sequences.html">T56 · Building control sequences, command priorities and point quality</a>.</p>

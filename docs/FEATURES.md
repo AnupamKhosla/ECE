@@ -200,8 +200,8 @@
   widget) done 1 Dec. T70 (inversion timelines, response-time widget), T71 (crossing widget with top view and distance
   plot) and T72 (recovery timeline, WAL figure, RPO and RTO widget) done 1 Dec; T74 (fault path, RCCB widget) done 1 Dec.
   Practice pages P24, P25, P108, P109 and P110 gained parts lists, drawings, expected readings with limits,
-  troubleshooting tables and questions on 1 Dec, each marked calculated and not yet bench-tested. Next: other thin
-  practice pages (P113 to P125 BMS and laptop service pages).
+  troubleshooting tables and questions on 1 Dec, each marked calculated and not yet bench-tested. Also done 1 Dec: P113,
+  P115, P117, P120, P125 and P132 (drawings, widgets, records, questions). Next: P114, P118, P121, P122, P112, P185.
 
 ## A beginner tutorial to follow from the start, with clickable parts (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov, after starting P01 as a first-time reader: P01 says "Start with a meter and one AA or AAA cell. Add a
