@@ -8,6 +8,8 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
 - Live at https://anupamkhosla.github.io/ECE/ from the public repo AnupamKhosla/ECE. Every push to `main` runs
   `.github/workflows/pages.yml`, which copies `tutorial/` to the site root, drops `_template.html`, and writes small
   redirect pages so old `/ECE/tutorial/...` addresses still work. GitHub Pages is free for a public repo.
+- Check a deploy with `gh run list --repo AnupamKhosla/ECE --limit 5`. On 1 Dec one run failed at deploy-pages with
+  "No artifacts named github-pages" (a GitHub-side hiccup); the next push deployed everything. Re-run or push again.
 - Local preview: `python3 -m http.server 8765 --bind 127.0.0.1 --directory tutorial`. On localhost the page script
   checks for file changes every 8 s and reloads.
 
@@ -34,7 +36,9 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
   light/dark switch, and part cards (below).
 - Part cards: P192 "Meet the parts and tools" has one card per part or tool (`id="part-<name>"`). A link in any
   lesson written as `<a href="p192-meet-the-parts-and-tools.html#part-resistor" data-part="resistor">resistor</a>`
-  opens that card in a pop-up; without JavaScript it is a plain link. P01's first paragraph uses them (1 Dec).
+  opens that card in a pop-up; without JavaScript it is a plain link. Every Foundation lesson links the first
+  teaching mention of each part this way (1 Dec, made with `tmp/link-parts.py`, which is gitignored; rerun it with
+  `--apply` on a new page). `tests/catalogue.test.mjs` fails if a link names a card P192 does not have.
 - `image-preview.js/.css`: same-page photo enlargement for links with `data-image-preview` (loaded per page).
 - Colours: `theme.css` tokens, one accent per book family (`--found` Foundation, `--theory`, `--job` for the five
   job books, `--practice`, `--career`, `--tip` welding, `--ref`). `tests/theme.test.mjs` checks their contrast.

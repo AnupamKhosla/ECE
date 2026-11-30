@@ -203,7 +203,9 @@
 - Status: in progress. Done 1 Dec: the home page now explains the path in plain words; P00 says what you will learn,
   in what order and how each lesson works; P192 "Meet the parts and tools" has 30 cards (photo, what it does, which
   way round, theory link, first lesson); part names in P01's first paragraph open their card in a pop-up.
-  Next: link first mentions in P02 to P05 the same way.
+  Done 1 Dec: every Foundation lesson (P00 to P191, 31 pages) links the first teaching mention of each part to its
+  card (`tmp/link-parts.py`, which skips headings, links, captions, code and meta lines); a catalogue test checks that
+  every such link has a card. Next: read the early lessons as a beginner and fill any step that assumes knowledge.
 
 ## Does the course cover buck converters? Check for missing core topics (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov: "Do we have buck converter topic in our books? If you missed this meaning you would have missed many

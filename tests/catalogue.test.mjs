@@ -77,3 +77,20 @@ test('every book has a group, a short name and at least one chapter', () => {
     assert.ok(book.parts.some(part => part.chapters.length), `${book.id} has no chapters`);
   }
 });
+
+test('every part-card link opens a card that exists on the parts page', () => {
+  const cards = new Set([...readFileSync(new URL('practice/p192-meet-the-parts-and-tools.html', tutorial), 'utf8')
+    .matchAll(/<section class="part-card" id="part-([a-z0-9-]+)"/g)].map(m => m[1]));
+  assert.ok(cards.size >= 30, 'the parts page should have its cards');
+  let links = 0;
+  for (const chapter of chapters) {
+    if (chapter.planned === true) continue;
+    const html = readFileSync(new URL(chapter.file, tutorial), 'utf8');
+    for (const m of html.matchAll(/<a href="([^"]*)" data-part="([^"]+)">/g)) {
+      assert.ok(cards.has(m[2]), `${chapter.n} links a missing card: ${m[2]}`);
+      assert.ok(m[1].endsWith(`p192-meet-the-parts-and-tools.html#part-${m[2]}`), `${chapter.n}: ${m[2]} link points elsewhere`);
+      links++;
+    }
+  }
+  assert.ok(links > 200, `expected the Foundation's part links, found ${links}`);
+});
