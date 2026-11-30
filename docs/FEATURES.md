@@ -211,7 +211,14 @@
 - Owner, 30 Nov: "Do we have buck converter topic in our books? If you missed this meaning you would have missed many
   other important things. I just asked gemini about replacing resistor in a led circuit with dc battery with something
   that doesn't burn energy just to lower voltage."
-- Status: answering 30 Nov.
+- Status: in progress. P10 §3 already taught the buck converter (circuit, current paths, efficiency lab). Done 1 Dec:
+  T21 now has "The three basic DC–DC converters" (buck, boost and inverting buck-boost, volt-second balance, worked
+  examples, ripple current, and constant-current LED drivers); P10 has "Driving LEDs without wasting power" (resistor
+  versus LED driver for three white LEDs from 24 V); P02's LED note links to it.
+- Missing-topic check, 1 Dec (a text search of all 317 pages for about 60 core topics): no page covers the
+  instrumentation amplifier, the Wheatstone bridge in depth (only T18 names it), LC and RC oscillators, the DAC (only
+  T15 names it), Bode plots or the Laplace transform. Next: add the bridge and instrumentation amplifier (strain gauges,
+  pressure sensors) and oscillators to the Theory book; Bode and Laplace only as far as T25's frequency response needs.
 
 ## T01 is wordy; get to the point, and separate the maths from its uses (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov, on T01 (charge, current, voltage): "here you have water analogy a lot of word way of explaining
