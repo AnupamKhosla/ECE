@@ -16,7 +16,7 @@
     <span class="eyebrow">Theory · T71</span>
     <h1>Fleet traffic, timed clearance and uncertain occupancy</h1>
     <p class="lede">Two mobile robots may use the same point on different jobs. For a fleet decision, track where each full footprint will be at each time and hold access when the occupancy can no longer be established.</p>
-    <div class="meta"><span><b>Time</b> 40 min</span><span><b>Before this</b> <a href="t64-robot-maps-costmaps-and-route-search.html">T64 · Maps and footprint clearance</a> · <a href="../practice/p145-mobile-robot-fleet.html">P145 · Fleet capacity and occupancy</a></span></div>
+    <div class="meta"><span><b>Reading</b> 40 min</span><span><b>Before this</b> <a href="t64-robot-maps-costmaps-and-route-search.html">T64 · Maps and footprint clearance</a> · <a href="../practice/p145-mobile-robot-fleet.html">P145 · Fleet capacity and occupancy</a></span></div>
     <nav class="otp" aria-label="On this page" data-auto></nav>
 
     <figure class="course-photo">
@@ -29,6 +29,64 @@
     <p>Use two equal-speed robots travelling on perpendicular straight paths in the same map frame. Their centres reach the crossing at times <em>t<sub>A</sub></em> and <em>t<sub>B</sub></em>. When both are moving on these segments at speed <em>v</em>, the squared centre distance is <code>d²(t) = v²[(t − t<sub>A</sub>)² + (t − t<sub>B</sub>)²]</code>. The minimum is at the midpoint of the two crossing times if it lies inside both segments. There <code>d<sub>min</sub> = v × |t<sub>B</sub> − t<sub>A</sub>| / √2</code>.</p>
     <p>Compare the distance with the sum of the disk radii. At 1 m/s and 1.2 s separation, the minimum is 0.849 m. Empty disks with combined radius 0.62 m leave 0.229 m of modeled clearance. Loaded disks with combined radius 0.96 m overlap by about 0.111 m. The waypoints and start times are identical in both cases. Use appropriate polygon or envelope models for turning loads whose outlines cannot be represented well by one disk.</p>
     <p>For the two ideal straight trajectories, the first modeled contact is when the distance equals the combined radius before the midpoint. The endpoints can be clear while the interpolated motion overlaps. A continuous or conservatively bounded test is needed if point spacing can skip potential contact. Use consistent units, map revision and time basis for each trajectory.</p>
+    <div class="widget" id="t71-w">
+      <span class="label">Interactive · Two robots through one crossing</span>
+      <label>Speed of both robots <span class="out" id="t71-vo">–</span><input type="range" id="t71-v" min="0.3" max="2" step="0.05" value="1"></label>
+      <label>Time between their arrivals at the crossing <span class="out" id="t71-so">–</span><input type="range" id="t71-s" min="0" max="3" step="0.05" value="1.2"></label>
+      <label>Combined radius of the two footprints <span class="out" id="t71-ro">–</span><input type="range" id="t71-r" min="0.4" max="1.4" step="0.01" value="0.62"></label>
+      <label>Position allowance for each robot <span class="out" id="t71-po">–</span><input type="range" id="t71-p" min="0" max="0.2" step="0.01" value="0"></label>
+      <label>Timing allowance (separation may shrink by) <span class="out" id="t71-to">–</span><input type="range" id="t71-t" min="0" max="0.5" step="0.01" value="0"></label>
+      <svg viewBox="0 0 640 250" role="img" aria-label="Left: top view of the crossing at the moment the robots are closest, with each footprint drawn as a disk. Right: centre distance against time, with the distance the footprints need.">
+        <path class="s-thin s-dash" d="M20 125 H300 M160 10 V240"/>
+        <text class="t t-small" x="22" y="118">A →</text><text class="t t-small" x="166" y="236">B ↑</text>
+        <circle id="t71-ca" class="f-blue s-blue" cx="0" cy="0" r="1" style="fill-opacity:.3"/><circle id="t71-cb" class="f-amber s-line" cx="0" cy="0" r="1" style="fill-opacity:.4"/>
+        <circle id="t71-aa" class="f-none s-blue s-dash" cx="0" cy="0" r="1"/><circle id="t71-ab" class="f-none s-line s-dash" cx="0" cy="0" r="1"/>
+        <path id="t71-dl" class="s-red" d="" style="stroke-width:2"/>
+        <text class="t t-small t-bold" x="20" y="22">at the closest moment</text>
+        <path class="s-thin" d="M340 26 V220 H630"/>
+        <g id="t71-ax"></g>
+        <path id="t71-req" class="s-red s-dash" d="" style="stroke-width:1.5"/>
+        <path id="t71-d" class="s-blue" d="" style="stroke-width:2.5"/>
+        <text class="t t-small t-bold" x="346" y="16">centre distance against time</text>
+      </svg>
+      <div class="readings">
+        <div><small>Smallest centre distance</small><span class="out" id="t71-dm">–</span></div>
+        <div><small>Distance needed</small><span class="out" id="t71-nd">–</span></div>
+        <div><small>Clearance</small><span class="out" id="t71-c">–</span></div>
+        <div><small>Separation needed</small><span class="out" id="t71-sn">–</span></div>
+      </div>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var K = 70, CX = 160, CY = 125, NS = 'http://www.w3.org/2000/svg';
+      var PX = function (t) { return 340 + (t + 2) / 6 * 290; }, PY = function (d) { return 220 - d / 3 * 190; };
+      var ax = g('t71-ax');
+      [-2, 0, 2, 4].forEach(function (t) { var e = document.createElementNS(NS, 'text'); e.setAttribute('class', 't t-small'); e.setAttribute('x', PX(t) - 8); e.setAttribute('y', 238); e.textContent = t + ' s'; ax.appendChild(e); });
+      [0, 1, 2, 3].forEach(function (d) { var e = document.createElementNS(NS, 'text'); e.setAttribute('class', 't t-small'); e.setAttribute('x', 312); e.setAttribute('y', PY(d) + 4); e.textContent = d + ' m'; ax.appendChild(e); });
+      function circ(id, x, y, r) { var c = g(id); c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', Math.max(r, 0)); }
+      function draw() {
+        var v = +g('t71-v').value, s = +g('t71-s').value, R = +g('t71-r').value, p = +g('t71-p').value, ta = +g('t71-t').value;
+        g('t71-vo').textContent = v.toFixed(2) + ' m/s'; g('t71-so').textContent = s.toFixed(2) + ' s'; g('t71-ro').textContent = R.toFixed(2) + ' m';
+        g('t71-po').textContent = p.toFixed(2) + ' m'; g('t71-to').textContent = ta.toFixed(2) + ' s';
+        var sw = Math.max(0, s - ta), dmin = v * sw / Math.SQRT2, need = R + 2 * p, c = dmin - need;
+        var ax_ = CX + v * sw / 2 * K, by = CY + v * sw / 2 * K;
+        circ('t71-ca', ax_, CY, R / 2 * K); circ('t71-cb', CX, by, R / 2 * K);
+        circ('t71-aa', ax_, CY, (R / 2 + p) * K); circ('t71-ab', CX, by, (R / 2 + p) * K);
+        g('t71-dl').setAttribute('d', 'M' + ax_ + ' ' + CY + ' L' + CX + ' ' + by);
+        var d = '';
+        for (var i = 0; i <= 120; i++) { var t = -2 + i / 20, dd = v * Math.sqrt(t * t + (t - sw) * (t - sw)); d += (i ? ' L' : 'M') + PX(t).toFixed(1) + ' ' + PY(Math.min(dd, 3)).toFixed(1); }
+        g('t71-d').setAttribute('d', d);
+        g('t71-req').setAttribute('d', 'M340 ' + PY(need).toFixed(1) + ' H630');
+        g('t71-dm').textContent = dmin.toFixed(3) + ' m'; g('t71-nd').textContent = need.toFixed(3) + ' m';
+        g('t71-c').textContent = (c >= 0 ? '+' : '') + c.toFixed(3) + ' m' + (c < 0 ? ' overlap' : '');
+        g('t71-sn').textContent = (need * Math.SQRT2 / v + ta).toFixed(2) + ' s';
+      }
+      ['t71-v', 't71-s', 't71-r', 't71-p', 't71-t'].forEach(function (id) { g(id).addEventListener('input', draw); });
+      draw();
+    })();
+    </script>
+    <p>The defaults are the empty robots from the text. Change the combined radius to 0.96 m for the loaded case and watch the disks overlap with the same timing. Then set a separation of 1.6 s, a position allowance of 0.08 m and a timing allowance of 0.15 s to reproduce the next section. The dashed circles add the position allowance; the dashed red line on the plot is the distance needed.</p>
     <h2>Allow for geometry and timing uncertainty</h2>
     <p>A revised 1.6 s separation raises the ideal minimum to 1.131 m, leaving 0.171 m between the loaded disks. If each centre can be off by up to 0.08 m in the adverse direction, a conservative combined position allowance consumes 0.16 m. There is about 0.011 m left before counting timing errors. If departure separation may also shrink by 0.15 s, the ideal minimum drops to 1.025 m. Combined position allowance plus radius is 1.12 m, so this revised plan needs more margin under those assumptions.</p>
     <p>Set allowances from measured localization, load drawing, steering limits, update delay and tracking variation. Independently decide which robot waits and where it can wait without blocking an exit. If waiting for the next zone can form a cycle, reserve an entire short critical section in one operation or use a tested yielding rule with safe waiting locations.</p>
@@ -43,7 +101,20 @@
       </tbody>
     </table></div>
     <p>Traffic prediction manages mission scheduling. Installed vehicle protection, personnel detection and stop functions have separate design and validation. Review where supervision must confirm a blocked zone, and measure wait time and interventions under real loads before estimating throughput. <a href="https://openrmf.readthedocs.io/projects/rmf-traffic/en/latest/">Open-RMF traffic API</a> · <a href="https://www.vda.de/en/press/press-releases/2026/260421_PM_VDA_5050_EN">VDA 5050 zone and path-sharing concepts</a>.</p>
+    <h2>Check yourself</h2>
     <details class="quiz"><summary>Can an elapsed expected clear time release a crossing after communication loss?</summary><div class="answer"><p>The elapsed time establishes only that the planned exit time has passed. If the last position was inside, occupancy remains uncertain until new evidence clears the zone. Record both the expired forecast and the evidence used for the final release.</p></div></details>
+    <details class="quiz"><summary>Two robots at 1 m/s reach the crossing 1.0 s apart. Their combined radius is 0.62 m. What is the clearance?</summary><div class="answer"><p>d<sub>min</sub> = 1 × 1.0 ÷ √2 = 0.707 m; clearance 0.707 − 0.62 = <strong>0.087 m</strong>, before any allowance.</p></div></details>
+    <details class="quiz"><summary>With loaded footprints (combined radius 0.96 m) at 1 m/s and no allowances, what is the smallest safe arrival separation?</summary><div class="answer"><p>Δt ≥ 0.96 × √2 ÷ 1 ≈ <strong>1.36 s</strong>.</p></div></details>
+    <details class="quiz"><summary>Both planned waypoints are 2 m apart at every listed time step, yet the robots touch. How?</summary><div class="answer"><p>The <strong>steps are too far apart</strong>: the closest approach falls between two listed times. Check the continuous motion or bound it conservatively.</p></div></details>
+    <details class="quiz"><summary>A robot reports that it has left the crossing, but the report carries a different mission number from the reservation. What does the fleet do?</summary><div class="answer"><p><strong>Keep the zone reserved</strong> and investigate. An exit report counts only when it matches the mission, route and reservation it claims to clear.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can calculate the closest approach of two robots on crossing paths.</span></li>
+      <li><input type="checkbox"><span>I can compare it with the footprints and position and timing allowances.</span></li>
+      <li><input type="checkbox"><span>I can work out the arrival separation a crossing needs.</span></li>
+      <li><input type="checkbox"><span>I can say what evidence releases a zone, and why an elapsed time is not enough.</span></li>
+    </ul>
     <a class="crosslink" href="../practice/p170-check-a-fleet-crossing-with-open-rmf.html">Practice P170 · Run a timed crossing through Open-RMF</a>
   </main>
 </div>
