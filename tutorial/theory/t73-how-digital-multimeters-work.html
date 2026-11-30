@@ -16,8 +16,8 @@
     <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Theory Book › Part 7 · Measuring and repairing boards</div>
     <span class="eyebrow">Theory · T73</span>
     <h1>How a digital multimeter works</h1>
-    <p class="lede">Follow the signal from the probe tips to the display. The same divider and resistor laws you used on the breadboard explain most meter modes.</p>
-    <div class="meta"><span><b>Before this</b> <a href="../practice/p03-multimeter-mastery.html#first-reading">Measure one cell</a></span><span><b>Practise</b> <a href="../practice/p03-multimeter-mastery.html">P03 · Multimeter exercises</a></span></div>
+    <p class="lede">Follow the signal from the probe tips to the display. The same divider and resistor laws you used on the breadboard explain every meter mode: why the volts input barely loads a circuit, why the current input blows its fuse across a supply, why cheap meters misread non-sine waveforms, and what the CAT rating on the case means.</p>
+    <div class="meta"><span><b>Reading</b> 30 min</span><span><b>Before this</b> <a href="../practice/p03-multimeter-mastery.html#first-reading">Measure one cell</a></span><span><b>Practise</b> <a href="../practice/p03-multimeter-mastery.html">P03 · Multimeter exercises</a></span></div>
     <nav class="otp" aria-label="On this page" data-auto></nav>
 
     <h2>Find the jacks, selector and chip</h2>
@@ -37,23 +37,145 @@
 
     <h2 id="voltage-input">DC volts use a high-resistance input</h2>
     <p>The meter reads red relative to COM. A precision divider scales the voltage to a range the converter can accept. For example, a 9 MΩ resistor over 1 MΩ gives a 10 MΩ input. A 4.50 V battery puts 0.450 V across the lower resistor in this simplified circuit. The meter applies the divider ratio so the display reads 4.50 V. Reversing the probes reverses the sign.</p>
+    <figure>
+      <svg viewBox="0 0 660 200" role="img" aria-label="The VΩ jack connects through a 9 megohm resistor to a node, and a 1 megohm resistor from that node to COM. The node, at one tenth of the input voltage, goes through a protection resistor to the converter.">
+        <circle class="f-panel s-line" cx="40" cy="50" r="11"/><circle class="f-ink" cx="40" cy="50" r="4"/><text class="t t-small t-bold t-red" x="24" y="78">VΩ</text><circle class="f-panel s-line" cx="40" cy="170" r="11"/><circle class="f-ink" cx="40" cy="170" r="4"/><text class="t t-small t-bold " x="24" y="198">COM</text>
+        <path class="s-line" d="M51 50 H200"/><path class="s-line" d="M200 50 l-7 4 l14 7 l-14 7 l14 7 l-7 4" style="stroke-width:2"/><text class="t t-small t-bold" x="214" y="70">9 MΩ</text>
+        <path class="s-line" d="M200 79 V100 H280"/><circle class="f-ink" cx="200" cy="100" r="3.5"/>
+        <path class="s-line" d="M200 100 V120"/><path class="s-line" d="M200 120 l-7 4 l14 7 l-14 7 l14 7 l-7 4" style="stroke-width:2"/><text class="t t-small t-bold" x="214" y="140">1 MΩ</text>
+        <path class="s-line" d="M200 149 V170 H51"/>
+        <path class="s-line" d="M280 100 H300"/><path class="s-line" d="M300 100 l4 -7 l7 14 l7 -14 l7 14 l4 -7" style="stroke-width:2"/><path class="s-line" d="M329 100 H380"/><text class="t t-small" x="292" y="88">protection</text>
+        <rect class="f-accent-soft s-line" x="380" y="70" width="140" height="60" rx="4"/><text class="t t-small t-bold" x="392" y="94">converter (ADC)</text><text class="t t-small" x="392" y="112">sees 0.450 V</text>
+        <path class="s-line" d="M520 100 H560"/><rect class="f-panel s-line" x="560" y="80" width="80" height="40" rx="3"/><text class="t t-small t-bold" x="572" y="105">4.50 V</text>
+        <text class="t t-small t-red" x="64" y="40">4.50 V in</text>
+        <text class="t t-small" x="230" y="190">The probes see 9 + 1 = 10 MΩ: this is the meter's input resistance.</text>
+      </svg>
+      <figcaption>Figure 1. A simplified DC volts input. Real meters switch between several divider taps for their ranges and add protection parts. Drawn for explanation.</figcaption>
+    </figure>
     <p>The input resistance also sits in parallel with what you measure. Put two 1 MΩ resistors in series on a 4.50 V battery. The untouched midpoint is 2.25 V. Across the lower resistor, a 10 MΩ meter reads about <b>2.14 V</b>, and a 1 MΩ meter about <b>1.50 V</b>. If you already have these resistors, repeat with 1 kΩ in both positions. The readings should be much closer to half the battery voltage. Use your actual battery voltage and the input impedance from your meter’s manual. <a href="t24-measurement-datasheets.html">T24 · How to calculate loading</a>.</p>
+    <p><b>Ghost voltages.</b> Because the input draws almost no current, a disconnected wire running beside live cables can show tens of volts that vanish as soon as anything loads it: it is coupled through the capacitance between the cables, not connected. Electrical meters often have a low-impedance mode (LoZ, a few kilohms) that loads such pickup away, so a real supply still reads and a ghost falls to near zero. Use LoZ to confirm a voltage on wiring, and the normal high-impedance input on electronics, where LoZ would load the circuit.</p>
 
     <h2>Current uses a shunt and a fuse</h2>
     <p>The circuit current flows through a small, known resistance called a shunt. For example, 8.0 mA through a 10 Ω shunt drops 80 mV. The meter uses I = V/R and shows milliamps. The drop across the shunt, fuse and connections is called burden voltage. That extra series voltage drop can lower the current you intended to measure.</p>
+    <figure>
+      <svg viewBox="0 0 660 190" role="img" aria-label="Current inputs: the 10 A jack goes through a high-breaking-capacity fuse and a 0.01 ohm shunt to COM; the mA jack goes through its own fuse and a 10 ohm shunt to COM. The converter measures the small voltage across the shunt.">
+        <circle class="f-panel s-line" cx="40" cy="50" r="11"/><circle class="f-ink" cx="40" cy="50" r="4"/><text class="t t-small t-bold t-red" x="24" y="78">10 A</text><circle class="f-panel s-line" cx="40" cy="120" r="11"/><circle class="f-ink" cx="40" cy="120" r="4"/><text class="t t-small t-bold t-red" x="24" y="148">mA µA</text><circle class="f-panel s-line" cx="600" cy="85" r="11"/><circle class="f-ink" cx="600" cy="85" r="4"/><text class="t t-small t-bold " x="584" y="113">COM</text>
+        <path class="s-line" d="M51 50 H120"/><rect class="f-amber s-line" x="120" y="42" width="54" height="16" rx="3"/><text class="t t-small t-bold" x="120" y="34">10 A fuse</text>
+        <path class="s-line" d="M174 50 H250"/><path class="s-line" d="M250 50 l4 -7 l7 14 l7 -14 l7 14 l4 -7" style="stroke-width:2"/><text class="t t-small t-bold" x="238" y="34">0.01 Ω shunt</text><path class="s-line" d="M279 50 H520 V85 H589"/>
+        <path class="s-line" d="M51 120 H120"/><rect class="f-amber s-line" x="120" y="112" width="54" height="16" rx="3"/><text class="t t-small t-bold" x="116" y="150">400 mA fuse</text>
+        <path class="s-line" d="M174 120 H250"/><path class="s-line" d="M250 120 l4 -7 l7 14 l7 -14 l7 14 l4 -7" style="stroke-width:2"/><text class="t t-small t-bold" x="244" y="150">10 Ω shunt</text><path class="s-line" d="M279 120 H520 V85"/>
+        <path class="s-thin s-dash" d="M250 120 V100 H360 M279 120 V100"/><rect class="f-accent-soft s-line" x="360" y="86" width="120" height="30" rx="4"/><text class="t t-small t-bold" x="370" y="106">converter</text>
+        <text class="t t-small" x="300" y="176">8.0 mA × 10 Ω = 80 mV across the shunt</text>
+      </svg>
+      <figcaption>Figure 2. Current inputs. Each jack has its own fuse and shunt; the converter reads the shunt voltage (shown for the mA path) and divides by the shunt's resistance. The values are examples. Drawn for explanation.</figcaption>
+    </figure>
+    <p>The 10 A input uses a much smaller shunt, so it has a lower burden voltage but coarser resolution. Its shunt heats at high current, so many meters allow full current only for a limited time (often 30 seconds or so, then a rest); the manual states the limit.</p>
     <p>That low-resistance path explains why the A or mA input is used in series. If you put a current input across a source it can short the source. When finished, switch the circuit off and return the red lead to VΩ. Use the fuse part specified in the manual. Its voltage rating and breaking capacity matter along with its amp rating.</p>
 
     <h2>Ohms, continuity and diode mode supply a test signal</h2>
     <p>For a resistance test the meter typically supplies a known current and measures the resulting voltage. If 100 µA produces 0.100 V, R = V/I gives 1.00 kΩ. In continuity mode the meter compares the result with its own beep threshold. A beep shows there is a conductive path at the meter’s small test current.</p>
+    <figure>
+      <svg viewBox="0 0 660 175" role="img" aria-label="Resistance mode: the meter's reference current source drives a known current out of the VΩ jack, through the resistor under test, back into COM. The converter measures the voltage between the two jacks.">
+        <circle class="f-panel s-line" cx="90" cy="85" r="24"/><path class="s-line" d="M90 100 V70 M83 78 L90 70 L97 78"/>
+        <text class="t t-small t-bold" x="10" y="80">100 µA</text><text class="t t-small t-bold" x="10" y="96">source</text>
+        <path class="s-line" d="M90 61 V30 H340 V44"/><circle class="f-panel s-line" cx="340" cy="55" r="11"/><circle class="f-ink" cx="340" cy="55" r="4"/><text class="t t-small t-bold t-red" x="350" y="38">VΩ</text>
+        <path class="s-line" d="M90 109 V140 H340 V126"/><circle class="f-panel s-line" cx="340" cy="115" r="11"/><circle class="f-ink" cx="340" cy="115" r="4"/><text class="t t-small t-bold" x="350" y="146">COM</text>
+        <path class="s-thin s-dash" d="M230 30 V70 M230 100 V140"/><rect class="f-accent-soft s-line" x="180" y="70" width="100" height="30" rx="4"/><text class="t t-small t-bold" x="188" y="90">ADC: 0.100 V</text>
+        <text class="t t-small" x="120" y="22">inside the meter</text>
+        <path class="s-line" d="M351 55 H480 V70"/><path class="s-line" d="M480 70 l-7 4 l14 7 l-14 7 l14 7 l-7 4" style="stroke-width:2"/><path class="s-line" d="M480 99 V115 H351"/>
+        <text class="t t-small t-bold" x="496" y="90">R under test, 1.00 kΩ</text>
+        <text class="t t-small" x="400" y="166">R = 0.100 V ÷ 100 µA = 1.00 kΩ</text>
+      </svg>
+      <figcaption>Figure 3. Resistance mode drives a small known current through the part and measures the voltage. Anything else connected across the part, or any voltage already on it, changes the result. Drawn for explanation.</figcaption>
+    </figure>
     <p>Diode mode also applies a small test current and displays the forward voltage. On a loose silicon diode, one direction may show 0.6 V and the other OL. An LED can need more voltage than your meter supplies, so check the manual before diagnosing it from OL. For all three tests disconnect external power, discharge stored energy safely and isolate a part if parallel paths could change the result.</p>
 
     <h2>AC processing and the converter</h2>
     <p>An average-responding meter can rectify the waveform, average it and scale the result to RMS for a clean sine wave. A true-RMS meter measures effective voltage within its bandwidth, crest factor and range limits. The circuitry may compute RMS from samples or produce a related DC signal before conversion. An AC-only mode usually excludes any DC offset. A 6.0 V RMS sine wave peaks at about 8.5 V.</p>
+    <div class="widget" id="t73-w">
+      <span class="label">Interactive · True RMS against an average-responding meter</span>
+      <label>Waveform <select id="t73-s" style="max-width:360px">
+        <option value="sine" selected>Sine</option>
+        <option value="square">Square</option>
+        <option value="tri">Triangle</option>
+        <option value="dim">Lamp dimmer, cut at half power</option>
+        <option value="smps">Current into a power supply (narrow pulses)</option>
+      </select></label>
+      <svg viewBox="0 0 640 150" role="img" aria-label="One cycle of the selected waveform">
+        <path class="s-thin" d="M20 75 H620" style="opacity:.5"/>
+        <path class="s-thin s-dash" id="t73-rms1" d="" /><path class="s-thin s-dash" id="t73-rms2" d=""/>
+        <path class="s-blue" id="t73-wave" d="" style="stroke-width:2.5"/>
+      </svg>
+      <div class="readings">
+        <div><small>Peak</small><span class="out">10.0</span></div>
+        <div><small>True RMS (dashed lines)</small><span class="out" id="t73-r">–</span></div>
+        <div><small>Average-responding meter shows</small><span class="out" id="t73-a">–</span></div>
+        <div><small>Its error</small><span class="out" id="t73-e">–</span></div>
+        <div><small>Crest factor (peak ÷ RMS)</small><span class="out" id="t73-c">–</span></div>
+      </div>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); }, N = 2000;
+      function f(kind, p) {
+        var s = Math.sin(2 * Math.PI * p);
+        if (kind === 'sine') return s;
+        if (kind === 'square') return p < 0.5 ? 1 : -1;
+        if (kind === 'tri') return p < 0.25 ? 4 * p : p < 0.75 ? 2 - 4 * p : 4 * p - 4;
+        if (kind === 'dim') { var q = p % 0.5; return q < 0.25 ? 0 : s; }
+        var a = Math.abs(s); return a > 0.94 ? Math.sign(s) * (a - 0.94) / 0.06 : 0;
+      }
+      function draw() {
+        var k = g('t73-s').value, sq = 0, ab = 0, d = '';
+        for (var i = 0; i < N; i++) { var v = f(k, i / N); sq += v * v; ab += Math.abs(v); }
+        for (i = 0; i <= 300; i++) { var y = f(k, i / 300); d += (i ? ' L' : 'M') + (20 + i * 2).toFixed(0) + ' ' + (75 - 60 * y).toFixed(1); }
+        var rms = Math.sqrt(sq / N) * 10, avg = ab / N * 10, shown = avg * Math.PI / (2 * Math.SQRT2);
+        g('t73-wave').setAttribute('d', d);
+        var yr = 60 * rms / 10;
+        g('t73-rms1').setAttribute('d', 'M20 ' + (75 - yr).toFixed(1) + ' H620'); g('t73-rms2').setAttribute('d', 'M20 ' + (75 + yr).toFixed(1) + ' H620');
+        g('t73-r').textContent = rms.toFixed(2);
+        g('t73-a').textContent = shown.toFixed(2);
+        var e = (shown - rms) / rms * 100;
+        g('t73-e').textContent = Math.abs(e) < 0.5 ? 'none' : (e > 0 ? '+' : '') + e.toFixed(0) + '%';
+        g('t73-c').textContent = (10 / rms).toFixed(2);
+      }
+      g('t73-s').addEventListener('change', draw); draw();
+    })();
+    </script>
+    <p>An average-responding meter multiplies the rectified average by 1.11, which is right only for a sine wave. It reads a square wave 11% high, and the current drawn by electronic power supplies far too low. True-RMS meters have their own limit, the crest factor they can handle (often 3 at full scale), so very peaky waveforms still need care.</p>
     <p>An analogue-to-digital converter (ADC) compares the conditioned signal with a stable reference and reports a number. The controller applies calibration and the selected range, then puts the decimal point and units on the display. Auto-ranging switches internal paths to keep the signal within useful bounds. Some precision meters integrate over time to reject noise. For a real design, the Keysight 34401A service guide describes its multislope converter and analogue front end. <a href="https://www.keysight.com/blogs/en/tech/bench/2022/06/14/how-to-use-a-digital-multimeter">Keysight · Meter block diagram</a> · <a href="https://www.keysight.com/us/en/assets/9018-05613/service-manuals/9018-05613.pdf">Keysight · 34401A service guide</a>.</p>
     <p>Display resolution is the size of the last step. Accuracy additionally includes specified errors. A range with 0.01 V steps and ±(0.5% of reading + 2 counts) permits about ±0.043 V at 4.50 V under its stated conditions.</p>
 
     <h2>Protection depends on where you measure</h2>
     <p>Meter protection can include current fuses, voltage input clamps and components that limit surge energy. Board spacing and the case help contain faults. A range printed as 600 V describes a voltage limit. A measurement category such as CAT III 600 V also describes a tested environment for transients. The leads, tips, adapters and instrument all count. See the actual manufacturer documentation for the measurement and use. <a href="https://media.fluke.com/51012112-8f43-4aa7-a30a-b2e3016e8f2f_original%20file.pdf">Fluke · Multimeter safety and measurement categories</a>.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Category</th><th scope="col">Where</th><th scope="col">Impulse the meter must survive at 600 V (IEC 61010)</th></tr></thead>
+      <tbody>
+        <tr><td>CAT II</td><td>Plug-in equipment and the outlets they plug into</td><td>4 kV</td></tr>
+        <tr><td>CAT III</td><td>Fixed installation: distribution boards, fixed wiring, motors, lighting circuits</td><td>6 kV</td></tr>
+        <tr><td>CAT IV</td><td>The origin of the supply: service entrance, main switchboard, overhead and underground supply</td><td>8 kV</td></tr>
+      </tbody>
+    </table></div>
+    <p>A higher category at the same voltage means the meter survives a bigger transient from a nearby lightning strike or switching event without arcing inside. A cheap meter printed "CAT III 600 V" without an independent test mark may not. Use leads and tips rated at least as high as the meter, keep fingers behind the guards, and check the meter on a known live source before and after testing for dead (prove-test-prove).</p>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>A meter has a 10 MΩ input. Its divider is 9 MΩ over 1 MΩ. What does the converter see when the probes are across 12.0 V?</summary><div class="answer"><p>12.0 × 1 ÷ 10 = <strong>1.20 V</strong>. The meter multiplies by 10 and shows 12.0 V.</p></div></details>
+    <details class="quiz"><summary>On the mA range, a 10 Ω shunt shows 0.25 V. What current flows, and what does that mean for the circuit?</summary><div class="answer"><p>0.25 ÷ 10 = <strong>25 mA</strong>. The circuit loses 0.25 V to the meter (the burden voltage), which matters in a low-voltage circuit.</p></div></details>
+    <details class="quiz"><summary>You leave the red lead in the A jack and then measure a mains outlet on the volts setting. What happens?</summary><div class="answer"><p>The A input is a near short circuit: the outlet drives a large current through the meter until the <strong>fuse</strong> blows. That is why the fuse must be the specified high-breaking-capacity type, and why you move the lead back to VΩ after every current measurement.</p></div></details>
+    <details class="quiz"><summary>A disconnected cable in a ceiling shows 47 V AC on a 10 MΩ meter and 0.8 V in LoZ mode. Is it live?</summary><div class="answer"><p>Most likely <strong>not connected</strong>: the 47 V is capacitive pickup from neighbouring cables (a ghost voltage), which collapses when the LoZ mode loads it. Still treat it as live until proved dead by the site's procedure.</p></div></details>
+    <details class="quiz"><summary>An average-responding meter and a true-RMS meter disagree on the current drawn by a computer power supply. Which do you trust?</summary><div class="answer"><p>The <strong>true-RMS</strong> meter, provided the waveform's crest factor and frequency are within its specification. The average-responding meter is only calibrated for sine waves.</p></div></details>
+    <details class="quiz"><summary>Why does an in-circuit resistance reading often come out lower than the resistor's marked value?</summary><div class="answer"><p>The meter's test current also flows through <strong>every parallel path</strong> on the board, so it measures the combination. Lift one end of the part to measure it alone.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can trace the volts, current and ohms paths from the jacks to the converter.</span></li>
+      <li><input type="checkbox"><span>I can explain input resistance, loading and ghost voltages, and when to use LoZ.</span></li>
+      <li><input type="checkbox"><span>I can explain shunts, fuses and burden voltage, and why the current jacks are used in series only.</span></li>
+      <li><input type="checkbox"><span>I can explain how resistance, continuity and diode modes test a part.</span></li>
+      <li><input type="checkbox"><span>I can say when an average-responding meter is wrong and what crest factor limits.</span></li>
+      <li><input type="checkbox"><span>I can choose a meter and leads with the right measurement category for the job.</span></li>
+    </ul>
+    
     <a class="crosslink" href="../practice/p03-multimeter-mastery.html#first-reading">P03 · Check these ideas on the battery circuit</a>
   </main>
 </div>
