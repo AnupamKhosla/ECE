@@ -17,7 +17,7 @@
     <h1>Commission a BACnet room-controller point</h1>
     <p class="lede">The room controller is visible but its temperature is wrong at the head end. Identify the device, the object and the property before changing anything.</p>
     <p>Continue with <a href="../practice/p125-bms-bacnet-modbus-integration-diagnostics.html">BACnet and Modbus point diagnostics</a>, then take the same evidence into <a href="../practice/p112-niagara-four-workbench-integration.html">Niagara Workbench</a> and <a href="../practice/p113-siemens-desigo-pxc-and-desigo-cc.html">Siemens Desigo</a>.</p>
-    <div class="meta"><span><b>Time</b> 60 minutes</span><span><b>Before this</b> <a href="p19-networking-hands-on.html">P19</a> · <a href="p22-reading-drawings.html">P22</a> · <a href="../career/c02-bms-protocols-commissioning.html">C02</a></span></div>
+    <div class="meta"><span><b>Time</b> 60 minutes</span><span><b>Status</b> Worked from a training transcript; not yet captured on a live controller for this page</span><span><b>Before this</b> <a href="p19-networking-hands-on.html">P19</a> · <a href="p22-reading-drawings.html">P22</a> · <a href="../career/c02-bms-protocols-commissioning.html">C02</a></span></div>
     <nav class="otp" aria-label="On this page" data-auto></nav>
 
     <div class="callout try"><span class="label">What you’ll use</span><p>For the first pass use the training transcript below. To inspect live traffic, use a lab controller you own, its manual, a laptop with Wireshark and an isolated Ethernet switch.</p></div>
@@ -47,6 +47,13 @@
       </table>
     </div>
 
+    <figure>
+      <svg viewBox="0 0 660 256" role="img" aria-label="Left, the BACnet object model for device 300120 at address .31: Analog Input 7 room temperature with Present_Value 22.1, Units degrees Celsius and Status_Flags clear; Binary Output 2 supply command with its Priority_Array and Relinquish_Default; and Binary Input 9 fan proof. Right, the discovery sequence: the client broadcasts Who-Is; .31 answers I-Am 300120; the client sends ReadProperty for Analog Input 7 Present_Value and gets 22.1; then .42 also answers I-Am 300120, a duplicate.">
+        <rect class="f-panel s-line" x="10" y="16" width="230" height="30" rx="5"/><text class="t t-small t-bold" x="20" y="36">Device 300120 at .31</text><path class="s-line" d="M24 46 V209 M24 71 H40 M24 155 H40 M24 209 H40" style="stroke-width:2"/><rect class="f-accent-soft s-accent" x="40" y="58" width="200" height="26" rx="4"/><text class="t t-small t-bold" x="50" y="76">Analog Input 7 · room temp</text><text class="t t-small" x="56" y="102">Present_Value = 22.1</text><text class="t t-small" x="56" y="118">Units = degrees Celsius</text><text class="t t-small" x="56" y="134">Status_Flags = clear</text><rect class="f-amber s-line" x="40" y="142" width="200" height="26" rx="4" style="fill-opacity:.4"/><text class="t t-small t-bold" x="50" y="160">Binary Output 2 · supply cmd</text><text class="t t-small" x="56" y="186">Priority_Array, Relinquish_Default</text><rect class="f-wash s-line" x="40" y="196" width="200" height="26" rx="4"/><text class="t t-small t-bold" x="50" y="214">Binary Input 9 · fan proof</text><text class="t t-small t-bold" x="10" y="246">device → object → property</text><text class="t t-small t-bold" x="340" y="24" text-anchor="middle">client</text><text class="t t-small t-bold" x="490" y="24" text-anchor="middle">.31</text><text class="t t-small t-bold" x="620" y="24" text-anchor="middle">.42</text><path class="s-line" fill="none" d="M340 32 V236 M490 32 V236 M620 32 V236" style="stroke-width:1;stroke-dasharray:4 4"/><path class="s-line" d="M340 60 H620" style="stroke-width:2"/><path class="f-ink" d="M620 60 l-9 -5 v10 z"/><text class="t t-small t-bold" x="348" y="54">Who-Is, broadcast</text><path class="s-line" d="M490 92 H340" style="stroke-width:2"/><path class="f-ink" d="M340 92 l9 -5 v10 z"/><text class="t t-small t-bold" x="348" y="86">I-Am 300120</text><path class="s-line" d="M340 124 H490" style="stroke-width:2"/><path class="f-ink" d="M490 124 l-9 -5 v10 z"/><text class="t t-small t-bold" x="348" y="118">ReadProperty AI 7 PV</text><path class="s-line" d="M490 156 H340" style="stroke-width:2"/><path class="f-ink" d="M340 156 l9 -5 v10 z"/><text class="t t-small t-bold" x="348" y="150">Present_Value = 22.1</text><path class="s-red" d="M620 200 H340" style="stroke-width:2"/><path class="f-red" d="M340 200 l9 -5 v10 z"/><text class="t t-small t-red t-bold" x="348" y="194">I-Am 300120 again: duplicate</text>
+      </svg>
+      <figcaption>Figure 1. Left: the three IDs you copy, device, object and property. Right: the transcript below as a sequence. The second I-Am from .42 with the same device instance is the configuration problem to find. Drawn for explanation.</figcaption>
+    </figure>
+
     <h2>Use the traffic and the value as separate checks</h2>
     <p>On a lab network, start a capture on the test client interface. Filter with <code>bvlc || bacnet || bacapp</code>. Use the client’s documented discovery command and look for a <b>Who-Is</b>, followed by a matching <b>I-Am</b>. The client can then issue a <b>ReadProperty</b> for a known object. Discovery proves an answer was heard. The returned object and property prove which value you read.</p>
     <pre><code>Training transcript (decoded summary)
@@ -62,8 +69,75 @@
     <h2>Compare point value, command and physical proof</h2>
     <p>When an output shows ON, trace command, priority and actual feedback. On a commandable output, a lower numbered active slot in the Priority Array takes precedence. An operator value occupying slot 8 can hide a schedule at slot 16. Inspect and record the array when available. Relinquishing a command on a trainer leaves other slots in effect. If none is active the Relinquish_Default applies.</p><p>For an input that reads correctly at the device but incorrectly at the front end, record the front end’s point mapping, units, timestamp and trend sample before deciding whether the issue is in the controller. For an output, prove the actuator or fan moved using independent feedback.</p>
 
+    <h2 id="priority">Work the priority array</h2>
+    <p>Binary Output 2 on this trainer takes commands from three writers. Each writes into its own slot; the lowest-numbered slot holding a value wins. Relinquishing writes NULL into that slot only.</p>
+    <div class="widget" id="p38-w">
+      <span class="label">Interactive · Priority_Array and Present_Value</span>
+      <svg viewBox="0 0 620 110" id="p38-g" role="img" aria-label="The sixteen priority slots of Binary Output 2, showing which hold a value and which slot wins." style="width:100%;height:auto;margin:6px 0"></svg>
+      <label>Slot 2 · automatic life safety (smoke control) <select id="p38-s2"><option value="" selected>NULL</option><option value="Active">Active</option><option value="Inactive">Inactive</option></select></label>
+      <label>Slot 8 · manual operator <select id="p38-s8"><option value="">NULL, relinquished</option><option value="Active" selected>Active</option><option value="Inactive">Inactive</option></select></label>
+      <label>Slot 16 · schedule on this trainer <select id="p38-s16"><option value="">NULL</option><option value="Active">Active</option><option value="Inactive" selected>Inactive</option></select></label>
+      <label>Relinquish_Default <select id="p38-rd"><option value="Inactive" selected>Inactive</option><option value="Active">Active</option></select></label>
+      <div class="readings">
+        <div><small>Present_Value</small><span class="out" id="p38-pv">–</span></div>
+        <div><small>Winning slot</small><span class="out" id="p38-ws">–</span></div>
+      </div>
+      <p id="p38-v"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function draw() {
+        var slots = {}; slots[2] = g('p38-s2').value; slots[8] = g('p38-s8').value; slots[16] = g('p38-s16').value;
+        var win = 0, pv = g('p38-rd').value;
+        for (var i = 1; i <= 16; i++) if (slots[i]) { win = i; pv = slots[i]; break; }
+        var h = '';
+        for (var k = 1; k <= 16; k++) {
+          var c = (k - 1) % 8, r = Math.floor((k - 1) / 8), x = 6 + c * 76, y = 6 + r * 52, val = slots[k] || 'NULL';
+          h += '<rect class="' + (k === win ? 'f-accent-soft s-accent' : slots[k] ? 'f-amber s-line' : 'f-wash s-line') + '" x="' + x + '" y="' + y + '" width="70" height="44" rx="4"' + (slots[k] && k !== win ? ' style="fill-opacity:.4"' : '') + '/>';
+          h += '<text class="t t-small t-bold" x="' + (x + 6) + '" y="' + (y + 16) + '">' + k + '</text><text class="t t-small' + (slots[k] ? ' t-bold' : '') + '" x="' + (x + 6) + '" y="' + (y + 34) + '">' + val + '</text>';
+        }
+        g('p38-g').innerHTML = h;
+        g('p38-pv').textContent = pv; g('p38-ws').textContent = win ? 'slot ' + win : 'none: Relinquish_Default';
+        var t;
+        if (win === 2) t = 'Smoke control holds slot 2, so neither the operator nor the schedule can change the output. Never relinquish a life-safety slot on a real system.';
+        else if (win === 8) t = 'The operator\u2019s slot 8 hides the schedule' + (slots[16] ? ' at slot 16' : '') + '. Relinquish slot 8 and the output follows ' + (slots[16] ? 'the schedule: ' + slots[16] + '.' : 'Relinquish_Default.');
+        else if (win === 16) t = 'Only the schedule is writing, so the output follows it.';
+        else t = 'Every slot is NULL, so Present_Value takes the Relinquish_Default.';
+        g('p38-v').textContent = t + ' Prove the fan or actuator actually followed, with independent feedback.';
+      }
+      ['p38-s2', 'p38-s8', 'p38-s16', 'p38-rd'].forEach(function (id) { g(id).addEventListener('change', draw); }); draw();
+    })();
+    </script>
+    <p>Slot names come from the BACnet standard; which slot a schedule or program writes to is set by the vendor and the project, so read it from the controller.</p>
+
     <h2>Write the handover</h2>
     <p>Save one point list with device ID, object ID, property, reference value, observed result and resolution. Include one case where you stopped at the wiring, device, mapping or network boundary and state the evidence. Leave your trainer’s configured output in its normal state.</p><p>Read the course outlines and exercises in the BACnet Institute’s device and building-automation training. <a href="https://thebacnetinstitute.org/courses-overview/">BACnet Institute courses</a> · <a href="https://www.wireshark.org/docs/dfref/b/bacapp.html">Wireshark BACnet application filter reference</a>.</p>
+
+    <h2>Point list</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Point</th><th scope="col">Device / object</th><th scope="col">Property</th><th scope="col">Reference value</th><th scope="col">Observed at device</th><th scope="col">Observed at head end</th><th scope="col">Result</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Room temp</th><td>300120 / AI 7</td><td>Present_Value, Units</td><td>22.1 °C</td><td>______</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row">Supply command</th><td>300120 / BO 2</td><td>Present_Value, Priority_Array</td><td>Inactive</td><td>______</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row">Fan proof</th><td>300120 / BI 9</td><td>Present_Value</td><td>Inactive</td><td>______</td><td>______</td><td>______</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>An operator wrote Active at slot 8 and the schedule writes Inactive at slot 16. What is Present_Value, and what happens when the operator relinquishes?</summary><div class="answer"><p><strong>Active</strong> while slot 8 holds it. After the relinquish, slot 16 wins and the output goes <strong>Inactive</strong>.</p></div></details>
+    <details class="quiz"><summary>Two I-Am messages for device 300120 arrive from .31 and .42. What does that tell you?</summary><div class="answer"><p>Two controllers share one <strong>device instance</strong>. Reads may reach either one. Isolate the suspect and compare its labels and programming.</p></div></details>
+    <details class="quiz"><summary>The controller reads 22.1 °C but the head end shows 71.8. Where do you look first?</summary><div class="answer"><p>At the <strong>head end's mapping and units</strong>: 22.1 °C is 71.8 °F. The controller value is right; the display converts or labels it wrongly.</p></div></details>
+    <details class="quiz"><summary>Every slot in the Priority_Array is NULL. What does Present_Value show?</summary><div class="answer"><p>The <strong>Relinquish_Default</strong>.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I recorded the device instance, object and property for three points.</span></li>
+      <li><input type="checkbox"><span>I followed Who-Is, I-Am and ReadProperty in a capture or transcript.</span></li>
+      <li><input type="checkbox"><span>I can spot a duplicate device instance from the I-Am senders.</span></li>
+      <li><input type="checkbox"><span>I read a priority array and predicted the output before and after a relinquish.</span></li>
+      <li><input type="checkbox"><span>I proved an output with independent feedback and left the trainer in its normal state.</span></li>
+    </ul>
 
     <div class="callout why">
       <span class="label">Why it works</span>
