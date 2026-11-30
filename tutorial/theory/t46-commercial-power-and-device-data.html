@@ -15,13 +15,52 @@
     <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Theory Book › Part 11 · Commercial field equipment</div>
     <span class="eyebrow">Theory · T46</span>
     <h1>Commercial power measurement, 24 V distribution and smart sensor data</h1>
-    <p class="lede">Separate a supply problem from a meter scaling error or an invalid field value by testing each boundary in the signal path.</p>
-    <div class="meta"><span><b>Before this</b> <a href="t03-power-energy-heat.html">T03 power</a> · <a href="t38-time-series-and-digital-buses.html">T38 data evidence</a></span></div>
+    <p class="lede">How a building power meter turns CT and voltage signals into kW and kWh, the two set-up mistakes behind most wrong readings, how much voltage a 24 V branch loses in its cable, and how to tell a supply problem from a meter scaling error or a sensor that has stopped talking.</p>
+    <div class="meta"><span><b>Reading</b> 30 min</span><span><b>Before this</b> <a href="t03-power-energy-heat.html">T03 power</a> · <a href="t38-time-series-and-digital-buses.html">T38 data evidence</a></span></div>
     <nav class="otp" aria-label="On this page" data-auto></nav>
 
     <h2>Power, energy and current ratio</h2>
     <p>A meter combines voltage and current measurements to compute real power. For a sinusoidal single-phase load, <b>P = V<sub>RMS</sub>I<sub>RMS</sub>cosφ</b>. For a balanced sinusoidal three-phase load, <b>P = √3 V<sub>line</sub>I<sub>line</sub>cosφ</b>. Industrial meters may compute power from simultaneous samples and add the phases, which matters for unbalanced or non-sinusoidal loads. Pair each phase current with the corresponding voltage reference. Meter sign depends on reference direction and load flow.</p>
+    <div class="formula">S = V × I (VA) &nbsp; · &nbsp; P = S × PF (W) &nbsp; · &nbsp; three phase: P = √3 × V<sub>line</sub> × I<sub>line</sub> × PF
+      <small>A 230 V single-phase load drawing 8.0 A at power factor 0.85 takes 230 × 8.0 × 0.85 = 1.56 kW. A balanced 400 V three-phase motor drawing 20 A per line at 0.90 takes √3 × 400 × 20 × 0.90 = 12.5 kW. With distorted currents (drives, LED drivers, computer supplies) the power factor is lower than cos φ alone, so a meter that samples voltage and current together is needed.</small></div>
+    <p><b>Energy from a register.</b> If the kWh register reads 12,345.6 at 10:00 and 12,357.2 at 10:30, the mean demand over that half hour is 11.6 kWh ÷ 0.5 h = 23.2 kW. Check for a meter reset or register rollover before trusting a negative or huge difference.</p>
     <p>A 200:5 current-output CT has a nominal ratio of 40. A compatible meter with that configured ratio may already display primary amps. CT ratings, direction, burden and meter input are equipment-specific. Keep an energised current-output CT secondary safely connected under the electrical worker's procedure. A kWh counter measures energy. Take its change over a known interval and divide by elapsed hours for mean kW, allowing for possible rollover or meter reset. <a href="../practice/p81-commercial-power-meter.html">P81 meter case</a> · <a href="https://www.se.com/uk/en/faqs/FA291186/">Schneider meter configuration example</a>.</p>
+    <p><b>Never open an energised CT secondary.</b> A current-output CT forces its secondary current through whatever is connected. Opened, it can develop a dangerous voltage across the open terminals and overheat. Meters are wired through a shorting terminal block for this reason; short the secondary there before disconnecting the meter, under the electrical worker's procedure.</p>
+    <p>Two set-up mistakes account for many wrong power readings: a CT ratio entered wrongly in the meter, and a CT fitted the wrong way round or paired with the wrong phase voltage. Try both:</p>
+    <div class="widget" id="t46-w">
+      <span class="label">Interactive · A three-phase meter and its CTs</span>
+      <label>Line current (true, balanced load) <span class="out" id="t46-io">–</span><input type="range" id="t46-i" min="10" max="200" step="5" value="120"></label>
+      <label>Power factor <span class="out" id="t46-pfo">–</span><input type="range" id="t46-pf" min="0.5" max="1" step="0.01" value="0.9"></label>
+      <label>CTs fitted <select id="t46-ct"><option value="40" selected>200:5</option><option value="60">300:5</option></select></label>
+      <label>Ratio entered in the meter <select id="t46-cfg"><option value="40" selected>200:5</option><option value="60">300:5</option><option value="100">500:5</option></select></label>
+      <label><input type="checkbox" id="t46-rev"> The L2 CT is fitted back to front</label>
+      <div class="readings">
+        <div><small>CT secondary current</small><span class="out" id="t46-sec">–</span></div>
+        <div><small>True power (400 V line)</small><span class="out" id="t46-pt">–</span></div>
+        <div><small>Meter shows</small><span class="out" id="t46-pm">–</span></div>
+        <div><small>Meter error</small><span class="out" id="t46-e">–</span></div>
+      </div>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function draw() {
+        var I = +g('t46-i').value, pf = +g('t46-pf').value, ct = +g('t46-ct').value, cfg = +g('t46-cfg').value, rev = g('t46-rev').checked;
+        g('t46-io').textContent = I + ' A'; g('t46-pfo').textContent = pf.toFixed(2);
+        var sec = I / ct, perPhase = 400 / Math.sqrt(3) * I * pf / 1000, pt = 3 * perPhase;
+        var pm = perPhase * cfg / ct * (2 + (rev ? -1 : 1));
+        g('t46-sec').textContent = sec.toFixed(2) + ' A' + (sec > 5 ? ' (above the CT rating)' : '');
+        g('t46-pt').textContent = pt.toFixed(1) + ' kW';
+        g('t46-pm').textContent = pm.toFixed(1) + ' kW';
+        var e = (pm - pt) / pt * 100;
+        g('t46-e').textContent = Math.abs(e) < 0.5 ? 'none' : (e > 0 ? '+' : '') + e.toFixed(0) + '%';
+      }
+      ['t46-i', 't46-pf'].forEach(function (id) { g(id).addEventListener('input', draw); });
+      ['t46-ct', 't46-cfg', 't46-rev'].forEach(function (id) { g(id).addEventListener('change', draw); });
+      draw();
+    })();
+    </script>
+    <p>A meter that reads 2.5 times too high often has 500:5 entered for 200:5 CTs. One reversed CT on a balanced load makes the total read one third of the truth, and that phase shows negative power, as if it were exporting. Check each phase's power and power factor separately: a phase with a strange power factor (very low, or negative) usually has its CT reversed or paired with the wrong phase voltage.</p>
     <div class="photo-pair">
       <figure class="course-photo">
         <div class="photo-annotation"><img src="../assets/photos/commercial/three-phase-current-transformers.jpg" alt="Three ring-shaped current transformers mounted around separate conductors, with smaller secondary cables" width="330" height="151" loading="lazy" decoding="async">
@@ -46,7 +85,26 @@
     </div>
 
     <h2>Shared resistance makes one load affect another</h2>
-    <p>Each positive and return path has resistance. If two loads share a piece of conductor, their combined current sets its voltage drop. With 0.30 Ω of total shared resistance and 2 A added load, the extra drop is 0.60 V. Many drops also occur around a terminal or a common return. Measure across the actual supply terminals and then across the actual load terminals in the same state to locate the boundary. The source itself can also sag, current-limit or fold back. Different scopes lead to different checks.</p>
+    <p>Each positive and return path has resistance. If two loads share a piece of conductor, their combined current sets its voltage drop. With 0.30 Ω of total shared resistance and 2 A added load, the extra drop is 0.60 V. Many drops also occur around a terminal or a common return. Measure across the actual supply terminals and then across the actual load terminals in the same state to locate the boundary.</p>
+    <figure>
+      <svg viewBox="0 0 660 220" role="img" aria-label="A 24 volt DC power supply feeds three branch protectors. Branch 1 runs 40 metres to a valve actuator; branch 2 runs 10 metres to three sensors; branch 3 runs 25 metres to an IO-Link master. All branches return on 0 volt conductors to the supply.">
+        <rect class="f-panel s-line" x="20" y="60" width="90" height="100" rx="4"/><text class="t t-small t-bold" x="30" y="84">24 V DC</text><text class="t t-small" x="30" y="100">supply</text><text class="t t-small" x="30" y="116">5 A</text>
+        <path class="s-red" d="M110 80 H150 V40 H170 M150 80 H170 M150 80 V120 H170" style="stroke-width:2.5"/>
+        <rect class="f-amber s-line" x="170" y="31" width="50" height="18" rx="3"/><rect class="f-amber s-line" x="170" y="71" width="50" height="18" rx="3"/><rect class="f-amber s-line" x="170" y="111" width="50" height="18" rx="3"/>
+        <text class="t t-small t-bold" x="150" y="20">branch protection</text>
+        <path class="s-red" d="M220 40 H480 M220 80 H480 M220 120 H480" style="stroke-width:2.5"/>
+        <text class="t t-small" x="300" y="34">40 m of 0.75 mm²</text><text class="t t-small" x="300" y="74">10 m of 0.75 mm²</text><text class="t t-small" x="300" y="114">25 m of 1.5 mm²</text>
+        <rect class="f-accent-soft s-line" x="480" y="28" width="122" height="24" rx="3"/><text class="t t-small t-bold" x="488" y="45">actuator, 0.5 A</text>
+        <rect class="f-accent-soft s-line" x="480" y="68" width="122" height="24" rx="3"/><text class="t t-small t-bold" x="488" y="85">3 sensors, 0.1 A</text>
+        <rect class="f-accent-soft s-line" x="480" y="108" width="122" height="24" rx="3"/><text class="t t-small t-bold" x="488" y="125">IO-Link, 2 A</text>
+        <path class="s-blue" d="M110 140 H130 V180 H644 V40 H602 M632 180 V80 H602 M620 180 V120 H602" style="stroke-width:2.5"/>
+        <text class="t t-small t-blue t-bold" x="140" y="198">0 V returns: the drop happens in both conductors</text>
+      </svg>
+      <figcaption>Figure 1. A small 24 V DC distribution. Each branch has its own protection, so a fault on one trips only that branch. The cable lengths and loads are an example. Drawn for explanation.</figcaption>
+    </figure>
+    <div class="formula">R<sub>loop</sub> = 2 × length × 0.0172 Ω·mm²/m ÷ area &nbsp; · &nbsp; V<sub>drop</sub> = I × R<sub>loop</sub>
+      <small>Branch 1: 2 × 40 × 0.0172 ÷ 0.75 = 1.83 Ω; at 0.5 A the actuator loses 0.92 V and gets about 23.1 V. Branch 3: 2 × 25 × 0.0172 ÷ 1.5 = 0.57 Ω; at 2 A the master loses 1.15 V. The same 25 m in 0.75 mm² would lose 2.3 V. Many 24 V DC devices accept about 20.4 to 28.8 V (the −15% to +20% band of IEC 61131-2), but check each device, and allow for the supply's own setting and the start-up current.</small></div>
+    <p> The source itself can also sag, current-limit or fold back. Different scopes lead to different checks.</p>
     <p>A fuse and an electronic branch protector have different opening characteristics. A coordinated system should tolerate expected inrush and limit how much one branch failure disturbs others. Selecting a device requires the prospective fault current, cable ratings, source behaviour, load characteristics and manufacturer instructions. A trip indication identifies a branch and supports an investigation of the downstream cause. <a href="../practice/p83-24v-branch-protection.html">P83 branch lab</a> · <a href="https://www.phoenixcontact.com/en-us/us-lp-us-caparoc">Phoenix Contact electronic protection example</a>.</p>
 
     <h2>Separate the IO-Link port and the upstream bus</h2>
@@ -63,7 +121,23 @@
     </table></div>
     <p>Field numbers can look plausible while a device has stopped communicating. A readback of position or distance proves more when paired with an independent reference and a recorded time. Check data quality before queueing further actions. <a href="../practice/p82-io-link-sensor-replacement.html">P82 IO-Link replacement case</a> · <a href="https://www.ifm.com/us/en/shared/technologies/io-link/technology/technology">ifm IO-Link reference</a>.</p>
 
-    <div class="callout try"><span class="label">Check yourself</span><p>Three sensors go offline at the same instant. The PLC remains reachable. Which supply readings would tell you whether a shared 24 V branch failed? If branch voltage stays normal, which master and device observations would help you locate the missing data?</p></div>
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>Three sensors go offline at the same instant. The PLC remains reachable. Which supply readings would tell you whether a shared 24 V branch failed?</summary><div class="answer"><p>Measure 24 V at the branch protector's output and at each sensor's terminals, and check the protector's trip indication. If the branch voltage is normal, look at the IO-Link master's port states and diagnostics, then the cable and connector to each sensor.</p></div></details>
+    <details class="quiz"><summary>A 400 V three-phase load draws 50 A per line at power factor 0.8. What is its real power?</summary><div class="answer"><p>√3 × 400 × 50 × 0.8 ≈ <strong>27.7 kW</strong>.</p></div></details>
+    <details class="quiz"><summary>A meter on 200:5 CTs shows 75 kW where the expected load is about 30 kW. What is the first thing to check?</summary><div class="answer"><p>The <strong>CT ratio configured</strong> in the meter: 75 ÷ 30 = 2.5, which matches 500:5 entered for 200:5 CTs.</p></div></details>
+    <details class="quiz"><summary>One phase of a meter shows −8 kW while the other two show +8 kW on a balanced load. What does that suggest?</summary><div class="answer"><p>That phase's <strong>CT is reversed</strong> (or its secondary leads swapped). The total reads 8 kW instead of 24 kW. Correct the CT orientation or wiring with the secondary shorted, under procedure.</p></div></details>
+    <details class="quiz"><summary>A 24 V actuator 60 m away on 0.5 mm² cable draws 0.8 A while moving. What voltage reaches it?</summary><div class="answer"><p>R = 2 × 60 × 0.0172 ÷ 0.5 = 4.13 Ω; drop = 0.8 × 4.13 = 3.3 V, so about <strong>20.7 V</strong>, close to the bottom of many devices' range. Use thicker cable or a closer supply.</p></div></details>
+    <details class="quiz"><summary>Why must you never disconnect a meter from an energised CT without shorting the CT secondary first?</summary><div class="answer"><p>The CT keeps driving its secondary current; with the circuit opened it can produce a <strong>dangerously high voltage</strong> and overheat. Short it at the shorting block first.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can calculate single-phase and three-phase real power and mean demand from a kWh register.</span></li>
+      <li><input type="checkbox"><span>I can check a meter's CT ratio, CT direction and phase pairing from its per-phase readings.</span></li>
+      <li><input type="checkbox"><span>I can work safely around CT secondaries.</span></li>
+      <li><input type="checkbox"><span>I can calculate the voltage drop on a 24 V branch and say whether a device gets enough voltage.</span></li>
+      <li><input type="checkbox"><span>I can explain branch protection and use trip indications to locate a fault.</span></li>
+      <li><input type="checkbox"><span>I can verify an IO-Link device's identity, process data, parameters and freshness after replacement.</span></li>
+    </ul>
   </main>
 </div>
 <script src="../assets/toc.js?v=20261201-books"></script>
