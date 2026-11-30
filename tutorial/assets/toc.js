@@ -111,7 +111,7 @@ window.TOC = {
         ]},
         { title: "Part 9 · Robotics, sensing and perception", blurb: "Motion and feedback, control I/O, calibration, camera geometry and learned inspection.", chapters: [
           { n: "T33", file: "theory/t33-robot-motion-and-feedback.html", title: "Robot motion, coordinate frames and encoder feedback", d: "Joint space, task space, repeatability and the encoder readings that support a robot’s control loop." },
-          { n: "T34", file: "theory/t34-industrial-control-signals.html", title: "Control signals, PLC scans and independent proof", d: "Field I/O, scans, priorities, quality, interlocks and timing in building and industrial controllers." },
+          { n: "T34", file: "theory/t34-industrial-control-signals.html", title: "Control signals, PLC scans and independent proof", d: "PNP and NPN inputs, 4–20 mA scaling and fault currents, relay and transistor outputs, the scan, ladder logic, missed pulses and E-stops." },
           { n: "T35", file: "theory/t35-calibration-and-condition-data.html", title: "Calibration, uncertainty and condition measurements", d: "Separate accuracy, precision, drift, hysteresis and resolution in sensors and maintenance trends." },
           { n: "T36", file: "theory/t36-camera-optics-and-depth.html", title: "Camera optics, calibration and stereo depth", d: "Perspective, pixels, distortion, focal length, lighting and the uncertainty of triangulated depth." },
           { n: "T37", file: "theory/t37-edge-ai-evaluation.html", title: "Edge AI, dataset leakage and inspection metrics", d: "Train, validate and test with independent captures. Understand false acceptance, confidence, drift and latency." },

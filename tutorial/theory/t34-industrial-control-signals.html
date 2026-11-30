@@ -15,12 +15,21 @@
     <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Theory Book › Part 9 · Robotics, sensing and perception</div>
     <span class="eyebrow">Theory · T34</span>
     <h1>Control signals, PLC scans and independent proof</h1>
-    <p class="lede">A button, an input bit, a command, a coil and a feedback contact can all disagree. Read each as evidence at a different boundary.</p>
-    <div class="meta"><span><b>Time</b> 30 minutes</span><span><b>Before this</b> <a href="t16-signals-noise-loops.html">T16</a> · <a href="t17-networking-theory.html">T17</a> · <a href="t31-feedback-control.html">T31</a></span></div>
+    <p class="lede">How a sensor's signal reaches a controller and becomes a number or a bit: 24 V inputs and the PNP–NPN question, 4–20 mA loops and their scaling, relay and transistor outputs, how a PLC scans its program, why a short pulse can go unseen, and why an emergency stop never depends on that program.</p>
+    <div class="meta"><span><b>Reading</b> 40 min</span><span><b>Before this</b> <a href="t16-signals-noise-loops.html">T16</a> · <a href="t17-networking-theory.html">T17</a> · <a href="t31-feedback-control.html">T31</a></span><span><b>Practice</b> P39, P37, P144</span></div>
     <nav class="otp" aria-label="On this page" data-auto></nav>
 
     <h2>Map the field signal to a controller value</h2>
-    <p>Digital input means the electronics detect an electrical state at a terminal. Analogue input is sampled continuously and represented as numbers with scaling. Software also stores desired commands, alarms and communications status. A status tag may represent data from a local input, a remote device or a formula, so verify the map before trusting it.</p>
+    <p>Every wire on a controller's terminals is one of four kinds of point. The controller turns each into a value in memory, and the program only ever sees that value, never the wire. A points schedule ties each terminal to its wire number, its field device and its name in software.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Point</th><th scope="col">Typical signal</th><th scope="col">Example devices</th><th scope="col">What the program sees</th></tr></thead>
+      <tbody>
+        <tr><td>Digital input (DI)</td><td>24 V DC on or off, or a volt-free contact</td><td>Push buttons, limit switches, proximity sensors, airflow switches, auxiliary contacts</td><td>One bit: 1 or 0</td></tr>
+        <tr><td>Digital output (DO)</td><td>Relay contact or 24 V DC transistor</td><td>Contactor and relay coils, indicator lamps, solenoid valves</td><td>One bit the program writes</td></tr>
+        <tr><td>Analogue input (AI)</td><td>4–20 mA, 0–10 V, or a resistance (Pt1000, NTC)</td><td>Pressure, temperature, level and flow transmitters</td><td>A number in counts, scaled to bar, °C or %</td></tr>
+        <tr><td>Analogue output (AO)</td><td>4–20 mA or 0–10 V</td><td>Valve and damper actuators, drive speed references</td><td>A number the program writes</td></tr>
+      </tbody>
+    </table></div>
     <div class="photo-pair">
       <figure class="course-photo">
         <img src="../assets/photos/plc.jpg" alt="Siemens LOGO controller beside a DIN-rail power supply" width="960" height="627" loading="lazy" decoding="async">
@@ -31,17 +40,255 @@
         <figcaption>A terminal row is a physical boundary. A points schedule connects its labels to wire numbers and a software name.<br><small>Photo by Pierre75000, resized. <a href="https://commons.wikimedia.org/wiki/File:Automate_industriel_WAGO_pour_un_syst%C3%A8me_de_monitoring_en_industrie_pharmaceutique.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>.</small></figcaption>
       </figure>
     </div>
-    <p class="course-video"><b>Watch on YouTube</b> · Follow how field wiring becomes a ladder contact. Then use the trainer to prove the extra timing and reset behavior. <a href="https://www.youtube.com/watch?v=snu8JNM-J1A">How to Convert a Basic Wiring Diagram to a PLC Program · RealPars</a>.</p>
+
+    <h3>Digital inputs: 24 V, PNP and NPN</h3>
+    <p>A 24 V DC input reads its terminal voltage against the card's common. The IEC 61131-2 standard sets the bands: below 5 V is off, and above 11 V or 15 V (depending on the input type) is on. Between them the state is not defined, which is where a half-broken wire or a sensor with too much voltage drop leaves you.</p>
+    <p>A three-wire sensor (a proximity sensor or photo-eye) has its own supply on brown (+24 V) and blue (0 V), and switches its black output wire. A <b>PNP</b> sensor switches +24 V onto the output, so current flows into the input: it suits a <b>sinking</b> input card, whose common goes to 0 V. An <b>NPN</b> sensor switches the output to 0 V, so current flows out of the input: it needs a <b>sourcing</b> card with its common at +24 V. PNP sensors are the usual choice in Australia and Europe; NPN is common on machines from Asia. Mix them up and the input never turns on, although the sensor's own LED lights.</p>
+    <figure>
+      <svg viewBox="0 0 660 250" role="img" aria-label="Two input wiring diagrams. Left: a PNP sensor switches plus 24 volts to the input; the input card's common goes to 0 volts. Right: an NPN sensor switches the input to 0 volts; the input card's common goes to plus 24 volts. Both sensors use brown for plus 24 volts, blue for 0 volts and black for the output.">
+        <text class="t t-small t-bold" x="20" y="18">PNP sensor (sourcing) into a sinking input</text>
+        <text class="t t-small t-bold" x="350" y="18">NPN sensor (sinking) into a sourcing input</text>
+        <path class="s-red" d="M20 40 H300" style="stroke-width:2.5"/><text class="t t-small t-red t-bold" x="22" y="34">+24 V</text>
+        <path class="s-blue" d="M20 225 H300" style="stroke-width:2.5"/><text class="t t-small t-blue t-bold" x="22" y="243">0 V</text>
+        <rect class="f-panel s-line" x="40" y="85" width="90" height="90" rx="4"/><text class="t t-small t-bold" x="52" y="104">PNP sensor</text>
+        <path class="s-brown" d="M70 40 V85" style="stroke-width:2.5"/><text class="t t-small t-brown" x="74" y="66">brown</text>
+        <path class="s-blue" d="M70 175 V225" style="stroke-width:2.5"/><text class="t t-small t-blue" x="74" y="205">blue</text>
+        <path class="s-line" d="M110 115 L110 135 M104 128 L110 135 L116 128"/><text class="t t-small" x="54" y="160">switches +24 V</text>
+        <path class="s-line" d="M130 130 H200" style="stroke-width:2.5"/><text class="t t-small t-bold" x="140" y="124">black</text>
+        <rect class="f-accent-soft s-line" x="200" y="85" width="90" height="120" rx="4"/><text class="t t-small t-bold" x="210" y="104">input card</text>
+        <text class="t t-small" x="210" y="134">I0.0</text><rect class="f-none s-line" x="238" y="120" width="20" height="36"/><text class="t t-small" x="243" y="190" text-anchor="end">common</text>
+        <path class="s-line" d="M248 156 V196" /><path class="s-blue" d="M248 196 V225" style="stroke-width:2.5"/>
+        <text class="t t-small" x="138" y="78">current flows in</text>
+        <path class="s-red" d="M350 40 H640" style="stroke-width:2.5"/><text class="t t-small t-red t-bold" x="352" y="34">+24 V</text>
+        <path class="s-blue" d="M350 225 H640" style="stroke-width:2.5"/><text class="t t-small t-blue t-bold" x="352" y="243">0 V</text>
+        <rect class="f-panel s-line" x="370" y="85" width="90" height="90" rx="4"/><text class="t t-small t-bold" x="382" y="104">NPN sensor</text>
+        <path class="s-brown" d="M400 40 V85" style="stroke-width:2.5"/><text class="t t-small t-brown" x="404" y="66">brown</text>
+        <path class="s-blue" d="M400 175 V225" style="stroke-width:2.5"/><text class="t t-small t-blue" x="404" y="205">blue</text>
+        <path class="s-line" d="M440 135 L440 115 M434 122 L440 115 L446 122"/><text class="t t-small" x="384" y="160">switches 0 V</text>
+        <path class="s-line" d="M460 130 H530" style="stroke-width:2.5"/><text class="t t-small t-bold" x="470" y="124">black</text>
+        <rect class="f-accent-soft s-line" x="530" y="85" width="90" height="120" rx="4"/><text class="t t-small t-bold" x="540" y="104">input card</text>
+        <text class="t t-small" x="540" y="134">I0.0</text><rect class="f-none s-line" x="568" y="120" width="20" height="36"/><text class="t t-small" x="540" y="174">common</text>
+        <path class="s-line" d="M578 120 V60"/><path class="s-red" d="M578 60 V40" style="stroke-width:2.5"/>
+        <text class="t t-small" x="470" y="78">current flows out</text>
+      </svg>
+      <figcaption>Figure 1. The two ways to wire a three-wire sensor. The colours are the standard sensor wire colours (IEC 60947-5-2). Drawn for explanation.</figcaption>
+    </figure>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=B65detMhnoc">Sinking and Sourcing PLC Inputs Explained · RealPars</a><br>Watch which way the current flows through the input in each case, and where the card's common is connected.</p>
+    <h3>Why the stop button is wired normally closed</h3>
+    <p>Start buttons are normally open (NO) and stop buttons normally closed (NC). With an NC stop button, the stop input is <b>on</b> while everything is healthy. A broken wire, a loose terminal or a blown input fuse turns it off, which the program treats as "stop": the fault stops the machine instead of disabling the stop button. The catch for beginners: because the input is on when the button is not pressed, the program examines it with an ordinary NO contact (Figure 4, rung 1). An NC symbol in the program means "true when the input is off", whatever the device in the field is.</p>
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <img src="../assets/photos/commercial/inductive-proximity-sensor.jpg" alt="Threaded barrel inductive proximity sensor with a sensing face, two locknuts and a wired tail" width="500" height="807" loading="lazy" decoding="async">
+        <figcaption>An inductive proximity sensor: it detects metal near its face without contact. Its label states PNP or NPN, NO or NC, and the supply range; read it before wiring or replacing one.<br><small>Photo by Ekbsensor. <a href="https://commons.wikimedia.org/wiki/File:Inductive_proximity_sensor.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <img src="../assets/photos/pressure.jpg" alt="Industrial pressure transmitter with process fitting and housing" width="390" height="500" loading="lazy" decoding="async">
+        <figcaption>A pressure transmitter. Inside, a sensor and an amplifier turn the pressure into a 4–20 mA current; its label gives the range (for example 0–10 bar) that 4 and 20 mA stand for.<br><small>Photo by Bro37. <a href="https://commons.wikimedia.org/wiki/File:Druckmessumformer.jpg">Original photo</a> · Public domain.</small></figcaption>
+      </figure>
+    </div>
+
+    <h3>Analogue inputs: 4–20 mA and 0–10 V</h3>
+    <p>A transmitter sends its measurement as a current between 4 and 20 mA. A two-wire transmitter takes its own power from the same loop, so it never draws less than about 4 mA: that <b>live zero</b> is why the range starts at 4 and not 0. The analogue input measures the current with a resistor, commonly 250 Ω, which gives 1 to 5 V.</p>
+    <figure>
+      <svg viewBox="0 0 660 200" role="img" aria-label="A two-wire 4 to 20 milliamp loop: a 24 volt supply drives current through the transmitter, along the cable, through a 250 ohm resistor inside the analogue input and back to the supply. At 20 milliamps the resistor has 5 volts across it.">
+        <rect class="f-panel s-line" x="20" y="60" width="90" height="80" rx="4"/><text class="t t-small t-bold" x="32" y="84">24 V DC</text><text class="t t-small" x="32" y="100">supply</text><text class="t t-small t-red t-bold" x="96" y="78">+</text><text class="t t-small t-blue t-bold" x="96" y="132">−</text>
+        <path class="s-red" d="M110 75 H240" style="stroke-width:2.5"/>
+        <rect class="f-accent-soft s-line" x="240" y="45" width="150" height="60" rx="4"/><text class="t t-small t-bold" x="250" y="66">pressure transmitter</text><text class="t t-small" x="250" y="82">2-wire, 0–10 bar</text><text class="t t-small" x="250" y="97">needs ≥ 12 V to work</text>
+        <path class="s-line" d="M390 75 H520 V95" style="stroke-width:2.5"/>
+        <text class="t t-small" x="398" y="66">cable, can be</text><text class="t t-small" x="398" y="92">hundreds of metres</text>
+        <path class="s-line" d="M520 95 L510 100 L530 108 L510 116 L530 124 L520 129 V160" style="stroke-width:2"/>
+        <text class="t t-small t-bold" x="540" y="108">250 Ω inside</text><text class="t t-small" x="540" y="124">the analogue input</text>
+        <path class="s-blue" d="M520 160 V175 H65 V140" style="stroke-width:2.5"/>
+        <path class="s-accent" d="M180 68 L196 75 L180 82" style="stroke-width:2"/><text class="t t-small t-accent t-bold" x="140" y="62">I = 4 to 20 mA</text>
+        <text class="t t-small" x="540" y="150">20 mA × 250 Ω = 5 V</text>
+        <text class="t t-small" x="20" y="194">The same current flows all round the loop, so cable resistance does not change the reading.</text>
+      </svg>
+      <figcaption>Figure 2. A two-wire 4–20 mA loop. Drawn for explanation.</figcaption>
+    </figure>
+    <div class="formula">value = low + (I − 4 mA) ÷ 16 mA × (high − low)
+      <small>For a 0–10 bar transmitter reading 12.8 mA: 0 + (12.8 − 4) ÷ 16 × 10 = 5.5 bar. Controllers often hand the program raw counts first: a Siemens S7 analogue input, for example, gives 0 counts at 4 mA and 27,648 at 20 mA, and the program scales from there.</small></div>
+    <p><b>Why current?</b> The same current flows through every part of a series loop, so cable resistance and small voltage drops do not change the reading, and a current loop picks up less interference than a voltage signal. The loop does have a limit: with a 24 V supply and a transmitter that needs at least 12 V, the rest of the loop may drop at most 12 V, which at 20 mA is 600 Ω for the input resistor and the cable together.</p>
+    <p><b>Faults show up as currents outside the range.</b> The NAMUR NE 43 recommendation, which most transmitters follow, uses 3.8 to 20.5 mA for measurements, and 3.6 mA or less, or 21 mA or more, to signal a failure. A broken wire gives 0 mA, which no healthy transmitter can send. A 0–10 V input has no such check: a broken wire reads 0 V, which looks like a real 0 bar.</p>
+    <div class="widget" id="t34-ai">
+      <span class="label">Interactive · Scale a 4–20 mA input</span>
+      <label>Transmitter <select id="t34-tx"><option value="0,10,bar">0 to 10 bar</option><option value="-20,60,°C">−20 to 60 °C</option><option value="0,2000,ppm">0 to 2,000 ppm CO₂</option></select></label>
+      <label>Loop current <span class="out" id="t34-io">–</span><input type="range" id="t34-i" min="0" max="24" step="0.1" value="12.8"></label>
+      <div class="readings">
+        <div><small>Scaled value</small><span class="out" id="t34-v">–</span></div>
+        <div><small>Raw counts (Siemens style, 4–20 mA = 0–27,648)</small><span class="out" id="t34-c">–</span></div>
+        <div><small>Status by NAMUR NE 43</small><span class="out" id="t34-s">–</span></div>
+      </div>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function draw() {
+        var t = g('t34-tx').value.split(','), lo = +t[0], hi = +t[1], u = t[2], I = +g('t34-i').value;
+        var v = lo + (I - 4) / 16 * (hi - lo), dec = (hi - lo) >= 1000 ? 0 : 2;
+        g('t34-io').textContent = I.toFixed(1) + ' mA';
+        var st;
+        if (I <= 3.6) st = 'Failure: wire break or dead transmitter';
+        else if (I < 3.8) st = 'Undefined band: treat as suspect';
+        else if (I <= 20.5) st = (I < 4 || I > 20) ? 'Measuring, slightly outside the range' : 'Measuring';
+        else if (I < 21) st = 'Undefined band: treat as suspect';
+        else st = 'Failure: transmitter signalling a fault or short';
+        var bad = I < 3.8 || I > 20.5;
+        g('t34-v').textContent = bad ? 'not valid (' + v.toFixed(dec) + ' ' + u + ' if trusted)' : v.toFixed(dec) + ' ' + u;
+        g('t34-c').textContent = Math.round((I - 4) / 16 * 27648).toLocaleString('en-AU');
+        g('t34-s').textContent = st;
+      }
+      g('t34-tx').addEventListener('change', draw); g('t34-i').addEventListener('input', draw);
+      draw();
+    })();
+    </script>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=0v9ZCD3oL1M">The Fundamentals of 4-20 mA Current Loops · Precision Digital</a><br>Look for the four parts every loop has (supply, transmitter, receiver, wire) and how a two-wire transmitter is powered by the loop itself. <a href="../practice/p37-current-loop-calibration.html">P37 · Calibrate a 4–20 mA pressure input</a> does this on the bench.</p>
+    <h3>Outputs: relay or transistor</h3>
+    <p>A <b>relay output</b> is a contact: it can switch AC or DC, typically up to about 2 A, but it takes around 10 ms to operate and its contacts wear, so the data sheet gives a limited number of operations. A <b>transistor output</b> switches 24 V DC only, typically up to about 0.5 A, in well under a millisecond, and does not wear; it suits fast or frequent switching. Neither drives a motor directly: the output switches the coil of an interposing relay or a contactor, which switches the motor's power. An inductive load such as a coil needs a suppression diode or snubber (<a href="../practice/p109-inductive-load-switch-and-flyback.html">P109</a> measures the pulse it prevents), which many transistor outputs have built in.</p>
+
+    <h2>How a PLC scans its program</h2>
+    <p>A PLC (programmable logic controller) runs its program over and over in a fixed cycle, the <b>scan</b>:</p>
+    <figure>
+      <svg viewBox="0 0 660 170" role="img" aria-label="The PLC scan cycle: read all inputs into the input image, run the program from the first rung to the last, write the output image to the outputs, then communications and self-checks, and repeat.">
+        <defs><marker id="t34-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="f-ink" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+        <rect class="f-panel s-line" x="20" y="40" width="130" height="62" rx="4"/><text class="t t-small t-bold" x="30" y="62">1 · Read inputs</text><text class="t t-small" x="30" y="78">copy every terminal</text><text class="t t-small" x="30" y="93">into the input image</text>
+        <rect class="f-accent-soft s-line" x="180" y="40" width="140" height="62" rx="4"/><text class="t t-small t-bold" x="190" y="62">2 · Run the program</text><text class="t t-small" x="190" y="78">rung 1 to the last rung,</text><text class="t t-small" x="190" y="93">using the image only</text>
+        <rect class="f-panel s-line" x="350" y="40" width="130" height="62" rx="4"/><text class="t t-small t-bold" x="360" y="62">3 · Write outputs</text><text class="t t-small" x="360" y="78">output image to the</text><text class="t t-small" x="360" y="93">terminals, all at once</text>
+        <rect class="f-panel s-line" x="510" y="40" width="130" height="62" rx="4"/><text class="t t-small t-bold" x="520" y="62">4 · Housekeeping</text><text class="t t-small" x="520" y="78">network, diagnostics,</text><text class="t t-small" x="520" y="93">watchdog check</text>
+        <path class="s-line" d="M150 71 H178" marker-end="url(#t34-arr)"/><path class="s-line" d="M320 71 H348" marker-end="url(#t34-arr)"/><path class="s-line" d="M480 71 H508" marker-end="url(#t34-arr)"/>
+        <path class="s-line" d="M575 102 V135 H85 V104" marker-end="url(#t34-arr)"/>
+        <text class="t t-small" x="210" y="155">one scan: typically 1 to 50 ms, then it starts again</text>
+      </svg>
+      <figcaption>Figure 3. The classic scan cycle. Some PLCs also run fast tasks or read some inputs directly, but most program logic sees the world this way.</figcaption>
+    </figure>
+    <p>Three consequences catch people out:</p>
+    <ul>
+      <li><b>The program works on a snapshot.</b> An input that changes during step 2 is not seen until the next scan.</li>
+      <li><b>The last write wins.</b> If two rungs write the same output, only the value from the later rung reaches the terminal. Writing an output in more than one place (a "double coil") makes a program very hard to fault-find.</li>
+      <li><b>Response takes time.</b> In the worst case, a change arrives just after the inputs were read: input filter + two scans + output delay. With a 3 ms filter, 10 ms scans and a 10 ms relay output: 3 + 20 + 10 = 33 ms.</li>
+    </ul>
+    <p>A watchdog timer stops the PLC, with its outputs off, if one scan takes longer than its set limit, so a program stuck in a loop cannot leave the machine running uncontrolled.</p>
+    <h3>Reading a ladder diagram</h3>
+    <p>Ladder logic is drawn like a relay circuit: power flows from the left rail to the right through contacts, and a coil at the end is on when a path is complete. Here is the start–stop circuit with a fan proof, the most common pattern in machine and building control.</p>
+    <figure>
+      <svg viewBox="0 0 660 360" role="img" aria-label="Ladder diagram with four rungs. Rung 1: Start contact, with the Motor contact in parallel as a seal-in, in series with the Stop contact and a normally closed Fault contact, drives the Motor coil. Rung 2: Motor contact and normally closed Proof contact drive a 3 second on-delay timer. Rung 3: the timer's done bit sets Fault. Rung 4: the Reset button resets Fault.">
+        <path class="s-line" d="M30 20 V345 M630 20 V345" style="stroke-width:3"/><text class="t t-small t-accent t-bold" x="16" y="74" text-anchor="middle">1</text><text class="t t-small t-accent t-bold" x="16" y="204" text-anchor="middle">2</text><text class="t t-small t-accent t-bold" x="16" y="269" text-anchor="middle">3</text><text class="t t-small t-accent t-bold" x="16" y="329" text-anchor="middle">4</text>
+        <path class="s-line" d="M30 70 H96 M104 70 H196 M204 70 H286 M294 70 H544 M556 70 H630"/>
+        <path class="s-line" d="M60 70 V125 H96 M104 125 H150 V70"/>
+        <path class="s-line" d="M96 58 V82 M104 58 V82" style="stroke-width:2.5"/><text class="t t-small t-bold" x="100" y="44" text-anchor="middle">Start</text><text class="t t-small" x="100" y="55" text-anchor="middle">I0.0, NO button</text>
+        <path class="s-line" d="M96 113 V137 M104 113 V137" style="stroke-width:2.5"/><text class="t t-small" x="116" y="148">Motor (seal-in)</text>
+        <path class="s-line" d="M196 58 V82 M204 58 V82" style="stroke-width:2.5"/><text class="t t-small t-bold" x="200" y="44" text-anchor="middle">Stop</text><text class="t t-small" x="200" y="55" text-anchor="middle">I0.1, NC button</text>
+        <path class="s-line" d="M286 58 V82 M294 58 V82" style="stroke-width:2.5"/><path class="s-line" d="M281 80 L299 60"/><text class="t t-small t-bold" x="290" y="44" text-anchor="middle">Fault</text><text class="t t-small" x="290" y="55" text-anchor="middle">memory bit</text>
+        <path class="s-line" d="M544 58 Q536 70 544 82 M556 58 Q564 70 556 82" style="stroke-width:2.5"/><text class="t t-small t-bold" x="550" y="44" text-anchor="middle">Motor</text><text class="t t-small" x="550" y="55" text-anchor="middle">Q0.0</text>
+        
+        <path class="s-line" d="M30 200 H96 M104 200 H196 M204 200 H380 M470 200 H630"/>
+        <path class="s-line" d="M96 188 V212 M104 188 V212" style="stroke-width:2.5"/><text class="t t-small t-bold" x="100" y="174" text-anchor="middle">Motor</text><text class="t t-small" x="100" y="185" text-anchor="middle">Q0.0</text>
+        <path class="s-line" d="M196 188 V212 M204 188 V212" style="stroke-width:2.5"/><path class="s-line" d="M191 210 L209 190"/><text class="t t-small t-bold" x="200" y="174" text-anchor="middle">Proof</text><text class="t t-small" x="200" y="185" text-anchor="middle">I0.2, airflow</text>
+        <rect class="f-panel s-line" x="380" y="180" width="90" height="40" rx="3"/><text class="t t-small t-bold" x="390" y="197">TON 3 s</text><text class="t t-small" x="390" y="212">proof timer</text>
+        
+        <path class="s-line" d="M30 265 H96 M104 265 H544 M556 265 H630"/>
+        <path class="s-line" d="M96 253 V277 M104 253 V277" style="stroke-width:2.5"/><text class="t t-small t-bold" x="100" y="239" text-anchor="middle">Timer done</text><text class="t t-small" x="100" y="250" text-anchor="middle">proof timer .Q</text>
+        <path class="s-line" d="M544 253 Q536 265 544 277 M556 253 Q564 265 556 277" style="stroke-width:2.5"/><text class="t t-small t-bold" x="550" y="269" text-anchor="middle">S</text><text class="t t-small t-bold" x="550" y="239" text-anchor="middle">Fault</text><text class="t t-small" x="550" y="250" text-anchor="middle">set (latch)</text>
+        <path class="s-line" d="M30 325 H96 M104 325 H544 M556 325 H630"/>
+        <path class="s-line" d="M96 313 V337 M104 313 V337" style="stroke-width:2.5"/><text class="t t-small t-bold" x="100" y="299" text-anchor="middle">Reset</text><text class="t t-small" x="100" y="310" text-anchor="middle">I0.3, NO button</text>
+        <path class="s-line" d="M544 313 Q536 325 544 337 M556 313 Q564 325 556 337" style="stroke-width:2.5"/><text class="t t-small t-bold" x="550" y="329" text-anchor="middle">R</text><text class="t t-small t-bold" x="550" y="299" text-anchor="middle">Fault</text><text class="t t-small" x="550" y="310" text-anchor="middle">reset</text>
+      </svg>
+      <figcaption>Figure 4. Start–stop with seal-in and a proof timer. Rung 1: pressing Start turns on the Motor coil, and the Motor contact in parallel keeps it on when Start is released (the seal-in), until Stop opens or a Fault is latched. Rung 2: if the motor is commanded but airflow is not proven, the timer runs. Rung 3: after 3 s without proof, Fault is set and stays set. Rung 4: only the Reset button clears it.</figcaption>
+    </figure>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=snu8JNM-J1A">How to Convert a Basic Wiring Diagram to a PLC Program · RealPars</a><br>Follow how field wiring becomes a ladder contact, then build and test the circuit in <a href="../practice/p39-plc-ladder-simulation.html">P39 · Build and test a start–stop PLC sequence</a>.</p>
 
     <h2>Scans, asynchronous data and timing</h2>
-    <p>Many cyclic controllers refresh an input image, execute logic and update outputs. Actual timing and immediate I/O vary by platform. A 10 ms task may miss a pulse shorter than its interval if no input latch or fast counter captures the pulse. A software timestamp may describe when the front end received a value. A field timestamp, quality and freshness limit help you detect stale samples.</p><p><b>Example.</b> A 3 s proof timer begins when the command energises. If feedback starts after 3.4 s, the late transition can still leave a latched diagnostic. Record the event timeline and the reset policy.</p>
+    <p>A PLC reads each input only once per scan. A pulse shorter than the scan can fall between two reads and go unseen, and the input module's filter, which ignores very short pulses to reject noise and contact bounce, can remove it before the PLC reads anything. Try it:</p>
+    <div class="widget" id="t34-p">
+      <span class="label">Interactive · Will the PLC see this pulse?</span>
+      <label>Pulse length <span class="out" id="t34-pwo">–</span><input type="range" id="t34-pw" min="1" max="40" step="1" value="6"></label>
+      <label>Pulse starts at <span class="out" id="t34-pso">–</span><input type="range" id="t34-ps" min="0" max="60" step="1" value="11"></label>
+      <label>Scan time <span class="out" id="t34-sco">–</span><input type="range" id="t34-sc" min="2" max="50" step="1" value="10"></label>
+      <label>Input filter <span class="out" id="t34-fo">–</span><input type="range" id="t34-f" min="0" max="20" step="0.5" value="0"></label>
+      <svg viewBox="0 0 640 190" role="img" aria-label="Timeline of the pulse at the terminal, the pulse after the input filter, and the moments the PLC reads the input">
+        <text class="t t-small t-bold" x="4" y="44">at terminal</text>
+        <text class="t t-small t-bold" x="4" y="104">after filter</text>
+        <text class="t t-small t-bold" x="4" y="150">PLC reads</text>
+        <path class="s-line" id="t34-raw" d="" style="stroke-width:2.5"/>
+        <path class="s-accent" id="t34-flt" d="" style="stroke-width:2.5"/>
+        <g id="t34-ticks"></g>
+        <g id="t34-axis"></g>
+      </svg>
+      <div class="readings">
+        <div><small>This pulse</small><span class="out" id="t34-res">–</span></div>
+        <div><small>Chance of catching a pulse this long at a random moment</small><span class="out" id="t34-pr">–</span></div>
+      </div>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var NS = 'http://www.w3.org/2000/svg', X0 = 90, X1 = 600, TM = 120;
+      function x(t) { return X0 + Math.min(t, TM) / TM * (X1 - X0); }
+      var ax = g('t34-axis');
+      for (var t = 0; t <= TM; t += 20) {
+        var tx = document.createElementNS(NS, 'text'); tx.setAttribute('class', 't t-small'); tx.setAttribute('x', x(t) - 8); tx.setAttribute('y', 182); tx.textContent = t + ' ms'; ax.appendChild(tx);
+      }
+      function wave(y0, a, b) {
+        if (b <= a) return 'M' + X0 + ' ' + y0 + ' H' + X1;
+        return 'M' + X0 + ' ' + y0 + ' H' + x(a).toFixed(1) + ' V' + (y0 - 28) + ' H' + x(b).toFixed(1) + ' V' + y0 + ' H' + X1;
+      }
+      function draw() {
+        var w = +g('t34-pw').value, s = +g('t34-ps').value, T = +g('t34-sc').value, f = +g('t34-f').value;
+        g('t34-pwo').textContent = w + ' ms'; g('t34-pso').textContent = s + ' ms'; g('t34-sco').textContent = T + ' ms'; g('t34-fo').textContent = f ? f + ' ms' : 'off';
+        g('t34-raw').setAttribute('d', wave(50, s, s + w));
+        var passes = w > f, a = s + f, b = s + f + w;
+        g('t34-flt').setAttribute('d', passes ? wave(110, a, b) : wave(110, 0, 0));
+        var ticks = g('t34-ticks'); ticks.innerHTML = ''; var seen = null;
+        for (var k = 0; k * T <= TM; k++) {
+          var tt = k * T, hit = passes && tt >= a && tt < b;
+          if (hit && seen === null) seen = tt;
+          var c = document.createElementNS(NS, 'circle');
+          c.setAttribute('cx', x(tt)); c.setAttribute('cy', 146); c.setAttribute('r', hit ? 6 : 4);
+          c.setAttribute('class', hit ? 'f-green' : 'f-grey'); ticks.appendChild(c);
+          var l = document.createElementNS(NS, 'line'); l.setAttribute('class', 's-thin s-dash');
+          l.setAttribute('x1', x(tt)); l.setAttribute('x2', x(tt)); l.setAttribute('y1', 18); l.setAttribute('y2', 138); l.setAttribute('style', 'opacity:.5'); ticks.appendChild(l);
+        }
+        g('t34-res').textContent = !passes ? 'Removed by the input filter' : seen === null ? 'Missed: no read while it was high' : 'Seen by the read at ' + seen + ' ms';
+        var p = passes ? Math.min(1, w / T) : 0;
+        g('t34-pr').textContent = Math.round(p * 100) + '%';
+      }
+      ['t34-pw', 't34-ps', 't34-sc', 't34-f'].forEach(function (id) { g(id).addEventListener('input', draw); });
+      draw();
+    })();
+    </script>
+    <p>A pulse at least as long as the scan (after filtering) is always seen. A shorter one is caught only by chance: a 6 ms pulse and a 10 ms scan give a 60% chance. Raising the scan rate helps only if the filter lets the pulse through. Reliable fixes are a <b>latching</b> or interrupt input, a <b>high-speed counter</b> for fast pulse trains such as encoders, or changing the sender so it holds the signal until the PLC acknowledges it.</p>
+    <p>Data from the network arrives on its own schedule, not the scan's. A value shown at the operator station carries the time it was received there, which may be seconds after the field changed. Field timestamps, a quality flag and a freshness limit (alarm if a value has not updated for, say, three expected periods) catch stale samples; <a href="t56-building-controls-commands-quality-and-sequences.html#point-quality-is-this-reading-true-and-current">T56</a> covers point quality on a BMS.</p>
+    <p><b>Example.</b> A 3 s proof timer starts when the fan is commanded (Figure 4). If the airflow switch closes after 3.4 s, the fault latches although the fan is now running. Record the event timeline (command, proof, fault, reset) and decide the reset policy before you lengthen the timer.</p>
 
     <h2>Separate level, edge and acknowledgment</h2>
-    <p>Imagine a fixture sends a 6 ms completion pulse to a PLC that reads its input every 10 ms. If the pulse occupies 11–17 ms and the task samples at 10 and 20 ms, both readings are low. Use an appropriate latched input, a fast counter, or a request held until acknowledged, depending on the interface. If an I/O module filters out the pulse before the PLC sees it, increasing the PLC task rate alone cannot recover it.</p>
-    <p>On a cyclic fieldbus, link status and value freshness are separate. A communications failure can leave the last value visible. Put the job ID and result together in one consistent update, and check them against the outstanding request. If the hardware exchanges multiple words without a consistent update guarantee, use the device’s documented consistency mechanism. <a href="../practice/p144-robot-plc-handshake.html">P144 · Replay stale and delayed robot acknowledgments</a>.</p>
+    <p>A <b>level</b> is a state that lasts: the door is open. An <b>edge</b> is the moment it changes: the door has just opened. PLCs provide edge detection (a "one-shot" or R_TRIG) that is true for exactly one scan after an input turns on; use it to count parts or step a sequence once per event, not once per scan. A <b>latch</b> (set and reset coils, as in Figure 4) remembers an event until something deliberately clears it.</p>
+    <p>Imagine a fixture sends a 6 ms completion pulse to a PLC that reads its input every 10 ms. If the pulse occupies 11–17 ms and the task samples at 10 and 20 ms, both readings are low, as in the simulator above. Use an appropriate latched input, a fast counter, or a request held until acknowledged, depending on the interface. If an I/O module filters out the pulse before the PLC sees it, increasing the PLC task rate alone cannot recover it.</p>
+    <p>On a cyclic fieldbus, link status and value freshness are separate. A communications failure can leave the last value visible. Put the job ID and result together in one consistent update, and check them against the outstanding request. If the hardware exchanges multiple words without a consistent update guarantee, use the device's documented consistency mechanism. <a href="../practice/p144-robot-plc-handshake.html">P144 · Replay stale and delayed robot acknowledgments</a>.</p>
 
     <h2>Command priority and machine safety</h2>
-    <p>BACnet commandable objects can take commands at different priorities. A BMS operator command at 8 can mask a schedule at 16 until the command relinquishes. Physical feedback must be proved independently. An ordinary control interlock can help normal operation. Safety-related functions use equipment and design appropriate to the risk assessment, with validation by competent people.</p><p>Use the low-voltage or software trainer here to learn the behavior of inputs, scans and feedback. For actual machinery, follow the equipment’s documented controls and the site’s safety process. <a href="https://thebacnetinstitute.org/courses-overview/">BACnet Institute</a> · <a href="https://www.siemens.com/en-us/content/sce-educational-institutions/documents/">Siemens PLC training modules</a>.</p>
+    <p>On a BMS, several sources can command the same output, and a priority scheme decides which wins: a forgotten operator command can mask the schedule for a whole weekend (<a href="t56-building-controls-commands-quality-and-sequences.html#who-is-commanding-this-output-the-bacnet-priority-array">T56</a>). On a machine, the same idea appears as modes: manual, automatic and maintenance. In every case, prove the physical result independently: a run command is not proof that the fan turns.</p>
+    <p><b>An emergency stop does not rely on the standard PLC program.</b> It is wired through a safety relay or a safety-rated controller, usually with two channels so a single welded contact or short is detected, and it removes power from the hazardous motion directly. The ordinary PLC reads an auxiliary contact only to show the state and to stop the program sensibly. Safety functions are designed to a risk assessment and to standards such as ISO 13849-1, or AS/NZS 4024 in Australia, and validated by competent people. Isolation for maintenance uses a lockable isolator and the site's lockout procedure, never a PLC output.</p>
+    <p>Use the low-voltage or software trainer here to learn the behaviour of inputs, scans and feedback. For actual machinery, follow the equipment's documented controls and the site's safety process. <a href="https://thebacnetinstitute.org/courses-overview/">BACnet Institute</a> · <a href="https://www.siemens.com/en-us/content/sce-educational-institutions/documents/">Siemens PLC training modules</a>.</p>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>A 0–10 bar transmitter on a 4–20 mA input reads 12 mA. What is the pressure?</summary><div class="answer"><p>(12 − 4) ÷ 16 × 10 = <strong>5 bar</strong>.</p></div></details>
+    <details class="quiz"><summary>The same input suddenly reads 0 mA. What does that tell you, and what would a 0–10 V input have shown?</summary><div class="answer"><p>No healthy two-wire transmitter can send 0 mA, so it is a <strong>broken wire, a blown loop fuse or no loop power</strong>. A 0–10 V input would read 0 V, which looks like a valid 0 bar.</p></div></details>
+    <details class="quiz"><summary>A new PNP proximity sensor's LED lights when metal is near, but the PLC input never turns on. The input card's common is wired to +24 V. Why?</summary><div class="answer"><p>A PNP sensor switches +24 V onto the input, so the input needs its <strong>common at 0 V</strong> (a sinking input). With the common at +24 V there is no voltage across the input. Rewire the common or use an NPN sensor, as the drawings specify.</p></div></details>
+    <details class="quiz"><summary>The scan time is 20 ms and a part-present pulse lasts 5 ms. Will the PLC see every part?</summary><div class="answer"><p>No: only about <strong>25%</strong> of them (5 ÷ 20). Use a latching or interrupt input, a high-speed counter, or make the sensor hold its output longer.</p></div></details>
+    <details class="quiz"><summary>Why is a stop button wired normally closed, and which contact does the program use to examine it?</summary><div class="answer"><p>So a broken wire or loose terminal <strong>stops</strong> the machine instead of disabling the button. The input is on when healthy, so the program uses an <strong>NO contact</strong>, which passes power while the input is on.</p></div></details>
+    <details class="quiz"><summary>Rung 10 turns output Q0.4 on, and rung 25 turns it off under the same conditions. What does the output do?</summary><div class="answer"><p>It stays <strong>off</strong>: outputs are written after the whole program has run, so the last rung that writes Q0.4 decides. Write each output in one place only.</p></div></details>
+    <details class="quiz"><summary>Can an emergency stop be a normal PLC input that the program uses to turn the outputs off?</summary><div class="answer"><p>Not on its own. The emergency stop must remove the hazard through a <strong>safety relay or safety-rated controller</strong>, designed to the risk assessment and standards; the standard PLC only reads its state.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can name the four kinds of I/O point and give a field device for each.</span></li>
+      <li><input type="checkbox"><span>I can wire a PNP or NPN sensor to the right kind of input and explain the brown, blue and black wires.</span></li>
+      <li><input type="checkbox"><span>I can scale a 4–20 mA signal, read a NAMUR fault current, and explain why a live zero helps.</span></li>
+      <li><input type="checkbox"><span>I can choose between a relay and a transistor output, and explain why a motor needs a contactor.</span></li>
+      <li><input type="checkbox"><span>I can describe the scan cycle and work out a worst-case response time.</span></li>
+      <li><input type="checkbox"><span>I can read a start–stop seal-in rung and explain why the stop button is wired NC.</span></li>
+      <li><input type="checkbox"><span>I can tell when a short pulse may be missed and choose a fix.</span></li>
+      <li><input type="checkbox"><span>I can explain why an emergency stop is wired outside the standard PLC program.</span></li>
+    </ul>
 
     <h2>Related lessons</h2>
     <ul>
@@ -49,6 +296,7 @@
       <li><a href="../practice/p38-bacnet-point-commissioning.html">P38 · Commission a BACnet room-controller point</a></li>
       <li><a href="../practice/p39-plc-ladder-simulation.html">P39 · Build and test a start–stop PLC sequence</a></li>
       <li><a href="../practice/p40-scada-trend-handover.html">P40 · Read a SCADA trend and write a fault handover</a></li>
+      <li><a href="../practice/p144-robot-plc-handshake.html">P144 · Replay stale and delayed robot acknowledgments</a></li>
     </ul>
   </main>
 </div>

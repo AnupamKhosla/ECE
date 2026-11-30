@@ -187,7 +187,8 @@
   figures and widgets) but most chapters from Part 6 on at 400 to 1,200 words with no figure. Deepening them in
   order of use in the job books: T25 (filters, resonance, oscillators) and T31 (PID with a loop simulator, step-test
   tuning, sequences, faults that look like bad tuning) and T56 (air handler point by point, start-up sequence, priority
-  array widget, point quality, alarms) done 1 Dec; next T34, T24 and T73.
+  array widget, point quality, alarms) and T34 (PNP/NPN inputs, 4–20 mA scaling widget, scan cycle, ladder, missed-pulse
+  widget, E-stops) done 1 Dec; next T24 and T73.
 
 ## A beginner tutorial to follow from the start, with clickable parts (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov, after starting P01 as a first-time reader: P01 says "Start with a meter and one AA or AAA cell. Add a
