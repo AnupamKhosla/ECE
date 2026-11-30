@@ -15,12 +15,55 @@
     <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Theory Book › Part 14 · Foundations, controls and laptop architecture</div>
     <span class="eyebrow">Theory · T56</span>
     <h1>Building control sequences, command priorities and point quality</h1>
-    <p class="lede">Understand schedules, permissions, feedback, alarms and timestamps independently of a vendor’s interface.</p>
-    <div class="meta"><span><b>Time</b> 25–40 minutes</span><span><b>Before this</b> <a href="../career/c01-bms-fundamentals.html">C01</a>, <a href="../theory/t31-feedback-control.html">T31</a>, <a href="../theory/t34-industrial-control-signals.html">T34</a></span></div>
+    <p class="lede">What an air-handling unit does between the schedule turning it on and the space reaching setpoint, who is allowed to command each output and which command wins, and how to tell a live, trustworthy reading from a stale or forced one. The ideas are the same on Niagara, Desigo, Metasys or any BACnet system.</p>
+    <div class="meta"><span><b>Reading</b> 35 min</span><span><b>Before this</b> <a href="../career/c01-bms-fundamentals.html">C01</a>, <a href="t31-feedback-control.html">T31</a>, <a href="t34-industrial-control-signals.html">T34</a></span><span><b>Practice</b> P111, P125</span></div>
     <nav class="otp" aria-label="On this page" data-auto></nav>
 
-    <h2>Model the physical loop and where it closes</h2>
-    <p>A schedule establishes when the equipment should serve a demand. A permission allows a sequence to proceed. A command asks equipment to act, and proof measures whether it did. The controller compares measured feedback to a setpoint and chooses an output within the limits of its sequence. Independent safeties can act outside that software loop. Name each point, give it units and quality, and draw the direction of control before looking at a graphic.</p>
+    <h2>One air handler, point by point</h2>
+    <p>Before reading any graphic, draw the unit and put each point where it physically sits. This is the air-handling unit from <a href="../career/c01-bms-fundamentals.html#a-real-points-list-one-air-handling-unit">C01's points list</a>, using its point names.</p>
+    <figure>
+      <svg viewBox="0 0 680 245" role="img" aria-label="Air-handling unit drawn left to right: outside-air damper, return-air duct with damper joining from above, mixed-air sensor, filter, heating coil, frost thermostat, cooling coil, supply fan with its variable speed drive, duct static pressure sensor and supply-air temperature sensor. Numbered badges mark the points listed in the table.">
+        <defs><marker id="t56-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="f-ink" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+        <path class="s-line" d="M80 110 H170 M230 110 H640 M80 190 H640 M170 110 V30 M230 110 V30"/>
+        <path class="s-line" d="M14 150 H76" marker-end="url(#t56-arr)"/><text class="t t-small t-bold" x="8" y="140">outside air</text>
+        <path class="s-line" d="M200 34 V98" marker-end="url(#t56-arr)"/><text class="t t-small t-bold" x="240" y="44">return air from the rooms</text>
+        <path class="s-line" d="M640 150 H674" marker-end="url(#t56-arr)"/><text class="t t-small t-bold" x="604" y="232">supply air</text>
+        <path class="s-line" d="M92 122 L108 134 M92 142 L108 154 M92 162 L108 174"/>
+        <path class="s-line" d="M178 72 L190 84 M196 72 L208 84 M214 72 L226 84"/>
+        <path class="s-line" d="M255 110 V126"/><circle class="f-ink" cx="255" cy="130" r="4"/>
+        <path class="s-line" d="M280 112 L296 124 L280 136 L296 148 L280 160 L296 172 L280 188"/>
+        <rect class="f-panel s-red" x="320" y="114" width="26" height="72"/><text class="t t-small t-red t-bold" x="328" y="155">H</text>
+        <path class="s-thin s-dash" d="M359 114 V186"/>
+        <rect class="f-panel s-blue" x="372" y="114" width="26" height="72"/><text class="t t-small t-blue t-bold" x="380" y="155">C</text>
+        <circle class="f-panel s-line" cx="470" cy="150" r="30"/><path class="s-line" d="M470 150 L492 136 M470 150 L466 176 M470 150 L448 136"/>
+        <rect class="f-panel s-line" x="440" y="40" width="60" height="28" rx="3"/><text class="t t-small t-bold" x="456" y="59">VSD</text>
+        <path class="s-line" d="M470 68 V120"/>
+        <path class="s-line" d="M560 110 V96"/><rect class="f-panel s-line" x="552" y="84" width="16" height="12"/>
+        <path class="s-line" d="M600 110 V126"/><circle class="f-ink" cx="600" cy="130" r="4"/>
+        <circle class="f-accent" cx="100" cy="206" r="10"/><text class="t t-small t-bold" x="100" y="210" text-anchor="middle" style="fill:var(--on-accent)">1</text><circle class="f-accent" cx="148" cy="78" r="10"/><text class="t t-small t-bold" x="148" y="82" text-anchor="middle" style="fill:var(--on-accent)">2</text><circle class="f-accent" cx="255" cy="206" r="10"/><text class="t t-small t-bold" x="255" y="210" text-anchor="middle" style="fill:var(--on-accent)">3</text><circle class="f-accent" cx="288" cy="206" r="10"/><text class="t t-small t-bold" x="288" y="210" text-anchor="middle" style="fill:var(--on-accent)">4</text><circle class="f-accent" cx="333" cy="206" r="10"/><text class="t t-small t-bold" x="333" y="210" text-anchor="middle" style="fill:var(--on-accent)">5</text><circle class="f-accent" cx="359" cy="226" r="10"/><text class="t t-small t-bold" x="359" y="230" text-anchor="middle" style="fill:var(--on-accent)">6</text><circle class="f-accent" cx="385" cy="206" r="10"/><text class="t t-small t-bold" x="385" y="210" text-anchor="middle" style="fill:var(--on-accent)">7</text>
+        <circle class="f-accent" cx="518" cy="54" r="10"/><text class="t t-small t-bold" x="518" y="58" text-anchor="middle" style="fill:var(--on-accent)">8</text><circle class="f-accent" cx="470" cy="206" r="10"/><text class="t t-small t-bold" x="470" y="210" text-anchor="middle" style="fill:var(--on-accent)">9</text><circle class="f-accent" cx="590" cy="80" r="10"/><text class="t t-small t-bold" x="590" y="84" text-anchor="middle" style="fill:var(--on-accent)">10</text><circle class="f-accent" cx="610" cy="206" r="10"/><text class="t t-small t-bold" x="610" y="210" text-anchor="middle" style="fill:var(--on-accent)">11</text>
+      </svg>
+      <figcaption>Figure 1. An air handler with a variable speed supply fan. Air flows left to right. The numbers match the table. Drawn for explanation; real units vary in order and in which points they have.</figcaption>
+    </figure>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">#</th><th scope="col">Point</th><th scope="col">Type</th><th scope="col">Its job in the sequence</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>AHU-01_OAD outside-air damper</td><td>AO</td><td>Minimum fresh air for the occupants; the first cooling stage when outside air is cool enough (economy cycle)</td></tr>
+        <tr><td>2</td><td>Return-air damper</td><td>AO, or linked to 1</td><td>Moves the opposite way to the outside-air damper so the total airflow stays the same</td></tr>
+        <tr><td>3</td><td>Mixed-air temperature</td><td>AI</td><td>Checks the mix of outside and return air; an early warning of freezing air</td></tr>
+        <tr><td>4</td><td>AHU-01_FILT filter pressure switch</td><td>DI</td><td>Dirty-filter alarm when the pressure drop across the filter passes its setting</td></tr>
+        <tr><td>5</td><td>AHU-01_HHWV heating valve</td><td>AO</td><td>Heating, reverse acting (<a href="t31-feedback-control.html#sequences-one-loop-two-valves-and-a-deadband">T31</a>)</td></tr>
+        <tr><td>6</td><td>Frost thermostat</td><td>DI, hardwired</td><td>Below about 3 to 5 °C it stops the fan through its own wiring; the BMS also closes the outside air and opens the heating valve</td></tr>
+        <tr><td>7</td><td>AHU-01_CHWV cooling valve</td><td>AO</td><td>Cooling, direct acting</td></tr>
+        <tr><td>8</td><td>AHU-01_SF_SS, SF_SPD, SF_FLT</td><td>DO, AO, DI</td><td>Start the fan through the VSD, set its speed, and report a drive trip</td></tr>
+        <tr><td>9</td><td>AHU-01_SF_ST fan proof</td><td>DI</td><td>Proof of airflow from a pressure switch across the fan</td></tr>
+        <tr><td>10</td><td>AHU-01_DSP duct static pressure</td><td>AI</td><td>The measurement for the fan speed loop</td></tr>
+        <tr><td>11</td><td>AHU-01_SAT supply-air temperature</td><td>AI</td><td>The measurement for the main temperature loop</td></tr>
+        <tr><td>–</td><td>AHU-01_RAT, RAH, RACO2 in the return duct</td><td>AI</td><td>Economy-cycle decision and ventilation by CO₂</td></tr>
+        <tr><td>–</td><td>AHU-01_FIRE fire trip</td><td>DI</td><td>From the fire panel through the mechanical services switchboard: the unit goes to its fire mode</td></tr>
+      </tbody>
+    </table></div>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=KCiv8IAUkh8">How Air Handling Units work · The Engineering Mindset</a><br>Follow the air through each section and name the point that would measure or control it.</p>
     <div class="photo-pair">
 <figure>
       <img src="../assets/photos/kmc.jpg" width="917" height="1000" loading="lazy" alt="KMC building-controls hardware including electronic controllers, valve and damper actuators, and pneumatic devices.">
@@ -36,19 +79,155 @@
         <figcaption>Follow both legs of this real gauge. Read the two liquid levels against the scale. Their vertical separation gives the pressure difference.<br><small>Photo by Neurotronix, with on-page callouts. <a href="https://commons.wikimedia.org/wiki/File:Man%C3%B3metro_diferencial_1.JPG">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</small></figcaption>
       </figure>
     </div>
-    <p class="course-video"><a href="https://www.youtube.com/watch?v=acqZfEZzD3Y">Tridium demonstrates Niagara views that expose parts of the model</a>.</p>
 
-    <h2>Understand whose command currently wins</h2>
-    <p>For BACnet commandable properties, the effective value is the highest active priority, with 1 highest through 16 lowest. Relinquishing a command removes that entry by writing NULL at that priority. If every entry is NULL, the Relinquish_Default applies. A controller can separately enforce a safety veto or an equipment interlock. Confirm the physical result after releasing a training override. Follow the building’s approved authorization and priority conventions when reviewing a real site.</p>
+    <h2>A start-up and shutdown sequence, step by step</h2>
+    <p>A sequence of operation is the written description of what the unit does and in what order. The engineer writes it, the programmer turns it into logic, and the technician tests it line by line at commissioning. A typical start-up, with the timers that make it safe (the site's own sequence always governs):</p>
+    <ol class="steps">
+      <li><p><b>Enable.</b> The unit may run when the schedule is occupied (or an after-hours button is pressed) and there is no fire trip and no latched fan failure.</p></li>
+      <li><p><b>Open the outside-air damper</b> to its minimum position. Some units wait for a damper end switch, so the fan never pulls against closed dampers.</p></li>
+      <li><p><b>Start the fan.</b> SF_SS turns on and the VSD ramps up over its set ramp time.</p></li>
+      <li><p><b>Wait for proof.</b> SF_ST must turn on within the proof delay, often 30 to 90 s. If it does not, turn SF_SS off and latch a "supply fan fail" alarm; the unit stays off until someone resets it.</p></li>
+      <li><p><b>Enable the loops</b> only after proof: the duct pressure loop on SF_SPD, and the supply-air temperature loop with its heating, economy-cycle and cooling stages. Starting the loops earlier lets their integrals wind up while nothing can move (<a href="t31-feedback-control.html#integral-windup">T31</a>).</p></li>
+      <li><p><b>While running,</b> loss of proof for more than a few seconds stops the fan and raises the same alarm; the dirty-filter alarm waits a few minutes so a start-up pressure surge does not trigger it.</p></li>
+      <li><p><b>Shut down</b> when the schedule ends: fan off, valves closed (or heating held at a frost-protection position in cold climates), dampers closed after the fan stops.</p></li>
+    </ol>
+    <figure>
+      <svg viewBox="0 0 680 250" role="img" aria-label="Start-up timing: enable at 0 s, outside-air damper opens to minimum by 30 s, supply fan start at 30 s, proof arrives at 42 s inside a proof window that ends at 90 s, and the control loops are enabled at 42 s.">
+        <rect class="f-wash" x="300" y="136" width="300" height="38"/>
+        <text class="t t-small" x="430" y="162">proof window: 60 s</text>
+        <text class="t t-small t-bold" x="8" y="54">Enable (schedule)</text><path class="s-line" d="M140 60 H150 V40 H640" style="stroke-width:2.5"/>
+        <text class="t t-small t-bold" x="8" y="89">OA damper (AO)</text><path class="s-line" d="M140 95 H150 L300 75 H640" style="stroke-width:2.5"/>
+        <text class="t t-small" x="310" y="70">at minimum position</text>
+        <text class="t t-small t-bold" x="8" y="124">SF_SS start (DO)</text><path class="s-line" d="M140 130 H300 V110 H640" style="stroke-width:2.5"/>
+        <text class="t t-small t-bold" x="8" y="159">SF_ST proof (DI)</text><path class="s-green" d="M140 165 H360 V145 H640" style="stroke-width:2.5"/>
+        <text class="t t-small t-bold" x="8" y="194">Loops enabled</text><path class="s-line" d="M140 200 H360 V180 H640" style="stroke-width:2.5"/>
+        <path class="s-red s-dash" d="M600 30 V205"/>
+        <text class="t t-small t-red" x="452" y="24">no proof by 90 s: stop, alarm</text>
+        <path class="s-thin" d="M150 210 H640"/>
+        <text class="t t-small" x="146" y="226">0</text><text class="t t-small" x="240" y="226">20</text><text class="t t-small" x="340" y="226">40</text><text class="t t-small" x="440" y="226">60</text><text class="t t-small" x="540" y="226">80</text><text class="t t-small" x="520" y="244">time after enable (s)</text>
+      </svg>
+      <figcaption>Figure 2. The start-up above as it looks on a trend. The proof arrived 12 s after the start, well inside the window. A proof that creeps toward the end of the window over the weeks (a slipping belt, a blocked sensing tube) is worth fixing before it becomes a nuisance trip.</figcaption>
+    </figure>
+    <p><b>Economy cycle.</b> When the outside air is cooler than the return air (and below a high limit), the outside-air damper opens beyond its minimum as the first stage of cooling, before the chilled-water valve. <b>Ventilation by CO₂:</b> when the return-air CO₂ rises above a setting (for example 800 to 1,000 ppm), the minimum outside-air position rises. <b>Safeties sit outside the software:</b> the frost thermostat and the fire trip act through wiring, so they still work when a controller has failed; the BMS monitors them and adds its own responses. Fire modes (shutdown or smoke control) are designed by the fire engineer and must not be changed in BMS logic.</p>
 
-    <h2>Keep alarms and trends tied to a point and clock</h2>
-    <p>An alarm can be normal, active or awaiting acknowledgement depending on the system. Acknowledging communicates receipt; fixing the cause returns the condition to normal. A trend can sample periodically or capture changes, depending on system support. Include enough timing resolution to distinguish a fan starting from proof appearing. A value recorded as 21.2 °C without quality or timestamp can be either healthy and current or the last reading from a failed sensor. Practise <a href="../practice/p111-ahu-sequence-trends-and-commissioning.html">P111 · Commission one complete air-handler sequence</a> and <a href="../practice/p125-bms-bacnet-modbus-integration-diagnostics.html">P125 · Diagnose a stale or wrongly scaled point across two protocols</a> before the vendor paths in <a href="../practice/p112-niagara-four-workbench-integration.html">P112 · Build and commission a Niagara 4 station on a training system</a>, <a href="../practice/p113-siemens-desigo-pxc-and-desigo-cc.html">P113 · Trace a Siemens Desigo point from PXC to Desigo CC</a> and <a href="../practice/p114-schneider-metasys-honeywell-webctrl.html">P114 · Transfer commissioning skills across four BMS ecosystems</a>.</p>
+    <h2>Who is commanding this output? The BACnet priority array</h2>
+    <p>Several things may want to command the same output: the schedule, a program, an operator testing a fan, a life-safety interlock. A BACnet commandable point (such as a binary output) keeps a <b>priority array</b> of 16 slots, 1 highest. Each writer writes at its own priority. The point's present value is the value in the highest-priority slot that is not empty (NULL). Releasing a command means writing NULL at the same priority (<b>relinquish</b>). When every slot is NULL the point takes its <b>Relinquish_Default</b>.</p>
+    <p>The standard names a few slots: 1 manual life safety, 2 automatic life safety, 5 critical equipment control, 6 minimum on/off time, 8 manual operator. The others are left to the site. Which priority the schedules and programs write at is a site convention, so find it before you write anything.</p>
+    <div class="widget" id="t56-w">
+      <span class="label">Interactive · Priority array of AHU-01_SF_SS (supply fan start)</span>
+      <div class="lab-controls"><button type="button" id="t56-next">Next step of the story</button><button type="button" id="t56-reset">Start again</button></div>
+      <p id="t56-story"><b>Step 0.</b> Every slot is empty, so the fan follows its Relinquish_Default: OFF. Press "Next step of the story", or write values yourself below.</p>
+      <label>Priority <select id="t56-pri"></select></label>
+      <label>Value <select id="t56-val"><option value="ON">ON</option><option value="OFF">OFF</option><option value="NULL">NULL (relinquish)</option></select></label>
+      <div class="lab-controls"><button type="button" id="t56-write">Write</button></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Priority</th><th scope="col">Standard use</th><th scope="col">Value</th></tr></thead>
+        <tbody id="t56-rows"></tbody>
+      </table></div>
+      <div class="readings">
+        <div><small>Present value (what the fan does)</small><span class="out" id="t56-pv">–</span></div>
+        <div><small>Commanded by</small><span class="out" id="t56-by">–</span></div>
+        <div><small>Relinquish_Default</small><span class="out">OFF</span></div>
+      </div>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var NAMES = { 1: 'Manual life safety', 2: 'Automatic life safety', 5: 'Critical equipment control', 6: 'Minimum on/off time', 8: 'Manual operator', 16: 'Schedule (this site\u2019s convention)' };
+      var STORY = [
+        [16, 'ON', '<b>Step 1, 07:00 Friday.</b> The schedule writes ON at 16. The fan starts.'],
+        [8, 'OFF', '<b>Step 2.</b> A technician writes OFF at 8 to check the fan stops. Priority 8 beats 16, so it stops although the schedule says ON.'],
+        [8, 'NULL', '<b>Step 3.</b> The technician relinquishes 8. Control falls back to the schedule at 16: ON.'],
+        [8, 'ON', '<b>Step 4, 17:30.</b> An operator forces the fan ON at 8 to finish a test, and goes home without releasing it.'],
+        [16, 'OFF', '<b>Step 5, 18:00.</b> The schedule writes OFF at 16. The fan keeps running: 8 still beats 16. It will run all weekend. This forgotten override is one of the commonest causes of wasted energy found in BMS audits.'],
+        [2, 'OFF', '<b>Step 6.</b> A fire trip drives an automatic life-safety OFF at 2. The fan stops, whatever priority 8 says.'],
+        [2, 'NULL', '<b>Step 7.</b> The fire system is reset and priority 2 is released. The forgotten ON at 8 takes over again and the fan restarts.'],
+        [8, 'NULL', '<b>Step 8.</b> Monday: someone finds the override and relinquishes 8. The schedule\u2019s OFF at 16 wins. Always release what you write, and check the array before leaving site.']
+      ];
+      var arr, step;
+      var sel = g('t56-pri');
+      for (var p = 1; p <= 16; p++) { var o = document.createElement('option'); o.value = p; o.textContent = p + (NAMES[p] ? ' · ' + NAMES[p] : ''); if (p === 8) o.selected = true; sel.appendChild(o); }
+      function render() {
+        var win = 0;
+        for (var p = 1; p <= 16; p++) if (arr[p] !== null) { win = p; break; }
+        var rows = '';
+        for (p = 1; p <= 16; p++) {
+          var w = p === win;
+          rows += '<tr' + (w ? ' style="background:var(--wash);font-weight:700"' : '') + '><td>' + p + '</td><td>' + (NAMES[p] || '') + '</td><td>' + (arr[p] === null ? 'NULL' : arr[p]) + (w ? ' ← in control' : '') + '</td></tr>';
+        }
+        g('t56-rows').innerHTML = rows;
+        g('t56-pv').textContent = win ? arr[win] : 'OFF';
+        g('t56-by').textContent = win ? 'priority ' + win + (NAMES[win] ? ' (' + NAMES[win].replace(/ \(.*\)/, '') + ')' : '') : 'Relinquish_Default';
+      }
+      function write(p, v) { arr[p] = v === 'NULL' ? null : v; render(); }
+      function reset() {
+        arr = {}; for (var p = 1; p <= 16; p++) arr[p] = null; step = 0;
+        g('t56-story').innerHTML = '<b>Step 0.</b> Every slot is empty, so the fan follows its Relinquish_Default: OFF. Press "Next step of the story", or write values yourself below.';
+        g('t56-next').disabled = false; render();
+      }
+      g('t56-next').addEventListener('click', function () {
+        if (step >= STORY.length) return;
+        var s = STORY[step++]; write(s[0], s[1]); g('t56-story').innerHTML = s[2];
+        if (step >= STORY.length) g('t56-next').disabled = true;
+      });
+      g('t56-write').addEventListener('click', function () {
+        var p = +sel.value, v = g('t56-val').value; write(p, v);
+        g('t56-story').innerHTML = '<b>Your write:</b> ' + v + ' at priority ' + p + '.';
+      });
+      g('t56-reset').addEventListener('click', reset);
+      reset();
+    })();
+    </script>
+    <p>A controller can also enforce limits outside the array, such as a minimum off time for a compressor or an equipment interlock, and a hand–off–auto switch on the switchboard overrides everything electrically. After releasing any training or test command, confirm the physical result: the fan, valve or damper itself. Follow the building's approved conventions for who may write at which priority.</p>
 
-    <h2>Related lesson and source material</h2>
-    <p><a href="../practice/p111-ahu-sequence-trends-and-commissioning.html">P111 · Commission one complete air-handler sequence</a>.</p>
+    <h2>Point quality: is this reading true and current?</h2>
+    <p>A number on a screen is only as good as the information around it. BACnet points carry <b>status flags</b> (in alarm, fault, overridden, out of service) and a <b>reliability</b> property that names a fault, such as open loop, shorted loop, over range, under range or communication failure. Trends and alarms carry timestamps. The same 21.2 °C can mean five different things:</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">What you see</th><th scope="col">What it means</th><th scope="col">What to do</th></tr></thead>
+      <tbody>
+        <tr><td>21.2 °C, no flags, updated seconds ago</td><td>A live reading</td><td>Use it; when commissioning, still compare it with a calibrated reference</td></tr>
+        <tr><td>21.2 °C, unchanged for hours, marked stale, down or "comm fail"</td><td>The last value received before the controller stopped answering</td><td>Check the controller's power and network before trusting anything from it</td></tr>
+        <tr><td>21.2 °C with "out of service" set</td><td>Someone typed this value; the controller is ignoring the sensor</td><td>Find out who set it and why, then return it to service</td></tr>
+        <tr><td>21.2 °C with "overridden"</td><td>The value is forced locally, for example by a hand switch or a local override</td><td>Find and remove the override if it is not meant to be there</td></tr>
+        <tr><td>−40 °C or the bottom of the range, reliability "open loop" or "under range"</td><td>An NTC sensor with a broken wire reads as extremely cold (a short reads extremely hot)</td><td>Measure the sensor's resistance at the controller terminals (<a href="t18-sensor-physics.html#ntc-thermistors-and-the-beta-equation">T18</a>)</td></tr>
+      </tbody>
+    </table></div>
+    <p>Wrong scaling is the other common trap: a 0–10 V transmitter set up as 0–50 °C in the field but configured as 0–100 °C in the controller reads double. <a href="../practice/p125-bms-bacnet-modbus-integration-diagnostics.html">P125</a> traces stale and wrongly scaled points across BACnet and Modbus.</p>
+
+    <h2>Alarms: conditions, delays and acknowledgement</h2>
+    <p>An alarm is a condition, not just a limit. A useful high supply-air temperature alarm, for example, is active when SAT is more than 3 K above its setpoint for 10 minutes <i>and</i> the fan is proven; it returns to normal when SAT falls below setpoint + 2 K. The delay ignores short swings, the 1 K gap (deadband) stops it chattering, and the fan condition stops it alarming all night while the unit is off.</p>
+    <ul>
+      <li><b>Acknowledging is not fixing.</b> Acknowledging tells the system someone has seen the alarm. The condition returns to normal only when the cause is fixed. Many systems also ask for the return to normal to be acknowledged.</li>
+      <li><b>Alarm floods.</b> One chiller trip can raise dozens of downstream alarms (high supply-air temperatures, high space temperatures). Find the first alarm in time and fix that.</li>
+      <li><b>Nuisance alarms</b> train people to ignore alarms. Fix the delay, deadband or condition rather than disabling the alarm.</li>
+    </ul>
+
+    <h2>Trends: record enough to answer the question</h2>
+    <p>A trend records a point either at a fixed interval or on change of value (COV, when the value moves by more than a set increment, such as 0.2 K). Choose the resolution for the question: proving fan start timing needs one-second samples; a room temperature is fine every 1 to 5 minutes. Trend the command, the proof, the controller output, the measurement and the setpoint together, so cause and effect sit on one time axis. Controllers keep a short buffer and pass records to the supervisor; a network outage can leave a gap, which is itself evidence. Practise on <a href="../practice/p111-ahu-sequence-trends-and-commissioning.html">P111 · Commission one complete air-handler sequence</a>, then the vendor paths in <a href="../practice/p112-niagara-four-workbench-integration.html">P112 · Niagara 4</a>, <a href="../practice/p113-siemens-desigo-pxc-and-desigo-cc.html">P113 · Siemens Desigo</a> and <a href="../practice/p114-schneider-metasys-honeywell-webctrl.html">P114 · four BMS ecosystems</a>.</p>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>A fan's priority array holds OFF at 8 and ON at 16; every other slot is NULL. What does the fan do?</summary><div class="answer"><p><strong>OFF.</strong> Priority 8 is higher than 16.</p></div></details>
+    <details class="quiz"><summary>The operator then relinquishes 8, and the program that wrote at 16 has already released its command. The Relinquish_Default is OFF. What now?</summary><div class="answer"><p>Every slot is NULL, so the fan takes the <strong>Relinquish_Default: OFF</strong>.</p></div></details>
+    <details class="quiz"><summary>An air handler ran all weekend although its schedule was off. What do you check first?</summary><div class="answer"><p>The fan start point's <strong>priority array</strong> for a forgotten operator command (often at 8), and the switchboard for a hand–off–auto switch left in hand. Release per the site's procedure and confirm the fan stops.</p></div></details>
+    <details class="quiz"><summary>A supply-air temperature has read exactly 21.2 °C for six hours while the outside temperature changed by 10 K. What do you suspect?</summary><div class="answer"><p>A <strong>stale or forced value</strong>: check its timestamp, status flags and reliability, whether it is out of service, and whether its controller is communicating.</p></div></details>
+    <details class="quiz"><summary>Fan proof now arrives 55 s after start, with a 60 s proof delay. It used to take 15 s. Why act now?</summary><div class="answer"><p>It is drifting toward a <strong>nuisance trip</strong>. Check the belt, the pressure switch and its sensing tubes, and the filter before the unit starts failing to start.</p></div></details>
+    <details class="quiz"><summary>Why are the frost thermostat and the fire trip wired directly into the fan circuit instead of acting only through the BMS program?</summary><div class="answer"><p>They must work <strong>even if the controller, its program or the network fails</strong>. The BMS monitors them and adds its own responses.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can sketch an air handler and place each point of its points list on it.</span></li>
+      <li><input type="checkbox"><span>I can walk through a start-up sequence with its proof timer and explain why loops start only after proof.</span></li>
+      <li><input type="checkbox"><span>I can predict a commandable point's present value from its priority array, and find a forgotten override.</span></li>
+      <li><input type="checkbox"><span>I can tell a live reading from a stale, out-of-service, overridden or faulty one.</span></li>
+      <li><input type="checkbox"><span>I can design an alarm condition with a delay, a deadband and an inhibit.</span></li>
+      <li><input type="checkbox"><span>I can choose trend intervals or COV increments to answer a specific question.</span></li>
+    </ul>
+
+    <h2>Related lessons and sources</h2>
+    <p><a class="crosslink" href="../practice/p111-ahu-sequence-trends-and-commissioning.html">Practice P111 · Commission one complete air-handler sequence</a><a class="crosslink" href="../practice/p125-bms-bacnet-modbus-integration-diagnostics.html">Practice P125 · Diagnose a stale or wrongly scaled point across two protocols</a></p>
     <ul>
       <li><a href="https://bacnetinternational.org/tbi/">BACnet Institute education</a></li>
-      <li><a href="https://resourcecenter.ashrae.org/technical-resources/standards-and-guidelines/titles-purposes-and-scopes">ASHRAE Guideline 36 scopes and application</a></li>
+      <li><a href="https://resourcecenter.ashrae.org/technical-resources/standards-and-guidelines/titles-purposes-and-scopes">ASHRAE Guideline 36 scopes and application</a> (high-performance sequences of operation for HVAC)</li>
       <li><a href="https://www.tridium.com/us/en/services-support/tridium-university">Tridium University learning paths</a></li>
     </ul>
   </main>

@@ -156,7 +156,7 @@ window.TOC = {
         { title: "Part 14 · Foundations, controls and laptop architecture", blurb: "Find the principles behind loaded supplies, digital thresholds, BMS sequences and laptop diagnosis.", chapters: [
           { n: "T54", file: "theory/t54-source-resistance-loading-and-uncertainty.html", title: "Source resistance, loading and measurement uncertainty", d: "Learn why voltage changes under load and how a meter, amplifier input or tolerance changes the result." },
           { n: "T55", file: "theory/t55-signal-levels-thresholds-and-time.html", title: "Logic thresholds, hysteresis and signal timing", d: "Read a logic data sheet to explain noise margin, input thresholds, debounce, probe loading and edge detection." },
-          { n: "T56", file: "theory/t56-building-controls-commands-quality-and-sequences.html", title: "Building control sequences, command priorities and point quality", d: "Understand schedules, permissions, feedback, alarms and timestamps independently of a vendor’s interface." },
+          { n: "T56", file: "theory/t56-building-controls-commands-quality-and-sequences.html", title: "Building control sequences, command priorities and point quality", d: "An air handler point by point, its start-up sequence and proof timer, the BACnet priority array, point quality, alarms and trends." },
           { n: "T57", file: "theory/t57-laptop-firmware-boot-and-board-architecture.html", title: "How laptop power, firmware, storage and operating systems meet", d: "Separate hardware families from operating systems and trace the transitions from standby power to firmware, boot, drivers and repair calibration." }
         ]}
       ]
