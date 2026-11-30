@@ -66,6 +66,11 @@ contradicting it. Goals are in [GOALS.md](GOALS.md).
   (new, the basics of ECE for any job), Theory (separate, undergraduate level) and Practice (job skills), one home for
   each level.
 - Status: architecture accepted 30 Nov. Nothing built; planning continues with the job books below.
+- Owner, 1 Dec about 01:25 IST: "remember the archetecture of our tutroial books need realist ic for a human like me. you
+  should have training data on teaching, you should know what to do." So the books are planned the way a good course is
+  taught: a reading load one person can finish, a clear order, each lesson building on the last, practice and checks
+  in every lesson, and nothing in the main path that the target job does not need. The ~300 current chapters are not a
+  realistic path; the main path is chosen from them and the rest is an optional library.
 
 ## Job books: a shared controls core plus short job books (owner's question, 2026-11-30)
 

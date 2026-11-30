@@ -51,3 +51,29 @@ test('each published chapter has a local photograph and video reference', () => 
 
   assert.deepEqual(gaps, []);
 });
+
+test('each chapter page carries the book and part the catalogue gives it', () => {
+  const drift = [];
+  for (const book of window.TOC.books) {
+    for (const part of book.parts) {
+      for (const chapter of part.chapters) {
+        if (chapter.planned === true) continue;
+        const html = readFileSync(new URL(chapter.file, tutorial), 'utf8');
+        if (html.includes('data-standalone-lesson')) continue; // keeps its own layout (T11+)
+        const crumbs = `<div class="crumbs"><a href="../index.html">ECE Workbench</a> › ${book.title} › ${part.title}</div>`;
+        if (!html.includes(crumbs) || !html.includes(`<body class="book-${book.id}"`)
+            || !html.includes(`<span class="eyebrow">${book.short} · ${chapter.n}</span>`)) {
+          drift.push(`${chapter.n}: run node scripts/sync-chapter-labels.mjs`);
+        }
+      }
+    }
+  }
+  assert.deepEqual(drift, []);
+});
+
+test('every book has a group, a short name and at least one chapter', () => {
+  for (const book of window.TOC.books) {
+    assert.ok(book.group && book.short && book.title, `${book.id} needs group, short and title`);
+    assert.ok(book.parts.some(part => part.chapters.length), `${book.id} has no chapters`);
+  }
+});

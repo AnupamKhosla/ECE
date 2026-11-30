@@ -94,9 +94,9 @@ for (const mode of ['light', 'dark']) {
     };
     for (const bg of ['bg', 'panel', 'wash', 'code']) {
       check('ink', bg, 7); check('muted', bg, 4.5); check('focus', bg, 3);
-      for (const accent of ['practice', 'theory', 'career', 'ref', 'warn', 'tip']) check(accent, bg, 4.5);
+      for (const accent of ['practice', 'theory', 'career', 'ref', 'warn', 'tip', 'found', 'job']) check(accent, bg, 4.5);
     }
-    for (const accent of ['practice', 'theory', 'career', 'ref', 'warn', 'tip']) {
+    for (const accent of ['practice', 'theory', 'career', 'ref', 'warn', 'tip', 'found', 'job']) {
       check(accent, accent + '-soft', 4.5); check('muted', accent + '-soft', 4.5);
       check('on-accent', accent, 4.5);
     }

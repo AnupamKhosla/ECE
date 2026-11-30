@@ -73,7 +73,9 @@
     var nav = el("nav", "side-nav");
     nav.setAttribute("aria-label", "Course chapters");
     side.appendChild(nav);
+    var lastGroup = null;
     TOC.books.forEach(function (b) {
+      if (b.group && b.group !== lastGroup) { nav.appendChild(el("p", "side-group")).textContent = b.group; lastGroup = b.group; }
       var activeBook = !!current && current.book === b.id;
       var book = sideGroup(b.title, "ece-books", "side-book", activeBook);
       nav.appendChild(book);
@@ -184,7 +186,9 @@
     var statsBox = document.getElementById("bookstats");
     if (statsBox) {
       statsBox.innerHTML = "";
+      var lastGroup = null;
       TOC.books.forEach(function (b) {
+        if (b.group && b.group !== lastGroup) { statsBox.appendChild(el("h3", "book-group")).textContent = b.group; lastGroup = b.group; }
         var chs = all.filter(function (c) { return c.book === b.id; });
         var ready = chs.filter(function (c) { return meta[c.file] && meta[c.file].ok; }).length;
         var mine = chs.filter(function (c) { return done[c.file]; }).length;
@@ -398,8 +402,74 @@
     }
   }
 
+  // Part cards. A lesson link such as <a href="p192-meet-the-parts-and-tools.html#part-resistor" data-part="resistor">
+  // opens that part's card from P192 in a pop-up: photo, what it does, which way round, theory and first use.
+  // Without JavaScript, or with a modifier key held, it is an ordinary link to the card.
+  function setupPartCards() {
+    var dialog = null, body = null, heading = null, pages = {};
+    function box() {
+      if (dialog) return dialog;
+      var d = document.createElement("dialog");
+      if (typeof d.showModal !== "function") return null;
+      d.className = "part-preview";
+      d.setAttribute("aria-labelledby", "part-preview-title");
+      d.innerHTML = '<div class="part-preview-header"><h2 id="part-preview-title">Part</h2>' +
+        '<form method="dialog"><button class="part-preview-close" autofocus>Close</button></form></div>' +
+        '<div class="part-preview-body"></div>';
+      document.body.appendChild(d);
+      d.addEventListener("click", function (e) {
+        if (e.target !== d) return;
+        var r = d.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX >= r.right || e.clientY < r.top || e.clientY >= r.bottom) d.close();
+      });
+      heading = d.querySelector("h2");
+      body = d.querySelector(".part-preview-body");
+      return (dialog = d);
+    }
+    function load(url) {
+      if (!pages[url]) pages[url] = fetch(url).then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.text();
+      }).then(function (t) { return new DOMParser().parseFromString(t, "text/html"); });
+      return pages[url];
+    }
+    document.addEventListener("click", function (event) {
+      var link = event.target.closest && event.target.closest("a[data-part]");
+      if (!link || event.defaultPrevented || event.button !== 0 ||
+          event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      var d = box();
+      if (!d) return;
+      event.preventDefault();
+      var url = link.href.split("#")[0], id = "part-" + link.getAttribute("data-part");
+      heading.textContent = link.textContent.trim() || "Part";
+      body.innerHTML = '<p class="part-preview-status" role="status">Loading…</p>';
+      d.showModal();
+      load(url).then(function (doc) {
+        var card = doc.getElementById(id);
+        if (!card) throw new Error("no card " + id);
+        var copy = card.cloneNode(true);
+        copy.removeAttribute("id");
+        copy.querySelectorAll("[id]").forEach(function (el) { el.removeAttribute("id"); });
+        copy.querySelectorAll("[src]").forEach(function (el) { el.src = new URL(el.getAttribute("src"), url).href; });
+        copy.querySelectorAll("a[href]").forEach(function (el) { el.href = new URL(el.getAttribute("href"), url).href; });
+        var h = copy.querySelector("h3");
+        if (h) { heading.textContent = h.textContent.trim(); h.remove(); }
+        body.innerHTML = "";
+        while (copy.firstChild) body.appendChild(copy.firstChild);
+        var more = document.createElement("p");
+        more.className = "part-preview-more";
+        more.innerHTML = '<a href="' + url + "#" + id + '">Open this card on the parts page</a>';
+        body.appendChild(more);
+      }).catch(function () {
+        body.innerHTML = '<p class="part-preview-status" role="status">The card could not load. <a href="' +
+          link.href + '">Open it on the parts page</a>.</p>';
+      });
+    });
+  }
+
   buildSide();
   setupSearch();
+  setupPartCards();
   var topSwitch = document.getElementById("theme-top");
   if (topSwitch) topSwitch.appendChild(themeSwitch());
   paintTheme();

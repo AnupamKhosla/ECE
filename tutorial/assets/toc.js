@@ -1,247 +1,57 @@
-/* The whole curriculum. Chapters whose file does not exist yet show as "writing…". */
+/* The whole curriculum. Each chapter has one home. Chapters marked planned show as "planned" until written.
+   Books are grouped by `group` on the home page and in the sidebar. Structure of 1 Dec 2026: DECISIONS.md, "Build now". */
 window.TOC = {
   books: [
     {
-      id: "practice", title: "Practice Book", short: "Practice",
-      blurb: "Hands on. Build it, measure it, break it safely, fix it. Every lab links to the theory behind it.",
+      id: "foundation", group: "Start here", title: "Foundation", short: "Foundation",
+      blurb: "The course to follow in order. Each lesson gives the rule, a worked number and one thing to build and measure. Parts and tools link to their photo and theory.",
       parts: [
-        { title: "Part A · Your bench", blurb: "Tools, safety and the first circuits.", chapters: [
-          { n: "P00", file: "practice/p00-foundation-roadmap.html", title: "Your ECE foundation and learning routes", d: "A first-session plan, four foundation checkpoints and routes into welding, BMS, repair, embedded systems and RF." },
+        { title: "Part 1 · Start here", blurb: "What you will learn and in what order, the parts and tools, the bench, the first circuit and the meter.", chapters: [
+          { n: "P00", file: "practice/p00-foundation-roadmap.html", title: "Start here: how this course works", d: "A first-session plan, four foundation checkpoints and routes into welding, BMS, repair, embedded systems and RF." },
+          { n: "P192", file: "practice/p192-meet-the-parts-and-tools.html", title: "Meet the parts and tools", d: "What each bench part and tool looks like, what it does, which way round it goes and where it is first used." },
           { n: "P01", file: "practice/p01-bench-kit-safety.html", title: "Your bench: kit, budget and safety", d: "Set up a first bench and follow one learning sequence from batteries to isolated AC and mains theory." },
           { n: "P02", file: "practice/p02-breadboard-first-led.html", title: "Breadboard and your first LED circuit", d: "How a breadboard is wired inside, resistor colour codes, and Ohm's law you can measure." },
-          { n: "P03", file: "practice/p03-multimeter-mastery.html", title: "Multimeter mastery", d: "Buy or borrow a first meter and kit, then measure volts, current, a diode and isolated AC." },
+          { n: "P03", file: "practice/p03-multimeter-mastery.html", title: "Multimeter mastery", d: "Buy or borrow a first meter and kit, then measure volts, current, a diode and isolated AC." }
+        ]},
+        { title: "Part 2 · DC circuits you can measure", blurb: "Series, parallel and dividers, a switch input, a supply under load and solder joints.", chapters: [
           { n: "P04", file: "practice/p04-series-parallel-dividers.html", title: "Series, parallel and voltage dividers", d: "Prove Kirchhoff's laws with a meter, then use dividers the way sensors do." },
+          { n: "P184", file: "practice/p184-breadboard-switch-and-divider.html", title: "Read a switch and build a voltage divider", d: "Use a divider, then use a pull-up to turn an open or closed contact into a measurable signal." },
+          { n: "P107", file: "practice/p107-source-impedance-and-bench-measurements.html", title: "Find a weak supply with a load and a meter", d: "Measure source resistance, check the meter’s influence and distinguish a weak connection from current limiting." },
           { n: "P05", file: "practice/p05-soldering-wiring.html", title: "Soldering, crimping and wiring like a tradie", d: "Through-hole soldering, stripboard, ferrules, crimps, heatshrink and cable management." }
         ]},
-        { title: "Part B · Components at work", blurb: "Diodes, capacitors, transistors, timers and power supplies.", chapters: [
+        { title: "Part 3 · Components one at a time", blurb: "Diodes, capacitors, transistors, relays, comparators, op-amps, the 555 timer and power supplies.", chapters: [
           { n: "P182", file: "practice/p182-first-breadboard-circuits.html", title: "Build your first breadboard circuits", d: "Go from a battery and LED to one diode, a bridge rectifier, a capacitor and a transistor-controlled indicator." },
           { n: "P06", file: "practice/p06-diodes-rectifiers.html", title: "Diodes on the bench: rectifiers and protection", d: "LED on AC, half-wave and bridge rectifiers, reverse-polarity protection, Zener regulators." },
           { n: "P07", file: "practice/p07-capacitors-rc.html", title: "Capacitors: timing, smoothing and decoupling", d: "Watch an RC charge, smooth a rectifier, and learn why every chip has a 100 nF next to it." },
+          { n: "P185", file: "practice/p185-breadboard-rc-delay.html", title: "Time a rising voltage with a capacitor", d: "Measure a slow RC charge and fast reset using a multimeter and stopwatch." },
           { n: "P08", file: "practice/p08-transistor-switches.html", title: "Transistors as switches: BJT, MOSFET, relays", d: "Drive a motor or a relay from a tiny signal, with the flyback diode that saves your circuit." },
+          { n: "P109", file: "practice/p109-inductive-load-switch-and-flyback.html", title: "Switch a relay coil and inspect its turn-off pulse", d: "Measure a low-voltage coil, select a transistor and clamp, then confirm the output and relay contacts on a protected trainer." },
+          { n: "P186", file: "practice/p186-breadboard-comparator.html", title: "Make an LM393 comparator switch a light", d: "Wire the eight-pin chip, compare its input and reference, and measure hysteresis." },
+          { n: "P108", file: "practice/p108-op-amp-sensor-buffer.html", title: "Buffer a weak sensor signal and find the limits", d: "Build a unity-gain op-amp buffer, compare its drive against a plain divider and measure a gain stage before it clips." },
           { n: "P09", file: "practice/p09-555-timer.html", title: "The 555 timer: blinkers and PWM", d: "Astable and monostable circuits, duty cycle, and dimming an LED with PWM." },
           { n: "P10", file: "practice/p10-power-supplies.html", title: "Power supplies: regulators, buck converters, batteries", d: "7805 vs buck converter, 12 V and 24 V DC in buildings, battery types and fusing." }
         ]},
-        { title: "Part C · Microcontrollers and computers", blurb: "Arduino, sensors, buses, Raspberry Pi, ESP32 and instruments.", chapters: [
+        { title: "Part 4 · Digital signals and microcontrollers", blurb: "Clean edges, a microcontroller, sensors, actuators and the oscilloscope.", chapters: [
+          { n: "P110", file: "practice/p110-digital-edges-bounce-and-logic-thresholds.html", title: "See a bouncing switch and clean up a digital edge", d: "Capture a raw switch and a Schmitt-trigger output on the same timebase, then separate electrical filtering from software timing." },
           { n: "P11", file: "practice/p11-arduino-first-steps.html", title: "Arduino first steps", d: "Install, blink, digital inputs with pull-ups, the serial monitor, and debouncing." },
           { n: "P12", file: "practice/p12-sensors-adc.html", title: "Sensors and the ADC", d: "Temperature, light, PIR and distance sensors; how analogue becomes a number." },
           { n: "P13", file: "practice/p13-actuators-motors.html", title: "Actuators: motors, servos and relays", d: "DC motors with drivers, servos, steppers and switching real loads safely." },
-          { n: "P14", file: "practice/p14-serial-buses-modbus.html", title: "Talking to devices: UART, I²C, SPI, RS-485 and Modbus", d: "The buses inside gadgets and the field bus inside every building plant room." },
-          { n: "P15", file: "practice/p15-oscilloscope-logic-analyser.html", title: "Seeing signals: oscilloscope and logic analyser", d: "Cheap scopes, probes, triggering, and decoding a serial bus on screen." },
-          { n: "P16", file: "practice/p16-raspberry-pi-linux.html", title: "Raspberry Pi and the Linux you need", d: "Flash, SSH, the terminal, files, services and networking commands." },
-          { n: "P17", file: "practice/p17-pi-gpio-python.html", title: "Raspberry Pi GPIO with Python: a data logger", d: "Read a sensor, log to CSV, serve a web page, and run it as a service." },
-          { n: "P183", file: "practice/p183-control-a-circuit-from-your-laptop.html", title: "Control a circuit from your laptop over Wi-Fi", d: "Use Python to turn a job list into commands for a standalone ESP32 breadboard status light." },
-          { n: "P18", file: "practice/p18-esp32-iot-mqtt.html", title: "ESP32 and IoT: Wi-Fi, MQTT and dashboards", d: "Build a small sensor network the way building IoT systems do it." }
+          { n: "P15", file: "practice/p15-oscilloscope-logic-analyser.html", title: "Seeing signals: oscilloscope and logic analyser", d: "Cheap scopes, probes, triggering, and decoding a serial bus on screen." }
         ]},
-        { title: "Part D · Networks and cabling on the bench", blurb: "The skills every installer job ad assumes.", chapters: [
-          { n: "P19", file: "practice/p19-networking-hands-on.html", title: "Networking hands-on: IP, subnets, switches, PoE, VLANs", d: "Set static IPs, find devices, budget PoE, and segment cameras from office PCs." },
-          { n: "P20", file: "practice/p20-cat6-termination.html", title: "Cat6 termination and testing", d: "T568A/B, RJ45 plugs, keystones, patch panels, testers, and the faults you will find." },
-          { n: "P62", file: "practice/p62-ip-camera-commissioning.html", title: "Commission an IP camera and verify recorded video", d: "Prove PoE, the local link, live view, recorded playback and recovery after a disconnected cable." }
-        ]},
-        { title: "Part E · Working like a technician", blurb: "Method skills every employer tests.", chapters: [
+        { title: "Part 5 · Find faults and build complete circuits", blurb: "A fault-finding method, then complete builds that use everything before them.", chapters: [
           { n: "P21", file: "practice/p21-fault-finding.html", title: "Fault-finding: a technician's troubleshooting method", d: "Half-splitting, measure-don't-guess, and worked faults on power, signals, networks and field devices." },
-          { n: "P22", file: "practice/p22-reading-drawings.html", title: "Read a site drawing and label a cable", d: "Start by finding a room sensor and preparing its cable labels. Look up floor plans, schematics, wiring diagrams and as-builts when needed." },
-          { n: "P23", file: "practice/p23-din-rail-panel-build.html", title: "Build a DIN-rail control panel (12/24 V)", d: "Power supply, fusing, terminals, relays and labels: a mini security/BMS panel on your bench." }
-        ]},
-        { title: "Part F · Measurements and board craft", blurb: "Predict readings, measure waveforms and build reliable joints.", chapters: [
-          { n: "P24", file: "practice/p24-datasheets-measurement.html", title: "Predict a reading before touching the board", d: "Measure loading with two resistor dividers and read operating conditions in a regulator datasheet." },
-          { n: "P25", file: "practice/p25-scope-filters.html", title: "Measure an RC filter on the oscilloscope", d: "Measure a capacitor’s rise time, then measure gain and phase across frequency." },
-          { n: "P26", file: "practice/p26-smd-rework.html", title: "Surface-mount soldering and inspection", d: "Solder, inspect, remove and refit chip resistors on a training board, with photos and video." },
-          { n: "P59", file: "practice/p59-audio-signal-tracing.html", title: "Trace an audio amplifier from input to speaker", d: "Build an LM386 stage and locate a quiet output by comparing bias, waveforms and coupling." }
-        ]},
-        { title: "Part G · Embedded systems, automation and RF", blurb: "Build and verify an embedded controller, robot, BMS sequence, IoT monitor and indoor antenna.", chapters: [
-          { n: "P27", file: "practice/p27-firmware-state-machine.html", title: "Program a timed controller that can stop", d: "Arduino firmware with non-blocking timing, debounce and a stop permissive." },
-          { n: "P28", file: "practice/p28-line-following-robot.html", title: "Build a two-sensor line-following robot", d: "Wiring and an Arduino sketch for reflectance sensors, motor PWM and steering feedback." },
-          { n: "P29", file: "practice/p29-bms-commissioning-lab.html", title: "Commission a simulated air handler", d: "BMS points, temperature scaling, hysteresis, fan proof, faults and a CSV trend for handover." },
-          { n: "P30", file: "practice/p30-iot-reliability.html", title: "Make an IoT sensor show stale data clearly", d: "Use MQTT and Node-RED to distinguish device status, broker outage and stale telemetry." },
-          { n: "P31", file: "practice/p31-antenna-receive-lab.html", title: "Build and compare an indoor receive antenna", d: "Assemble an FM dipole and compare reception as you change orientation and placement." }
-        ]},
-        { title: "Part H · Laptop and Android repair", blurb: "Identify parts, test symptoms and replace documented modules.", chapters: [
-          { n: "P32", file: "practice/p32-laptop-service.html", title: "Laptop repair from intake to module replacement", d: "Learn the startup path and use independent tests to choose your next step before servicing a module." },
-          { n: "P33", file: "practice/p33-laptop-power-diagnostics.html", title: "Laptop board diagnosis and power rails", d: "Build a two-rail trainer and trace input, standby, enable and run voltages." },
-          { n: "P60", file: "practice/p60-laptop-display-cooling-input.html", title: "Diagnose a laptop’s screen, cooling and inputs", d: "Compare preboot, external display, fan behaviour and keyboard tests before opening a working spare or donor." },
-          { n: "P87", file: "practice/p87-laptop-usb-c-charging.html", title: "Find why a USB-C laptop will not charge", d: "Identify the required charger profile and test ports, cable power rating, detection and battery behaviour separately." },
-          { n: "P34", file: "practice/p34-phone-module-service.html", title: "Android screen, speaker and headphone jack repair", d: "Learn phone parts and work through three photo-led repairs on a Google Pixel 4a." },
-          { n: "P35", file: "practice/p35-phone-board-triage.html", title: "Android charging faults and board-level triage", d: "Test USB-C charging and diagnose the flex and removable port board in a Galaxy A54 5G." },
-          { n: "P36", file: "practice/p36-android-battery-service.html", title: "Diagnose and replace an Android battery", d: "Find the Pixel 4a battery and adhesive tabs, then compare charging and runtime before and after repair." },
-          { n: "P61", file: "practice/p61-android-camera-diagnosis.html", title: "Diagnose an Android camera and service its module", d: "Compare front and rear capture, app and optics faults. Follow a Pixel 4a teardown to the rear-camera connector." },
-          { n: "P84", file: "practice/p84-android-haptic-motor.html", title: "Diagnose weak vibration and replace a Pixel 8a haptic motor", d: "Compare several vibration sources, locate the module on a Pixel 8a and repeat the tests after restoration." },
-          { n: "P85", file: "practice/p85-android-microphone-call-audio.html", title: "Find why callers cannot hear an Android phone", d: "Compare local recording, audio routes and calls, then inspect the microphone mouth and gasket before selecting a module." },
-          { n: "P86", file: "practice/p86-liquid-exposure-intake.html", title: "Triage a phone or laptop after liquid exposure", d: "Keep power off, distinguish a port alert from internal exposure, and identify corrosion and repair limits." }
-        ]},
-        { title: "Part I · Building controls and industrial service", blurb: "Calibrate a point, test the controller sequence and hand over the diagnosis.", chapters: [
-          { n: "P54", file: "practice/p54-install-a-room-sensor.html", title: "Mount, label and check a BMS room sensor", d: "Practise a first installation task on a mock wall, then identify an open circuit, misplaced sensor or mismatched profile." },
-          { n: "P63", file: "practice/p63-bms-point-to-point.html", title: "Prove a BMS point from the room to the screen", d: "Match two devices to cable tags and terminal numbers, then identify a swapped screen point with a directed test." },
-          { n: "P37", file: "practice/p37-current-loop-calibration.html", title: "Calibrate a 4–20 mA pressure input", d: "Wire a current source and 250 Ω receiver, record five up/down points, then diagnose a scaling error." },
-          { n: "P38", file: "practice/p38-bacnet-point-commissioning.html", title: "Commission a BACnet room-controller point", d: "Read a BACnet point list and a discovery capture before diagnosing bad values, duplicate instances and overrides." },
-          { n: "P175", file: "practice/p175-verify-a-modbus-register-snapshot.html", title: "Verify a Modbus register snapshot before using it", d: "Read real loopback transactions and detect split-word, in-progress and prior-generation values." },
-          { n: "P39", file: "practice/p39-plc-ladder-simulation.html", title: "Build and test a start–stop PLC sequence", d: "Trace I/O, simulate a seal-in rung and prove stop, proof feedback, a timeout and restart behavior." },
-          { n: "P40", file: "practice/p40-scada-trend-handover.html", title: "Read a SCADA trend and write a fault handover", d: "Use a worked time series to separate a fan proof alarm, a stale value and a front-end mapping fault." },
-          { n: "P41", file: "practice/p41-drive-and-condition-checks.html", title: "Diagnose a drive trip and trend motor condition", d: "Read a simulated drive trip, separate load from electrical causes and build a repeatable vibration record." },
-          { n: "P56", file: "practice/p56-electropneumatic-sequence.html", title: "Diagnose a pneumatic actuator from command to position", d: "Map a directional valve and cylinder, then separate logic, valve, air and feedback faults." }
-        ]},
-        { title: "Part J · Robotics, machine vision and edge AI", blurb: "Repair a robot, reason about its motion, and prove camera or model output before using it.", chapters: [
-          { n: "P42", file: "practice/p42-mobile-robot-fault-finding.html", title: "Repair a mobile robot’s motor, wiring or encoder", d: "Use a secured two-wheel trainer to distinguish a jam, a failed driver, a motor fault and lost encoder feedback." },
-          { n: "P43", file: "practice/p43-robot-arm-position-calibration.html", title: "Calibrate a two-joint arm and check its reach", d: "Map joint angles to tool position, compare measured and predicted points, and diagnose a displaced joint zero." },
-          { n: "P44", file: "practice/p44-ros2-simulation-diagnostics.html", title: "Trace a ROS 2 robot command in simulation", d: "Use turtlesim, inspect publisher and subscriber endpoints, then distinguish no command from no feedback." },
-          { n: "P45", file: "practice/p45-2d-machine-vision.html", title: "Build a 2D inspection station with controlled light", d: "Make a camera fixture, calibrate pixels to millimetres and reject a part using measured geometry." },
-          { n: "P46", file: "practice/p46-stereo-depth-and-robot-vision.html", title: "Check depth accuracy before a robot uses it", d: "Compare stereo disparity and physical distance, then identify invalid depth, poor texture and calibration errors." },
-          { n: "P47", file: "practice/p47-edge-ai-inspection.html", title: "Test an AI inspection model on unseen parts", d: "Collect independent capture sessions, compare model and rule-based decisions, and design an uncertain result." },
-          { n: "P57", file: "practice/p57-robot-inspection-cell.html", title: "Commission a simulated robot inspection cell", d: "Combine fixture signals, 3D depth and AI inspection, then simulate faults before a robot uses the decision." }
-        ]},
-        { title: "Part K · Design, test and communications", blurb: "Build a board that can be tested and measure buses, RF, sensors, power and fibre.", chapters: [
-          { n: "P48", file: "practice/p48-kicad-testable-pcb.html", title: "Design a PCB you can probe and repair", d: "Turn the tested LED circuit into a KiCad board with footprints, accessible test points, and a first-power plan." },
-          { n: "P49", file: "practice/p49-can-bus-and-telemetry.html", title: "Log a CAN bus and verify the frame data", d: "Use an isolated virtual CAN interface, decode a published training frame and check physical termination on your own unpowered trainer." },
-          { n: "P50", file: "practice/p50-vna-reflection-calibration.html", title: "Calibrate a VNA and measure RF reflections", d: "Make a one-port calibration, move the reference plane, and compare a 50 Ω load, an open and a terminated cable." },
-          { n: "P51", file: "practice/p51-load-cell-data-acquisition.html", title: "Calibrate a load cell and test for drift", d: "Wire a bridge amplifier, fit a two-point scale, and check accuracy with a reference weight you did not fit." },
-          { n: "P172", file: "practice/p172-measure-an-adc-acquisition-error.html", title: "Measure ADC acquisition error after a channel change", d: "Simulate sampling memory, source impedance and a filter capacitor that slows a real sensor step." },
-          { n: "P52", file: "practice/p52-dc-power-logging.html", title: "Log DC power and explain a short battery runtime", d: "Measure voltage and current together, estimate energy over an on/off duty cycle, and check a short runtime against a battery rating." },
-          { n: "P53", file: "practice/p53-fibre-loss-and-otdr.html", title: "Check a fibre loss budget and read an OTDR trace", d: "Calculate allowable link loss, inspect a real trace and distinguish a bad connector from distributed fibre loss." },
-          { n: "P55", file: "practice/p55-pico-boot-and-swd-debugging.html", title: "Find where a Raspberry Pi Pico program stops", d: "Check power, USB and serial logging, then use SWD and GDB to distinguish a boot problem from a blocking program." },
-          { n: "P58", file: "practice/p58-board-production-test.html", title: "Build a repeatable board test fixture", d: "Prove a low-voltage board test with a known-good reference, two known faults and a closing retest." }
-        ]},
-        { title: "Part L · Specialist repair and shop products", blurb: "Train for bench repair in fabrication, packaging, label printing and cooling. Prototype an air mover you can test and service.", chapters: [
-          { n: "P66", file: "practice/p66-sewing-servo-pedal.html", title: "Diagnose an industrial sewing machine that ignores the pedal", d: "Check the treadle linkage, neutral position, harness signal and motor feedback." },
-          { n: "P64", file: "practice/p64-plasma-cutter-triage.html", title: "Triage a plasma cutter that will not start", d: "Record the exact fault and distinguish consumables, air and trigger conditions." },
-          { n: "P65", file: "practice/p65-packaging-sealer-diagnostics.html", title: "Diagnose a packaging sealer with a weak or uneven seam", d: "Distinguish band and impulse sealers. Compare heater command, load, film and jaw pressure." },
-          { n: "P67", file: "practice/p67-barcode-printer-service.html", title: "Repair a barcode printer that skips labels or prints streaks", d: "Identify the thermal head and platen, print a standalone report and confirm the result with a scanner." },
-          { n: "P68", file: "practice/p68-cold-room-probe.html", title: "Check a cold-room temperature probe and alarm", d: "Compare a reference thermometer, NTC curve and controller display. Distinguish warm, open and shorted." },
-          { n: "P70", file: "practice/p70-machine-chiller-flow.html", title: "Trace a machine chiller’s low-flow alarm", d: "Use a timed volume test to tell a hydraulic restriction from a flow indicator fault." },
-          { n: "P133", file: "practice/p133-hand-build-a-bench-blower.html", title: "Hand-build a 12 V bench blower", d: "Cut and drill a guarded housing, wire and test it, then use a drill jig to make a second unit in an Indian workshop." },
-          { n: "P134", file: "practice/p134-build-a-battery-powered-blower.html", title: "Build a battery-powered workshop blower", d: "Fit a protected rechargeable pack and measure startup, runtime and cutoff." },
-          { n: "P135", file: "practice/p135-build-a-corded-mains-blower.html", title: "Build a 230 V corded workshop blower", d: "Fabricate a case around a direct-mains centrifugal blower and test the finished Class I assembly." },
-          { n: "P136", file: "practice/p136-build-a-workbench-blower-and-particle-filter.html", title: "Build a low-voltage bench blower and particle-filter prototype", d: "Measure installed airflow, compare restrictions, and work out what it would take to sell a serviceable unit in India." },
-          { n: "P180", file: "practice/p180-fit-a-blower-shaft-and-bearings.html", title: "Make and align a blower shaft and bearing fixture", d: "Bore the bearing seats, turn inner-ring spacers and measure shaft runout and endplay by hand." },
-          { n: "P181", file: "practice/p181-inspect-a-blower-motor-and-hand-wind-a-field-coil.html", title: "Inspect a corded blower motor and hand-wind a field coil", d: "Identify the Bosch donor parts, record the winding layout, make a removable former and test a 60-turn practice coil." }
-        ]},
-        { title: "Part M · Telecommunications service", blurb: "Troubleshoot broadband, fibre, mobile and business voice services and practise fault handovers.", chapters: [
-          { n: "P71", file: "practice/p71-nbn-service-desk-triage.html", title: "Find where an NBN broadband service stops", d: "Use a router, wired test, optical indicator and outage record to separate a local fault from the access service." },
-          { n: "P72", file: "practice/p72-fibre-cross-connect.html", title: "Patch and prove a duplex fibre cross-connect", d: "Read a data-centre work order, trace fibre strands and verify optical link and traffic at both ends." },
-          { n: "P73", file: "practice/p73-network-operations-outage.html", title: "Triage an outage in a network operations centre", d: "Use link and service probes to identify a branch outage, test the recovery and write the next shift's handover." },
-          { n: "P74", file: "practice/p74-mobile-network-triage.html", title: "Triage a mobile coverage or activation fault", d: "Compare LTE and 5G readings, SIM or eSIM activation, data and voice at repeatable locations." },
-          { n: "P75", file: "practice/p75-voip-one-way-audio.html", title: "Diagnose one-way audio on an IP phone call", d: "Check SIP call setup and both RTP media paths, then report where the missing audio was last seen." },
-          { n: "P76", file: "practice/p76-hfc-coax-diagnosis.html", title: "Find a fault on an HFC coax trainer", d: "Identify cable modem ports, check spare coax with a meter and interpret a DOCSIS signal report." }
-        ]},
-        { title: "Part N · Commercial building and machine devices", blurb: "Identify and test the actual sensors, actuators, meters and protectors used in commercial controls.", chapters: [
-          { n: "P77", file: "practice/p77-duct-differential-pressure.html", title: "Find a fault in a duct pressure measurement", d: "Trace HIGH and LOW tubes, calculate Pa from a water manometer, then verify transmitter and BMS scaling." },
-          { n: "P78", file: "practice/p78-hydronic-valve-stroke.html", title: "Prove a heating or cooling valve moves and flows", d: "Distinguish an actuator command, physical valve stroke, fail state and independent water flow." },
-          { n: "P79", file: "practice/p79-fan-run-proof.html", title: "Distinguish a fan command from proof of airflow", d: "Identify a current switch and air-pressure proof. Reproduce a missing or stuck status with an ELV simulator." },
-          { n: "P80", file: "practice/p80-room-air-quality-sensor.html", title: "Check a room CO₂ sensor against a second meter", d: "Compare true CO₂, temperature and humidity and locate drift, placement or a stale BMS point." },
-          { n: "P81", file: "practice/p81-commercial-power-meter.html", title: "Check a commercial power meter reading", d: "Use CT ratios, phase pairing, Modbus units and kWh differences to diagnose a meter and BMS mismatch." },
-          { n: "P82", file: "practice/p82-io-link-sensor-replacement.html", title: "Replace an IO-Link sensor and verify its data", d: "Identify a sensor, select its IODD, check parameter storage and prove live data and validity." },
-          { n: "P83", file: "practice/p83-24v-branch-protection.html", title: "Find why a 24 V panel resets when a load switches", d: "Reproduce a shared voltage drop and distinguish a supply dropout from a single electronic branch trip." },
-          { n: "P88", file: "practice/p88-vav-airflow-commissioning.html", title: "Find why a VAV box misses its airflow setpoint", d: "Compare demand, box pickup pressure, reported airflow, actuator travel and an independent reference reading." },
-          { n: "P89", file: "practice/p89-photoelectric-sensor-alignment.html", title: "Find why a photoelectric sensor misses a carton", d: "Compare opposed, retroreflective and diffuse sensing, then separate optical, output and counter faults." }
-        ]},
-        { title: "Part O · Salvage and test used laptop parts", blurb: "Assess a lot, prove a memory fault, qualify recovered parts and isolate a motherboard failure.", chapters: [
-          { n: "P90", file: "practice/p90-laptop-donor-lot.html", title: "Sort an old laptop lot and qualify donor parts", d: "Price an untested donor lot, set up a reference machine, and trace each recovered part through inspection and retest." },
-          { n: "P91", file: "practice/p91-test-used-laptop-ram.html", title: "Test a used laptop RAM module and its slot", d: "Use a known-good SO-DIMM and a bootable test to distinguish a bad module, socket, incompatible pair and memory-controller fault." },
-          { n: "P92", file: "practice/p92-inspect-repair-damaged-ram.html", title: "Inspect damaged laptop RAM and decide what is repairable", d: "Separate edge contacts, small support components, SPD and BGA memory packages. Practise cold inspection before attempting board rework." },
-          { n: "P93", file: "practice/p93-qualify-used-ssd.html", title: "Qualify a used SATA or NVMe SSD without reading files", d: "Identify the drive interface, run read-only health checks on blank training media, and interpret wear, error counters and intermittent detection." },
-          { n: "P94", file: "practice/p94-salvage-laptop-cooling.html", title: "Qualify a donor laptop fan and heatsink", d: "Separate a blocked air path, failing blower, worn connection and poor heat transfer with a known-good assembly and repeatable load." },
-          { n: "P95", file: "practice/p95-salvage-laptop-display.html", title: "Diagnose a blank laptop screen and qualify a donor panel", d: "Separate a no-boot fault, a panel fault and an internal display cable fault before swapping a matched donor part." },
-          { n: "P96", file: "practice/p96-laptop-dc-input-harness.html", title: "Test and replace a removable laptop charging jack", d: "Separate an adapter fault from a worn barrel jack or laptop-side charging fault using a known-good charger and a removable DC-in harness." },
-          { n: "P97", file: "practice/p97-laptop-board-short-isolation.html", title: "Find which branch is shorted on a laptop board", d: "Compare cold resistance against a reference, then split a 5 V trainer to isolate a failed branch before you touch a donor motherboard." },
-          { n: "P98", file: "practice/p98-laptop-motherboard-replacement.html", title: "Qualify and replace a ThinkPad T480 motherboard", d: "Prove what needs replacing, match a donor board by service part number and verify ports, power and memory after the swap." }
-        ]},
-        { title: "Part P · Display and industrial bench repairs", blurb: "Diagnose LCD TVs, model a backlight fault and prove a cable dropout under load.", chapters: [
-          { n: "P99", file: "practice/p99-lcd-tv-fault-diagnosis.html", title: "Find why an LCD television has sound but no picture", d: "Use the TV’s own picture test, a reference HDMI source and a flashlight to separate external input, image and backlight faults." },
-          { n: "P100", file: "practice/p100-tv-backlight-panel-service.html", title: "Learn LED backlight fault isolation and panel handling", d: "Reproduce an open LED string at 5 V, identify exact TV strip revisions and rehearse the fragile display stack before real service." },
-          { n: "P101", file: "practice/p101-industrial-sensor-cable-repair.html", title: "Find an intermittent fault in a machine sensor cable", d: "Map a detached industrial harness pin by pin and reproduce a dropout under load while keeping the machine isolated." }
-        ]},
-        { title: "Part Q · Specialist repair jobs", blurb: "Service plasma consumables, label printers, sensor cables, protected laptop rails and television timing boards.", chapters: [
-          { n: "P102", file: "practice/p102-plasma-gas-torch-service.html", title: "Test plasma-cutter gas delivery and service torch consumables", d: "Work through a Powermax45 XP gas-test case, inspect a cold Duramax Lock torch and prove whether the fault follows the air supply or torch." },
-          { n: "P103", file: "practice/p103-zebra-label-printer-service.html", title: "Clean and replace a Zebra ZD421 platen roller", d: "Use the printer's own samples to tell a media calibration problem from a repeating platen defect, then service the correct direct-thermal model." },
-          { n: "P104", file: "practice/p104-m12-sensor-cable-termination.html", title: "Re-terminate a passive four-pin M12 sensor cable", d: "Fit a documented screw-terminal plug, verify its complete pin map and prove the repair under load before returning it to a machine installer." },
-          { n: "P105", file: "practice/p105-laptop-board-input-fuse.html", title: "Prove and replace an open surface-mount board fuse", d: "Distinguish a missing source, an open fuse and a downstream fault. Practise replacing a documented 1206 fuse on a 5 V board." },
-          { n: "P106", file: "practice/p106-tv-tcon-panel-diagnosis.html", title: "Separate a TV timing-board fault from a panel fault", d: "Compare picture patterns and parts, practise ribbon handling on detached boards and learn when an exact T-Con swap is justified." }
-        ]},
-        { title: "Part R · Electronics foundations", blurb: "Progress from the first circuit to reproducible analog and digital fault isolation.", chapters: [
-          { n: "P126", file: "practice/p126-electronics-foundation-mastery-route.html", title: "Electronics foundations from first circuit to fault isolation", d: "Work through electricity, measurement, components, analog and digital signals, assembly and system diagnosis with practical checkpoints." },
-          { n: "P184", file: "practice/p184-breadboard-switch-and-divider.html", title: "Read a switch and build a voltage divider", d: "Use a divider, then use a pull-up to turn an open or closed contact into a measurable signal." },
-          { n: "P185", file: "practice/p185-breadboard-rc-delay.html", title: "Time a rising voltage with a capacitor", d: "Measure a slow RC charge and fast reset using a multimeter and stopwatch." },
-          { n: "P186", file: "practice/p186-breadboard-comparator.html", title: "Make an LM393 comparator switch a light", d: "Wire the eight-pin chip, compare its input and reference, and measure hysteresis." },
           { n: "P187", file: "practice/p187-build-a-door-left-open-indicator.html", title: "Build a door-left-open indicator on breadboard", d: "Combine a magnetic contact, RC timing and comparator into a 5 V door indicator." },
           { n: "P188", file: "practice/p188-solder-a-door-indicator-pcb.html", title: "Solder your door indicator on a PCB", d: "Move the tested circuit onto a pad-per-hole PCB with a socket, test points and enclosure." },
           { n: "P189", file: "practice/p189-build-a-mini-bms-panel.html", title: "Build a mini building-management panel", d: "Commission an ESP32 ventilation trainer with a temperature dial, real door contact, fan command and simulated proof." },
           { n: "P190", file: "practice/p190-build-a-guarded-fan-with-rotation-proof.html", title: "Build a guarded 5 V fan with rotation proof", d: "Solder a relay driver and commission a real fan on the ESP32 ventilation panel, with independent tachometer feedback." },
           { n: "P191", file: "practice/p191-build-a-supervised-door-input.html", title: "Build a door input that detects its own wiring faults", d: "Build a two-wire supervised contact that recognises a shut door, open door, open cable and short." },
-          { n: "P107", file: "practice/p107-source-impedance-and-bench-measurements.html", title: "Find a weak supply with a load and a meter", d: "Measure source resistance, check the meter’s influence and distinguish a weak connection from current limiting." },
-          { n: "P108", file: "practice/p108-op-amp-sensor-buffer.html", title: "Buffer a weak sensor signal and find the limits", d: "Build a unity-gain op-amp buffer, compare its drive against a plain divider and measure a gain stage before it clips." },
-          { n: "P109", file: "practice/p109-inductive-load-switch-and-flyback.html", title: "Switch a relay coil and inspect its turn-off pulse", d: "Measure a low-voltage coil, select a transistor and clamp, then confirm the output and relay contacts on a protected trainer." },
-          { n: "P110", file: "practice/p110-digital-edges-bounce-and-logic-thresholds.html", title: "See a bouncing switch and clean up a digital edge", d: "Capture a raw switch and a Schmitt-trigger output on the same timebase, then separate electrical filtering from software timing." },
-          { n: "P124", file: "practice/p124-foundation-mixed-signal-capstone.html", title: "Commission a complete low-voltage sensor and alarm", d: "Combine a loaded source, analog filter, threshold and visible output in one circuit, then locate a hidden fault using the first bad measurement." }
-        ]},
-        { title: "Part S · BMS commissioning and platforms", blurb: "Follow field signals through HVAC sequences, BACnet, Niagara, Desigo and other vendor systems.", chapters: [
-          { n: "P127", file: "practice/p127-bms-technician-to-platform-commissioning-route.html", title: "BMS from field installation to platform commissioning", d: "Learn the physical job, signals, HVAC sequences, integration, Niagara, Siemens and other vendor tools, then prove commissioning and handover." },
-          { n: "P111", file: "practice/p111-ahu-sequence-trends-and-commissioning.html", title: "Commission one complete air-handler sequence", d: "Run a browser-based air-handler simulation, then prove a schedule, a fan, an alarm and a command priority using a timed functional test." },
-          { n: "P125", file: "practice/p125-bms-bacnet-modbus-integration-diagnostics.html", title: "Diagnose a stale or wrongly scaled point across two protocols", d: "Distinguish field wiring, controller identity, BACnet freshness and Modbus register interpretation on an isolated BMS trainer." },
-          { n: "P112", file: "practice/p112-niagara-four-workbench-integration.html", title: "Build and commission a Niagara 4 station on a training system", d: "Separate platform and station tasks, import a point, wire a training sequence and demonstrate trends, alarms, scheduling and relinquishment." },
-          { n: "P113", file: "practice/p113-siemens-desigo-pxc-and-desigo-cc.html", title: "Trace a Siemens Desigo point from PXC to Desigo CC", d: "Use a PXC or DXR training project to compare hardware I/O, BACnet objects and the management station at three different layers." },
-          { n: "P114", file: "practice/p114-schneider-metasys-honeywell-webctrl.html", title: "Transfer commissioning skills across four BMS ecosystems", d: "Trace the same fan and temperature points through Schneider EcoStruxure, Johnson Controls Metasys, Honeywell Optimizer and Automated Logic WebCTRL." },
-          { n: "P115", file: "practice/p115-building-plant-hydronics-and-trend-diagnosis.html", title: "Diagnose a heating-water loop from command, proof and trend", d: "Use flow, differential pressure and supply/return temperatures to distinguish a closed valve, a pump problem and a scaling fault." }
-        ]},
-        { title: "Part T · Laptop and peripheral repair by platform", blurb: "Work across Lenovo, Dell, HP, ASUS, Samsung, Acer, Framework, Apple and the common operating systems, then diagnose keyboards and mice.", chapters: [
-          { n: "P128", file: "practice/p128-laptop-repair-multiplatform-mastery-route.html", title: "Laptop repair across hardware brands and operating systems", d: "Follow one complete repair from intake through preboot diagnostics, OS tests, board and module work, and customer handover." },
-          { n: "P116", file: "practice/p116-laptop-models-and-oem-diagnostics.html", title: "Find the exact laptop manual and run preboot diagnostics", d: "Compare Lenovo, Dell, HP, ASUS, Samsung, Acer and Framework by model, removable parts and diagnostic tools." },
-          { n: "P129", file: "practice/p129-lenovo-yoga-book-dual-screen-and-halo-repair.html", title: "Diagnose Lenovo Yoga Book display and keyboard faults", d: "Work a dual-screen Yoga Book 9i case and distinguish it from the original Halo keyboard Yoga Book before ordering boards, cables or displays." },
-          { n: "P130", file: "practice/p130-dell-latitude-5420-preboot-and-module-repair.html", title: "Triage and service a Dell Latitude 5420", d: "Run Dell’s no-power, no-POST, no-video and no-boot comparisons, then complete a model-matched repair using service and diagnostics documentation." },
-          { n: "P117", file: "practice/p117-windows-laptop-startup-and-driver-diagnosis.html", title: "Diagnose a Windows laptop that reaches firmware but fails to boot", d: "Work through UEFI, drive detection, Windows Recovery Environment, Safe Mode and logged errors while preserving customer data." },
-          { n: "P118", file: "practice/p118-linux-live-usb-hardware-diagnostics.html", title: "Use a Linux live USB to isolate a laptop hardware fault", d: "Compare the same peripheral across installed and live systems, then collect readable kernel evidence without writing to the internal drive." },
-          { n: "P119", file: "practice/p119-macbook-diagnostics-and-repair-assistant.html", title: "Triage a MacBook and prove which module needs service", d: "Differentiate Intel and Apple silicon startup paths, service a model-specific USB-C board and verify calibration, data and port functions." },
-          { n: "P120", file: "practice/p120-chromebook-diagnostics-and-recovery-triage.html", title: "Troubleshoot a Chromebook with its model and management context", d: "Use ChromeOS Diagnostics to test a charging, wireless or boot complaint and distinguish hardware work from data-erasing recovery." },
-          { n: "P121", file: "practice/p121-laptop-ports-audio-and-small-module-service.html", title: "Isolate laptop port, headphone and speaker faults", d: "Build a port capability matrix and use Framework and MacBook examples to distinguish replaceable modules from board or software faults." },
-          { n: "P131", file: "practice/p131-iclever-and-keyboard-repair.html", title: "Diagnose and repair iClever and other keyboards", d: "Separate Bluetooth, USB and receiver faults from bad switches, damaged ribbons, matrix rows and mechanical sticking." },
-          { n: "P132", file: "practice/p132-mouse-repair-tracking-clicks-and-scroll.html", title: "Find and repair a mouse click, tracking or wheel fault", d: "Separate USB and wireless reports from button switches, optical tracking, scroll encoders and cracked wheel mechanisms." },
-          { n: "P123", file: "practice/p123-laptop-board-power-good-sequence-trainer.html", title: "Find a missing enable or power-good signal before swapping a board", d: "Model standby, an enable and a power-good signal at safe voltage, then compare the first failed transition on a documented donor board." },
-          { n: "P122", file: "practice/p122-laptop-data-safe-intake-and-handover.html", title: "Protect laptop data and run a repeatable handover test", d: "Separate diagnosis from destructive work, record owner authorization and deliver acceptance tests for storage, firmware, repairs and peripherals." }
-        ]},
-        { title: "Part U · Robotics from bench to production", blurb: "Size and tune a drive, bring up mobile navigation, plan an arm path and prove a commercial deployment.", chapters: [
-          { n: "P137", file: "practice/p137-robotics-roadmap.html", title: "Learn robotics from the first motor to a production cell", d: "Choose a practical route through robot drives, ROS 2 navigation, arms, vision and factory integration." },
-          { n: "P138", file: "practice/p138-robot-drive-sizing.html", title: "Size a robot drive and trace a startup fault", d: "Calculate wheel torque, speed and current, then find the startup voltage drop under load." },
-          { n: "P139", file: "practice/p139-wheel-speed-control.html", title: "Tune wheel speed and test recovery from saturation", d: "Simulate a loaded motor, compare P and PI, and test sensor delay and anti-windup." },
-          { n: "P140", file: "practice/p140-wheel-odometry.html", title: "Calibrate wheel odometry against floor measurements", d: "Fit wheel scale and track width, replay an encoder log and diagnose wheel slip or reversed sign." },
-          { n: "P141", file: "practice/p141-ros2-mobile-bringup.html", title: "Bring up and diagnose a ROS 2 navigation stack", d: "Trace a Nav2 goal, simulated clock, localization and TF frames in a recorded case or Gazebo." },
-          { n: "P142", file: "practice/p142-robot-arm-path-planning.html", title: "Plan an arm path around a fixture", d: "Compare inverse kinematics branches, fixture collisions, singularities and joint motion timing." },
-          { n: "P143", file: "practice/p143-camera-to-robot-calibration.html", title: "Calibrate a fixed camera to a robot work frame", d: "Fit a camera-to-base transform and prove its accuracy with independent targets." },
-          { n: "P144", file: "practice/p144-robot-plc-handshake.html", title: "Prove a robot-to-PLC handshake through faults and restart", d: "Replay stale completion, duplicate requests, missing proof and link loss with a current job ID." },
-          { n: "P145", file: "practice/p145-mobile-robot-fleet.html", title: "Commission a mobile robot fleet on a paper warehouse", d: "Size an AMR fleet and check aisle reservations, docking, charging and mission recovery." },
-          { n: "P146", file: "practice/p146-robot-cell-acceptance.html", title: "Accept, hand over and troubleshoot a commercial robot cell", d: "Check payload and reach, design FAT and SAT, calculate OEE and payback, then diagnose a post-handover fault." },
-          { n: "P147", file: "practice/p147-gripper-and-vacuum-diagnostics.html", title: "Prove a gripper can pick, keep and release a part", d: "Calculate jaw and suction forces. Diagnose seal failure, dropped grip, stale proof and failed release." },
-          { n: "P148", file: "practice/p148-servo-axis-fault-traces.html", title: "Diagnose a servo axis from following error and tool motion", d: "Compare command, encoder, independent measured position and torque through a reversal or a drive fault." },
-          { n: "P149", file: "practice/p149-cnc-machine-tending-recovery.html", title: "Recover a CNC tending cycle with a part between the gripper and chuck", d: "Prove part ownership through handoff. Rehearse empty closure, restart during shared hold and stale clearance." },
-          { n: "P150", file: "practice/p150-ros2-navigation-trace.html", title: "Find the first failing boundary in a ROS 2 navigation trace", d: "Use a trace to separate scan and TF timing, a paused clock and failure to move after a command." },
-          { n: "P151", file: "practice/p151-offline-industrial-robot-program.html", title: "Build and prove a pick path on a virtual industrial controller", d: "Compare MoveJ and MoveL in an offline PolyScope simulation and verify stopping points and grip proof." },
-          { n: "P152", file: "practice/p152-conveyor-robot-tracking.html", title: "Track a moving part from camera trigger to robot pick", d: "Use encoder travel after exposure and test a missed pick deadline on a moving conveyor." },
-          { n: "P153", file: "practice/p153-close-the-loop-on-a-real-wheel.html", title: "Close the speed loop on a small geared motor", d: "Count a real encoder on an Uno and compare logged open-loop and PI motor speed." },
-          { n: "P154", file: "practice/p154-encoder-signal-integrity.html", title: "Measure an encoder input before tuning the loop", d: "Measure a pulled-up encoder edge, verify receiver timing and distinguish signal faults from wrong count settings." },
-          { n: "P155", file: "practice/p155-review-a-robot-stop-test.html", title: "Review a robot stop and restart test", d: "Review stop timing, uncertainty and reset behavior against a training cell's acceptance criteria." },
-          { n: "P156", file: "practice/p156-fuse-wheel-and-landmark-position.html", title: "Fuse wheel travel with a landmark position", d: "Replay wheel odometry and sparse landmarks with a missing observation, a wrong position and an innovation gate." },
-          { n: "P157", file: "practice/p157-route-around-a-blocked-aisle.html", title: "Route a mobile robot through a changing aisle", d: "Compare a robot’s empty and loaded footprints, a stale obstacle mark and a fresh clearing observation." },
-          { n: "P158", file: "practice/p158-map-a-robot-work-area.html", title: "Build, save and reload a mobile robot map", d: "Compare measured SLAM grids and verify a saved map in a fresh map server." },
-          { n: "P159", file: "practice/p159-time-a-two-axis-robot-move.html", title: "Time a two-axis robot move", d: "Compare synchronized and independent axis timing, jerk limits, settling and grip proof." },
-          { n: "P160", file: "practice/p160-debug-a-joint-trajectory-controller.html", title: "Run and diagnose a ROS 2 joint trajectory", d: "Start a real software-only controller, then distinguish an invalid goal from a path tolerance abort." },
-          { n: "P161", file: "practice/p161-compile-and-replay-a-plc-robot-station.html", title: "Compile and replay a PLC robot station", d: "Translate actual Structured Text and test acknowledgment deadlines, mismatched proof, disconnects and clock wrap." },
-          { n: "P162", file: "practice/p162-recover-a-robot-station-journal.html", title: "Recover a robot station journal after interruption", d: "Test duplicate delivery, stale evidence and process failure on either side of a good-part commit." },
-          { n: "P163", file: "practice/p163-compare-solenoid-release-clamps.html", title: "Compare two ways to switch off a robot valve coil", d: "Measure coil-current decay and switch-node voltage in ngspice, then repeat at a supply and winding corner." },
-          { n: "P164", file: "practice/p164-test-hand-eye-calibration.html", title: "Test a robot camera calibration on unseen poses", d: "Fit wrist and fixed camera mounts in OpenCV, then expose bad image-to-pose pairing with held-out data." },
-          { n: "P165", file: "practice/p165-audit-a-robot-cell-pilot.html", title: "Audit a robot cell trial before signing acceptance", d: "Reconcile production and losses, then check recipe-specific cycle time and placement evidence." },
-          { n: "P166", file: "practice/p166-check-a-moveit-planning-scene.html", title: "Plan around a fixture in a live MoveIt simulation", d: "Compare a partial Cartesian move, a validated joint-space detour and a rejected timed route." },
-          { n: "P167", file: "practice/p167-measure-motor-braking-and-bus-rise.html", title: "Measure motor braking current and DC bus rise", d: "Use ngspice to compare coast, short braking and regeneration from a back-driven motor." },
-          { n: "P168", file: "practice/p168-measure-a-freertos-control-task-delay.html", title: "Measure a control task waiting on FreeRTOS", d: "Compare a binary semaphore and a mutex using task order, inherited priority and a measured wait." },
-          { n: "P169", file: "practice/p169-check-a-can-sample-freshness-timeout.html", title: "Check CAN data freshness through dropouts and restart", d: "Send a training encoder stream through SocketCAN and track validity, sample progress and expiry." },
-          { n: "P170", file: "practice/p170-check-a-fleet-crossing-with-open-rmf.html", title: "Check a fleet crossing with Open-RMF", d: "Run live Open-RMF conflict queries with changed footprints, arrival delays and unknown occupancy." },
-          { n: "P171", file: "practice/p171-rehearse-a-robot-cell-restore.html", title: "Rehearse a robot cell restore before handover", d: "Restore a configuration and SQLite backup, then catch an old cutoff or mismatched calibration before release." },
-          { n: "P173", file: "practice/p173-test-compiled-wheel-firmware-in-an-emulator.html", title: "Test compiled wheel firmware against a motor model", d: "Run both Uno builds with emulated PWM, encoder failure, loading and release-to-restart logic." },
-          { n: "P174", file: "practice/p174-debug-ros2-topic-delivery-and-qos.html", title: "Debug ROS 2 topic delivery with QoS evidence", d: "Use two real Jazzy middleware implementations to check matching, history, deadline and lifespan." },
-          { n: "P176", file: "practice/p176-test-machine-vision-on-a-moving-belt.html", title: "Test machine vision at conveyor speed", d: "Measure exposure blur, rolling-shutter shear and detection errors on repeatable synthetic images." },
-          { n: "P177", file: "practice/p177-wait-for-a-durable-station-receipt.html", title: "Wait for a durable station receipt before clearing a result", d: "Run compiled PLC scans and a real journal through two kinds of lost acknowledgment." },
-          { n: "P178", file: "practice/p178-qualify-a-production-measurement-fixture.html", title: "Qualify a production measurement fixture", d: "Separate operator, fixture and part effects and test classification near tolerance limits." },
-          { n: "P179", file: "practice/p179-find-a-motor-start-brownout.html", title: "Find a motor-start brownout at the power rail", d: "Simulate six power paths and distinguish a controller reset, a low driver rail and a weak source." }
+          { n: "P124", file: "practice/p124-foundation-mixed-signal-capstone.html", title: "Commission a complete low-voltage sensor and alarm", d: "Combine a loaded source, analog filter, threshold and visible output in one circuit, then locate a hidden fault using the first bad measurement." },
+          { n: "P126", file: "practice/p126-electronics-foundation-mastery-route.html", title: "Electronics foundations from first circuit to fault isolation", d: "Work through electricity, measurement, components, analog and digital signals, assembly and system diagnosis with practical checkpoints." }
         ]}
       ]
     },
     {
-      id: "theory", title: "Theory Book", short: "Theory",
+      id: "theory", group: "Look up why", title: "Theory Book", short: "Theory",
       blurb: "The physics under each component, from Class 12 up. Intuition first, then the numbers.",
       parts: [
         { title: "Part 1 · Electricity from the ground up", blurb: "Charge, fields, resistance, power and circuit laws.", chapters: [
@@ -352,7 +162,303 @@ window.TOC = {
       ]
     },
     {
-      id: "welding", title: "Welding Equipment", short: "Welding",
+      id: "core", group: "Job books", title: "Controls Core", short: "Core",
+      blurb: "What every BMS, fire and security, field service and automation job shares: drawings, panels, field signals, buses, networks and site work.",
+      parts: [
+        { title: "Part 1 · Drawings, panels and field wiring", blurb: "Read the drawing, build and protect a 24 V panel and fit a field device.", chapters: [
+          { n: "P22", file: "practice/p22-reading-drawings.html", title: "Read a site drawing and label a cable", d: "Start by finding a room sensor and preparing its cable labels. Look up floor plans, schematics, wiring diagrams and as-builts when needed." },
+          { n: "P23", file: "practice/p23-din-rail-panel-build.html", title: "Build a DIN-rail control panel (12/24 V)", d: "Power supply, fusing, terminals, relays and labels: a mini security/BMS panel on your bench." },
+          { n: "P83", file: "practice/p83-24v-branch-protection.html", title: "Find why a 24 V panel resets when a load switches", d: "Reproduce a shared voltage drop and distinguish a supply dropout from a single electronic branch trip." },
+          { n: "P54", file: "practice/p54-install-a-room-sensor.html", title: "Mount, label and check a BMS room sensor", d: "Practise a first installation task on a mock wall, then identify an open circuit, misplaced sensor or mismatched profile." }
+        ]},
+        { title: "Part 2 · Field signals", blurb: "The signal types at a controller terminal, a current loop, and proving a point end to end.", chapters: [
+          { n: "P193", file: "practice/p193-field-signal-types.html", title: "Identify and measure the five field signal types", d: "Dry contact, resistance sensor, 0–10 V, 4–20 mA and pulse: what each looks like at a terminal and how to measure it.", planned: true },
+          { n: "P37", file: "practice/p37-current-loop-calibration.html", title: "Calibrate a 4–20 mA pressure input", d: "Wire a current source and 250 Ω receiver, record five up/down points, then diagnose a scaling error." },
+          { n: "P63", file: "practice/p63-bms-point-to-point.html", title: "Prove a BMS point from the room to the screen", d: "Match two devices to cable tags and terminal numbers, then identify a swapped screen point with a directed test." }
+        ]},
+        { title: "Part 3 · Field buses and networks", blurb: "RS-485 and Modbus, IP networks and structured cabling.", chapters: [
+          { n: "P14", file: "practice/p14-serial-buses-modbus.html", title: "Talking to devices: UART, I²C, SPI, RS-485 and Modbus", d: "The buses inside gadgets and the field bus inside every building plant room." },
+          { n: "P175", file: "practice/p175-verify-a-modbus-register-snapshot.html", title: "Verify a Modbus register snapshot before using it", d: "Read real loopback transactions and detect split-word, in-progress and prior-generation values." },
+          { n: "P19", file: "practice/p19-networking-hands-on.html", title: "Networking hands-on: IP, subnets, switches, PoE, VLANs", d: "Set static IPs, find devices, budget PoE, and segment cameras from office PCs." },
+          { n: "P20", file: "practice/p20-cat6-termination.html", title: "Cat6 termination and testing", d: "T568A/B, RJ45 plugs, keystones, patch panels, testers, and the faults you will find." }
+        ]},
+        { title: "Part 4 · Working on site and getting hired", blurb: "The first day on site, licences and cards, and the portfolio and interview.", chapters: [
+          { n: "C13", file: "career/c13-first-day-on-site.html", title: "Your first day on an Australian site", d: "Inductions, SWMS and JSAs, PPE, permits, isolation and lock-out, site etiquette, your tool bag and job notes." },
+          { n: "C11", file: "career/c11-licences-pathways.html", title: "Licences, tickets and pathways in Australia", d: "White Card, ACMA, security licences, electrical licensing, skills assessment and visas." },
+          { n: "C12", file: "career/c12-portfolio-study-plan.html", title: "Portfolio projects, interviews and a 12-week plan", d: "What to build, how to show it, and a weekly plan that uses this whole tutorial." }
+        ]}
+      ]
+    },
+    {
+      id: "bms", group: "Job books", title: "BMS Technician", short: "BMS",
+      blurb: "Building management systems: the HVAC plant, its field devices, controllers and platforms, and the commissioning and service work.",
+      parts: [
+        { title: "Part 1 · The job and the plant", blurb: "What a BMS does, the HVAC plant it runs, and how to get a first job.", chapters: [
+          { n: "P127", file: "practice/p127-bms-technician-to-platform-commissioning-route.html", title: "BMS from field installation to platform commissioning", d: "Learn the physical job, signals, HVAC sequences, integration, Niagara, Siemens and other vendor tools, then prove commissioning and handover." },
+          { n: "C01", file: "career/c01-bms-fundamentals.html", title: "BMS fundamentals: what a building management system does", d: "HVAC plant, points (AI/AO/DI/DO), controllers, front ends and alarms." },
+          { n: "C03", file: "career/c03-hvac-for-technicians.html", title: "HVAC for electronics people", d: "Chillers, AHUs, VAV boxes, FCUs, sensors and the control loops a BMS tech tunes." },
+          { n: "C22", file: "career/c22-first-bms-job.html", title: "Get a first BMS job", d: "What Melbourne BMS adverts ask for, which ones take newcomers, and the evidence to bring to the interview.", planned: true }
+        ]},
+        { title: "Part 2 · Field devices in buildings", blurb: "Pressure, valves, fan proof, CO₂, power meters and VAV boxes.", chapters: [
+          { n: "P77", file: "practice/p77-duct-differential-pressure.html", title: "Find a fault in a duct pressure measurement", d: "Trace HIGH and LOW tubes, calculate Pa from a water manometer, then verify transmitter and BMS scaling." },
+          { n: "P78", file: "practice/p78-hydronic-valve-stroke.html", title: "Prove a heating or cooling valve moves and flows", d: "Distinguish an actuator command, physical valve stroke, fail state and independent water flow." },
+          { n: "P79", file: "practice/p79-fan-run-proof.html", title: "Distinguish a fan command from proof of airflow", d: "Identify a current switch and air-pressure proof. Reproduce a missing or stuck status with an ELV simulator." },
+          { n: "P80", file: "practice/p80-room-air-quality-sensor.html", title: "Check a room CO₂ sensor against a second meter", d: "Compare true CO₂, temperature and humidity and locate drift, placement or a stale BMS point." },
+          { n: "P81", file: "practice/p81-commercial-power-meter.html", title: "Check a commercial power meter reading", d: "Use CT ratios, phase pairing, Modbus units and kWh differences to diagnose a meter and BMS mismatch." },
+          { n: "P88", file: "practice/p88-vav-airflow-commissioning.html", title: "Find why a VAV box misses its airflow setpoint", d: "Compare demand, box pickup pressure, reported airflow, actuator travel and an independent reference reading." }
+        ]},
+        { title: "Part 3 · Controllers, protocols and platforms", blurb: "BACnet, Modbus and the platforms: Niagara, Desigo and others.", chapters: [
+          { n: "C02", file: "career/c02-bms-protocols-commissioning.html", title: "BMS protocols and commissioning: BACnet, Modbus, Niagara", d: "Device addressing, point mapping, trend logs, and a commissioning checklist." },
+          { n: "P38", file: "practice/p38-bacnet-point-commissioning.html", title: "Commission a BACnet room-controller point", d: "Read a BACnet point list and a discovery capture before diagnosing bad values, duplicate instances and overrides." },
+          { n: "P125", file: "practice/p125-bms-bacnet-modbus-integration-diagnostics.html", title: "Diagnose a stale or wrongly scaled point across two protocols", d: "Distinguish field wiring, controller identity, BACnet freshness and Modbus register interpretation on an isolated BMS trainer." },
+          { n: "P112", file: "practice/p112-niagara-four-workbench-integration.html", title: "Build and commission a Niagara 4 station on a training system", d: "Separate platform and station tasks, import a point, wire a training sequence and demonstrate trends, alarms, scheduling and relinquishment." },
+          { n: "P113", file: "practice/p113-siemens-desigo-pxc-and-desigo-cc.html", title: "Trace a Siemens Desigo point from PXC to Desigo CC", d: "Use a PXC or DXR training project to compare hardware I/O, BACnet objects and the management station at three different layers." },
+          { n: "P114", file: "practice/p114-schneider-metasys-honeywell-webctrl.html", title: "Transfer commissioning skills across four BMS ecosystems", d: "Trace the same fan and temperature points through Schneider EcoStruxure, Johnson Controls Metasys, Honeywell Optimizer and Automated Logic WebCTRL." }
+        ]},
+        { title: "Part 4 · Sequences, commissioning and service", blurb: "Commission an air handler and a heating loop, then run a service call.", chapters: [
+          { n: "P29", file: "practice/p29-bms-commissioning-lab.html", title: "Commission a simulated air handler", d: "BMS points, temperature scaling, hysteresis, fan proof, faults and a CSV trend for handover." },
+          { n: "P111", file: "practice/p111-ahu-sequence-trends-and-commissioning.html", title: "Commission one complete air-handler sequence", d: "Run a browser-based air-handler simulation, then prove a schedule, a fan, an alarm and a command priority using a timed functional test." },
+          { n: "P115", file: "practice/p115-building-plant-hydronics-and-trend-diagnosis.html", title: "Diagnose a heating-water loop from command, proof and trend", d: "Use flow, differential pressure and supply/return temperatures to distinguish a closed valve, a pump problem and a scaling fault." },
+          { n: "C17", file: "career/c17-bms-fieldwork.html", title: "BMS fieldwork: diagnose and commission a damper", d: "Trace a BMS command to a real actuator, check why the shaft stays closed, and reproduce the fault on a 5 V bench." },
+          { n: "P194", file: "practice/p194-bms-service-call.html", title: "Run a BMS service call from work order to handover", d: "Turn a hot-room complaint into checks at the screen, the controller and the plant, then write the service report.", planned: true }
+        ]}
+      ]
+    },
+    {
+      id: "firesec", group: "Job books", title: "Fire and Security", short: "Fire and security",
+      blurb: "Fire detection and warning systems, CCTV, access control and intruder alarms: the neighbour of BMS that trains newcomers.",
+      parts: [
+        { title: "Part 1 · The job", blurb: "The work, the licences and how it leads to BMS.", chapters: [
+          { n: "C23", file: "career/c23-fire-and-security-technician.html", title: "Fire and security technician: the work and the way in", d: "What the job is day to day, the licences and cards it needs in Victoria, and how it leads to BMS.", planned: true }
+        ]},
+        { title: "Part 2 · Fire detection", blurb: "Detectors, panels, warning systems and supervised circuits.", chapters: [
+          { n: "C04", file: "career/c04-fire-detection-ewis.html", title: "Fire detection and EWIS basics", d: "Detectors, panels, loops, EOL resistors and the Australian standards around them." },
+          { n: "P195", file: "practice/p195-fire-detector-circuit.html", title: "Test a detector circuit and its end-of-line supervision", d: "Build a 24 V detector loop with an end-of-line resistor and read normal, alarm, open and short at the panel input.", planned: true }
+        ]},
+        { title: "Part 3 · Electronic security", blurb: "Cameras, recording, doors, alarms and the security platforms.", chapters: [
+          { n: "C05", file: "career/c05-cctv-ip-cameras.html", title: "CCTV and IP camera installation", d: "Camera types, lenses and field of view, PoE, NVRs, storage maths and a job walkthrough." },
+          { n: "P62", file: "practice/p62-ip-camera-commissioning.html", title: "Commission an IP camera and verify recorded video", d: "Prove PoE, the local link, live view, recorded playback and recovery after a disconnected cable." },
+          { n: "C06", file: "career/c06-access-control-alarms.html", title: "Access control and intruder alarms", d: "Readers, Wiegand and OSDP, locks, REX, fail-safe vs fail-secure, sensors and EOL." },
+          { n: "C14", file: "career/c14-security-platforms.html", title: "Security platforms: how Gallagher, Genetec, Integriti and Milestone think", d: "Cardholders, access levels, schedules, doors, VMS recording rules and integrations, explained vendor-neutrally." }
+        ]}
+      ]
+    },
+    {
+      id: "service", group: "Job books", title: "Field Service", short: "Field service",
+      blurb: "Service calls on equipment at customer sites: find the fault, fix or replace the part and prove it works.",
+      parts: [
+        { title: "Part 1 · The job", blurb: "What field service technicians do and how to get in.", chapters: [
+          { n: "C24", file: "career/c24-field-service-technician.html", title: "Field service technician: the work and the way in", d: "Service calls on equipment at customer sites: what employers ask for and how to show you can do it.", planned: true }
+        ]},
+        { title: "Part 2 · Machine sensors and wiring", blurb: "Intermittent cables and field-wireable connectors.", chapters: [
+          { n: "P101", file: "practice/p101-industrial-sensor-cable-repair.html", title: "Find an intermittent fault in a machine sensor cable", d: "Map a detached industrial harness pin by pin and reproduce a dropout under load while keeping the machine isolated." },
+          { n: "P104", file: "practice/p104-m12-sensor-cable-termination.html", title: "Re-terminate a passive four-pin M12 sensor cable", d: "Fit a documented screw-terminal plug, verify its complete pin map and prove the repair under load before returning it to a machine installer." }
+        ]},
+        { title: "Part 3 · Service cases", blurb: "Cold rooms, chillers, sealers, label printers, sewing machines and plasma cutters.", chapters: [
+          { n: "P68", file: "practice/p68-cold-room-probe.html", title: "Check a cold-room temperature probe and alarm", d: "Compare a reference thermometer, NTC curve and controller display. Distinguish warm, open and shorted." },
+          { n: "P70", file: "practice/p70-machine-chiller-flow.html", title: "Trace a machine chiller’s low-flow alarm", d: "Use a timed volume test to tell a hydraulic restriction from a flow indicator fault." },
+          { n: "P65", file: "practice/p65-packaging-sealer-diagnostics.html", title: "Diagnose a packaging sealer with a weak or uneven seam", d: "Distinguish band and impulse sealers. Compare heater command, load, film and jaw pressure." },
+          { n: "P67", file: "practice/p67-barcode-printer-service.html", title: "Repair a barcode printer that skips labels or prints streaks", d: "Identify the thermal head and platen, print a standalone report and confirm the result with a scanner." },
+          { n: "P103", file: "practice/p103-zebra-label-printer-service.html", title: "Clean and replace a Zebra ZD421 platen roller", d: "Use the printer's own samples to tell a media calibration problem from a repeating platen defect, then service the correct direct-thermal model." },
+          { n: "P66", file: "practice/p66-sewing-servo-pedal.html", title: "Diagnose an industrial sewing machine that ignores the pedal", d: "Check the treadle linkage, neutral position, harness signal and motor feedback." },
+          { n: "P64", file: "practice/p64-plasma-cutter-triage.html", title: "Triage a plasma cutter that will not start", d: "Record the exact fault and distinguish consumables, air and trigger conditions." },
+          { n: "P102", file: "practice/p102-plasma-gas-torch-service.html", title: "Test plasma-cutter gas delivery and service torch consumables", d: "Work through a Powermax45 XP gas-test case, inspect a cold Duramax Lock torch and prove whether the fault follows the air supply or torch." }
+        ]},
+        { title: "Part 4 · Energy equipment", blurb: "Solar, batteries and EV chargers.", chapters: [
+          { n: "C15", file: "career/c15-solar-batteries.html", title: "Solar, batteries and EV chargers for technicians", d: "How PV and battery systems work, what needs an electrician, and the monitoring and support roles that don't." }
+        ]}
+      ]
+    },
+    {
+      id: "auto", group: "Job books", title: "Automation and Instrumentation", short: "Automation",
+      blurb: "PLCs, SCADA, drives and plant instruments: the most crowded of the job books, but the best paid.",
+      parts: [
+        { title: "Part 1 · The job", blurb: "PLCs and instruments, and how to get in.", chapters: [
+          { n: "C10", file: "career/c10-plc-instrumentation.html", title: "PLCs and industrial instrumentation", d: "Ladder logic, 4–20 mA transmitters, HART, and the control panel you will wire." },
+          { n: "C25", file: "career/c25-automation-and-instrumentation-technician.html", title: "Automation and instrumentation technician: the work and the way in", d: "PLC, SCADA and instrument work in plants: what adverts ask, the competition, and the entry routes.", planned: true }
+        ]},
+        { title: "Part 2 · Instruments and sensors", blurb: "Load cells, IO-Link, photoelectric sensors and pneumatic actuators.", chapters: [
+          { n: "P51", file: "practice/p51-load-cell-data-acquisition.html", title: "Calibrate a load cell and test for drift", d: "Wire a bridge amplifier, fit a two-point scale, and check accuracy with a reference weight you did not fit." },
+          { n: "P82", file: "practice/p82-io-link-sensor-replacement.html", title: "Replace an IO-Link sensor and verify its data", d: "Identify a sensor, select its IODD, check parameter storage and prove live data and validity." },
+          { n: "P89", file: "practice/p89-photoelectric-sensor-alignment.html", title: "Find why a photoelectric sensor misses a carton", d: "Compare opposed, retroreflective and diffuse sensing, then separate optical, output and counter faults." },
+          { n: "P56", file: "practice/p56-electropneumatic-sequence.html", title: "Diagnose a pneumatic actuator from command to position", d: "Map a directional valve and cylinder, then separate logic, valve, air and feedback faults." }
+        ]},
+        { title: "Part 3 · PLCs, drives and SCADA", blurb: "A start–stop sequence, trends, drive trips and a loop check.", chapters: [
+          { n: "P39", file: "practice/p39-plc-ladder-simulation.html", title: "Build and test a start–stop PLC sequence", d: "Trace I/O, simulate a seal-in rung and prove stop, proof feedback, a timeout and restart behavior." },
+          { n: "P40", file: "practice/p40-scada-trend-handover.html", title: "Read a SCADA trend and write a fault handover", d: "Use a worked time series to separate a fan proof alarm, a stale value and a front-end mapping fault." },
+          { n: "P41", file: "practice/p41-drive-and-condition-checks.html", title: "Diagnose a drive trip and trend motor condition", d: "Read a simulated drive trip, separate load from electrical causes and build a repeatable vibration record." },
+          { n: "P196", file: "practice/p196-instrument-loop-check.html", title: "Loop-check an instrument from the field to the PLC", d: "Prove a 4–20 mA transmitter, its cable, the input card and the scaled value with a loop calibrator and a check sheet.", planned: true }
+        ]}
+      ]
+    },
+    {
+      id: "practice", group: "Library", title: "Practice Library", short: "Practice",
+      blurb: "More practical skills outside the job books: embedded systems, board design and test, device repair, telecom and robotics. Use it when a job or project needs it.",
+      parts: [
+        { title: "Part A · Microcontrollers, Linux and IoT", blurb: "Raspberry Pi, ESP32, MQTT and firmware that recovers.", chapters: [
+          { n: "P16", file: "practice/p16-raspberry-pi-linux.html", title: "Raspberry Pi and the Linux you need", d: "Flash, SSH, the terminal, files, services and networking commands." },
+          { n: "P17", file: "practice/p17-pi-gpio-python.html", title: "Raspberry Pi GPIO with Python: a data logger", d: "Read a sensor, log to CSV, serve a web page, and run it as a service." },
+          { n: "P183", file: "practice/p183-control-a-circuit-from-your-laptop.html", title: "Control a circuit from your laptop over Wi-Fi", d: "Use Python to turn a job list into commands for a standalone ESP32 breadboard status light." },
+          { n: "P18", file: "practice/p18-esp32-iot-mqtt.html", title: "ESP32 and IoT: Wi-Fi, MQTT and dashboards", d: "Build a small sensor network the way building IoT systems do it." },
+          { n: "P27", file: "practice/p27-firmware-state-machine.html", title: "Program a timed controller that can stop", d: "Arduino firmware with non-blocking timing, debounce and a stop permissive." },
+          { n: "P30", file: "practice/p30-iot-reliability.html", title: "Make an IoT sensor show stale data clearly", d: "Use MQTT and Node-RED to distinguish device status, broker outage and stale telemetry." },
+          { n: "P55", file: "practice/p55-pico-boot-and-swd-debugging.html", title: "Find where a Raspberry Pi Pico program stops", d: "Check power, USB and serial logging, then use SWD and GDB to distinguish a boot problem from a blocking program." }
+        ]},
+        { title: "Part B · Measurement and board craft", blurb: "Predict readings, filters, surface-mount work, audio, PCBs and test fixtures.", chapters: [
+          { n: "P24", file: "practice/p24-datasheets-measurement.html", title: "Predict a reading before touching the board", d: "Measure loading with two resistor dividers and read operating conditions in a regulator datasheet." },
+          { n: "P25", file: "practice/p25-scope-filters.html", title: "Measure an RC filter on the oscilloscope", d: "Measure a capacitor’s rise time, then measure gain and phase across frequency." },
+          { n: "P26", file: "practice/p26-smd-rework.html", title: "Surface-mount soldering and inspection", d: "Solder, inspect, remove and refit chip resistors on a training board, with photos and video." },
+          { n: "P59", file: "practice/p59-audio-signal-tracing.html", title: "Trace an audio amplifier from input to speaker", d: "Build an LM386 stage and locate a quiet output by comparing bias, waveforms and coupling." },
+          { n: "P48", file: "practice/p48-kicad-testable-pcb.html", title: "Design a PCB you can probe and repair", d: "Turn the tested LED circuit into a KiCad board with footprints, accessible test points, and a first-power plan." },
+          { n: "P58", file: "practice/p58-board-production-test.html", title: "Build a repeatable board test fixture", d: "Prove a low-voltage board test with a known-good reference, two known faults and a closing retest." },
+          { n: "P172", file: "practice/p172-measure-an-adc-acquisition-error.html", title: "Measure ADC acquisition error after a channel change", d: "Simulate sampling memory, source impedance and a filter capacitor that slows a real sensor step." },
+          { n: "P52", file: "practice/p52-dc-power-logging.html", title: "Log DC power and explain a short battery runtime", d: "Measure voltage and current together, estimate energy over an on/off duty cycle, and check a short runtime against a battery rating." }
+        ]},
+        { title: "Part C · Communications, RF and fibre", blurb: "Antennas, CAN, a VNA and fibre loss.", chapters: [
+          { n: "P31", file: "practice/p31-antenna-receive-lab.html", title: "Build and compare an indoor receive antenna", d: "Assemble an FM dipole and compare reception as you change orientation and placement." },
+          { n: "P49", file: "practice/p49-can-bus-and-telemetry.html", title: "Log a CAN bus and verify the frame data", d: "Use an isolated virtual CAN interface, decode a published training frame and check physical termination on your own unpowered trainer." },
+          { n: "P50", file: "practice/p50-vna-reflection-calibration.html", title: "Calibrate a VNA and measure RF reflections", d: "Make a one-port calibration, move the reference plane, and compare a 50 Ω load, an open and a terminated cable." },
+          { n: "P53", file: "practice/p53-fibre-loss-and-otdr.html", title: "Check a fibre loss budget and read an OTDR trace", d: "Calculate allowable link loss, inspect a real trace and distinguish a bad connector from distributed fibre loss." }
+        ]},
+        { title: "Part D · Laptop and Android repair", blurb: "Identify parts, test symptoms and replace documented modules.", chapters: [
+          { n: "P32", file: "practice/p32-laptop-service.html", title: "Laptop repair from intake to module replacement", d: "Learn the startup path and use independent tests to choose your next step before servicing a module." },
+          { n: "P33", file: "practice/p33-laptop-power-diagnostics.html", title: "Laptop board diagnosis and power rails", d: "Build a two-rail trainer and trace input, standby, enable and run voltages." },
+          { n: "P60", file: "practice/p60-laptop-display-cooling-input.html", title: "Diagnose a laptop’s screen, cooling and inputs", d: "Compare preboot, external display, fan behaviour and keyboard tests before opening a working spare or donor." },
+          { n: "P87", file: "practice/p87-laptop-usb-c-charging.html", title: "Find why a USB-C laptop will not charge", d: "Identify the required charger profile and test ports, cable power rating, detection and battery behaviour separately." },
+          { n: "P34", file: "practice/p34-phone-module-service.html", title: "Android screen, speaker and headphone jack repair", d: "Learn phone parts and work through three photo-led repairs on a Google Pixel 4a." },
+          { n: "P35", file: "practice/p35-phone-board-triage.html", title: "Android charging faults and board-level triage", d: "Test USB-C charging and diagnose the flex and removable port board in a Galaxy A54 5G." },
+          { n: "P36", file: "practice/p36-android-battery-service.html", title: "Diagnose and replace an Android battery", d: "Find the Pixel 4a battery and adhesive tabs, then compare charging and runtime before and after repair." },
+          { n: "P61", file: "practice/p61-android-camera-diagnosis.html", title: "Diagnose an Android camera and service its module", d: "Compare front and rear capture, app and optics faults. Follow a Pixel 4a teardown to the rear-camera connector." },
+          { n: "P84", file: "practice/p84-android-haptic-motor.html", title: "Diagnose weak vibration and replace a Pixel 8a haptic motor", d: "Compare several vibration sources, locate the module on a Pixel 8a and repeat the tests after restoration." },
+          { n: "P85", file: "practice/p85-android-microphone-call-audio.html", title: "Find why callers cannot hear an Android phone", d: "Compare local recording, audio routes and calls, then inspect the microphone mouth and gasket before selecting a module." },
+          { n: "P86", file: "practice/p86-liquid-exposure-intake.html", title: "Triage a phone or laptop after liquid exposure", d: "Keep power off, distinguish a port alert from internal exposure, and identify corrosion and repair limits." }
+        ]},
+        { title: "Part E · Laptop and peripheral repair by platform", blurb: "Lenovo, Dell, Apple, Chromebooks, keyboards and mice.", chapters: [
+          { n: "P128", file: "practice/p128-laptop-repair-multiplatform-mastery-route.html", title: "Laptop repair across hardware brands and operating systems", d: "Follow one complete repair from intake through preboot diagnostics, OS tests, board and module work, and customer handover." },
+          { n: "P116", file: "practice/p116-laptop-models-and-oem-diagnostics.html", title: "Find the exact laptop manual and run preboot diagnostics", d: "Compare Lenovo, Dell, HP, ASUS, Samsung, Acer and Framework by model, removable parts and diagnostic tools." },
+          { n: "P129", file: "practice/p129-lenovo-yoga-book-dual-screen-and-halo-repair.html", title: "Diagnose Lenovo Yoga Book display and keyboard faults", d: "Work a dual-screen Yoga Book 9i case and distinguish it from the original Halo keyboard Yoga Book before ordering boards, cables or displays." },
+          { n: "P130", file: "practice/p130-dell-latitude-5420-preboot-and-module-repair.html", title: "Triage and service a Dell Latitude 5420", d: "Run Dell’s no-power, no-POST, no-video and no-boot comparisons, then complete a model-matched repair using service and diagnostics documentation." },
+          { n: "P117", file: "practice/p117-windows-laptop-startup-and-driver-diagnosis.html", title: "Diagnose a Windows laptop that reaches firmware but fails to boot", d: "Work through UEFI, drive detection, Windows Recovery Environment, Safe Mode and logged errors while preserving customer data." },
+          { n: "P118", file: "practice/p118-linux-live-usb-hardware-diagnostics.html", title: "Use a Linux live USB to isolate a laptop hardware fault", d: "Compare the same peripheral across installed and live systems, then collect readable kernel evidence without writing to the internal drive." },
+          { n: "P119", file: "practice/p119-macbook-diagnostics-and-repair-assistant.html", title: "Triage a MacBook and prove which module needs service", d: "Differentiate Intel and Apple silicon startup paths, service a model-specific USB-C board and verify calibration, data and port functions." },
+          { n: "P120", file: "practice/p120-chromebook-diagnostics-and-recovery-triage.html", title: "Troubleshoot a Chromebook with its model and management context", d: "Use ChromeOS Diagnostics to test a charging, wireless or boot complaint and distinguish hardware work from data-erasing recovery." },
+          { n: "P121", file: "practice/p121-laptop-ports-audio-and-small-module-service.html", title: "Isolate laptop port, headphone and speaker faults", d: "Build a port capability matrix and use Framework and MacBook examples to distinguish replaceable modules from board or software faults." },
+          { n: "P131", file: "practice/p131-iclever-and-keyboard-repair.html", title: "Diagnose and repair iClever and other keyboards", d: "Separate Bluetooth, USB and receiver faults from bad switches, damaged ribbons, matrix rows and mechanical sticking." },
+          { n: "P132", file: "practice/p132-mouse-repair-tracking-clicks-and-scroll.html", title: "Find and repair a mouse click, tracking or wheel fault", d: "Separate USB and wireless reports from button switches, optical tracking, scroll encoders and cracked wheel mechanisms." },
+          { n: "P123", file: "practice/p123-laptop-board-power-good-sequence-trainer.html", title: "Find a missing enable or power-good signal before swapping a board", d: "Model standby, an enable and a power-good signal at safe voltage, then compare the first failed transition on a documented donor board." },
+          { n: "P122", file: "practice/p122-laptop-data-safe-intake-and-handover.html", title: "Protect laptop data and run a repeatable handover test", d: "Separate diagnosis from destructive work, record owner authorization and deliver acceptance tests for storage, firmware, repairs and peripherals." }
+        ]},
+        { title: "Part F · Salvage and test used laptop parts", blurb: "Sort a lot, prove memory and storage, and isolate board faults.", chapters: [
+          { n: "P90", file: "practice/p90-laptop-donor-lot.html", title: "Sort an old laptop lot and qualify donor parts", d: "Price an untested donor lot, set up a reference machine, and trace each recovered part through inspection and retest." },
+          { n: "P91", file: "practice/p91-test-used-laptop-ram.html", title: "Test a used laptop RAM module and its slot", d: "Use a known-good SO-DIMM and a bootable test to distinguish a bad module, socket, incompatible pair and memory-controller fault." },
+          { n: "P92", file: "practice/p92-inspect-repair-damaged-ram.html", title: "Inspect damaged laptop RAM and decide what is repairable", d: "Separate edge contacts, small support components, SPD and BGA memory packages. Practise cold inspection before attempting board rework." },
+          { n: "P93", file: "practice/p93-qualify-used-ssd.html", title: "Qualify a used SATA or NVMe SSD without reading files", d: "Identify the drive interface, run read-only health checks on blank training media, and interpret wear, error counters and intermittent detection." },
+          { n: "P94", file: "practice/p94-salvage-laptop-cooling.html", title: "Qualify a donor laptop fan and heatsink", d: "Separate a blocked air path, failing blower, worn connection and poor heat transfer with a known-good assembly and repeatable load." },
+          { n: "P95", file: "practice/p95-salvage-laptop-display.html", title: "Diagnose a blank laptop screen and qualify a donor panel", d: "Separate a no-boot fault, a panel fault and an internal display cable fault before swapping a matched donor part." },
+          { n: "P96", file: "practice/p96-laptop-dc-input-harness.html", title: "Test and replace a removable laptop charging jack", d: "Separate an adapter fault from a worn barrel jack or laptop-side charging fault using a known-good charger and a removable DC-in harness." },
+          { n: "P97", file: "practice/p97-laptop-board-short-isolation.html", title: "Find which branch is shorted on a laptop board", d: "Compare cold resistance against a reference, then split a 5 V trainer to isolate a failed branch before you touch a donor motherboard." },
+          { n: "P98", file: "practice/p98-laptop-motherboard-replacement.html", title: "Qualify and replace a ThinkPad T480 motherboard", d: "Prove what needs replacing, match a donor board by service part number and verify ports, power and memory after the swap." }
+        ]},
+        { title: "Part G · Display and board repairs", blurb: "LCD televisions, backlights, timing boards and board fuses.", chapters: [
+          { n: "P99", file: "practice/p99-lcd-tv-fault-diagnosis.html", title: "Find why an LCD television has sound but no picture", d: "Use the TV’s own picture test, a reference HDMI source and a flashlight to separate external input, image and backlight faults." },
+          { n: "P100", file: "practice/p100-tv-backlight-panel-service.html", title: "Learn LED backlight fault isolation and panel handling", d: "Reproduce an open LED string at 5 V, identify exact TV strip revisions and rehearse the fragile display stack before real service." },
+          { n: "P106", file: "practice/p106-tv-tcon-panel-diagnosis.html", title: "Separate a TV timing-board fault from a panel fault", d: "Compare picture patterns and parts, practise ribbon handling on detached boards and learn when an exact T-Con swap is justified." },
+          { n: "P105", file: "practice/p105-laptop-board-input-fuse.html", title: "Prove and replace an open surface-mount board fuse", d: "Distinguish a missing source, an open fuse and a downstream fault. Practise replacing a documented 1206 fuse on a 5 V board." }
+        ]},
+        { title: "Part H · Telecommunications service", blurb: "Broadband, fibre, mobile and business voice faults.", chapters: [
+          { n: "P71", file: "practice/p71-nbn-service-desk-triage.html", title: "Find where an NBN broadband service stops", d: "Use a router, wired test, optical indicator and outage record to separate a local fault from the access service." },
+          { n: "P72", file: "practice/p72-fibre-cross-connect.html", title: "Patch and prove a duplex fibre cross-connect", d: "Read a data-centre work order, trace fibre strands and verify optical link and traffic at both ends." },
+          { n: "P73", file: "practice/p73-network-operations-outage.html", title: "Triage an outage in a network operations centre", d: "Use link and service probes to identify a branch outage, test the recovery and write the next shift's handover." },
+          { n: "P74", file: "practice/p74-mobile-network-triage.html", title: "Triage a mobile coverage or activation fault", d: "Compare LTE and 5G readings, SIM or eSIM activation, data and voice at repeatable locations." },
+          { n: "P75", file: "practice/p75-voip-one-way-audio.html", title: "Diagnose one-way audio on an IP phone call", d: "Check SIP call setup and both RTP media paths, then report where the missing audio was last seen." },
+          { n: "P76", file: "practice/p76-hfc-coax-diagnosis.html", title: "Find a fault on an HFC coax trainer", d: "Identify cable modem ports, check spare coax with a meter and interpret a DOCSIS signal report." }
+        ]},
+        { title: "Part I · Robotics, machine vision and edge AI", blurb: "A line follower, robot repair, vision and inspection.", chapters: [
+          { n: "P28", file: "practice/p28-line-following-robot.html", title: "Build a two-sensor line-following robot", d: "Wiring and an Arduino sketch for reflectance sensors, motor PWM and steering feedback." },
+          { n: "P42", file: "practice/p42-mobile-robot-fault-finding.html", title: "Repair a mobile robot’s motor, wiring or encoder", d: "Use a secured two-wheel trainer to distinguish a jam, a failed driver, a motor fault and lost encoder feedback." },
+          { n: "P43", file: "practice/p43-robot-arm-position-calibration.html", title: "Calibrate a two-joint arm and check its reach", d: "Map joint angles to tool position, compare measured and predicted points, and diagnose a displaced joint zero." },
+          { n: "P44", file: "practice/p44-ros2-simulation-diagnostics.html", title: "Trace a ROS 2 robot command in simulation", d: "Use turtlesim, inspect publisher and subscriber endpoints, then distinguish no command from no feedback." },
+          { n: "P45", file: "practice/p45-2d-machine-vision.html", title: "Build a 2D inspection station with controlled light", d: "Make a camera fixture, calibrate pixels to millimetres and reject a part using measured geometry." },
+          { n: "P46", file: "practice/p46-stereo-depth-and-robot-vision.html", title: "Check depth accuracy before a robot uses it", d: "Compare stereo disparity and physical distance, then identify invalid depth, poor texture and calibration errors." },
+          { n: "P47", file: "practice/p47-edge-ai-inspection.html", title: "Test an AI inspection model on unseen parts", d: "Collect independent capture sessions, compare model and rule-based decisions, and design an uncertain result." },
+          { n: "P57", file: "practice/p57-robot-inspection-cell.html", title: "Commission a simulated robot inspection cell", d: "Combine fixture signals, 3D depth and AI inspection, then simulate faults before a robot uses the decision." }
+        ]},
+        { title: "Part J · Robotics from bench to production", blurb: "Drives, navigation, arms, PLC handshakes and commercial cells.", chapters: [
+          { n: "P137", file: "practice/p137-robotics-roadmap.html", title: "Learn robotics from the first motor to a production cell", d: "Choose a practical route through robot drives, ROS 2 navigation, arms, vision and factory integration." },
+          { n: "P138", file: "practice/p138-robot-drive-sizing.html", title: "Size a robot drive and trace a startup fault", d: "Calculate wheel torque, speed and current, then find the startup voltage drop under load." },
+          { n: "P139", file: "practice/p139-wheel-speed-control.html", title: "Tune wheel speed and test recovery from saturation", d: "Simulate a loaded motor, compare P and PI, and test sensor delay and anti-windup." },
+          { n: "P140", file: "practice/p140-wheel-odometry.html", title: "Calibrate wheel odometry against floor measurements", d: "Fit wheel scale and track width, replay an encoder log and diagnose wheel slip or reversed sign." },
+          { n: "P141", file: "practice/p141-ros2-mobile-bringup.html", title: "Bring up and diagnose a ROS 2 navigation stack", d: "Trace a Nav2 goal, simulated clock, localization and TF frames in a recorded case or Gazebo." },
+          { n: "P142", file: "practice/p142-robot-arm-path-planning.html", title: "Plan an arm path around a fixture", d: "Compare inverse kinematics branches, fixture collisions, singularities and joint motion timing." },
+          { n: "P143", file: "practice/p143-camera-to-robot-calibration.html", title: "Calibrate a fixed camera to a robot work frame", d: "Fit a camera-to-base transform and prove its accuracy with independent targets." },
+          { n: "P144", file: "practice/p144-robot-plc-handshake.html", title: "Prove a robot-to-PLC handshake through faults and restart", d: "Replay stale completion, duplicate requests, missing proof and link loss with a current job ID." },
+          { n: "P145", file: "practice/p145-mobile-robot-fleet.html", title: "Commission a mobile robot fleet on a paper warehouse", d: "Size an AMR fleet and check aisle reservations, docking, charging and mission recovery." },
+          { n: "P146", file: "practice/p146-robot-cell-acceptance.html", title: "Accept, hand over and troubleshoot a commercial robot cell", d: "Check payload and reach, design FAT and SAT, calculate OEE and payback, then diagnose a post-handover fault." },
+          { n: "P147", file: "practice/p147-gripper-and-vacuum-diagnostics.html", title: "Prove a gripper can pick, keep and release a part", d: "Calculate jaw and suction forces. Diagnose seal failure, dropped grip, stale proof and failed release." },
+          { n: "P148", file: "practice/p148-servo-axis-fault-traces.html", title: "Diagnose a servo axis from following error and tool motion", d: "Compare command, encoder, independent measured position and torque through a reversal or a drive fault." },
+          { n: "P149", file: "practice/p149-cnc-machine-tending-recovery.html", title: "Recover a CNC tending cycle with a part between the gripper and chuck", d: "Prove part ownership through handoff. Rehearse empty closure, restart during shared hold and stale clearance." },
+          { n: "P150", file: "practice/p150-ros2-navigation-trace.html", title: "Find the first failing boundary in a ROS 2 navigation trace", d: "Use a trace to separate scan and TF timing, a paused clock and failure to move after a command." },
+          { n: "P151", file: "practice/p151-offline-industrial-robot-program.html", title: "Build and prove a pick path on a virtual industrial controller", d: "Compare MoveJ and MoveL in an offline PolyScope simulation and verify stopping points and grip proof." },
+          { n: "P152", file: "practice/p152-conveyor-robot-tracking.html", title: "Track a moving part from camera trigger to robot pick", d: "Use encoder travel after exposure and test a missed pick deadline on a moving conveyor." },
+          { n: "P153", file: "practice/p153-close-the-loop-on-a-real-wheel.html", title: "Close the speed loop on a small geared motor", d: "Count a real encoder on an Uno and compare logged open-loop and PI motor speed." },
+          { n: "P154", file: "practice/p154-encoder-signal-integrity.html", title: "Measure an encoder input before tuning the loop", d: "Measure a pulled-up encoder edge, verify receiver timing and distinguish signal faults from wrong count settings." },
+          { n: "P155", file: "practice/p155-review-a-robot-stop-test.html", title: "Review a robot stop and restart test", d: "Review stop timing, uncertainty and reset behavior against a training cell's acceptance criteria." },
+          { n: "P156", file: "practice/p156-fuse-wheel-and-landmark-position.html", title: "Fuse wheel travel with a landmark position", d: "Replay wheel odometry and sparse landmarks with a missing observation, a wrong position and an innovation gate." },
+          { n: "P157", file: "practice/p157-route-around-a-blocked-aisle.html", title: "Route a mobile robot through a changing aisle", d: "Compare a robot’s empty and loaded footprints, a stale obstacle mark and a fresh clearing observation." },
+          { n: "P158", file: "practice/p158-map-a-robot-work-area.html", title: "Build, save and reload a mobile robot map", d: "Compare measured SLAM grids and verify a saved map in a fresh map server." },
+          { n: "P159", file: "practice/p159-time-a-two-axis-robot-move.html", title: "Time a two-axis robot move", d: "Compare synchronized and independent axis timing, jerk limits, settling and grip proof." },
+          { n: "P160", file: "practice/p160-debug-a-joint-trajectory-controller.html", title: "Run and diagnose a ROS 2 joint trajectory", d: "Start a real software-only controller, then distinguish an invalid goal from a path tolerance abort." },
+          { n: "P161", file: "practice/p161-compile-and-replay-a-plc-robot-station.html", title: "Compile and replay a PLC robot station", d: "Translate actual Structured Text and test acknowledgment deadlines, mismatched proof, disconnects and clock wrap." },
+          { n: "P162", file: "practice/p162-recover-a-robot-station-journal.html", title: "Recover a robot station journal after interruption", d: "Test duplicate delivery, stale evidence and process failure on either side of a good-part commit." },
+          { n: "P163", file: "practice/p163-compare-solenoid-release-clamps.html", title: "Compare two ways to switch off a robot valve coil", d: "Measure coil-current decay and switch-node voltage in ngspice, then repeat at a supply and winding corner." },
+          { n: "P164", file: "practice/p164-test-hand-eye-calibration.html", title: "Test a robot camera calibration on unseen poses", d: "Fit wrist and fixed camera mounts in OpenCV, then expose bad image-to-pose pairing with held-out data." },
+          { n: "P165", file: "practice/p165-audit-a-robot-cell-pilot.html", title: "Audit a robot cell trial before signing acceptance", d: "Reconcile production and losses, then check recipe-specific cycle time and placement evidence." },
+          { n: "P166", file: "practice/p166-check-a-moveit-planning-scene.html", title: "Plan around a fixture in a live MoveIt simulation", d: "Compare a partial Cartesian move, a validated joint-space detour and a rejected timed route." },
+          { n: "P167", file: "practice/p167-measure-motor-braking-and-bus-rise.html", title: "Measure motor braking current and DC bus rise", d: "Use ngspice to compare coast, short braking and regeneration from a back-driven motor." },
+          { n: "P168", file: "practice/p168-measure-a-freertos-control-task-delay.html", title: "Measure a control task waiting on FreeRTOS", d: "Compare a binary semaphore and a mutex using task order, inherited priority and a measured wait." },
+          { n: "P169", file: "practice/p169-check-a-can-sample-freshness-timeout.html", title: "Check CAN data freshness through dropouts and restart", d: "Send a training encoder stream through SocketCAN and track validity, sample progress and expiry." },
+          { n: "P170", file: "practice/p170-check-a-fleet-crossing-with-open-rmf.html", title: "Check a fleet crossing with Open-RMF", d: "Run live Open-RMF conflict queries with changed footprints, arrival delays and unknown occupancy." },
+          { n: "P171", file: "practice/p171-rehearse-a-robot-cell-restore.html", title: "Rehearse a robot cell restore before handover", d: "Restore a configuration and SQLite backup, then catch an old cutoff or mismatched calibration before release." },
+          { n: "P173", file: "practice/p173-test-compiled-wheel-firmware-in-an-emulator.html", title: "Test compiled wheel firmware against a motor model", d: "Run both Uno builds with emulated PWM, encoder failure, loading and release-to-restart logic." },
+          { n: "P174", file: "practice/p174-debug-ros2-topic-delivery-and-qos.html", title: "Debug ROS 2 topic delivery with QoS evidence", d: "Use two real Jazzy middleware implementations to check matching, history, deadline and lifespan." },
+          { n: "P176", file: "practice/p176-test-machine-vision-on-a-moving-belt.html", title: "Test machine vision at conveyor speed", d: "Measure exposure blur, rolling-shutter shear and detection errors on repeatable synthetic images." },
+          { n: "P177", file: "practice/p177-wait-for-a-durable-station-receipt.html", title: "Wait for a durable station receipt before clearing a result", d: "Run compiled PLC scans and a real journal through two kinds of lost acknowledgment." },
+          { n: "P178", file: "practice/p178-qualify-a-production-measurement-fixture.html", title: "Qualify a production measurement fixture", d: "Separate operator, fixture and part effects and test classification near tolerance limits." },
+          { n: "P179", file: "practice/p179-find-a-motor-start-brownout.html", title: "Find a motor-start brownout at the power rail", d: "Simulate six power paths and distinguish a controller reset, a low driver rail and a weak source." }
+        ]},
+        { title: "Part K · Shop products: workshop blowers", blurb: "Build, test and service a blower from 12 V to 230 V.", chapters: [
+          { n: "P133", file: "practice/p133-hand-build-a-bench-blower.html", title: "Hand-build a 12 V bench blower", d: "Cut and drill a guarded housing, wire and test it, then use a drill jig to make a second unit in an Indian workshop." },
+          { n: "P134", file: "practice/p134-build-a-battery-powered-blower.html", title: "Build a battery-powered workshop blower", d: "Fit a protected rechargeable pack and measure startup, runtime and cutoff." },
+          { n: "P135", file: "practice/p135-build-a-corded-mains-blower.html", title: "Build a 230 V corded workshop blower", d: "Fabricate a case around a direct-mains centrifugal blower and test the finished Class I assembly." },
+          { n: "P136", file: "practice/p136-build-a-workbench-blower-and-particle-filter.html", title: "Build a low-voltage bench blower and particle-filter prototype", d: "Measure installed airflow, compare restrictions, and work out what it would take to sell a serviceable unit in India." },
+          { n: "P180", file: "practice/p180-fit-a-blower-shaft-and-bearings.html", title: "Make and align a blower shaft and bearing fixture", d: "Bore the bearing seats, turn inner-ring spacers and measure shaft runout and endplay by hand." },
+          { n: "P181", file: "practice/p181-inspect-a-blower-motor-and-hand-wind-a-field-coil.html", title: "Inspect a corded blower motor and hand-wind a field coil", d: "Identify the Bosch donor parts, record the winding layout, make a removable former and test a 60-turn practice coil." }
+        ]}
+      ]
+    },
+    {
+      id: "career", group: "Library", title: "Job Market and Careers", short: "Careers",
+      blurb: "What Australian job adverts ask for, the telecom route, and repair work as a business.",
+      parts: [
+        { title: "Part 1 · The market", blurb: "Start with the evidence from real Australian job adverts.", chapters: [
+          { n: "C00", file: "career/c00-what-job-ads-ask-for.html", title: "What Australian job ads actually ask for", d: "2,764 SEEK ads from your research: competition, tickets, tools and pay for each technician family." },
+          { n: "C18", file: "career/c18-controls-robotics-and-service-careers.html", title: "Choose a path into controls, electronics test or automation", d: "Compare Australian entry routes, actual employer tasks and portfolio evidence for hands-on technician roles." },
+          { n: "C20", file: "career/c20-ludhiana-melbourne-technician-jobs.html", title: "Find hands-on technician work in Melbourne", d: "Compare local ads, entry requirements and training pathways for repair, instrumentation, controls and HVAC site work." }
+        ]},
+        { title: "Part 2 · Telecommunications", blurb: "Melbourne telecom jobs, regulated cabling, the NBN and fibre.", chapters: [
+          { n: "C21", file: "career/c21-melbourne-telecom-jobs.html", title: "Find a first telecom job in Melbourne", d: "Compare ISP support, mobile and network operations, data-centre patching and field trainee roles." },
+          { n: "C07", file: "career/c07-telecom-cabling-acma.html", title: "Telecom cabling in Australia: ACMA rules and structured cabling", d: "Cabling registration, AS/CA S009, comms rooms, labelling and testing." },
+          { n: "C08", file: "career/c08-nbn-technologies.html", title: "The NBN and access networks", d: "FTTP, FTTC, FTTN, HFC, fixed wireless and satellite, and the tech roles around them." },
+          { n: "C09", file: "career/c09-fibre-splicing-otdr.html", title: "Fibre optics in the field: splicing, connectors and OTDR", d: "Single-mode vs multimode, fusion splicing, loss budgets and reading an OTDR trace." }
+        ]},
+        { title: "Part 3 · Repair work and shops", blurb: "A repair portfolio and a specialist repair service in Ludhiana.", chapters: [
+          { n: "C16", file: "career/c16-repair-work-portfolio.html", title: "Build a repair portfolio and a shop workflow", d: "Case records for BMS and repair, with intake, assessment, quoting, retesting and handover." },
+          { n: "C19", file: "career/c19-ludhiana-repair-shop.html", title: "Choose a specialist repair service in Ludhiana", d: "Use the existing counter to validate paid jobs in plasma, packaging, temperature controls and portable electronics." }
+        ]}
+      ]
+    },
+    {
+      id: "welding", group: "Library", title: "Welding Equipment", short: "Welding",
       blurb: "Build, qualify and service welding power sources for a small Indian workshop.",
       parts: [
         { title: "Part A · Start and understand", blurb: "Know the machine and build the small experiments before working on customer equipment.", chapters: [
@@ -379,47 +485,7 @@ window.TOC = {
       ]
     },
     {
-      id: "career", title: "Jobs and Repair Shops", short: "Career",
-      blurb: "Australian technician careers and service businesses you can test locally in India.",
-      parts: [
-        { title: "Part 0 · The market", blurb: "Start with the evidence from real Australian job ads.", chapters: [
-          { n: "C00", file: "career/c00-what-job-ads-ask-for.html", title: "What Australian job ads actually ask for", d: "2,764 SEEK ads from your research: competition, tickets, tools and pay for each technician family." },
-          { n: "C18", file: "career/c18-controls-robotics-and-service-careers.html", title: "Choose a path into controls, electronics test or automation", d: "Compare Australian entry routes, actual employer tasks and portfolio evidence for hands-on technician roles." },
-          { n: "C20", file: "career/c20-ludhiana-melbourne-technician-jobs.html", title: "Find hands-on technician work in Melbourne", d: "Compare local ads, entry requirements and training pathways for repair, instrumentation, controls and HVAC site work." }
-        ]},
-        { title: "Part I · Building services", blurb: "The building systems trades.", chapters: [
-          { n: "C01", file: "career/c01-bms-fundamentals.html", title: "BMS fundamentals: what a building management system does", d: "HVAC plant, points (AI/AO/DI/DO), controllers, front ends and alarms." },
-          { n: "C02", file: "career/c02-bms-protocols-commissioning.html", title: "BMS protocols and commissioning: BACnet, Modbus, Niagara", d: "Device addressing, point mapping, trend logs, and a commissioning checklist." },
-          { n: "C03", file: "career/c03-hvac-for-technicians.html", title: "HVAC for electronics people", d: "Chillers, AHUs, VAV boxes, FCUs, sensors and the control loops a BMS tech tunes." },
-          { n: "C17", file: "career/c17-bms-fieldwork.html", title: "BMS fieldwork: diagnose and commission a damper", d: "Trace a BMS command to a real actuator, check why the shaft stays closed, and reproduce the fault on a 5 V bench." },
-          { n: "C04", file: "career/c04-fire-detection-ewis.html", title: "Fire detection and EWIS basics", d: "Detectors, panels, loops, EOL resistors and the Australian standards around them." }
-        ]},
-        { title: "Part II · Security systems", blurb: "Cameras, access control and alarms.", chapters: [
-          { n: "C05", file: "career/c05-cctv-ip-cameras.html", title: "CCTV and IP camera installation", d: "Camera types, lenses and field of view, PoE, NVRs, storage maths and a job walkthrough." },
-          { n: "C06", file: "career/c06-access-control-alarms.html", title: "Access control and intruder alarms", d: "Readers, Wiegand and OSDP, locks, REX, fail-safe vs fail-secure, sensors and EOL." },
-          { n: "C14", file: "career/c14-security-platforms.html", title: "Security platforms: how Gallagher, Genetec, Integriti and Milestone think", d: "Cardholders, access levels, schedules, doors, VMS recording rules and integrations, explained vendor-neutrally." }
-        ]},
-        { title: "Part III · Telecommunications", blurb: "Melbourne career routes, regulated cabling, NBN, fibre and wireless.", chapters: [
-          { n: "C21", file: "career/c21-melbourne-telecom-jobs.html", title: "Find a first telecom job in Melbourne", d: "Compare ISP support, mobile and network operations, data-centre patching and field trainee roles." },
-          { n: "C07", file: "career/c07-telecom-cabling-acma.html", title: "Telecom cabling in Australia: ACMA rules and structured cabling", d: "Cabling registration, AS/CA S009, comms rooms, labelling and testing." },
-          { n: "C08", file: "career/c08-nbn-technologies.html", title: "The NBN and access networks", d: "FTTP, FTTC, FTTN, HFC, fixed wireless and satellite, and the tech roles around them." },
-          { n: "C09", file: "career/c09-fibre-splicing-otdr.html", title: "Fibre optics in the field: splicing, connectors and OTDR", d: "Single-mode vs multimode, fusion splicing, loss budgets and reading an OTDR trace." }
-        ]},
-        { title: "Part IV · Industrial and the path in", blurb: "Instrumentation, PLCs, licences and getting hired.", chapters: [
-          { n: "C10", file: "career/c10-plc-instrumentation.html", title: "PLCs and industrial instrumentation", d: "Ladder logic, 4–20 mA transmitters, HART, and the control panel you will wire." },
-          { n: "C15", file: "career/c15-solar-batteries.html", title: "Solar, batteries and EV chargers for technicians", d: "How PV and battery systems work, what needs an electrician, and the monitoring and support roles that don't." },
-          { n: "C11", file: "career/c11-licences-pathways.html", title: "Licences, tickets and pathways in Australia", d: "White Card, ACMA, security licences, electrical licensing, skills assessment and visas." },
-          { n: "C12", file: "career/c12-portfolio-study-plan.html", title: "Portfolio projects, interviews and a 12-week plan", d: "What to build, how to show it, and a weekly plan that uses this whole tutorial." },
-          { n: "C13", file: "career/c13-first-day-on-site.html", title: "Your first day on an Australian site", d: "Inductions, SWMS and JSAs, PPE, permits, isolation and lock-out, site etiquette, your tool bag and job notes." },
-          { n: "C16", file: "career/c16-repair-work-portfolio.html", title: "Build a repair portfolio and a shop workflow", d: "Case records for BMS and repair, with intake, assessment, quoting, retesting and handover." }
-        ]},
-        { title: "India · Start a specialist repair service", blurb: "Evaluate local customers, turnaround, parts and the bench tests behind a paid repair.", chapters: [
-          { n: "C19", file: "career/c19-ludhiana-repair-shop.html", title: "Choose a specialist repair service in Ludhiana", d: "Use the existing counter to validate paid jobs in plasma, packaging, temperature controls and portable electronics." }
-        ]}
-      ]
-    },
-    {
-      id: "reference", title: "Reference Shelf", short: "Reference",
+      id: "reference", group: "Library", title: "Reference Shelf", short: "Reference",
       blurb: "Look-up pages to keep open on the bench: words, formulas, symbols and part markings.",
       parts: [
         { title: "Look-up pages", blurb: "Quick answers while you build.", chapters: [

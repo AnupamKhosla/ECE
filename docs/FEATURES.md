@@ -84,7 +84,14 @@
   next after bms least cmopetetive. you will have to keep working no stop for 12 hopurs. this is a hard condition ...
   you will keep improving and uplaoding deploying live to git branch ... our usage finishes before 2dec so you have ot
   fin d a way to work non stop without my intervention". DECISIONS.md, "Build now".
-- Status: building from 1 Dec 00:40 IST (12 hours, deployed live as it goes).
+- Status: started 1 Dec 00:40 IST (colour fix and records committed; new book structure drafted, not saved). Paused
+  by the owner for the applicant-count tool: "sto and do the applicant count task first once i give you a go then you
+  go". Go given 1 Dec 01:11 IST: "beautiful now. do the task i gave you and dont stop for 12 hours." Running to about
+  13:10 IST; progress in PROJECT_STATE.md.
+- Done 1 Dec: the catalogue is rebuilt into Foundation, Theory, Controls Core, BMS Technician, Fire and Security,
+  Field Service, Automation and Instrumentation, and a Library (Practice, Careers, Welding, Reference). Every
+  chapter kept its ID and file. New home-page explanation of the path, P00 rewritten, P192 parts and tools written.
+  Next: each job book's "the job and the way in" chapter, then the planned lessons (P193 to P196).
 
 ## Is BMS the final target, or what should the ultimate goal be? (owner, question, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov: "you also need to tell me if BMS is our final target or what should be my ultimater goal? you may go
@@ -183,7 +190,10 @@
   its theory); (2) P00 rewritten as a plain-language path (what you learn, in what order, and why); (3) P01's first
   mentions of parts and tools become links to that chapter, with the photo pop-up; (4) the home page's "Start here"
   explains the path instead of listing codes.
-- Status: in progress 30 Nov.
+- Status: in progress. Done 1 Dec: the home page now explains the path in plain words; P00 says what you will learn,
+  in what order and how each lesson works; P192 "Meet the parts and tools" has 30 cards (photo, what it does, which
+  way round, theory link, first lesson); part names in P01's first paragraph open their card in a pop-up.
+  Next: link first mentions in P02 to P05 the same way.
 
 ## Does the course cover buck converters? Check for missing core topics (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov: "Do we have buck converter topic in our books? If you missed this meaning you would have missed many

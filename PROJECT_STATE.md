@@ -1,0 +1,46 @@
+# ECE Workbench: how things work now
+
+Short facts with dates. Decisions and the owner's words are in DECISIONS.md; asks in docs/FEATURES.md; bugs in
+docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
+
+## Site and deploy (checked 1 Dec 2026)
+- A static site: plain HTML pages in `tutorial/`, no build tool. Shared files in `tutorial/assets/`.
+- Live at https://anupamkhosla.github.io/ECE/ from the public repo AnupamKhosla/ECE. Every push to `main` runs
+  `.github/workflows/pages.yml`, which copies `tutorial/` to the site root, drops `_template.html`, and writes small
+  redirect pages so old `/ECE/tutorial/...` addresses still work. GitHub Pages is free for a public repo.
+- Local preview: `python3 -m http.server 8765 --bind 127.0.0.1 --directory tutorial`. On localhost the page script
+  checks for file changes every 8 s and reloads.
+
+## Course structure (1 Dec 2026; DECISIONS.md, "Build now")
+- `tutorial/assets/toc.js` is the whole catalogue: books → parts → chapters `{n, file, title, d, planned?}`. Each
+  book also has `group` (the heading it sits under), `title` and `short` (used in each page's eyebrow).
+- Books in order: Foundation (start here, about 32 lessons), Theory (look up why), the job books Controls Core, BMS
+  Technician, Fire and Security, Field Service, Automation and Instrumentation, then the Library: Practice Library,
+  Job Market and Careers, Welding Equipment, Reference Shelf.
+- Chapter IDs and file paths never change when a chapter moves to another book; thousands of in-text references use
+  them. Files stay in `practice/`, `theory/`, `career/`, `welding/`, `reference/` whatever book they are in.
+- A chapter marked `planned: true` shows as "planned" in the sidebar and is skipped by the tests until written.
+- Each page hard-codes its book label: `<body class="book-<id>">`, the breadcrumb line and the eyebrow. After moving
+  chapters, run `node scripts/sync-chapter-labels.mjs`; the catalogue test fails if a page's label drifts.
+- Shared files carry a cache version (`?v=20261201-books`) in every page. Change it on all pages when toc.js,
+  app.js or style.css change in a way readers must get at once.
+
+## Page features
+- `app.js`: sidebar and pager from the catalogue, home-page book cards grouped by `group`, chapter search, the
+  light/dark switch, and part cards (below).
+- Part cards: P192 "Meet the parts and tools" has one card per part or tool (`id="part-<name>"`). A link in any
+  lesson written as `<a href="p192-meet-the-parts-and-tools.html#part-resistor" data-part="resistor">resistor</a>`
+  opens that card in a pop-up; without JavaScript it is a plain link. P01's first paragraph uses them (1 Dec).
+- `image-preview.js/.css`: same-page photo enlargement for links with `data-image-preview` (loaded per page).
+- Colours: `theme.css` tokens, one accent per book family (`--found` Foundation, `--theory`, `--job` for the five
+  job books, `--practice`, `--career`, `--tip` welding, `--ref`). `tests/theme.test.mjs` checks their contrast.
+
+## Photos and videos
+- Local photos in `tutorial/assets/photos/` (credits are in each page's caption; `node tmp/photo-credits.mjs <file>`
+  finds them, tmp/ is gitignored). P192 also shows eight Wikimedia Commons photos linked from upload.wikimedia.org
+  (owner, 30 Nov: pop-up images "would be just links"). All 30 P192 photos loaded on 1 Dec.
+- Every published chapter needs a local photo and a named video (AGENTS.md; `tests/catalogue.test.mjs`).
+
+## Tests
+- Run each file on its own: `node --test tests/catalogue.test.mjs tests/theme.test.mjs tests/robotics.test.mjs`.
+  `node --test tests/` fails with "Cannot find module".
