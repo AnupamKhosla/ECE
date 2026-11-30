@@ -92,7 +92,7 @@ window.TOC = {
           { n: "T20", file: "theory/t20-igbt-physics.html", title: "IGBTs: a MOS gate controlling bipolar conduction", d: "Drift regions, conductivity modulation, tail current, losses and reading a replacement datasheet." },
           { n: "T21", file: "theory/t21-switching-converters-control.html", title: "Switching converters, gate drivers and feedback", d: "PWM, transformer reset, dead time, gate charge, current sensing and protection." },
           { n: "T22", file: "theory/t22-power-rectifiers-recovery.html", title: "Power rectifiers: reverse recovery and real ratings", d: "Why an input bridge and an output rectifier are different; stored charge, Schottky diodes and snubbers." },
-          { n: "T23", file: "theory/t23-capacitor-thermal-failure.html", title: "Capacitor ageing, heat and failure chains", d: "ESR, ripple heating, inrush, thermal resistance and why the visibly broken component may be a victim." }
+          { n: "T23", file: "theory/t23-capacitor-thermal-failure.html", title: "Capacitor ageing, heat and failure chains", d: "ESR and impedance against frequency, a ripple-heating and life widget, inrush with and without an NTC, the thermal chain, and why the visibly broken part may be a victim." }
         ]},
         { title: "Part 7 · Measuring and repairing boards", blurb: "Read specifications, understand real instruments and follow the board’s power path.", chapters: [
           { n: "T73", file: "theory/t73-how-digital-multimeters-work.html", title: "How a digital multimeter works", d: "Follow each jack through dividers, shunts, AC processing and the converter that drives the display." },
