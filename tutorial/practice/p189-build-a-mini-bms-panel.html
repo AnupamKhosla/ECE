@@ -17,7 +17,7 @@
     <span class="eyebrow">Foundation · P189</span>
     <h1>Build a mini building-management panel</h1>
     <p class="lede">Make a tabletop version of a ventilation controller. A dial represents the temperature, a reed contact senses a real door, and two separate lamps show the fan command and the fan proof signal.</p>
-    <div class="meta"><span><b>Time</b> 60–90 minutes</span><span><b>Before this</b> <a href="p188-solder-a-door-indicator-pcb.html">P188 · Soldered door indicator</a></span></div>
+    <div class="meta"><span><b>Time</b> 60–90 minutes</span><span><b>Status</b> Simulator follows the firmware; panel not yet bench-tested for this page</span><span><b>Before this</b> <a href="p188-solder-a-door-indicator-pcb.html">P188 · Soldered door indicator</a></span></div>
     <nav class="otp" aria-label="On this page" data-auto></nav>
     <h2>Read the panel before you wire it</h2>
     <p>In a <a href="../career/c01-bms-fundamentals.html">building management system</a> (BMS), a controller reads field points, makes a decision and reports the result. A fan command says the controller asked the fan to start. A proof point comes back from a separate device that checks it. The green lamp on this trainer stands for the command. A switch injects proof and lights the yellow lamp. Red means door open or a latched proof fault. The dial and fan lamps let you commission the sequence with inexpensive parts.</p>
@@ -81,6 +81,74 @@
 6000,25.2,1,0,1,awaiting_proof,none
 7500,25.2,1,1,1,running,none</code></pre>
     <p>The control loop turns on at 25 °C and stays on until 23 °C. That gap is the software version of <a href="p186-breadboard-comparator.html">the comparator’s hysteresis</a>. It waits up to eight seconds for proof. A proof that disappears while running or that stays on after stopping causes a lockout. Reset only clears it when the temperature is at or below 23 °C, the door is shut and proof is off.</p>
+    <figure>
+      <svg viewBox="0 0 660 300" role="img" aria-label="State diagram of the controller. Idle goes to awaiting_proof when the temperature reaches 25 degrees with the door shut. Awaiting_proof goes to running when proof arrives. Running goes to stopping when the request ends, that is at 23 degrees or below or when the door opens; awaiting_proof does the same. Stopping goes back to idle when proof drops. Faults: proof while idle, or proof still on 3 seconds into stopping, give unexpected_proof; 8 seconds without proof gives missing_proof; proof lost while running gives lost_proof. A fault is latched and RESET returns to idle only with 23 degrees or below, door shut and proof off. The green lamp is on in awaiting_proof and running.">
+        <defs><marker id="p189-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="f-ink" d="M0 0 L8 4 L0 8 z"/></marker></defs><rect class="f-panel s-line" x="10" y="80" width="104" height="44" rx="8"/><text class="t t-small t-bold" x="62" y="107" text-anchor="middle">idle</text><rect class="f-panel s-line" x="186" y="80" width="104" height="44" rx="8"/><text class="t t-small t-bold" x="238" y="107" text-anchor="middle">awaiting_proof</text><circle class="f-green" cx="281" cy="89" r="5"/><rect class="f-panel s-line" x="362" y="80" width="104" height="44" rx="8"/><text class="t t-small t-bold" x="414" y="107" text-anchor="middle">running</text><circle class="f-green" cx="457" cy="89" r="5"/><rect class="f-panel s-line" x="538" y="80" width="104" height="44" rx="8"/><text class="t t-small t-bold" x="590" y="107" text-anchor="middle">stopping</text><path class="s-line" d="M114 102 H184" style="stroke-width:1.5" marker-end="url(#p189-arr)"/><text class="t t-small" x="150" y="94" text-anchor="middle">≥ 25 °C</text><text class="t t-small" x="150" y="120" text-anchor="middle">door shut</text><path class="s-line" d="M290 102 H360" style="stroke-width:1.5" marker-end="url(#p189-arr)"/><text class="t t-small" x="326" y="94" text-anchor="middle">proof</text><text class="t t-small" x="326" y="120" text-anchor="middle">on</text><path class="s-line" d="M466 102 H536" style="stroke-width:1.5" marker-end="url(#p189-arr)"/><text class="t t-small" x="502" y="94" text-anchor="middle">request</text><text class="t t-small" x="502" y="120" text-anchor="middle">ends</text><path class="s-line" fill="none" d="M590 80 V24 H62 V78" style="stroke-width:1.5" marker-end="url(#p189-arr)"/><text class="t t-small" x="80" y="18">proof off: back to idle</text><path class="s-line" fill="none" d="M238 80 V52 H570 V78" style="stroke-width:1.5" marker-end="url(#p189-arr)"/><text class="t t-small" x="250" y="46">request ends: ≤ 23 °C or door open</text><rect class="f-red s-line" x="10" y="232" width="620" height="40" rx="8" style="fill-opacity:.18"/><circle class="f-red" cx="621" cy="241" r="5"/><text class="t t-small t-bold" x="104" y="250">fault, latched</text><text class="t t-small" x="104" y="266">RESET clears it only with ≤ 23 °C, door shut and proof off</text><path class="s-red" d="M40 124 V228" style="stroke-width:1.5" marker-end="url(#p189-arr)"/><text class="t t-small" x="46" y="170">proof on</text><text class="t t-small t-red t-bold" x="46" y="186">unexpected_proof</text><path class="s-red" d="M216 124 V228" style="stroke-width:1.5" marker-end="url(#p189-arr)"/><text class="t t-small" x="222" y="170">8 s, no proof</text><text class="t t-small t-red t-bold" x="222" y="186">missing_proof</text><path class="s-red" d="M376 124 V228" style="stroke-width:1.5" marker-end="url(#p189-arr)"/><text class="t t-small" x="382" y="170">proof lost</text><text class="t t-small t-red t-bold" x="382" y="186">lost_proof</text><path class="s-red" d="M600 124 V228" style="stroke-width:1.5" marker-end="url(#p189-arr)"/><text class="t t-small" x="594" y="170" text-anchor="end">proof on 3 s</text><text class="t t-small t-red t-bold" x="594" y="186" text-anchor="end">unexpected_proof</text><path class="s-green" fill="none" d="M20 232 V128" style="stroke-width:1.5;stroke-dasharray:4 3" marker-end="url(#p189-arr)"/><text class="t t-small t-green t-bold" x="16" y="262">RESET</text><circle class="f-green" cx="16" cy="290" r="5"/><text class="t t-small" x="26" y="294">green lamp, fan command</text><circle class="f-red" cx="200" cy="290" r="5"/><text class="t t-small" x="210" y="294">red lamp, also lit whenever the door is open</text>
+      </svg>
+      <figcaption>Figure 1. The controller's five modes, as written in <a href="../assets/labs/foundation-build/mini-bms/ventilation.h">ventilation.h</a>. Each arrow is one rule in the code. Drawn from the firmware.</figcaption>
+    </figure>
+    <h2>Run the controller in your browser first</h2>
+    <p>This simulator runs the same rules as the firmware, in real time. Use it to predict each commissioning step, then check that the real panel does the same.</p>
+    <div class="widget" id="p189-w">
+      <span class="label">Interactive · Mini BMS controller</span>
+      <svg viewBox="0 0 600 70" id="p189-lamps" role="img" aria-label="The three lamps: green fan command, yellow proof and red alarm." style="width:100%;max-width:520px;height:auto;margin:4px 0"></svg>
+      <label>TEMP SIM dial <span class="out" id="p189-to">–</span><input type="range" id="p189-t" min="18" max="30" step="0.1" value="21"></label>
+      <label><input type="checkbox" id="p189-door" checked> DOOR contact closed (door shut)</label>
+      <label><input type="checkbox" id="p189-proof"> PROOF switch closed (fan proven)</label>
+      <div class="lab-controls"><button type="button" id="p189-reset">Press RESET</button><button type="button" id="p189-restart">Restart the controller</button></div>
+      <div class="readings">
+        <div><small>mode</small><span class="out" id="p189-m">–</span></div>
+        <div><small>fault</small><span class="out" id="p189-f">–</span></div>
+        <div><small>Timer</small><span class="out" id="p189-k">–</span></div>
+      </div>
+      <pre style="margin-top:12px"><code id="p189-log"></code></pre>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var NAMES = { Idle: 'idle', Waiting: 'awaiting_proof', Running: 'running', Coast: 'stopping', Fault: 'fault' };
+      var st, log, resetPressed = false;
+      function restart() { st = { now: 0, mode: 'Idle', fault: 'none', calls: false, at: 0, report: -500 }; log = []; }
+      function enter(m) { st.mode = m; st.at = st.now; }
+      function fail(f) { st.fault = f; enter('Fault'); }
+      function step() {
+        st.now += 100;
+        var t = Math.round(+g('p189-t').value * 10), door = g('p189-door').checked, proof = g('p189-proof').checked;
+        if (t >= 250) st.calls = true;
+        if (t <= 230) st.calls = false;
+        var request = st.calls && door, elapsed = st.now - st.at >= 8000;
+        switch (st.mode) {
+          case 'Idle': if (proof) fail('unexpected_proof'); else if (request) enter('Waiting'); break;
+          case 'Waiting': if (!request) enter('Coast'); else if (proof) enter('Running'); else if (elapsed) fail('missing_proof'); break;
+          case 'Running': if (!request) enter('Coast'); else if (!proof) fail('lost_proof'); break;
+          case 'Coast': if (!proof) enter('Idle'); else if (st.now - st.at >= 3000) fail('unexpected_proof'); break;
+          case 'Fault': if (resetPressed && t <= 230 && door && !proof) { st.fault = 'none'; enter('Idle'); } break;
+        }
+        resetPressed = false;
+        var fan = st.mode === 'Waiting' || st.mode === 'Running', alarm = !door || st.fault !== 'none';
+        var lamps = [['FAN COMMAND', fan, 'f-green'], ['PROOF', proof, 'f-amber'], ['ALARM', alarm, 'f-red']], h = '';
+        lamps.forEach(function (l, i) {
+          var x = 40 + i * 190;
+          h += '<circle class="' + (l[1] ? l[2] : 'f-wash') + ' s-line" cx="' + x + '" cy="28" r="18"/><text class="t t-small t-bold" x="' + (x + 26) + '" y="26">' + l[0] + '</text><text class="t t-small" x="' + (x + 26) + '" y="42">' + (l[1] ? 'on' : 'off') + '</text>';
+        });
+        g('p189-lamps').innerHTML = h;
+        g('p189-to').textContent = (t / 10).toFixed(1) + ' °C';
+        g('p189-m').textContent = NAMES[st.mode]; g('p189-f').textContent = st.fault;
+        var w = (st.now - st.at) / 1000;
+        g('p189-k').textContent = st.mode === 'Waiting' ? w.toFixed(1) + ' of 8 s for proof' : st.mode === 'Coast' ? w.toFixed(1) + ' of 3 s for proof to drop' : '–';
+        if (st.now - st.report >= 500) {
+          st.report = st.now;
+          log.push(st.now + ',' + (t / 10).toFixed(1) + ',' + (door ? 1 : 0) + ',' + (proof ? 1 : 0) + ',' + (fan ? 1 : 0) + ',' + NAMES[st.mode] + ',' + st.fault);
+          if (log.length > 6) log.shift();
+          g('p189-log').textContent = 'ms,simulated_temp_C,door_shut,proof,fan_command,mode,fault\n' + log.join('\n');
+        }
+      }
+      g('p189-reset').addEventListener('click', function () { resetPressed = true; });
+      g('p189-restart').addEventListener('click', restart);
+      restart(); step(); setInterval(step, 100);
+    })();
+    </script>
+    <p>Try the commissioning table below in the simulator: for example, raise the dial past 25 °C and leave PROOF open for eight seconds. Then try RESET with the dial still high, and again after turning it down to 23 °C.</p>
     <h2 id="commission">3 · Prove the sequence and find one fault</h2>
     <div class="table-wrap"><table>
       <thead><tr><th scope="col">What to do</th><th scope="col">Pass result</th></tr></thead>
@@ -94,6 +162,34 @@
     </table></div>
     <p>For a wiring fault, unplug USB and lift the jumper at b33. Reconnect and request cooling. Before changing code, verify that the yellow lamp stays off and the connection between the switch and GPIO33 is missing with power off. Restore the jumper, clear the fault and repeat the passing sequence. If a real fan has been requested but proof is absent, the site investigation starts with the physical fan and proof device. <a href="p79-fan-run-proof.html">P79 · Fan command and airflow proof</a>.</p>
     <p>Save several lines around each change and mark the field action next to it. Use those records in the <a href="p111-ahu-sequence-trends-and-commissioning.html">full air-handler commission</a>, then map a point from a real cable to a screen in P63. The board photo identifies the hardware. The CSV above illustrates expected behaviour. The fan and temperature are simulated and the complete tabletop circuit still needs the bench checks above.</p>
+    <h2>Commissioning record</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Step from the table</th><th scope="col">mode and fault in the CSV</th><th scope="col">Lamps G / Y / R</th><th scope="col">Pass?</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">1 · Through 25 °C</th><td>______</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row">2 · Proof within 8 s</th><td>______</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row">3 · Down to 24, then 23 °C</th><td>______</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row">4 · No proof for 8–9 s</th><td>______</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row">5 · Reset high, then low</th><td>______</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row">6 · Proof lost while running</th><td>______</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row">7 · Door opened while running</th><td>______</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row">Wiring fault at b33</th><td>______</td><td>______</td><td>______</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>The fan is running and the dial reads 24 °C. Does the fan stay on?</summary><div class="answer"><p><strong>Yes.</strong> It switched on at 25 °C and stays on until 23 °C or below. The 2 °C gap stops it cycling on and off around one temperature.</p></div></details>
+    <details class="quiz"><summary>Green has been on for 8 seconds and yellow never came on. What does the controller do, and what would you check on a real site?</summary><div class="answer"><p>It latches <strong>missing_proof</strong>, drops the command and lights red. On site: the fan itself, its starter or drive, the belt, and the proof device and its wiring.</p></div></details>
+    <details class="quiz"><summary>Why does an open contact read high at the ESP32 input?</summary><div class="answer"><p>The firmware turns on the input's <strong>internal pull-up</strong>. A closed contact pulls the pin to GND. A broken wire therefore looks like an open contact: an open door, which lights the alarm.</p></div></details>
+    <details class="quiz"><summary>You press RESET with the dial at 26 °C and the fault stays. Why?</summary><div class="answer"><p>Reset works only with <strong>23 °C or below, the door shut and proof off</strong>, so the controller cannot restart straight into the condition that caused the fault.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I wired three contacts to GND and three lamps with their own resistors, with no 5 V near any input.</span></li>
+      <li><input type="checkbox"><span>I read live points in the Serial Monitor and checked the dial's full range.</span></li>
+      <li><input type="checkbox"><span>I predicted each step with the simulator, then commissioned it on the panel and recorded the CSV.</span></li>
+      <li><input type="checkbox"><span>I found a lifted jumper with the meter before touching any code.</span></li>
+    </ul>
     <a class="crosslink" href="p190-build-a-guarded-fan-with-rotation-proof.html">Next · Add a guarded fan and measure actual rotation</a>
     <a class="crosslink" href="p63-bms-point-to-point.html">P63 · Trace a building point from field wiring to the display</a>
   </main>
