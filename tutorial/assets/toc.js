@@ -197,7 +197,7 @@ window.TOC = {
           { n: "P127", file: "practice/p127-bms-technician-to-platform-commissioning-route.html", title: "BMS from field installation to platform commissioning", d: "Learn the physical job, signals, HVAC sequences, integration, Niagara, Siemens and other vendor tools, then prove commissioning and handover." },
           { n: "C01", file: "career/c01-bms-fundamentals.html", title: "BMS fundamentals: what a building management system does", d: "HVAC plant, points (AI/AO/DI/DO), controllers, front ends and alarms." },
           { n: "C03", file: "career/c03-hvac-for-technicians.html", title: "HVAC for electronics people", d: "Chillers, AHUs, VAV boxes, FCUs, sensors and the control loops a BMS tech tunes." },
-          { n: "C22", file: "career/c22-first-bms-job.html", title: "Get a first BMS job", d: "What Melbourne BMS adverts ask for, which ones take newcomers, and the evidence to bring to the interview.", planned: true }
+          { n: "C22", file: "career/c22-first-bms-job.html", title: "Get a first BMS job", d: "What Melbourne BMS adverts ask for, which ones take newcomers, and the evidence to bring to the interview." }
         ]},
         { title: "Part 2 · Field devices in buildings", blurb: "Pressure, valves, fan proof, CO₂, power meters and VAV boxes.", chapters: [
           { n: "P77", file: "practice/p77-duct-differential-pressure.html", title: "Find a fault in a duct pressure measurement", d: "Trace HIGH and LOW tubes, calculate Pa from a water manometer, then verify transmitter and BMS scaling." },
@@ -229,7 +229,7 @@ window.TOC = {
       blurb: "Fire detection and warning systems, CCTV, access control and intruder alarms: the neighbour of BMS that trains newcomers.",
       parts: [
         { title: "Part 1 · The job", blurb: "The work, the licences and how it leads to BMS.", chapters: [
-          { n: "C23", file: "career/c23-fire-and-security-technician.html", title: "Fire and security technician: the work and the way in", d: "What the job is day to day, the licences and cards it needs in Victoria, and how it leads to BMS.", planned: true }
+          { n: "C23", file: "career/c23-fire-and-security-technician.html", title: "Fire and security technician: the work and the way in", d: "What the job is day to day, the licences and cards it needs in Victoria, and how it leads to BMS." }
         ]},
         { title: "Part 2 · Fire detection", blurb: "Detectors, panels, warning systems and supervised circuits.", chapters: [
           { n: "C04", file: "career/c04-fire-detection-ewis.html", title: "Fire detection and EWIS basics", d: "Detectors, panels, loops, EOL resistors and the Australian standards around them." },
@@ -248,7 +248,7 @@ window.TOC = {
       blurb: "Service calls on equipment at customer sites: find the fault, fix or replace the part and prove it works.",
       parts: [
         { title: "Part 1 · The job", blurb: "What field service technicians do and how to get in.", chapters: [
-          { n: "C24", file: "career/c24-field-service-technician.html", title: "Field service technician: the work and the way in", d: "Service calls on equipment at customer sites: what employers ask for and how to show you can do it.", planned: true }
+          { n: "C24", file: "career/c24-field-service-technician.html", title: "Field service technician: the work and the way in", d: "Service calls on equipment at customer sites: what employers ask for and how to show you can do it." }
         ]},
         { title: "Part 2 · Machine sensors and wiring", blurb: "Intermittent cables and field-wireable connectors.", chapters: [
           { n: "P101", file: "practice/p101-industrial-sensor-cable-repair.html", title: "Find an intermittent fault in a machine sensor cable", d: "Map a detached industrial harness pin by pin and reproduce a dropout under load while keeping the machine isolated." },
@@ -275,7 +275,7 @@ window.TOC = {
       parts: [
         { title: "Part 1 · The job", blurb: "PLCs and instruments, and how to get in.", chapters: [
           { n: "C10", file: "career/c10-plc-instrumentation.html", title: "PLCs and industrial instrumentation", d: "Ladder logic, 4–20 mA transmitters, HART, and the control panel you will wire." },
-          { n: "C25", file: "career/c25-automation-and-instrumentation-technician.html", title: "Automation and instrumentation technician: the work and the way in", d: "PLC, SCADA and instrument work in plants: what adverts ask, the competition, and the entry routes.", planned: true }
+          { n: "C25", file: "career/c25-automation-and-instrumentation-technician.html", title: "Automation and instrumentation technician: the work and the way in", d: "PLC, SCADA and instrument work in plants: what adverts ask, the competition, and the entry routes." }
         ]},
         { title: "Part 2 · Instruments and sensors", blurb: "Load cells, IO-Link, photoelectric sensors and pneumatic actuators.", chapters: [
           { n: "P51", file: "practice/p51-load-cell-data-acquisition.html", title: "Calibrate a load cell and test for drift", d: "Wire a bridge amplifier, fit a two-point scale, and check accuracy with a reference weight you did not fit." },
