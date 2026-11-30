@@ -21,6 +21,26 @@
 
     <h2>Label the network, device and point separately</h2>
     <p>Use your isolated lab or an instructor-provided read-only dataset. Draw the workstation, controller, router and field trunk. BACnet/IP uses IP networking, while BACnet MS/TP uses an RS-485 bus. Record BACnet device instance and the point’s object type and instance. MS/TP MAC address identifies a station on its local trunk. Verify matching data rate, address uniqueness and the documented terminal polarity, reference, bias and termination on the detached trainer. Separately identify the Modbus server or serial unit, function, register offset, data type, scale and engineering units. An RS-485 connector alone does not identify its protocol.</p>
+    <figure>
+      <svg viewBox="0 0 660 250" role="img" aria-label="Trainer network. A workstation and supervisor connect to an IP switch. The switch connects to a BACnet router that joins BACnet/IP to an MS/TP trunk, and to a Modbus TCP gateway. The MS/TP trunk is a daisy chain of three controllers at MAC addresses 1, 5 and 12, each with its own BACnet device instance, with a termination resistor at each end. The gateway's RS-485 side reaches an energy meter at Modbus unit ID 3.">
+        <rect class="f-panel s-line" x="20" y="24" width="130" height="44" rx="4"/><text class="t t-small t-bold" x="30" y="44">workstation and</text><text class="t t-small t-bold" x="30" y="60">supervisor</text>
+        <path class="s-blue" d="M150 46 H200" style="stroke-width:2.5"/>
+        <rect class="f-accent-soft s-line" x="200" y="24" width="90" height="44" rx="4"/><text class="t t-small t-bold" x="210" y="44">IP switch</text><text class="t t-small" x="210" y="60">Ethernet</text>
+        <path class="s-blue" d="M290 46 H380 M245 68 V150" style="stroke-width:2.5"/><text class="t t-small t-blue t-bold" x="300" y="38">BACnet/IP</text>
+        <rect class="f-panel s-line" x="380" y="24" width="130" height="44" rx="4"/><text class="t t-small t-bold" x="390" y="44">BACnet router</text><text class="t t-small" x="390" y="60">IP ↔ MS/TP</text>
+        <path class="s-line" d="M400 68 V110" style="stroke-width:2"/>
+        <path class="s-green" d="M330 110 H640" style="stroke-width:3"/><text class="t t-small t-green t-bold" x="648" y="100" text-anchor="end">MS/TP trunk (RS-485), 38,400 bit/s</text>
+        <rect class="f-amber s-line" x="320" y="104" width="10" height="12" rx="1"/><rect class="f-amber s-line" x="640" y="104" width="10" height="12" rx="1"/><text class="t t-small" x="300" y="134">120 Ω</text><text class="t t-small" x="610" y="134">120 Ω</text>
+        <path class="s-line" d="M430 110 V140 M520 110 V140 M600 110 V140"/>
+        <rect class="f-panel s-line" x="388" y="140" width="84" height="44" rx="4"/><text class="t t-small t-bold" x="396" y="158">MAC 1</text><text class="t t-small" x="396" y="174">device 2001</text>
+        <rect class="f-panel s-line" x="478" y="140" width="84" height="44" rx="4"/><text class="t t-small t-bold" x="486" y="158">MAC 5</text><text class="t t-small" x="486" y="174">device 2005</text>
+        <rect class="f-panel s-line" x="568" y="140" width="84" height="44" rx="4"/><text class="t t-small t-bold" x="576" y="158">MAC 12</text><text class="t t-small" x="576" y="174">device 2012</text>
+        <rect class="f-panel s-line" x="180" y="150" width="130" height="44" rx="4"/><text class="t t-small t-bold" x="190" y="170">Modbus gateway</text><text class="t t-small" x="190" y="186">TCP ↔ RTU</text>
+        <path class="s-red" d="M245 194 V214 H120 V200" style="stroke-width:2.5"/><text class="t t-small t-red t-bold" x="130" y="230">Modbus RTU (RS-485)</text>
+        <rect class="f-panel s-line" x="40" y="156" width="110" height="44" rx="4"/><text class="t t-small t-bold" x="50" y="176">energy meter</text><text class="t t-small" x="50" y="192">unit ID 3</text>
+      </svg>
+      <figcaption>Figure 1. An example trainer network. The MS/TP MAC address only identifies a station on its own trunk; the device instance identifies it across the whole BACnet network. The two RS-485 buses look alike but carry different protocols. Addresses and speeds are examples. Drawn for explanation.</figcaption>
+    </figure>
     <div class="photo-pair">
 <figure class="course-photo">
         <img src="../assets/photos/switch.jpg" alt="Numbered Ethernet sockets on a managed switch" width="960" height="640" loading="lazy" decoding="async">
@@ -36,8 +56,94 @@
     <h2>Work a three-case read-only comparison</h2>
     <ol class="steps"><li><b>Stale reuse.</b> At 09:01 the controller changes from 20.0 to 21.2 °C. A direct BACnet read agrees at 09:02 but the supervisor still shows 20.0 with a timestamp from 08:55. Compare polling, change-of-value support and freshness configuration before moving any wire.</li><li><b>Wrong scale.</b> The documented training Modbus register 40011 returns raw 212, corresponding to 21.2 °C at 0.1 °C per count. The protocol offset for conventional 40011 numbering is 10. Check whether the configured tool expects the reference notation or the zero-based offset. Record function code 03 for this holding-register example.</li><li><b>Wrong interpretation.</b> A documented training word <code>0xFF9C</code> has signed 16-bit value −100. At 0.1 units per count that gives −10.0. An unsigned interpretation gives 65436 before scale. For larger types, look up vendor word order and type. Two correct devices showing two independent measurements make better test patterns than zeros.</li></ol>
 
+    <h2>Decode a register yourself</h2>
+    <p>Enter the raw words exactly as a register read returns them, in hexadecimal, and try each interpretation. A wrong type or word order usually gives a value that is absurd rather than slightly off, which is itself a clue.</p>
+    <div class="widget" id="p125-w">
+      <span class="label">Interactive · Modbus register decoder</span>
+      <label>First register (hex) <input type="text" id="p125-a" value="FF9C" maxlength="4" style="font:inherit;width:6em;padding:2px 6px"></label>
+      <label>Second register (hex, for 32-bit types) <input type="text" id="p125-b" value="0000" maxlength="4" style="font:inherit;width:6em;padding:2px 6px"></label>
+      <label>Type <select id="p125-t"><option value="u16">unsigned 16-bit</option><option value="s16" selected>signed 16-bit</option><option value="u32">unsigned 32-bit</option><option value="s32">signed 32-bit</option><option value="f32">32-bit float</option></select></label>
+      <label>Word order <select id="p125-o"><option value="hi">high word first</option><option value="lo">low word first (swapped)</option></select></label>
+      <label>Scale <select id="p125-s"><option value="1">× 1</option><option value="0.1" selected>× 0.1</option><option value="0.01">× 0.01</option></select></label>
+      <label>Reference number <input type="text" id="p125-r" value="40011" maxlength="6" style="font:inherit;width:7em;padding:2px 6px"></label>
+      <div class="readings">
+        <div><small>Raw value</small><span class="out" id="p125-v">–</span></div>
+        <div><small>Engineering value</small><span class="out" id="p125-e">–</span></div>
+        <div><small>Function and protocol offset</small><span class="out" id="p125-f">–</span></div>
+      </div>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function hex(id) { var t = g(id).value.trim(); return /^[0-9a-fA-F]{1,4}$/.test(t) ? parseInt(t, 16) : null; }
+      function draw() {
+        var a = hex('p125-a'), b = hex('p125-b'), t = g('p125-t').value, lo = g('p125-o').value === 'lo', k = +g('p125-s').value, raw = null;
+        if (a === null || (t.charAt(1) === '3' || t === 'f32') && b === null) { g('p125-v').textContent = 'enter hex'; g('p125-e').textContent = '–'; }
+        else {
+          if (t === 'u16') raw = a;
+          else if (t === 's16') raw = a >= 32768 ? a - 65536 : a;
+          else {
+            var hi = lo ? b : a, low = lo ? a : b, dv = new DataView(new ArrayBuffer(4));
+            dv.setUint16(0, hi); dv.setUint16(2, low);
+            raw = t === 'u32' ? dv.getUint32(0) : t === 's32' ? dv.getInt32(0) : dv.getFloat32(0);
+          }
+          g('p125-v').textContent = t === 'f32' ? (isFinite(raw) ? Number(raw.toPrecision(7)).toString() : String(raw)) : String(raw);
+          var e = raw * k;
+          g('p125-e').textContent = isFinite(e) ? Number(e.toPrecision(7)).toString() : '–';
+        }
+        var r = g('p125-r').value.trim(), m = /^([0134])(\d{4,5})$/.exec(r), F = { '0': '01 coils', '1': '02 discrete inputs', '3': '04 input registers', '4': '03 holding registers' };
+        g('p125-f').textContent = m ? 'function ' + F[m[1]] + ', offset ' + (parseInt(m[2], 10) - 1) : 'use 5 or 6 digits, e.g. 40011';
+      }
+      ['p125-a', 'p125-b', 'p125-r'].forEach(function (id) { g(id).addEventListener('input', draw); });
+      ['p125-t', 'p125-o', 'p125-s'].forEach(function (id) { g(id).addEventListener('change', draw); });
+      draw();
+    })();
+    </script>
+    <p>Try these: <code>FF9C</code> as signed and unsigned 16-bit; <code>00D4</code> (212) at × 0.1; and <code>41A9</code> then <code>999A</code> as a 32-bit float, first in the normal word order (21.2) and then swapped. A temperature of 21.2 that reads as a tiny or enormous number is almost always a word-order setting.</p>
+
+    <h2>Record each point the same way</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Field</th><th scope="col">BACnet example</th><th scope="col">Modbus example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Network and device</th><td>MS/TP trunk 2, MAC 5, device 2005</td><td>Gateway 10.0.0.20, unit ID 3</td></tr>
+        <tr><th scope="row">Point</th><td>analog-input 3</td><td>40011, function 03, offset 10</td></tr>
+        <tr><th scope="row">Type and scale</th><td>real, °C</td><td>signed 16-bit, × 0.1, °C</td></tr>
+        <tr><th scope="row">How it is read</th><td>COV subscription, 300 s lifetime</td><td>poll every 30 s</td></tr>
+        <tr><th scope="row">Freshness allowance</th><td>stale after 10 min with no update</td><td>stale after 3 failed polls</td></tr>
+        <tr><th scope="row">Independent check</th><td>Direct read and the room thermometer</td><td>The meter's own display</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>If the point is wrong</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">What you see</th><th scope="col">Likely cause</th><th scope="col">Check</th></tr></thead>
+      <tbody>
+        <tr><td>Supervisor value frozen, direct read correct</td><td>Polling or COV subscription has stopped, or the supervisor shows its last cached value</td><td>The poll or subscription status and the value's timestamp.</td></tr>
+        <tr><td>A whole MS/TP trunk offline</td><td>Router, wiring, termination or a duplicate MAC</td><td>The router's port status, then the trunk on the detached trainer.</td></tr>
+        <tr><td>One MS/TP device offline</td><td>Its address, baud rate or polarity</td><td>Its MAC and speed against the trunk's; its A and B terminals.</td></tr>
+        <tr><td>Modbus value 10 times too big or too small</td><td>Scale</td><td>The register map's units and resolution.</td></tr>
+        <tr><td>Modbus value is a neighbour's value</td><td>Off by one: reference number used as offset</td><td>Whether the tool expects 40011 or offset 10.</td></tr>
+        <tr><td>Modbus value absurd: huge, tiny or 65,000-something</td><td>Wrong type, sign or word order</td><td>The decoder above against the register map.</td></tr>
+      </tbody>
+    </table></div>
+
     <h2>Verify quality and recovery without writing commands</h2>
     <p>Show one update within the agreed allowance and one deliberate stale condition using the classroom simulator or dataset. Label quality, engineering units and the time source. If a whole trunk disappears, compare router or gateway status and the network diagram first. Use only authorised directed reads on the training system. Add the resulting map and recovery row to the platform case in <a href="../practice/p112-niagara-four-workbench-integration.html">P112 · Build and commission a Niagara 4 station on a training system</a>, <a href="../practice/p113-siemens-desigo-pxc-and-desigo-cc.html">P113 · Trace a Siemens Desigo point from PXC to Desigo CC</a> or <a href="../practice/p114-schneider-metasys-honeywell-webctrl.html">P114 · Transfer commissioning skills across four BMS ecosystems</a>.</p>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>Two MS/TP controllers on different trunks both have MAC address 5. Is that a conflict?</summary><div class="answer"><p><strong>No</strong>, as long as their <strong>device instances</strong> differ. A MAC address only needs to be unique on its own trunk.</p></div></details>
+    <details class="quiz"><summary>Register 40011 is read as offset 11 by mistake. What happens?</summary><div class="answer"><p>The tool reads the <strong>next register</strong> (reference 40012), which may hold a plausible but wrong value.</p></div></details>
+    <details class="quiz"><summary>A signed 16-bit register returns 0xFFF6 and the scale is 0.1. What is the value?</summary><div class="answer"><p>0xFFF6 = 65,526 unsigned = <strong>−10</strong> signed; × 0.1 = <strong>−1.0</strong>.</p></div></details>
+    <details class="quiz"><summary>The supervisor shows 20.0 °C with a timestamp of 08:55; it is now 09:10 and a direct read gives 21.2 °C. What do you fix first?</summary><div class="answer"><p>The <strong>update path</strong> (poll or COV subscription) and the stale indication, not the sensor. The controller already has the right value.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can draw a BMS network and label each network, device and point address.</span></li>
+      <li><input type="checkbox"><span>I can tell a stale value from a wrongly scaled or wrongly decoded one.</span></li>
+      <li><input type="checkbox"><span>I can convert a Modbus reference number to its function code and offset.</span></li>
+      <li><input type="checkbox"><span>I can decode signed, 32-bit and float registers in either word order.</span></li>
+      <li><input type="checkbox"><span>I record every point with its address, type, scale, update method and freshness allowance.</span></li>
+    </ul>
 
     <h2>Related lesson and source material</h2>
     <p><a href="../theory/t56-building-controls-commands-quality-and-sequences.html">T56 · Building control sequences, command priorities and point quality</a>.</p>
