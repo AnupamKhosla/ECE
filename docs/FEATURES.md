@@ -217,8 +217,9 @@
   versus LED driver for three white LEDs from 24 V); P02's LED note links to it.
 - Missing-topic check, 1 Dec (a text search of all 317 pages for about 60 core topics): no page covers the
   instrumentation amplifier, the Wheatstone bridge in depth (only T18 names it), LC and RC oscillators, the DAC (only
-  T15 names it), Bode plots or the Laplace transform. Next: add the bridge and instrumentation amplifier (strain gauges,
-  pressure sensors) and oscillators to the Theory book; Bode and Laplace only as far as T25's frequency response needs.
+  T15 names it), Bode plots or the Laplace transform. Done 1 Dec: T14 "Difference and instrumentation amplifiers"
+  (common-mode voltage, CMRR from resistor tolerance, the three-op-amp in-amp with a diagram, the T18 bridge into a
+  3.3 V ADC, fault-finding); T18's bridge links to it. Next: oscillators; Bode and Laplace only as far as T25 needs.
 
 ## T01 is wordy; get to the point, and separate the maths from its uses (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov, on T01 (charge, current, voltage): "here you have water analogy a lot of word way of explaining

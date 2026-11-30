@@ -124,6 +124,59 @@ V<sub>out</sub> = 0 − I × R<sub>f</sub> = −(R<sub>f</sub>/R<sub>in</sub>) �
       <small>All resistors 10 kΩ: V<sub>out</sub> = −(V<sub>1</sub> + V<sub>2</sub> + V<sub>3</sub>). Example: 1.0 V + 0.5 V − 0.2 V gives −1.3 V. With R<sub>1</sub> = 10 k, R<sub>2</sub> = 20 k, R<sub>3</sub> = 40 k and R<sub>f</sub> = 10 k you get binary weights 1, ½, ¼: a tiny digital-to-analogue converter.</small></div>
     <p>Audio mixers work this way, and the same "add an offset" trick is used to shift a signal: sum the signal with a fixed reference voltage, then invert again if needed.</p>
 
+    <h2>Difference and instrumentation amplifiers</h2>
+    <p>Some signals are a small difference between two wires that both sit at a large voltage. The strain-gauge bridge in <a href="t18-sensor-physics.html#pressure-and-differential-pressure">T18</a> is the standard case: with 5 V excitation both outputs sit near 2.5 V, and the pressure moves them apart by at most 50 mV. A current shunt on the positive side of a 24 V supply is another: both ends are near 24 V and the signal is a tenth of a volt across it. The part both wires share is the <b>common-mode voltage</b>; the part between them is the <b>differential signal</b>. The amplifier must multiply the difference and reject the common part.</p>
+    <h3>The difference amplifier: one op-amp, four resistors</h3>
+    <p>Feed one input through R<sub>1</sub> to V<sub>−</sub> with R<sub>2</sub> from V<sub>−</sub> to the output, and the other through a matching R<sub>1</sub> to V<sub>+</sub> with a matching R<sub>2</sub> from V<sub>+</sub> to a reference voltage (stage 2 in Figure 3). Rule 1 and Rule 2 give:</p>
+    <div class="formula">V<sub>out</sub> = (R<sub>2</sub>/R<sub>1</sub>) × (V<sub>+in</sub> − V<sub>−in</sub>) + V<sub>REF</sub>
+      <small>Only if the two R<sub>2</sub>/R<sub>1</sub> ratios are equal. A mismatch lets some common-mode voltage through. With resistor tolerance t and gain G = R<sub>2</sub>/R<sub>1</sub>, the worst-case common-mode rejection ratio is CMRR ≈ (1 + G) ÷ (4t).</small></div>
+    <p><b>Why it is not enough for a bridge.</b> Gain 1 with 1% resistors: CMRR ≈ 2 ÷ 0.04 = 50, so the 2.5 V common voltage can put up to 2.5 ÷ 50 = 50 mV on the output, as large as the whole full-scale signal. Its inputs also load the source: one input sees R<sub>1</sub>, the other R<sub>1</sub> + R<sub>2</sub>, and the bridge's own resistance adds to R<sub>1</sub> and spoils the matching. The difference amplifier suits sources with low resistance and a modest common-mode voltage. Current-sense amplifiers for shunts are difference amplifiers built for this, with trimmed resistors and a wide common-mode range.</p>
+    <h3>The instrumentation amplifier: three op-amps</h3>
+    <figure>
+      <svg viewBox="0 0 680 340" role="img" aria-label="Three-op-amp instrumentation amplifier. IN minus drives the plus input of A1 and IN plus drives the plus input of A2. Each has a feedback resistor R from its output to its minus input, and one gain resistor RG joins the two minus inputs. Their outputs drive a difference amplifier A3 through R1 resistors, with R2 from the minus input to the output and from the plus input to REF.">
+        <text class="t t-small t-bold" x="10" y="48">IN−</text>
+        <path class="s-line" d="M44 55 H150"/><circle class="f-ink" cx="44" cy="55" r="3"/>
+        <polygon class="f-accent-soft s-line" points="150,40 150,120 230,80"/>
+        <text class="t t-bold" x="155" y="60">+</text><text class="t t-bold" x="155" y="110">−</text><text class="t t-small t-bold" x="180" y="85">A1</text>
+        <path class="s-line" d="M150 105 H130 V145 M130 185 V225 H150"/>
+        <rect class="f-panel s-line" x="122" y="145" width="16" height="40"/><text class="t t-small t-bold" x="86" y="170">R<tspan baseline-shift="sub" font-size="9">G</tspan></text>
+        <path class="s-line" d="M130 130 H165 M205 130 H250 V80 M230 80 H300 V150 H320 M370 150 H440"/>
+        <rect class="f-panel s-line" x="165" y="122" width="40" height="16"/><text class="t t-small" x="180" y="154">R</text>
+        <polygon class="f-accent-soft s-line" points="150,210 150,290 230,250"/>
+        <text class="t t-bold" x="155" y="230">−</text><text class="t t-bold" x="155" y="280">+</text><text class="t t-small t-bold" x="180" y="255">A2</text>
+        <text class="t t-small t-bold" x="10" y="268">IN+</text>
+        <path class="s-line" d="M44 275 H150"/><circle class="f-ink" cx="44" cy="275" r="3"/>
+        <path class="s-line" d="M130 200 H165 M205 200 H250 V250 M230 250 H300 V210 H320 M370 210 H440"/>
+        <rect class="f-panel s-line" x="165" y="192" width="40" height="16"/><text class="t t-small" x="180" y="186">R</text>
+        <circle class="f-ink" cx="130" cy="130" r="3"/><circle class="f-ink" cx="130" cy="200" r="3"/><circle class="f-ink" cx="250" cy="80" r="3"/><circle class="f-ink" cx="250" cy="250" r="3"/>
+        <rect class="f-panel s-line" x="320" y="142" width="50" height="16"/><text class="t t-small" x="336" y="136">R<tspan baseline-shift="sub" font-size="9">1</tspan></text>
+        <rect class="f-panel s-line" x="320" y="202" width="50" height="16"/><text class="t t-small" x="336" y="232">R<tspan baseline-shift="sub" font-size="9">1</tspan></text>
+        <polygon class="f-accent-soft s-line" points="440,120 440,240 540,180"/>
+        <text class="t t-bold" x="445" y="155">−</text><text class="t t-bold" x="445" y="215">+</text><text class="t t-small t-bold" x="478" y="185">A3</text>
+        <path class="s-line" d="M400 150 V40 H450 M500 40 H580 V180 M540 180 H640"/>
+        <rect class="f-panel s-line" x="450" y="32" width="50" height="16"/><text class="t t-small" x="466" y="26">R<tspan baseline-shift="sub" font-size="9">2</tspan></text>
+        <circle class="f-ink" cx="400" cy="150" r="3"/><circle class="f-ink" cx="580" cy="180" r="3"/>
+        <text class="t t-small t-bold" x="596" y="170">V<tspan baseline-shift="sub" font-size="9">out</tspan></text>
+        <path class="s-line" d="M400 210 V236 M400 276 V296"/><circle class="f-ink" cx="400" cy="210" r="3"/>
+        <rect class="f-panel s-line" x="392" y="236" width="16" height="40"/><text class="t t-small" x="414" y="260">R<tspan baseline-shift="sub" font-size="9">2</tspan></text>
+        <circle class="f-ink" cx="400" cy="300" r="3"/><text class="t t-small t-bold" x="412" y="304">REF</text>
+        <text class="t t-small t-red" x="10" y="326">Stage 1: difference × (1 + 2R/R<tspan baseline-shift="sub" font-size="9">G</tspan>), common voltage × 1</text>
+        <text class="t t-small t-red" x="430" y="326">Stage 2: × R<tspan baseline-shift="sub" font-size="9">2</tspan>/R<tspan baseline-shift="sub" font-size="9">1</tspan></text>
+      </svg>
+      <figcaption>Figure 3. The three-op-amp instrumentation amplifier. Stage 1 (A1, A2) amplifies only the difference: when both inputs are equal, no current flows in R<sub>G</sub>. Stage 2 (A3) is the difference amplifier, which removes the common voltage. A drawing for explanation, not a tested build.</figcaption>
+    </figure>
+    <p>By Rule 1 the two ends of R<sub>G</sub> copy the two input voltages, so the input difference appears across R<sub>G</sub>. Its current also flows through both R resistors, so the difference between the A1 and A2 outputs is the input difference × (1 + 2R/R<sub>G</sub>). A common voltage on both inputs drives no current through R<sub>G</sub> and passes with gain 1. Stage 2 then subtracts.</p>
+    <div class="formula">V<sub>out</sub> = (1 + 2R/R<sub>G</sub>) × (R<sub>2</sub>/R<sub>1</sub>) × (V<sub>IN+</sub> − V<sub>IN−</sub>) + V<sub>REF</sub>
+      <small>Integrated parts put all of this in one package with trimmed resistors and leave only R<sub>G</sub> outside. Each datasheet states its own gain equation; the AD620's is G = 1 + 49.4 kΩ ÷ R<sub>G</sub>.</small></div>
+    <p>Three things make it the standard sensor amplifier:</p>
+    <ul>
+      <li><b>No loading.</b> Both inputs go straight to op-amp + pins, so the bridge sees almost no load and its resistance does not change the gain.</li>
+      <li><b>Common-mode rejection improves with gain.</b> Stage 1 multiplies the difference by its gain and the common voltage by 1, so any stage-2 mismatch matters that many times less. Integrated in-amps typically state 90 to 120 dB of CMRR at gains above 10. At 100 dB the 2.5 V common voltage gives an error of 25 µV at the input, 0.05% of the 50 mV signal.</li>
+      <li><b>One resistor sets the gain</b>, and the REF pin sets where zero sits.</li>
+    </ul>
+    <p><b>Worked example: the T18 bridge into a 3.3 V ADC.</b> 50 mV full scale to about 3.0 V needs G ≈ 60. With the AD620 equation, R<sub>G</sub> = 49.4 kΩ ÷ 59 = 837 Ω; the nearest E96 value, 845 Ω, gives G = 59.5 and 2.97 V at full scale. Two checks before you build it: (1) the stage-1 outputs sit at the common voltage plus or minus half the amplified difference, here 2.5 ± 1.5 V, and must stay inside the range the datasheet allows for your supply; (2) many in-amps cannot drive their output close to 0 V on a single supply, so lift zero with REF (for example REF at 0.2 V gives 0.2 to 3.17 V) or choose a part rated for rail-to-rail output. These numbers are calculated from the formulas, not measured.</p>
+    <div class="callout job"><span class="label">On the job</span><p>In-amps sit inside pressure and differential-pressure transmitters, load cells and weighing indicators (a 2 mV/V load cell gives only 10 mV at 5 V excitation), thermocouple amplifiers and ECG front ends. When you fault-find one, measure each input against 0 V (both should sit near the common voltage, about half the excitation for a bridge), then the difference between the inputs on the millivolt range, then the output against REF rather than against 0 V. A bridge input stuck near 0 V or near the excitation voltage usually means a broken gauge or wire, not a bad amplifier.</p></div>
+
     <h2>Real op-amps: the limits that bite</h2>
     <div class="table-wrap"><table>
       <tr><th>Limit</th><th>What it means</th><th>Typical numbers</th><th>What to do</th></tr>
@@ -254,7 +307,7 @@ V<sub>out</sub> = 0 − I × R<sub>f</sub> = −(R<sub>f</sub>/R<sub>in</sub>) �
         <text class="t t-small t-muted" x="20" y="210">Op-amp powered from 3.3 V: its output cannot exceed the ADC's safe range.</text>
         <text class="t t-small t-muted" x="20" y="240">V = I × R: 4 mA × 150 Ω = 0.60 V; 20 mA × 150 Ω = 3.00 V; 0 mA (broken wire) = 0 V.</text>
       </svg>
-      <figcaption>Figure 3. Left: scale and buffer a 0–10 V signal. Right: a 4–20 mA loop. The transmitter sets the current; a shunt resistor in the return leg turns it into a voltage, which then goes to a follower and the ADC exactly as on the left.</figcaption>
+      <figcaption>Figure 4. Left: scale and buffer a 0–10 V signal. Right: a 4–20 mA loop. The transmitter sets the current; a shunt resistor in the return leg turns it into a voltage, which then goes to a follower and the ADC exactly as on the left.</figcaption>
     </figure>
 
     <h2>Practical job 2: turning a 4–20 mA loop into a voltage</h2>
@@ -312,7 +365,7 @@ V<sub>out</sub> = 0 − I × R<sub>f</sub> = −(R<sub>f</sub>/R<sub>in</sub>) �
         <text class="t t-small t-muted" x="300" y="205">open-collector outputs (LM393):</text>
         <text class="t t-small t-muted" x="300" y="221">either one can pull the line low</text>
       </svg>
-      <figcaption>Figure 4. Window comparator. The signal goes to the − input of the "too high" comparator and the + input of the "too low" one. An open-collector output pulls low whenever its + input is below its − input. Both outputs share one pull-up. Inside the window both output transistors are off and the line sits high; outside it, one of them pulls the line low.</figcaption>
+      <figcaption>Figure 5. Window comparator. The signal goes to the − input of the "too high" comparator and the + input of the "too low" one. An open-collector output pulls low whenever its + input is below its − input. Both outputs share one pull-up. Inside the window both output transistors are off and the line sits high; outside it, one of them pulls the line low.</figcaption>
     </figure>
     <div class="callout job"><span class="label">On the job</span><p>BMS technicians constantly deal with 0–10 V and 4–20 mA points, and with "the reading on the front end doesn't match the sensor". Measure the actual signal at the controller terminals: volts for 0–10 V points, and for 4–20 mA either the voltage across a known shunt or the loop current with the meter in series (or a clamp meter made for milliamp loops). If the field value is right and the front end is wrong, the problem is scaling or configuration, not wiring.</p></div>
     <div class="callout aus"><span class="label">In Australia</span><p>Control wiring at 24 V AC/DC and signal levels of 0–10 V and 4–20 mA is extra-low voltage. In practice the controllers sit in panels that also contain mains supplies, and any work on the mains parts must be done by a licensed electrician. Follow the site's isolation procedures and confirm with your state electrical regulator what an unlicensed technician may do in a mixed panel.</p></div>
@@ -334,6 +387,9 @@ V<sub>out</sub> = 0 − I × R<sub>f</sub> = −(R<sub>f</sub>/R<sub>in</sub>) �
     <details class="quiz"><summary>A 4–20 mA loop uses a 150 Ω shunt. The ADC reads 1.32 V. What percentage is the sensor reporting?</summary><div class="answer"><p>I = 1.32/150 = 8.8 mA. Percent = (8.8 − 4)/16 × 100 = <strong>30 %</strong>. Equivalently (1.32 − 0.6)/2.4 = 0.30.</p></div></details>
     <details class="quiz"><summary>In the window comparator, why is "low = alarm" with open-collector outputs a good choice?</summary><div class="answer"><p>Either comparator can pull the shared line low on its own, so one pull-up and one wire report both faults. And with the pull-up on the comparator's supply and a pull-down at the receiving input, a lost supply or a cut signal wire also reads low, so common failures show up as an alarm instead of looking normal. With "high = alarm" those same failures would hide.</p></div></details>
 
+    <details class="quiz"><summary>A difference amplifier with gain 1 and 1% resistors measures a bridge whose outputs both sit near 2.5 V. How large can the common-mode error be?</summary><div class="answer"><p>CMRR ≈ (1 + 1) ÷ (4 × 0.01) = 50, so up to 2.5 V ÷ 50 = <strong>50 mV</strong> at the output: as large as a 50 mV full-scale bridge signal. Use an instrumentation amplifier.</p></div></details>
+    <details class="quiz"><summary>An in-amp's output reads 1.80 V with REF at 0.20 V and a gain of 50. What is the input difference?</summary><div class="answer"><p>(1.80 − 0.20) ÷ 50 = <strong>32 mV</strong>. Always measure the output against REF, not against 0 V.</p></div></details>
+
     <h2>Skills checklist</h2>
     <ul class="checklist">
       <li><input type="checkbox"><span>I can explain what an op-amp amplifies and why it acts as a comparator without feedback.</span></li>
@@ -341,6 +397,7 @@ V<sub>out</sub> = 0 − I × R<sub>f</sub> = −(R<sub>f</sub>/R<sub>in</sub>) �
       <li><input type="checkbox"><span>I can derive the follower, non-inverting and inverting gains from the rules.</span></li>
       <li><input type="checkbox"><span>I can design a summing amplifier and explain the virtual ground.</span></li>
       <li><input type="checkbox"><span>I can check output swing, common-mode range, gain–bandwidth and offset on a datasheet.</span></li>
+      <li><input type="checkbox"><span>I can explain common-mode voltage and choose between a difference amplifier and an instrumentation amplifier for a bridge or shunt.</span></li>
       <li><input type="checkbox"><span>I can scale a 0–10 V signal safely into a 3.3 V ADC.</span></li>
       <li><input type="checkbox"><span>I can convert 4–20 mA to a voltage, scale it to percent and detect a broken loop.</span></li>
       <li><input type="checkbox"><span>I can build a window comparator with open-collector outputs and hysteresis.</span></li>
