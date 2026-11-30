@@ -16,7 +16,7 @@
     <span class="eyebrow">Practice · P118</span>
     <h1>Use a Linux live USB to isolate a laptop hardware fault</h1>
     <p class="lede">Compare the same peripheral across installed and live systems, then collect readable kernel evidence without writing to the internal drive.</p>
-    <div class="meta"><span><b>Time</b> 50–80 minutes</span><span><b>Before this</b> <a href="../practice/p19-networking-hands-on.html">P19</a>, <a href="../practice/p116-laptop-models-and-oem-diagnostics.html">P116</a></span></div>
+    <div class="meta"><span><b>Time</b> 50–80 minutes</span><span><b>Status</b> From Canonical and kernel documentation; not yet bench-tested for this page</span><span><b>Before this</b> <a href="../practice/p19-networking-hands-on.html">P19</a>, <a href="../practice/p116-laptop-models-and-oem-diagnostics.html">P116</a></span></div>
     <nav class="otp" aria-label="On this page" data-auto></nav>
 
     <h2>Boot a test environment and protect the original storage</h2>
@@ -42,10 +42,89 @@
     <p class="course-video"><a href="https://www.youtube.com/watch?v=_FD4_vDpLUc">Watch a live USB boot and the Try Ubuntu option. Use Canonical’s current guide for the exact screens</a>.</p>
 
     <h2>Observe the hardware from two environments</h2>
+    <figure>
+      <svg viewBox="0 0 660 220" role="img" aria-label="Two operating systems, the installed system and the live USB system, each sit above the same hardware: the port, its cable and board, the controller and the device. Beside them, the things that differ between the two systems: kernel version, drivers, firmware files and power settings. A fault in both points at the shared hardware; a fault in only one points at what differs.">
+        <rect class="f-panel s-line" x="40" y="24" width="190" height="56" rx="6"/><text class="t t-small t-bold" x="54" y="46">Installed system</text><text class="t t-small" x="54" y="64">its drivers and settings</text>
+        <rect class="f-accent-soft s-line" x="270" y="24" width="190" height="56" rx="6"/><text class="t t-small t-bold" x="284" y="46">Live USB system</text><text class="t t-small" x="284" y="64">its own kernel and drivers</text>
+        <path class="s-line" d="M135 80 V124 M365 80 V124" style="stroke-width:2"/><path class="f-ink" d="M135 132 l-5 -9 h10 z M365 132 l-5 -9 h10 z"/>
+        <rect class="f-amber s-line" x="40" y="132" width="420" height="56" rx="6" style="fill-opacity:.3"/><text class="t t-small t-bold" x="54" y="154">Same hardware</text><text class="t t-small" x="54" y="174">port, its cable or daughterboard, controller, device</text>
+        <rect class="f-panel s-line" x="488" y="24" width="160" height="164" rx="6"/><text class="t t-small t-bold" x="498" y="46">Differs between them</text>
+        <text class="t t-small" x="498" y="70">kernel version</text><text class="t t-small" x="498" y="90">drivers</text><text class="t t-small" x="498" y="110">firmware files</text><text class="t t-small" x="498" y="130">power settings</text><text class="t t-small" x="498" y="150">installed updates</text>
+        <text class="t t-small t-bold" x="40" y="210">Fault in both: suspect the shared hardware. Fault in one only: suspect what differs.</text>
+      </svg>
+      <figcaption>Figure 1. Why a live USB helps. It changes the software above the hardware and leaves the hardware alone. Drawn for explanation.</figcaption>
+    </figure>
     <ol class="steps"><li>Write down one symptom, e.g. a USB mouse disconnects intermittently. Compare the same known-good mouse, port, workload and fault trigger in the installed system and the live session. Use a second known-working port as the control.</li><li>In the live terminal run <code>lsusb</code> before and after connection and <code>lspci -nn</code> for PCI devices. Use <code>lsblk -o NAME,MODEL,SIZE,TRAN,TYPE</code> to identify visible devices without mounting them. Use <code>journalctl -k -b --no-pager</code> or permitted kernel logs around the event. A retired practice laptop can be tested without a customer disk fitted.</li><li>Record device ID, port and event time, and compare only relevant lines. An error in both operating systems with matching conditions increases suspicion of the path shared by both. Missing Wi-Fi in the live image alone may reflect kernel or firmware support. Test with a known-good device and an OS supported on this model.</li></ol>
+
+    <h2>Know what each command shows</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Command</th><th scope="col">Shows</th><th scope="col">Use it to</th></tr></thead>
+      <tbody>
+        <tr><td><code>lsusb</code> and <code>lsusb -t</code></td><td>USB devices by ID; as a tree with the driver and link speed</td><td>See whether a device enumerates, and at what speed</td></tr>
+        <tr><td><code>lspci -nn</code> and <code>lspci -k</code></td><td>PCI devices with vendor and device IDs; the kernel driver in use</td><td>Check that Wi-Fi, storage or graphics are seen and have a driver</td></tr>
+        <tr><td><code>lsblk -o NAME,MODEL,SIZE,TRAN,TYPE</code></td><td>Storage devices and partitions, without mounting them</td><td>Identify the internal drive and the USB stick</td></tr>
+        <tr><td><code>journalctl -k -f</code></td><td>Kernel messages as they happen</td><td>Watch the moment of a plug, unplug or drop-out</td></tr>
+        <tr><td><code>udevadm monitor</code></td><td>Device add and remove events</td><td>Confirm that the system saw a plug or unplug at all</td></tr>
+        <tr><td><code>uname -r</code>; <code>cat /sys/power/mem_sleep</code></td><td>Kernel version; supported sleep states, the active one in brackets</td><td>Record what differs between the two systems for a resume fault</td></tr>
+      </tbody>
+    </table></div>
+    <p>None of these commands writes to the internal drive. Keep the terminal open with <code>journalctl -k -f</code> running while you reproduce the fault, so the time of each message lines up with what you did.</p>
+
+    <h2>Read a short log</h2>
+    <p>An example of what the kernel log could show while a mouse drops out, with time in seconds since boot:</p>
+    <pre><code>[ 812.40] usb 1-2: USB disconnect, device number 7
+[ 813.12] usb 1-2: new full-speed USB device number 8 using xhci_hcd
+[ 813.30] usb 1-2: New USB device found, idVendor=046d, idProduct=c52b
+[ 940.02] usb usb1-port2: over-current condition</code></pre>
+    <p>The first three lines show the device leaving and coming back on the same port, 1-2, with a new device number: the link really dropped, and the device recovered. The last line says the port's power switch saw too much current. Over-current points at the device, its cable or a short in the port, not at a driver. Note the port name and match it to the physical socket by plugging a known-good device into each one.</p>
+
+    <h2>Decide what the comparison shows</h2>
+    <div class="widget" id="p118-w">
+      <span class="label">Interactive · Two-system comparison</span>
+      <label>Fault in the installed system <select id="p118-a"><option value="y">yes</option><option value="n">no</option></select></label>
+      <label>Fault in the live USB system <select id="p118-b"><option value="y">yes</option><option value="n">no</option></select></label>
+      <label>A known-good device in the same port <select id="p118-c"><option value="u">not tried</option><option value="f">also fails</option><option value="w">works</option></select></label>
+      <label>The suspect device in another port <select id="p118-d"><option value="u">not tried</option><option value="f">still fails</option><option value="w">works</option></select></label>
+      <div class="readings">
+        <div><small>Points to</small><span class="out" id="p118-o">–</span></div>
+      </div>
+      <p id="p118-r"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function draw() {
+        var a = g('p118-a').value, b = g('p118-b').value, c = g('p118-c').value, d = g('p118-d').value, o, t;
+        if (a === 'n' && b === 'n') { o = 'not reproduced'; t = 'Neither system shows it. Recheck the trigger: the workload, a dock, temperature or movement of the cable.'; }
+        else if (a === 'y' && b === 'n') { o = 'installed software'; t = 'Only the installed system fails, so compare what differs: the driver (lspci -k, lsusb -t), power-management settings and recent updates.'; }
+        else if (a === 'n' && b === 'y') { o = 'live image support'; t = 'Only the live system fails. Its kernel may lack a driver or firmware for this part. That is not evidence of a hardware fault.'; }
+        else if (c === 'f' && d === 'f') { o = 'the controller, or two faults'; t = 'A known-good device fails in this port and the suspect device fails in another, so suspect something both ports share, such as the USB controller or its power, before blaming two separate faults.'; }
+        else if (c === 'f' || (d === 'w' && c !== 'w')) { o = 'the port path'; t = 'The fault stays with the port: its socket, the cable or daughterboard behind it, or the controller. Check the model\u2019s guide for which part holds the socket.' + (c === 'u' ? ' Confirm with a known-good device in that port.' : ''); }
+        else if (c === 'w' && d !== 'w') { o = 'the device'; t = 'A known-good device works in the port, so the suspect device or its cable is at fault.' + (d === 'u' ? ' Confirm by trying it in another port.' : ''); }
+        else if (c === 'w' && d === 'w') { o = 'an intermittent fault'; t = 'Both swaps work. Repeat the trigger longer and watch the kernel log for the exact time of the next drop-out.'; }
+        else { o = 'shared hardware'; t = 'Both systems fail, so suspect the shared hardware. Swap in a known-good device to split the port from the device.'; }
+        g('p118-o').textContent = o; g('p118-r').textContent = t;
+      }
+      ['p118-a', 'p118-b', 'p118-c', 'p118-d'].forEach(function (id) { g(id).addEventListener('change', draw); }); draw();
+    })();
+    </script>
 
     <h2>Repeat a resume fault with one change</h2>
     <p>Record kernel version with <code>uname -r</code>, supported states using <code>cat /sys/power/mem_sleep</code> where present, plus whether AC power or a dock was attached. Compare two suspend and resume cycles with the dock removed. Live-session logs usually disappear at power-off. Save only the relevant redacted evidence externally. Restart without the USB and verify the original boot path. Continue with <a href="../practice/p121-laptop-ports-audio-and-small-module-service.html">P121 · Isolate laptop port, headphone and speaker faults</a> if a physical connector or modular port is implicated.</p>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>Wi-Fi is missing in the live session but works in the installed system. Is the Wi-Fi card faulty?</summary><div class="answer"><p><strong>Not shown.</strong> The live image may lack the driver or firmware. Check <code>lspci -k</code> for a driver line before judging the card.</p></div></details>
+    <details class="quiz"><summary>The kernel log shows "over-current condition" on a port. Where do you look first?</summary><div class="answer"><p>At the <strong>device and its cable</strong>, then the socket for a short. Over-current is an electrical event, not a driver fault.</p></div></details>
+    <details class="quiz"><summary>Why must the time of each test be written down?</summary><div class="answer"><p>So that the kernel messages can be <strong>matched to what you did</strong>. A message with no matching action is a clue in itself.</p></div></details>
+    <details class="quiz"><summary>Why do live-session logs need saving before you power off?</summary><div class="answer"><p>The live system runs from memory and <strong>keeps no logs</strong> after power-off. Save only the relevant, redacted lines to the USB stick or another external place.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I booted a live USB without opening or writing to the internal drive.</span></li>
+      <li><input type="checkbox"><span>I reproduced one fault in both systems with the same device, port and trigger.</span></li>
+      <li><input type="checkbox"><span>I can read device, driver and kernel-log evidence and match it to the time of each test.</span></li>
+      <li><input type="checkbox"><span>I can say whether the evidence points to software, the port path or the device.</span></li>
+    </ul>
 
     <h2>Related lesson and source material</h2>
     <p><a href="../theory/t57-laptop-firmware-boot-and-board-architecture.html">T57 · How laptop power, firmware, storage and operating systems meet</a>.</p>
