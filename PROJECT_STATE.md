@@ -20,6 +20,10 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
 - Chapter IDs and file paths never change when a chapter moves to another book; thousands of in-text references use
   them. Files stay in `practice/`, `theory/`, `career/`, `welding/`, `reference/` whatever book they are in.
 - A chapter marked `planned: true` shows as "planned" in the sidebar and is skipped by the tests until written.
+  Each job book opens with a "the work and the way in" chapter built from docs/career-target-analysis.md: C22 BMS,
+  C23 fire and security, C24 field service, C25 automation (1 Dec). Planned on 1 Dec: P194 BMS service call, P195
+  fire detector circuit, P196 instrument loop check. P193 (five field signal types) is written.
+- Bench circuits not yet built for the course say so on the page ("Built or calculated?"), with what was calculated.
 - Each page hard-codes its book label: `<body class="book-<id>">`, the breadcrumb line and the eyebrow. After moving
   chapters, run `node scripts/sync-chapter-labels.mjs`; the catalogue test fails if a page's label drifts.
 - Shared files carry a cache version (`?v=20261201-books`) in every page. Change it on all pages when toc.js,

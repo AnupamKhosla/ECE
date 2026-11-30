@@ -92,6 +92,9 @@
   Field Service, Automation and Instrumentation, and a Library (Practice, Careers, Welding, Reference). Every
   chapter kept its ID and file. New home-page explanation of the path, P00 rewritten, P192 parts and tools written.
   Next: each job book's "the job and the way in" chapter, then the planned lessons (P193 to P196).
+- Done 1 Dec: C22 to C25 open the BMS, fire and security, field service and automation books with the work, the
+  advert numbers and the way in. P193 (identify and measure the five field signal types) is written. Next: P194 to
+  P196.
 
 ## Is BMS the final target, or what should the ultimate goal be? (owner, question, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov: "you also need to tell me if BMS is our final target or what should be my ultimater goal? you may go

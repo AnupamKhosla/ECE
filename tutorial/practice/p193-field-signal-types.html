@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P193 · Identify and measure the five field signal types</title>
+<meta name="description" content="Dry contact, resistance sensor, 0–10 V, 4–20 mA and pulse: what each field signal looks like at a controller terminal, how to build each on the bench and how to measure it.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-books">
+</head>
+<body class="book-core">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Controls Core › Part 2 · Field signals</div>
+    <span class="eyebrow">Core · P193</span>
+    <h1>Identify and measure the five field signal types</h1>
+    <p class="lede">Almost every wire that arrives at a building or machine controller carries one of five kinds of signal. Learn to tell them apart, build each one on the bench, and measure it the way you would at a controller terminal.</p>
+    <div class="meta"><span><b>Time</b> 2 to 3 hours</span><span><b>Kit</b> Foundation kit, a 12 V supply and the parts below</span><span><b>Before this</b> <a href="p03-multimeter-mastery.html">Multimeter mastery</a>, <a href="p04-series-parallel-dividers.html">dividers</a>, <a href="p08-transistor-switches.html">transistor switches</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <h2 id="you-will">What you will be able to do</h2>
+    <ul>
+      <li>name the signal type of a field device from its data sheet or terminal labels;</li>
+      <li>measure each type safely, with the right meter setting and probe position;</li>
+      <li>turn a reading into the value the controller shows (scaling);</li>
+      <li>tell a real reading from a broken or shorted wire.</li>
+    </ul>
+
+    <h2 id="the-five">The five signals at a controller terminal</h2>
+    <figure class="course-photo">
+      <img src="../assets/photos/terminal.jpg" width="960" height="638" loading="lazy" decoding="async" alt="An installed WAGO controller with field cables landed on rows of terminals">
+      <figcaption>A controller with its field wiring. Each pair of terminals is one input or output, and the terminal label or the drawing tells you which of the five signal types it expects.<br><small>Photo by Pierre75000, resized. <a href="https://commons.wikimedia.org/wiki/File:Automate_industriel_WAGO_pour_un_syst%C3%A8me_de_monitoring_en_industrie_pharmaceutique.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</small></figcaption>
+    </figure>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Signal</th><th scope="col">What it carries</th><th scope="col">Typical devices</th><th scope="col">How you measure it</th><th scope="col">Fault signs</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">1. Dry contact (digital input)</th><td>On or off. The device only closes or opens a contact; the controller supplies the small voltage.</td><td>Fan run proof, filter alarm, door contact, fire trip, float switch</td><td>DC volts across the input: about the controller's supply voltage when open, near 0 V when closed</td><td>Never changes: broken wire (always open) or a short (always closed)</td></tr>
+        <tr><th scope="row">2. Resistance sensor</th><td>Temperature as a resistance. The controller passes a tiny current and reads the voltage.</td><td>10 kΩ NTC thermistors, Pt1000 and Pt100 sensors in rooms, ducts and pipes</td><td>Ohms, with the sensor disconnected from the controller</td><td>Open wire reads as extremely cold on an NTC; a short reads as extremely hot</td></tr>
+        <tr><th scope="row">3. 0–10 V</th><td>A value from 0 to 100% as a voltage.</td><td>Valve and damper actuator commands, some humidity and CO₂ sensors, drive speed references</td><td>DC volts between signal and its common</td><td>0 V looks like a real 0%, so a broken wire hides; voltage drop on long cables reads low</td></tr>
+        <tr><th scope="row">4. 4–20 mA</th><td>A value from 0 to 100% as a current: 4 mA is 0%, 20 mA is 100%.</td><td>Pressure, level and flow transmitters, many industrial sensors</td><td>DC milliamps in series, or DC volts across the controller's input resistor</td><td>Below 3.8 mA or above 20.5 mA is not a valid reading (broken wire, short or a transmitter fault)</td></tr>
+        <tr><th scope="row">5. Pulse</th><td>A count. Each pulse is a fixed amount: one kWh, ten litres.</td><td>Electricity, water and gas meters, flow meters</td><td>The meter's frequency (Hz) range, or watching a contact switch</td><td>No pulses while the meter's own display shows use: wiring or the wrong pulse value set</td></tr>
+      </tbody>
+    </table></div>
+    <p>Outputs use the same types the other way round: a <b>relay output</b> is a dry contact the controller closes, and an <b>analogue output</b> sends 0–10 V or 4–20 mA to an actuator. Many controllers have <b>universal inputs</b> (labelled UI) that can be set to any of types 1 to 4 in the software, so the setting must match the device; a 10 kΩ sensor read as 0–10 V gives nonsense. <a href="../theory/t34-industrial-control-signals.html#map-the-field-signal-to-a-controller-value">Map the field signal to a controller value</a> explains how the controller turns each into a number.</p>
+
+    <h2 id="parts">Parts and tools</h2>
+    <p>Most parts are in the <a href="p01-bench-kit-safety.html">Foundation kit</a>. Real buildings use 24 V; this lesson uses 12 V because it is easy to get and every circuit behaves the same way at 24 V with the resistor values scaled. Prices were listed on 1 December 2026.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Qty and part</th><th scope="col">Specification</th><th scope="col">Australia</th><th scope="col">India</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">1 · 12 V DC supply</th><td>The bench supply with its current limit at 100 mA, or a regulated 12 V plug pack with a DC socket-to-screw-terminal adaptor</td><td><a href="https://www.jaycar.com.au/12v-dc-1-5a-slim-power-supply-7dc-plugs/p/MP3486">Jaycar MP3486, 12 V 1.5 A</a></td><td>Any regulated 12 V 1 A adaptor</td></tr>
+        <tr><th scope="row">1 · <a href="p192-meet-the-parts-and-tools.html#part-thermistor" data-part="thermistor">10 kΩ NTC thermistor</a></th><td>10 kΩ at 25 °C, B value about 3950</td><td><a href="https://www.jaycar.com.au/10k-epoxy-dip-ntc-thermistor/p/RN3440">Jaycar RN3440 · A$1.75</a></td><td><a href="https://quartzcomponents.com/products/thermistor-10k-ohm">QuartzComponents 10 kΩ NTC · ₹8</a></td></tr>
+        <tr><th scope="row">1 · <a href="p192-meet-the-parts-and-tools.html#part-potentiometer" data-part="potentiometer">5 kΩ linear potentiometer</a></th><td>Linear (B) taper, 0.25 W or more</td><td><a href="https://www.jaycar.com.au/5k-ohm-linear-b-single-gang-24mm-potentiometer/p/RP3508">Jaycar RP3508 · A$3.95</a></td><td><a href="https://quartzcomponents.com/products/5k-ohm-potentiometer-1">QuartzComponents 5 kΩ · ₹17</a></td></tr>
+        <tr><th scope="row"><a href="p192-meet-the-parts-and-tools.html#part-resistor" data-part="resistor">Resistors</a>, ¼ W</th><td>1 × 10 kΩ, 2 × 1 kΩ, 1 × 4.7 kΩ, 2 × 220 Ω, 1 × 470 Ω</td><td><a href="https://www.jaycar.com.au/the-easy-way-to-buy-1-4-watt-carbon-film-resistors/p/RR1697">Jaycar RR1697 E12 assortment · A$29.95</a></td><td>A ¼ W E12 resistor kit</td></tr>
+        <tr><th scope="row">1 · <a href="p192-meet-the-parts-and-tools.html#part-transistor" data-part="transistor">NPN transistor</a></th><td>BC547 or 2N3904, as used in P08</td><td colspan="2">Foundation kit</td></tr>
+        <tr><th scope="row">1 · <a href="p192-meet-the-parts-and-tools.html#part-push-button" data-part="push-button">Push button</a>, <a href="p192-meet-the-parts-and-tools.html#part-breadboard" data-part="breadboard">breadboard</a>, <a href="p192-meet-the-parts-and-tools.html#part-jumper" data-part="jumper">jumpers</a>, <a href="p192-meet-the-parts-and-tools.html#part-multimeter" data-part="multimeter">multimeter</a></th><td>A meter with a Hz range helps in step 5 but is not required</td><td colspan="2">Foundation kit</td></tr>
+        <tr><th scope="row">1 · 555 blinker</th><td>The circuit from <a href="p09-555-timer.html">the 555 timer lesson</a>, slowed to about 1 Hz</td><td colspan="2">Foundation kit</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout warn"><span class="label">Safety</span><p>Everything here is 12 V DC and under 30 mA. On a real controller, check the drawing first: some panels also carry 230 V for supplies and relays, and that side is for a licensed electrician.</p></div>
+
+    <p><b>Built or calculated?</b> These circuits were designed and checked by calculation on 1 December 2026, not yet built on a bench for this course. For the 4–20 mA source the calculation covered transistor gains of 100 to 800: maximum current 21.6 to 24.7 mA, and 12.0 mA held when the input changed from 220 Ω to 470 Ω. If your readings differ, the difference is worth explaining in your notebook.</p>
+
+    <h2 id="dry-contact">1 · Dry contact</h2>
+    <figure>
+      <svg viewBox="0 0 640 290" role="img" aria-label="Dry contact input: +12 V through a 10 kilohm pull-up to the input terminal, a push button from the input to 0 V, and a voltmeter from the input to 0 V">
+        <defs><marker id="p193-a1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="f-red" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+        <text class="t t-small t-bold" x="60" y="22">+12 V</text>
+        <path class="s-line" d="M80 30 V50 l-10 6 l20 8 l-20 8 l20 8 l-20 8 l10 6 V130"/>
+        <text class="t t-small" x="104" y="76">10 kΩ</text>
+        <text class="t t-small t-muted" x="104" y="94">plays the controller's pull-up</text>
+        <circle class="f-ink" cx="80" cy="130" r="3.5"/>
+        <path class="s-line" d="M80 130 H330"/>
+        <circle class="f-panel s-line" cx="330" cy="130" r="5"/>
+        <text class="t t-small t-bold" x="344" y="126">INPUT</text>
+        <path class="s-line" d="M80 130 V152"/>
+        <circle class="f-panel s-line" cx="80" cy="156" r="4"/>
+        <circle class="f-panel s-line" cx="80" cy="190" r="4"/>
+        <path class="s-line" d="M64 150 V196 M64 173 H46 M46 163 V183"/>
+        <text class="t t-small" x="104" y="170">push button</text>
+        <text class="t t-small t-muted" x="104" y="188">stands in for the field contact</text>
+        <path class="s-line" d="M80 194 V222"/>
+        <path class="s-line" d="M330 135 V160"/>
+        <circle class="f-panel s-line" cx="330" cy="178" r="18"/>
+        <text class="t t-small t-bold" x="323" y="183">V</text>
+        <path class="s-line" d="M330 196 V222"/>
+        <text class="t t-small" x="362" y="168">Released: about 12 V</text>
+        <text class="t t-small" x="362" y="186">Pressed: under 0.1 V</text>
+        <path class="s-line" d="M40 222 H420"/>
+        <path class="s-line" d="M200 222 v12 M184 234 h32 M190 241 h20 M196 248 h8"/>
+        <text class="t t-small t-muted" x="430" y="226">0 V</text>
+        <path class="s-red" d="M52 56 v48" marker-end="url(#p193-a1)"/>
+        <text class="t t-small t-red" x="40" y="280">Pressed: 12 V ÷ 10 kΩ = 1.2 mA flows through the contact.</text>
+      </svg>
+      <figcaption>Figure 1. A dry contact input. The device only opens or closes a contact; the controller supplies the voltage through its pull-up. The voltage at the input tells you the contact's state, and a broken wire looks like "always open".</figcaption>
+    </figure>
+    <ol class="steps">
+      <li><p>Build it with power off: the 10 kΩ from +12 V to one side of the button, the other side to 0 V. The 10 kΩ plays the controller's role: it supplies the small "wetting" current through the contact.</p></li>
+      <li><p>Power on. Meter on DC volts, black on 0 V, red on INPUT. Button released: expect within 0.2 V of the supply. Pressed: expect under 0.1 V.</p></li>
+      <li><p>Work out the current through the closed contact: 12 V ÷ 10 kΩ = 1.2 mA. Controller inputs use similarly small currents, which is why some device data sheets specify gold-plated contacts for low-current switching.</p></li>
+    </ol>
+    <p><b>On site:</b> a fan run-proof input that never changes when the fan starts is either a broken wire (reads the full voltage all the time) or a contact welded shut (near 0 V all the time). The voltage tells you which. <a href="p79-fan-run-proof.html">Fan run proof</a> goes further.</p>
+
+    <h2 id="resistance">2 · Resistance sensor</h2>
+    <ol class="steps">
+      <li><p>Meter on ohms (20 kΩ range if manual). Measure the thermistor on its own, out of any circuit. At 25 °C expect close to 10 kΩ; in a cooler room it reads higher, in a warmer one lower.</p></li>
+      <li><p>Hold the thermistor between two fingers for 30 seconds and watch the reading fall as it warms towards body temperature. Skin warms it to about 30 to 34 °C, where a 10 kΩ, B 3950 thermistor reads about 8.0 to 6.8 kΩ.</p></li>
+      <li><p>Note what an open wire would look like (the meter shows OL: infinite ohms, which the controller converts to a very low temperature) and a short (near 0 Ω: a very high temperature).</p></li>
+    </ol>
+    <p><b>Why disconnect it:</b> on a live controller input, the controller's own measuring current is flowing through the sensor, and your meter's ohms range adds its own; the reading is wrong and you can upset the input. Unplug or unscrew one wire first. <a href="../theory/t18-sensor-physics.html">Sensor physics</a> gives the thermistor equation.</p>
+
+    <h2 id="zero-ten">3 · 0–10 V</h2>
+    <figure>
+      <svg viewBox="0 0 640 270" role="img" aria-label="0 to 10 V source: +12 V through 1 kilohm to the top of a 5 kilohm potentiometer whose other end is 0 V; the wiper is the signal, measured with a voltmeter to 0 V">
+        <defs><marker id="p193-a2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="f-ink" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+        <text class="t t-small t-bold" x="60" y="22">+12 V</text>
+        <path class="s-line" d="M80 30 V44 l-10 6 l20 8 l-20 8 l20 8 l-20 8 l10 6 V110"/>
+        <text class="t t-small" x="104" y="72">1 kΩ</text>
+        <circle class="f-ink" cx="80" cy="110" r="3.5"/>
+        <text class="t t-small t-muted" x="104" y="114">10 V here</text>
+        <path class="s-line" d="M80 110 V130 l-10 7 l20 10 l-20 10 l20 10 l-20 10 l20 10 l-20 10 l10 7 V232"/>
+        <text class="t t-small" x="10" y="176">5 kΩ</text>
+        <text class="t t-small" x="10" y="192">pot</text>
+        <path class="s-line" d="M150 172 H96" marker-end="url(#p193-a2)"/>
+        <text class="t t-small t-muted" x="104" y="162">wiper</text>
+        <path class="s-line" d="M150 172 H330"/>
+        <circle class="f-panel s-line" cx="330" cy="172" r="5"/>
+        <text class="t t-small t-bold" x="344" y="160">SIGNAL</text>
+        <text class="t t-small" x="344" y="178">0 to 10 V</text>
+        <path class="s-line" d="M330 177 V186"/>
+        <circle class="f-panel s-line" cx="330" cy="204" r="18"/>
+        <text class="t t-small t-bold" x="323" y="209">V</text>
+        <path class="s-line" d="M330 222 V232"/>
+        <path class="s-line" d="M40 232 H420"/>
+        <path class="s-line" d="M200 232 v12 M184 244 h32 M190 251 h20 M196 258 h8"/>
+        <text class="t t-small t-muted" x="430" y="236">0 V</text>
+      </svg>
+      <figcaption>Figure 2. A 0–10 V source. The 1 kΩ and the 5 kΩ pot share 12 V in the ratio 1 : 5, so the top of the pot sits at 10 V and the wiper can be set anywhere from 0 to 10 V.</figcaption>
+    </figure>
+    <ol class="steps">
+      <li><p>The 1 kΩ in series with the 5 kΩ pot makes the top of the pot 12 × 5 ÷ 6 = 10 V. Build it, then measure the wiper against 0 V while you turn the knob end to end. Expect 0 V to about 10 V.</p></li>
+      <li><p>Set it to 3.5 V. If this were a valve command, the valve should be 35% open: 3.5 ÷ 10 × 100%.</p></li>
+      <li><p>Pull the wiper wire out of the breadboard and measure where the controller would be: 0 V. A broken wire looks the same as "close the valve", which is the weakness of 0–10 V (<a href="../theory/t16-signals-noise-loops.html#0-10-v-signals-and-their-weak-spots">0–10 V signals and their weak spots</a>).</p></li>
+    </ol>
+
+    <h2 id="four-twenty">4 · 4–20 mA</h2>
+    <p>A real transmitter controls the <i>current</i> in its loop, whatever the wire and input resistance. This circuit does the same with one transistor: the pot sets the base voltage, and the transistor adjusts itself so that the current through its 220 Ω emitter resistor is (base voltage − 0.65 V) ÷ 220 Ω.</p>
+    <figure>
+      <svg viewBox="0 0 640 360" role="img" aria-label="4 to 20 mA bench source: a 4.7 kilohm and 5 kilohm potentiometer divider sets the base voltage of an NPN transistor through 1 kilohm; the loop runs from +12 V through a milliammeter and a 220 ohm controller input resistor to the collector, and from the emitter through a 220 ohm emitter resistor to 0 V">
+        <defs><marker id="p193-a3" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="f-ink" d="M0,0 L8,4 L0,8 z"/></marker>
+        <marker id="p193-a4" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="f-red" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+        <text class="t t-small t-bold" x="60" y="22">+12 V</text>
+        <path class="s-line" d="M80 30 V60 l-10 6 l20 8 l-20 8 l20 8 l-20 8 l10 6 V170"/>
+        <text class="t t-small" x="104" y="88">4.7 kΩ</text>
+        <path class="s-line" d="M80 170 l-10 7 l20 10 l-20 10 l20 10 l-20 10 l20 10 l-20 10 l10 7 V320"/>
+        <text class="t t-small" x="10" y="216">5 kΩ</text>
+        <text class="t t-small" x="10" y="232">pot</text>
+        <path class="s-line" d="M140 212 H96" marker-end="url(#p193-a3)"/>
+        <path class="s-line" d="M140 212 H200 l6 -10 l10 20 l10 -20 l10 20 l10 -20 l10 20 l6 -10 H364"/>
+        <text class="t t-small" x="212" y="196">1 kΩ</text>
+        <text class="t t-small t-muted" x="104" y="250">sets the</text>
+        <text class="t t-small t-muted" x="104" y="266">current</text>
+        <text class="t t-small t-bold" x="360" y="22">+12 V</text>
+        <path class="s-line" d="M380 30 V42"/>
+        <circle class="f-panel s-line" cx="380" cy="60" r="18"/>
+        <text class="t t-small t-bold" x="368" y="65">mA</text>
+        <text class="t t-small" x="410" y="56">meter in series</text>
+        <text class="t t-small t-muted" x="410" y="72">(red lead in the mA socket)</text>
+        <path class="s-line" d="M380 78 V92 l-10 6 l20 8 l-20 8 l20 8 l-20 8 l10 6 V182"/>
+        <text class="t t-small" x="410" y="112">220 Ω "controller input"</text>
+        <text class="t t-small t-muted" x="410" y="128">measure volts across it</text>
+        <circle class="s-line f-panel" cx="374" cy="212" r="28"/>
+        <line class="s-line" x1="364" y1="196" x2="364" y2="228"/>
+        <path class="s-line" d="M364 204 L380 190 V182"/>
+        <path class="s-line" d="M364 220 L380 234" marker-end="url(#p193-a3)"/>
+        <path class="s-line" d="M380 234 V250 l-10 6 l20 8 l-20 8 l20 8 l-20 8 l10 6 V320"/>
+        <text class="t t-small" x="388" y="186">C</text>
+        <text class="t t-small" x="388" y="246">E</text>
+        <text class="t t-small" x="352" y="206">B</text>
+        <text class="t t-small" x="414" y="216">BC547 or 2N3904</text>
+        <text class="t t-small" x="410" y="276">220 Ω emitter resistor</text>
+        <path class="s-red" d="M470 140 v60" marker-end="url(#p193-a4)"/>
+        <text class="t t-small t-red" x="482" y="168">loop current</text>
+        <text class="t t-small t-red" x="482" y="184">4 to 20 mA</text>
+        <path class="s-line" d="M40 320 H520"/>
+        <path class="s-line" d="M230 320 v12 M214 332 h32 M220 339 h20 M226 346 h8"/>
+        <text class="t t-small t-muted" x="530" y="324">0 V</text>
+      </svg>
+      <figcaption>Figure 3. A one-transistor current source standing in for a 4–20 mA transmitter. The pot sets the base voltage; the transistor adjusts itself until the emitter resistor carries (base voltage − 0.65 V) ÷ 220 Ω. That current flows round the whole loop, whatever the "controller input" resistance, as long as the 12 V supply has enough voltage left over.</figcaption>
+    </figure>
+    <ol class="steps">
+      <li><p>Build it with power off. Move the meter's red lead to the mA socket and put the meter in series at the top of the loop, as drawn. Set the pot to the 0 V end.</p></li>
+      <li><p>Power on. Turn the pot slowly. The current rises from 0 mA to somewhere between 21 and 25 mA, depending on your transistor's gain. Stop at 4.0 mA, 12.0 mA and 20.0 mA and each time write down the current and the voltage across the 220 Ω "controller input" (move the meter back to volts for that, or use a second meter).</p></li>
+      <li><p>Work out the current from the voltage: I = V ÷ R, using the 220 Ω resistor's measured value. It should agree with the meter's mA reading within a few percent. Real controller inputs use 250 Ω, which turns 4–20 mA into 1–5 V.</p></li>
+      <li><p>Set 12 mA. Power off, replace the 220 Ω controller input with the 470 Ω, power on. The current stays near 12 mA although the resistance doubled: that is why industry sends current. Long cable resistance does not change the reading (<a href="../theory/t16-signals-noise-loops.html#why-industry-sends-current-4-20-ma">why industry sends current</a>). Now turn up towards 20 mA: the current stops rising before it gets there, because 20 mA through 470 Ω + 220 Ω needs 13.8 V and the supply is 12 V. A real loop has the same limit (<a href="../theory/t16-signals-noise-loops.html#the-loop-voltage-budget">the loop voltage budget</a>). Put the 220 Ω back.</p></li>
+      <li><p>Pull the collector wire out. The current drops to 0 mA, below the valid range: the controller can tell a broken wire from a real 0% reading (4 mA). That is the "live zero".</p></li>
+    </ol>
+    <p><b>Scaling.</b> A 0–500 Pa duct pressure transmitter at 12 mA reads 500 × (12 − 4) ÷ (20 − 4) = 250 Pa. The general rule: value = low + range × (current − 4) ÷ 16.</p>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=iFxSLNeA42M">How to use a process meter: 5-step guide to source and simulate 4–20 mA · Instrumentation &amp; Control</a><br>A process meter (loop calibrator) is the site tool this bench circuit stands in for. Watch the difference between its two modes: in <i>source</i> it powers the loop itself, and in <i>simulate</i> it behaves like a two-wire transmitter on a loop powered by the controller, just like the transistor here. In both, the input at the other end should show the value the current stands for.</p>
+
+    <h2 id="pulse">5 · Pulse</h2>
+    <ol class="steps">
+      <li><p>Slow the 555 blinker from P09 to about one flash a second (a larger timing capacitor or resistor). Its output stands in for an energy meter's pulse output.</p></li>
+      <li><p>If your meter has a Hz range, put it across the output and read the frequency. Otherwise count flashes for 60 seconds.</p></li>
+      <li><p>Suppose each pulse is 1 kWh. At one pulse a second the "building" uses 3600 kWh an hour, a 3.6 MW load. Change the pulse value to 0.001 kWh (one pulse per watt-hour) and the same pulses mean 3.6 kW. The pulse value on the meter's label must match the controller setting, or every reading is wrong by that factor.</p></li>
+    </ol>
+
+    <h2 id="final-check">Final check</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Signal</th><th scope="col">Your reading</th><th scope="col">Pass if</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Dry contact, open / closed</th><td></td><td>Within 0.2 V of the supply / under 0.1 V</td></tr>
+        <tr><th scope="row">Thermistor at room temperature</th><td></td><td>Between 7 and 15 kΩ for a room between 17 and 32 °C, and falling when warmed</td></tr>
+        <tr><th scope="row">0–10 V at the top of the pot</th><td></td><td>9.5 to 10.5 V</td></tr>
+        <tr><th scope="row">4–20 mA: current from V ÷ R vs meter</th><td></td><td>Within 3% at 4, 12 and 20 mA</td></tr>
+        <tr><th scope="row">4–20 mA with the 470 Ω input</th><td></td><td>Within 0.3 mA of the 220 Ω reading</td></tr>
+        <tr><th scope="row">Pulse rate</th><td></td><td>Measured and converted to power with the pulse value written down</td></tr>
+      </tbody>
+    </table></div>
+    <p>Photograph the bench and keep the table: it is portfolio evidence that you can identify and measure field signals (<a href="../career/c22-first-bms-job.html#evidence-to-bring">evidence to bring</a>). Next, <a href="p37-current-loop-calibration.html">calibrate a real 4–20 mA pressure input</a>.</p>
+
+    <h2 id="check-yourself">Check yourself</h2>
+    <details class="quiz"><summary>A room temperature sensor shows −40 °C on the BMS screen. What is the most likely fault, and how do you confirm it?</summary><div class="answer"><p>An open circuit: a 10 kΩ NTC with a broken wire has infinite resistance, which the controller converts to a very low temperature. Disconnect the sensor at the controller and measure its resistance: OL confirms an open wire or failed sensor, about 10 kΩ means the sensor and cable are fine and the input setting is wrong.</p></div></details>
+    <details class="quiz"><summary>A pressure transmitter loop reads 2.1 mA. Is the pressure very low?</summary><div class="answer"><p>No. Anything below about 3.8 mA is not a valid measurement: the live zero is 4 mA. Check the wiring and the loop supply, then the transmitter.</p></div></details>
+    <details class="quiz"><summary>A valve should be 60% open. What voltage should you measure on its 0–10 V command, and what does 0 V tell you?</summary><div class="answer"><p>6 V. A reading of 0 V could mean the controller is commanding 0% or the wire is broken; you have to check the controller's output value to tell them apart.</p></div></details>
+    <details class="quiz"><summary>A 0–1000 kPa transmitter reads 16 mA. What pressure is that?</summary><div class="answer"><p>1000 × (16 − 4) ÷ 16 = 750 kPa.</p></div></details>
+  </main>
+</div>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-books"></script>
+</body>
+</html>

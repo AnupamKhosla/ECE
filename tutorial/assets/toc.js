@@ -172,7 +172,7 @@ window.TOC = {
           { n: "P54", file: "practice/p54-install-a-room-sensor.html", title: "Mount, label and check a BMS room sensor", d: "Practise a first installation task on a mock wall, then identify an open circuit, misplaced sensor or mismatched profile." }
         ]},
         { title: "Part 2 · Field signals", blurb: "The signal types at a controller terminal, a current loop, and proving a point end to end.", chapters: [
-          { n: "P193", file: "practice/p193-field-signal-types.html", title: "Identify and measure the five field signal types", d: "Dry contact, resistance sensor, 0–10 V, 4–20 mA and pulse: what each looks like at a terminal and how to measure it.", planned: true },
+          { n: "P193", file: "practice/p193-field-signal-types.html", title: "Identify and measure the five field signal types", d: "Dry contact, resistance sensor, 0–10 V, 4–20 mA and pulse: what each looks like at a terminal and how to measure it." },
           { n: "P37", file: "practice/p37-current-loop-calibration.html", title: "Calibrate a 4–20 mA pressure input", d: "Wire a current source and 250 Ω receiver, record five up/down points, then diagnose a scaling error." },
           { n: "P63", file: "practice/p63-bms-point-to-point.html", title: "Prove a BMS point from the room to the screen", d: "Match two devices to cable tags and terminal numbers, then identify a swapped screen point with a directed test." }
         ]},
