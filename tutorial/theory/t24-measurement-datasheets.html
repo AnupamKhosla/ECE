@@ -14,50 +14,164 @@
     <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Theory Book › Part 7 · Measuring and repairing boards</div>
     <span class="eyebrow">Theory · T24</span>
     <h1>Measurement loading, tolerance and datasheets</h1>
-    <p class="lede">A meter becomes part of the circuit. A datasheet number comes with conditions. Use both ideas to decide whether a reading is plausible or points to a fault.</p>
-    <div class="meta"><span><b>Prerequisites</b> T02, T04</span><span><b>Bench</b> P24</span></div>
+    <p class="lede">A meter becomes part of the circuit it measures, every reading comes with an uncertainty, and every datasheet number comes with conditions. This chapter shows how big each effect is, so you can decide whether a reading is normal, a measurement artefact or a real fault.</p>
+    <div class="meta"><span><b>Reading</b> 35 min</span><span><b>Prerequisites</b> <a href="t02-resistance-ohms-law.html">T02</a>, <a href="t04-circuit-laws.html">T04</a></span><span><b>Bench</b> P24, P03</span></div>
     <nav class="otp" aria-label="On this page" data-auto></nav>
 
     <h2>The instrument is another component</h2>
-  <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=zodpCuxwn_o">#68: Oscilloscope Probe Ground lead length effects on signal quality · w2aew</a><br>Look at the effect of the scope probe ground lead on a real waveform. Keep the probe arrangement in your measurement notes.</p>
-
-    <p>Replace the source and its resistor network with a <a href="t04-circuit-laws.html">Thévenin equivalent</a>. Its open-circuit voltage is V<sub>th</sub> and its series resistance is R<sub>th</sub>. A voltmeter of input resistance R<sub>in</sub> forms a divider with it.</p>
-    <div class="formula">V<sub>read</sub> = V<sub>th</sub> × R<sub>in</sub> / (R<sub>th</sub> + R<sub>in</sub>)</div>
-    <p>A 5.00 V supply and two 1 MΩ resistors give 2.50 V open-circuit and R<sub>th</sub> = 500 kΩ. A 10 MΩ meter reads about 2.38 V. A 1 MΩ input would give about 1.67 V. Oscilloscope probes also add capacitance, so their loading usually increases with frequency. An ammeter inserts a series shunt and has a burden voltage. For small current in a low-voltage circuit, measuring a known resistor’s drop can be easier to account for.</p>
+    <p>A voltmeter connects a resistance across the two points it measures; an ammeter puts a small resistance in series with the current. Both change the circuit a little. To see how much, replace the source and its resistor network with its <a href="t04-circuit-laws.html">Thévenin equivalent</a>: an open-circuit voltage V<sub>th</sub> behind a series resistance R<sub>th</sub>. The meter's input resistance R<sub>in</sub> then forms a divider with R<sub>th</sub>.</p>
+    <figure>
+      <svg viewBox="0 0 660 210" role="img" aria-label="Left: a Thévenin source, a voltage source in series with a resistance, connected to a voltmeter with input resistance R in; the two resistances form a divider. Right: an ammeter in series with a load; its internal shunt resistor drops the burden voltage.">
+        <text class="t t-small t-bold" x="20" y="18">Voltmeter: a resistor across the node</text>
+        <circle class="f-panel s-line" cx="50" cy="110" r="22"/><text class="t t-small t-bold" x="41" y="106">+</text><text class="t t-small t-bold" x="43" y="124">−</text>
+        <text class="t t-small t-bold" x="12" y="150">V<tspan baseline-shift="sub" font-size="9">th</tspan></text>
+        <path class="s-line" d="M50 88 V50 H90"/><path class="s-line" d="M90 50 l5 -8 l8 16 l8 -16 l8 16 l8 -16 l3 8" style="stroke-width:2"/><path class="s-line" d="M130 50 H230 V75"/>
+        <text class="t t-small t-bold" x="100" y="30">R<tspan baseline-shift="sub" font-size="9">th</tspan></text>
+        <path class="s-line" d="M50 132 V170 H230 V145"/>
+        <rect class="f-accent-soft s-line" x="200" y="75" width="60" height="70" rx="4"/><text class="t t-small t-bold" x="212" y="98">meter</text>
+        <text class="t t-small" x="210" y="118">R<tspan baseline-shift="sub" font-size="9">in</tspan></text><text class="t t-small" x="208" y="134">10 MΩ</text>
+        <text class="t t-small" x="20" y="196">The source sees R<tspan baseline-shift="sub" font-size="9">th</tspan> and R<tspan baseline-shift="sub" font-size="9">in</tspan> as a divider.</text>
+        <text class="t t-small t-bold" x="350" y="18">Ammeter: a resistor in the current path</text>
+        <circle class="f-panel s-line" cx="380" cy="110" r="22"/><text class="t t-small t-bold" x="371" y="106">+</text><text class="t t-small t-bold" x="373" y="124">−</text>
+        <text class="t t-small t-bold" x="336" y="150">3.3 V</text>
+        <path class="s-line" d="M380 88 V50 H440"/>
+        <rect class="f-accent-soft s-line" x="440" y="30" width="90" height="40" rx="4"/><text class="t t-small t-bold" x="450" y="47">meter, mA</text><text class="t t-small" x="450" y="62">shunt 2 Ω</text>
+        <path class="s-line" d="M530 50 H600 V80"/>
+        <rect class="f-panel s-line" x="575" y="80" width="50" height="60" rx="4"/><text class="t t-small t-bold" x="583" y="114">load</text>
+        <path class="s-line" d="M380 132 V170 H600 V140"/>
+        <text class="t t-small t-red" x="420" y="100">0.1 A × 2 Ω = 0.2 V lost</text>
+        <text class="t t-small" x="350" y="196">The load now gets 3.1 V instead of 3.3 V.</text>
+      </svg>
+      <figcaption>Figure 1. Meters as components. A voltmeter loads the node it measures; an ammeter's shunt drops a burden voltage that the circuit no longer gets. Drawn for explanation; the 2 Ω shunt is an example value.</figcaption>
+    </figure>
+    <div class="formula">V<sub>read</sub> = V<sub>th</sub> × R<sub>in</sub> ÷ (R<sub>th</sub> + R<sub>in</sub>)
+      <small>A 5.00 V supply and two 1 MΩ resistors give 2.50 V open-circuit and R<sub>th</sub> = 500 kΩ (the two resistors in parallel). A 10 MΩ meter reads 2.50 × 10 ÷ 10.5 = 2.38 V, almost 5% low. A 1 MΩ input would read 1.67 V.</small></div>
+    <p>The rule of thumb: loading error is about R<sub>th</sub> ÷ R<sub>in</sub>. A 10 MΩ handheld meter is harmless on a 1 kΩ divider (0.01%), noticeable on 100 kΩ (1%) and misleading on megohm nodes, such as high-value dividers, a MOSFET gate held by a resistor, or a sensor with a high output impedance.</p>
+    <div class="widget" id="t24-w">
+      <span class="label">Interactive · How much does the meter change the reading?</span>
+      <label>Source resistance R<sub>th</sub> <span class="out" id="t24-ro">–</span><input type="range" id="t24-r" min="0" max="100" step="1" value="78"></label>
+      <label>Instrument <select id="t24-m" style="max-width:360px">
+        <option value="1e7" selected>Handheld DMM, 10 MΩ</option>
+        <option value="1e10">Bench DMM, high-impedance mode, &gt;10 GΩ</option>
+        <option value="1e6">Scope with a 1× probe, 1 MΩ</option>
+        <option value="1e7">Scope with a 10× probe, 10 MΩ</option>
+        <option value="2e5">Analogue meter, 20 kΩ/V on its 10 V range</option>
+      </select></label>
+      <div class="readings">
+        <div><small>True voltage (V<sub>th</sub>)</small><span class="out">2.500 V</span></div>
+        <div><small>The instrument shows</small><span class="out" id="t24-v">–</span></div>
+        <div><small>Error caused by loading</small><span class="out" id="t24-e">–</span></div>
+      </div>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function fmt(r) { return r >= 1e6 ? +(r / 1e6).toPrecision(3) + ' MΩ' : r >= 1e3 ? +(r / 1e3).toPrecision(3) + ' kΩ' : +r.toPrecision(3) + ' Ω'; }
+      function draw() {
+        var r = Math.pow(10, 1 + 6 * g('t24-r').value / 100), m = +g('t24-m').value;
+        var v = 2.5 * m / (r + m), e = (v - 2.5) / 2.5 * 100;
+        g('t24-ro').textContent = fmt(r);
+        g('t24-v').textContent = v.toFixed(3) + ' V';
+        g('t24-e').textContent = Math.abs(e) < 0.05 ? 'under 0.05%' : e.toFixed(Math.abs(e) < 1 ? 2 : 1) + '%';
+      }
+      g('t24-r').addEventListener('input', draw); g('t24-m').addEventListener('change', draw);
+      draw();
+    })();
+    </script>
+    <p><b>Scope probes add capacitance too.</b> A 1× probe presents about 1 MΩ in parallel with roughly 100 pF (mostly the cable); a 10× probe about 10 MΩ in parallel with 10 to 15 pF. Capacitance loads harder as frequency rises: 15 pF has a reactance of about 10 kΩ at 1 MHz and 1 kΩ at 10 MHz. Use the 10× setting for anything fast, and keep the probe's ground lead short, because a long ground lead and the probe capacitance form a resonant circuit that rings on fast edges.</p>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=zodpCuxwn_o">#68: Oscilloscope Probe Ground lead length effects on signal quality · w2aew</a><br>Look at the effect of the scope probe ground lead on a real waveform. Keep the probe arrangement in your measurement notes.</p>
+    <p><b>Ammeters have a burden voltage.</b> The meter measures current as the voltage across its internal shunt, so it drops that voltage out of the circuit. Data sheets list it as burden voltage, often 1 to 2 mV per mA on a handheld meter's mA range. At 100 mA that can be 0.2 V, enough to make a 3.3 V board brown out when it would run fine without the meter. Use the meter's A range (lower shunt resistance), or measure the voltage across a known low-value resistor already in the circuit and divide by its resistance.</p>
+    <figure class="course-photo">
+      <img src="../assets/photos/bench-current.jpg" alt="Extech meter using its fused milliamp input to measure 226.9 milliamps DC in a USB boost-converter training example" width="800" height="635" loading="lazy" decoding="async">
+      <figcaption>A meter in series on its fused mA input, reading 226.9 mA. The leads, the fuse and the shunt all sit in the current path, so the circuit sees a little less voltage than without the meter.<br><small>Photo by Bill Earl for Adafruit. <a href="https://learn.adafruit.com/assets/1715">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</small></figcaption>
+    </figure>
 
     <h2>Display resolution and accuracy</h2>
-  <figure class="course-photo">
+    <figure class="course-photo">
     <img src="../assets/photos/meterhold.jpg" alt="HP 34401A bench multimeter display and input terminals" width="1972" height="2000" loading="lazy" decoding="async">
     <figcaption>The number of displayed digits depends on the meter and mode. Read the datasheet accuracy for the selected range and integration time before trusting the last digit.<br><small>Photo by Nuno Nogueira ( Nmnogueira ). <a href="https://commons.wikimedia.org/wiki/File:Benchtop_multimeter.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/2.5">CC BY-SA 2.5</a>.</small></figcaption>
   </figure>
-
-    <p>A meter specification of ±(0.5% of reading + 2 counts) on a range with 0.01 V resolution gives ±(0.5% × 5.00 V + 0.02 V) = ±0.045 V at a 5.00 V reading, under the stated calibration and operating conditions. The last digit can move without the circuit changing. Treat loading, reference errors and component tolerances as separate effects. A divider made with two independent 1% resistors and exactly 5.00 V spans 2.475–2.525 V before the meter loads it.</p>
-    <p>Resistance and diode modes source a small test signal. In-circuit resistance includes parallel paths. Diode-mode readings depend on test polarity, current and the available paths. Compare like with like and record mode, range, polarity, reference and power state.</p>
+    <p>Resolution is the smallest step the display shows; accuracy is how close the reading is guaranteed to be to the truth. They are different numbers. Handheld meters are described by their counts: a 6,000-count meter shows up to 5,999, so on its 6 V range it shows 0.001 V steps. A "3½-digit" meter is a 2,000-count meter.</p>
+    <div class="formula">uncertainty = ±(% of reading + counts × resolution)
+      <small>With ±(0.5% + 2 counts) on the 6 V range: at 5.000 V, ±(0.025 + 0.002) = ±0.027 V. At 0.500 V on the same range, ±(0.0025 + 0.002) = ±0.0045 V, which is 0.9% of the reading. On the 600 mV range (0.1 mV steps) the same 0.500 V is ±0.0027 V. Use the lowest range that holds the reading.</small></div>
+    <p>These figures hold only under the stated conditions (temperature, time since calibration, and for AC, frequency range and waveform). The last digit can move without the circuit changing. Keep loading, the meter's own uncertainty and component tolerances as separate effects: a divider made with two 1% resistors from exactly 5.00 V can give anywhere from 2.475 to 2.525 V before any meter touches it.</p>
+    <p>Resistance and diode modes drive a small test current into the circuit. In-circuit resistance includes every parallel path, and diode-mode readings depend on polarity, test current and the other paths on the board. Compare like with like (a known-good board measured the same way), and record mode, range, polarity, the reference point and whether the board was powered.</p>
 
     <h2>Measure where the load draws power</h2>
-    <p>A connector can pass a continuity check and still fail under load. A 0.35 Ω contact drops only 0.35 mV at a 1 mA test current. Under a 1.50 A startup load it drops 0.525 V and dissipates about 0.79 W. If a controller resets when its motor starts, capture supply voltage at the driver and at the source on the same time base, then measure the drop across the positive path and return path under the same load. If the source holds up and one link drops voltage, investigate that link. If both rails dip together, investigate source impedance or current limiting.</p>
-    <p>A DMM averaging a startup event can miss the lowest voltage. Use its documented recording mode if that mode resolves the event, or use a scope single-shot on an isolated extra-low-voltage trainer. Check probe reference before connecting an earth-referenced scope. Measuring across a resistor with two grounded probe clips at different circuit potentials can short those points together. Use a suitable differential measurement setup for floating nodes. <a href="../practice/p15-oscilloscope-logic-analyser.html">P15 · Scope setup and grounding</a>.</p>
+    <p>A connector can pass a continuity check and still fail under load. A 0.35 Ω contact drops only 0.35 mV at a meter's 1 mA test current. Under a 1.5 A start-up load it drops 0.53 V and dissipates about 0.79 W, enough to reset a controller and to heat the contact further.</p>
+    <figure>
+      <svg viewBox="0 0 660 190" role="img" aria-label="A supply feeding a motor driver through a positive wire and connector and a return wire. Meter positions: at the supply terminals, at the load terminals, across the positive path and across the return path.">
+        <rect class="f-panel s-line" x="20" y="60" width="90" height="80" rx="4"/><text class="t t-small t-bold" x="32" y="84">supply</text><text class="t t-small" x="32" y="100">5.0 V</text>
+        <path class="s-red" d="M110 75 H260" style="stroke-width:2.5"/>
+        <rect class="f-amber s-line" x="260" y="66" width="40" height="18" rx="2"/><text class="t t-small t-bold" x="246" y="58">connector 0.35 Ω</text>
+        <path class="s-red" d="M300 75 H470" style="stroke-width:2.5"/>
+        <rect class="f-accent-soft s-line" x="470" y="55" width="110" height="90" rx="4"/><text class="t t-small t-bold" x="480" y="78">motor driver</text><text class="t t-small" x="480" y="94">and controller</text><text class="t t-small" x="480" y="110">1.5 A at start</text>
+        <path class="s-blue" d="M110 125 H470" style="stroke-width:2.5"/>
+        <text class="t t-small t-bold" x="60" y="166">① supply terminals</text>
+        <text class="t t-small t-bold" x="230" y="112">② across the + path</text>
+        <text class="t t-small t-bold" x="230" y="150">③ across the return path</text>
+        <text class="t t-small t-bold" x="482" y="166">④ load terminals</text>
+        <text class="t t-small t-red" x="300" y="22">at 1.5 A: 1.5 × 0.35 = 0.53 V lost in the connector</text>
+      </svg>
+      <figcaption>Figure 2. Four places to measure the same supply under load. If ① holds up and ④ dips, the loss is in the wiring: measure ② and ③ to find which side. If ① dips too, the supply itself is current-limiting or too weak. Drawn for explanation.</figcaption>
+    </figure>
+    <p>Capture the supply voltage at the source and at the load on the same time base while the motor starts, then measure the drop across the positive path and the return path under the same load. A DMM averages over its update time and can miss a dip that lasts a few milliseconds: use its documented recording (min/max) mode if it is fast enough, or a scope in single-shot on an isolated extra-low-voltage circuit. Check the probe reference before connecting an earth-referenced scope: two grounded probe clips on points at different potentials short those points together. Use a differential probe for floating nodes. <a href="../practice/p15-oscilloscope-logic-analyser.html">P15 · Scope setup and grounding</a>.</p>
+
     <h2>Check how long an ADC can follow its input</h2>
-    <p>On a 3.3 V, 12-bit ADC, one ideal step is approximately 0.806 mV. A changing value of two counts may be noise. The usable accuracy also depends on reference accuracy, input offset and gain errors, and settling. During acquisition a switch connects a sampling capacitor to the input. Source resistance plus switch resistance forms a charging path. The capacitor retains some history of the last channel until that charge moves.</p>
-    <div class="formula">Acquisition error magnitude = |V<sub>previous</sub> − V<sub>input</sub>| × e<sup>−t / (R<sub>total</sub>C<sub>sample</sub>)</sup></div>
-    <p>With 20 pF and 50 kΩ total resistance, the time constant is 1 µs. The acquisition time for a full-scale step to settle within half an ideal 12-bit count is at least ln(2 × 4096) ≈ 9.01 time constants in this single-pole model. Use the target device’s timing and input model and leave room for other errors in the accuracy budget. In <a href="../practice/p172-measure-an-adc-acquisition-error.html">P172 · ADC sample settling</a>, a reading changes direction when the previous channel is changed. A large external capacitor reduces that error and makes a separate sensor transition much slower.</p>
+    <p>On a 3.3 V, 12-bit ADC, one ideal step is 3.3 ÷ 4,096 ≈ 0.806 mV, so a value that changes by two counts may just be noise. The usable accuracy also depends on the reference voltage, offset and gain errors, and settling. During acquisition, a switch connects a small sampling capacitor to the input; the source resistance plus the switch resistance charge it. The capacitor still holds part of the previous channel's voltage until that charge has moved.</p>
+    <div class="formula">acquisition error = |V<sub>previous</sub> − V<sub>input</sub>| × e<sup>−t / (R<sub>total</sub>C<sub>sample</sub>)</sup>
+      <small>With 20 pF and 50 kΩ total, the time constant is 1 µs. Settling a full-scale step to within half a 12-bit count needs ln(2 × 4,096) ≈ 9.0 time constants, so at least 9 µs of acquisition time in this single-pole model.</small></div>
+    <p>Use the target device's own timing and input model, and leave room for the other errors. In <a href="../practice/p172-measure-an-adc-acquisition-error.html">P172 · ADC sample settling</a>, a reading changes when the previously sampled channel changes. A large capacitor on the input supplies the charge quickly and removes that error, but it also makes the input respond more slowly to the sensor itself.</p>
 
     <h2>Make a decision near a limit</h2>
-    <p>A training supply must be at least 4.80 V at its load. Suppose the instrument’s stated bound at that range and reading is ±0.04 V, and other error sources are negligible. A reading of 4.82 V admits 4.78–4.86 V. Record it as inconclusive. A reading of 4.88 V clears the lower limit even at the lower end of the bound. A reading of 4.73 V fails even at the upper end. In a real acceptance plan, document the measurement method, uncertainty and decision rule before testing.</p>
-    <p>Three repeated readings under the same conditions tell you about short-term variation. Check bias using an independent reference or a second method. Evaluating both matters when a result is close to the limit. <a href="https://www.keysight.com/us/en/assets/9018-05613/service-manuals/9018-05613.pdf">Keysight 34401A service guide · range, settling and burden specifications</a>.</p>
+    <p>A training supply must give at least 4.80 V at its load. Suppose the instrument's stated uncertainty at that range and reading is ±0.04 V and the other error sources are negligible.</p>
+    <figure>
+      <svg viewBox="0 0 660 175" role="img" aria-label="Number line from 4.65 to 4.95 volts with a lower limit at 4.80 volts. Three readings with their uncertainty bars: 4.73 volts, wholly below the limit, fails; 4.82 volts, straddling the limit, is inconclusive; 4.88 volts, wholly above, passes."><path class="s-line" d="M40 145 H620"/><path class="s-line" d="M40 145 V151"/><text class="t t-small" x="40" y="166" text-anchor="middle">4.65</text><path class="s-line" d="M137 145 V151"/><text class="t t-small" x="137" y="166" text-anchor="middle">4.70</text><path class="s-line" d="M233 145 V151"/><text class="t t-small" x="233" y="166" text-anchor="middle">4.75</text><path class="s-line" d="M330 145 V151"/><text class="t t-small" x="330" y="166" text-anchor="middle">4.80</text><path class="s-line" d="M427 145 V151"/><text class="t t-small" x="427" y="166" text-anchor="middle">4.85</text><path class="s-line" d="M523 145 V151"/><text class="t t-small" x="523" y="166" text-anchor="middle">4.90</text><path class="s-line" d="M620 145 V151"/><text class="t t-small" x="620" y="166" text-anchor="middle">4.95</text><path class="s-red s-dash" d="M330 14 V145" style="stroke-width:2"/><text class="t t-small t-red t-bold" x="338" y="16">lower limit 4.80 V</text><path class="s-line" d="M117 50 H272 M117 44 V56 M272 44 V56" style="stroke-width:2"/><circle class="f-red" cx="195" cy="50" r="6"/><text class="t t-small t-bold t-red" x="195" y="38" text-anchor="middle">4.73 ± 0.04 V: fail</text><path class="s-line" d="M291 85 H446 M291 79 V91 M446 79 V91" style="stroke-width:2"/><circle class="f-amber" cx="369" cy="85" r="6"/><text class="t t-small t-bold " x="369" y="73" text-anchor="middle">4.82 ± 0.04 V: inconclusive</text><path class="s-line" d="M407 120 H562 M407 114 V126 M562 114 V126" style="stroke-width:2"/><circle class="f-green" cx="485" cy="120" r="6"/><text class="t t-small t-bold t-green" x="485" y="108" text-anchor="middle">4.88 ± 0.04 V: pass</text></svg>
+      <figcaption>Figure 3. Pass, fail and inconclusive. A reading passes only when its whole uncertainty band clears the limit.</figcaption>
+    </figure>
+    <p>A reading of 4.82 V means the truth lies between 4.78 and 4.86 V: record it as inconclusive and measure again with a better instrument or method. 4.88 V passes even at the bottom of its band; 4.73 V fails even at the top. In a real acceptance test, write down the method, the uncertainty and the decision rule before you test, not after you see the number.</p>
+    <p>Repeating a reading three times under the same conditions shows short-term variation, but not a steady bias. To check bias, compare with an independent reference or a second method. Both matter when a result is close to a limit. <a href="https://www.keysight.com/us/en/assets/9018-05613/service-manuals/9018-05613.pdf">Keysight 34401A service guide · range, settling and burden specifications</a>.</p>
 
     <h2>Read the right row</h2>
+    <p>A datasheet separates what the part survives, what it is designed to run at, and what it guarantees. Here is the usual layout, with made-up values for a 3.3 V low-dropout regulator:</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Section</th><th scope="col">Parameter</th><th scope="col">Conditions</th><th scope="col">Min</th><th scope="col">Typ</th><th scope="col">Max</th></tr></thead>
+      <tbody>
+        <tr><td>Absolute maximum</td><td>Input voltage</td><td></td><td>−0.3 V</td><td></td><td>6.5 V</td></tr>
+        <tr><td>Recommended operating</td><td>Input voltage</td><td></td><td>2.5 V</td><td></td><td>5.5 V</td></tr>
+        <tr><td>Recommended operating</td><td>Output current</td><td></td><td>0</td><td></td><td>500 mA</td></tr>
+        <tr><td>Electrical characteristics</td><td>Output voltage</td><td>V<sub>IN</sub> = 4.3 V, 1 mA, 25 °C</td><td>3.267 V</td><td>3.300 V</td><td>3.333 V</td></tr>
+        <tr><td>Electrical characteristics</td><td>Dropout voltage</td><td>I<sub>OUT</sub> = 500 mA, −40 to 125 °C</td><td></td><td>230 mV</td><td>400 mV</td></tr>
+        <tr><td>Electrical characteristics</td><td>Quiescent current</td><td>I<sub>OUT</sub> = 0</td><td></td><td>25 µA</td><td>45 µA</td></tr>
+      </tbody>
+    </table></div>
     <ul>
-      <li><b>Absolute maximum ratings</b> describe stress limits. Use <b>recommended operating conditions</b> for design, then electrical characteristics for guaranteed behaviour under the stated test conditions.</li>
-      <li><b>Typical</b> helps predict a representative device. Use a specified minimum or maximum when the circuit must work across units or temperatures.</li>
-      <li><b>Pinout and order code</b> travel together. Verify package view, orientation, exact output-voltage suffix, exposed pad connection and allowed capacitors.</li>
-      <li><b>Thermal limits</b> depend on the board and airflow. A linear regulator dropping 5.0 V to 3.3 V at 0.20 A dissipates roughly 0.34 W before its small quiescent loss. Check how the package and layout move that heat.</li>
+      <li><b>Absolute maximum ratings</b> are stress limits. Running at them is not allowed, only surviving them briefly. Design to the <b>recommended operating conditions</b>.</li>
+      <li><b>Typical</b> describes a representative part at the stated conditions. When the circuit must work with every part and at every temperature, use the <b>min or max</b>. In the table, a 3.5 V input looks fine against the typical 230 mV dropout, but the guaranteed maximum is 400 mV, so 500 mA needs at least 3.7 V.</li>
+      <li><b>Conditions</b> belong to the number. An output accuracy measured at 1 mA and 25 °C says nothing guaranteed about 400 mA at 85 °C unless another row covers it.</li>
+      <li><b>Pinout and order code</b> travel together. Check the package view (top or bottom), orientation, the exact output-voltage suffix, the exposed-pad connection and which capacitors are allowed on the output.</li>
+      <li><b>Thermal limits</b> depend on the board and airflow. A linear regulator dropping 5.0 V to 3.3 V at 0.20 A dissipates (5.0 − 3.3) × 0.20 = 0.34 W, plus its small quiescent loss. Check how the package and copper area move that heat.</li>
     </ul>
-    <p>For the fixed-output TLV755P, find the dropout row for the 3.3 V option, specific package and load current. The minimum input listed for the family describes the range of devices and conditions. Your output version still needs enough input-to-output headroom. <a href="https://www.ti.com/product/TLV755P">TI TLV755P datasheet and package options</a>.</p>
+    <p>Practise on a real part: for the fixed-output TLV755P, find the dropout row for the 3.3 V option, your package and your load current. The minimum input listed for the family covers the whole range of output voltages; your version still needs its own input-to-output headroom. <a href="https://www.ti.com/product/TLV755P">TI TLV755P datasheet and package options</a>.</p>
 
     <h2>Check yourself</h2>
-    <details class="quiz"><summary>The meter reads 2.38 V on a nominal 2.50 V divider. What measurement would test loading?</summary><div class="answer"><p>Use a lower-resistance divider with the same ratio and the same supply. The predicted loading falls. If the reading stays low, measure the supply and resistors and check for another load.</p></div></details>
-    <p><a class="crosslink" href="../practice/p24-datasheets-measurement.html">Practice P24 · Measure loading and read a regulator datasheet</a></p>
+    <details class="quiz"><summary>A node has a Thévenin voltage of 3.0 V and R<sub>th</sub> = 1 MΩ. What does a 10 MΩ meter read?</summary><div class="answer"><p>3.0 × 10 ÷ 11 = <strong>2.73 V</strong>, about 9% low.</p></div></details>
+    <details class="quiz"><summary>The meter reads 2.38 V on a nominal 2.50 V divider. What measurement would test whether loading explains it?</summary><div class="answer"><p>Use a lower-resistance divider with the same ratio and the same supply; the predicted loading falls. Or use a meter with a much higher input resistance. If the reading stays low, measure the supply and resistors and look for another load.</p></div></details>
+    <details class="quiz"><summary>A meter is specified at ±(0.5% + 2 counts). On its 6 V range (1 mV steps) it reads 1.200 V. What is the uncertainty?</summary><div class="answer"><p>±(0.006 + 0.002) = <strong>±0.008 V</strong>, so the true value is between 1.192 and 1.208 V.</p></div></details>
+    <details class="quiz"><summary>The limit is at least 4.80 V and the uncertainty is ±0.04 V. The reading is 4.83 V. Pass or fail?</summary><div class="answer"><p><strong>Inconclusive</strong>: the true value could be 4.79 to 4.87 V. Measure again with a smaller uncertainty, or as your written decision rule says.</p></div></details>
+    <details class="quiz"><summary>A board resets only when you measure its 120 mA supply current with your meter in series. Why?</summary><div class="answer"><p>The meter's <strong>burden voltage</strong>: its mA shunt drops a few hundred millivolts at 120 mA, and the board's supply falls below its limit. Use the A range or measure across a known series resistor.</p></div></details>
+    <details class="quiz"><summary>A regulator lists dropout as typ 230 mV, max 400 mV at 500 mA. Your 3.3 V rail is fed from 3.5 V. Is that a safe design?</summary><div class="answer"><p><strong>No.</strong> Design to the maximum: 3.3 + 0.4 = 3.7 V is needed at 500 mA. Many parts would work at 3.5 V, but not every part is guaranteed to.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can estimate the loading error of a voltmeter or scope probe from the source resistance.</span></li>
+      <li><input type="checkbox"><span>I can explain burden voltage and avoid it when measuring current.</span></li>
+      <li><input type="checkbox"><span>I can work out a meter's uncertainty from its ±(% + counts) specification and choose the best range.</span></li>
+      <li><input type="checkbox"><span>I can find a voltage drop in a supply path under load.</span></li>
+      <li><input type="checkbox"><span>I can decide pass, fail or inconclusive near a limit.</span></li>
+      <li><input type="checkbox"><span>I can tell absolute maximum, recommended and guaranteed datasheet rows apart, and design to min and max values.</span></li>
+    </ul>
+    <p><a class="crosslink" href="../practice/p24-datasheets-measurement.html">Practice P24 · Measure loading and read a regulator datasheet</a> <a class="crosslink" href="../practice/p03-multimeter-mastery.html">Practice P03 · Multimeter mastery</a></p>
   </main>
 </div>
 <script src="../assets/toc.js?v=20261201-books"></script>
