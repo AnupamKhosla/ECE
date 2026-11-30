@@ -14,31 +14,184 @@
     <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Theory Book › Part 7 · Measuring and repairing boards</div>
     <span class="eyebrow">Theory · T28</span>
     <h1>Lithium-ion cells, charging and protection</h1>
-    <p class="lede">Distinguish the cell, pack protection, fuel gauge and charging circuit so a low runtime or a no-charge complaint becomes a testable diagnosis.</p>
-    <div class="meta"><span><b>Prerequisites</b> T03, T18, T21</span><span><b>Bench</b> P32, P34, P35</span></div>
+    <p class="lede">What is inside a phone or laptop battery, how it is charged, what the protection board and fuel gauge do, why a worn pack shuts down at 30%, and how to turn "it won't charge" or "the battery dies fast" into a test you can make safely.</p>
+    <div class="meta"><span><b>Reading</b> 35 min</span><span><b>Prerequisites</b> <a href="t03-power-energy-heat.html">T03</a>, <a href="t18-sensor-physics.html">T18</a>, <a href="t21-switching-converters-control.html">T21</a></span><span><b>Bench</b> P32, P34, P35</span></div>
     <nav class="otp" aria-label="On this page" data-auto></nav>
 
     <h2>Cell, pack and device perform different jobs</h2>
-  <figure class="course-photo">
+    <p>A lithium-ion <b>cell</b> stores energy by moving lithium ions between two electrodes. Charging pushes the ions out of the metal-oxide positive electrode and into the graphite negative electrode; discharging lets them flow back through the electrolyte while electrons flow through your circuit. A <b>pack</b> is one or more cells plus a protection circuit, often a fuel gauge, and a connector. The <b>device</b> contains the charger, which decides how much current and voltage the pack gets.</p>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=G5McJw4KkG8">How do Lithium-ion Batteries Work? · Branch Education</a><br>Watch where the lithium ions sit when the cell is charged and when it is empty, and what the separator does.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Cell type</th><th scope="col">Nominal</th><th scope="col">Full charge</th><th scope="col">Empty (cut-off)</th><th scope="col">Where you meet it</th></tr></thead>
+      <tbody>
+        <tr><td>Lithium-ion (cobalt, NMC), cylindrical or pouch</td><td>3.6–3.7 V</td><td>4.2 V (some 4.35–4.45 V)</td><td>about 3.0 V</td><td>Phones, laptops, tools, e-bikes, 18650 and 21700 cells</td></tr>
+        <tr><td>Lithium iron phosphate (LiFePO₄, LFP)</td><td>3.2 V</td><td>3.6–3.65 V</td><td>about 2.5 V</td><td>Solar and backup storage, some cars, 12 V replacement batteries</td></tr>
+      </tbody>
+    </table></div>
+    <p>A charger set for one chemistry overcharges or undercharges the other, so read the cell's label or data sheet; size alone tells you nothing. "Lithium polymer" (LiPo) usually means the same chemistry as the first row in a flat pouch instead of a metal can.</p>
+    <div class="photo-pair">
+      <figure class="course-photo">
     <img src="../assets/photos/battery.jpg" alt="18650 rechargeable lithium-ion cell beside an AA cell for scale" width="716" height="1150" loading="lazy" decoding="async">
     <figcaption>Read the chemistry, voltage and model on the wrapper or data sheet. Physical size alone does not tell you the charging requirements.<br><small>Photo by Lead holder. <a href="https://commons.wikimedia.org/wiki/File:Liion-18650-AA-battery.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>.</small></figcaption>
   </figure>
-  <figure class="course-photo">
+      <figure class="course-photo">
     <img src="../assets/photos/pack.jpg" alt="Battery monitoring electronics associated with a lithium-ion pack" width="960" height="720" loading="lazy" decoding="async">
     <figcaption>This example shows the extra circuitry that can sit between a cell group and the outside connector. Its monitoring and cutoff thresholds are specific to the pack design.<br><small>Photo by Oldobelix, resized. <a href="https://commons.wikimedia.org/wiki/File:Lithium_Ionen_Akku_%C3%9Cberwachungselektronik.jpg">Original photo</a> · Public domain.</small></figcaption>
   </figure>
-  <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=UUr-CJudg38">Most BMSs (Battery Management Systems) don&#x27;t cut it... I Built a BETTER One. · Haase Industries</a><br>Watch for the distinction between monitoring, balancing and protection. Compare those functions with a commercial pack’s documentation before choosing a charger or replacement.</p>
+    </div>
+    <p><b>Series and parallel.</b> Cells in series add their voltages; cells in parallel add their capacity. A pack is named by both: <b>3S2P</b> means three groups in series, each of two cells in parallel. With 3.6 V, 3 Ah cells it is 10.8 V nominal (12.6 V full) and 6 Ah, or about 65 Wh. Laptop packs are usually 2S to 4S; phones are 1S.</p>
+    <figure>
+      <svg viewBox="0 0 660 300" role="img" aria-label="A 3S2P pack: three groups of two cells in parallel, connected in series. Balance wires from each junction go to the protection IC. The pack's negative passes through two back-to-back MOSFETs, for charge and discharge, and a current-sense resistor read by the fuel gauge. A thermistor sits on the cells. The connector has plus, data, thermistor and minus pins.">
+        <text class="t t-small t-bold" x="30" y="30">3S2P: 3 groups in series, 2 cells in parallel in each</text>
+        <rect class="f-green s-line" x="40" y="50" width="70" height="26" rx="5" style="fill-opacity:.35"/><rect class="f-ink" x="110" y="58" width="4" height="10"/><text class="t t-small" x="48" y="68">3.6 V cell</text><rect class="f-green s-line" x="40" y="92" width="70" height="26" rx="5" style="fill-opacity:.35"/><rect class="f-ink" x="110" y="100" width="4" height="10"/><text class="t t-small" x="48" y="110">3.6 V cell</text><path class="s-line" d="M34 63 V105 M34 63 H40 M34 105 H40 M120 63 V105 M114 63 H120 M114 105 H120" style="stroke-width:2"/><path class="s-line" d="M120 84 H144" style="stroke-width:2"/><rect class="f-green s-line" x="150" y="50" width="70" height="26" rx="5" style="fill-opacity:.35"/><rect class="f-ink" x="220" y="58" width="4" height="10"/><text class="t t-small" x="158" y="68">3.6 V cell</text><rect class="f-green s-line" x="150" y="92" width="70" height="26" rx="5" style="fill-opacity:.35"/><rect class="f-ink" x="220" y="100" width="4" height="10"/><text class="t t-small" x="158" y="110">3.6 V cell</text><path class="s-line" d="M144 63 V105 M144 63 H150 M144 105 H150 M230 63 V105 M224 63 H230 M224 105 H230" style="stroke-width:2"/><path class="s-line" d="M230 84 H254" style="stroke-width:2"/><rect class="f-green s-line" x="260" y="50" width="70" height="26" rx="5" style="fill-opacity:.35"/><rect class="f-ink" x="330" y="58" width="4" height="10"/><text class="t t-small" x="268" y="68">3.6 V cell</text><rect class="f-green s-line" x="260" y="92" width="70" height="26" rx="5" style="fill-opacity:.35"/><rect class="f-ink" x="330" y="100" width="4" height="10"/><text class="t t-small" x="268" y="110">3.6 V cell</text><path class="s-line" d="M254 63 V105 M254 63 H260 M254 105 H260 M340 63 V105 M334 63 H340 M334 105 H340" style="stroke-width:2"/><path class="s-thin s-dash" d="M34 105 V170"/><text class="t t-small" x="38" y="164">B0</text><path class="s-thin s-dash" d="M130 84 V170"/><text class="t t-small" x="134" y="164">B1</text><path class="s-thin s-dash" d="M240 84 V170"/><text class="t t-small" x="244" y="164">B2</text><path class="s-thin s-dash" d="M336 105 V170"/><text class="t t-small" x="340" y="164">B3</text>
+        <rect class="f-amber s-line" x="372" y="58" width="44" height="22" rx="3"/><text class="t t-small t-bold" x="380" y="73">NTC</text><text class="t t-small" x="422" y="73">on the cells</text>
+        <rect class="f-accent-soft s-line" x="20" y="170" width="340" height="40" rx="4"/><text class="t t-small t-bold" x="30" y="188">protection IC</text><text class="t t-small" x="30" y="203">reads group voltages, current and temperature</text>
+        <path class="s-line" d="M34 105 V130 H10 V255 H120" style="stroke-width:2"/>
+        <rect class="f-panel s-line" x="120" y="238" width="64" height="34" rx="3"/><text class="t t-small t-bold" x="128" y="252">CHG</text><text class="t t-small" x="128" y="266">FET</text>
+        <rect class="f-panel s-line" x="196" y="238" width="64" height="34" rx="3"/><text class="t t-small t-bold" x="204" y="252">DSG</text><text class="t t-small" x="204" y="266">FET</text>
+        <path class="s-line" d="M184 255 H196 M260 255 H300" style="stroke-width:2"/>
+        <path class="s-line" d="M300 255 l5 -7 l8 14 l8 -14 l8 14 l5 -7 H560" style="stroke-width:2"/><text class="t t-small" x="292" y="285">sense resistor</text>
+        <path class="s-thin s-dash" d="M152 210 V238 M228 210 V238"/>
+        <path class="s-line" d="M336 84 H350 V40 H470" style="stroke-width:2"/>
+        <rect class="f-red s-line" x="470" y="32" width="40" height="16" rx="3"/><text class="t t-small t-bold" x="462" y="26">fuse</text>
+        <path class="s-line" d="M510 40 H560" style="stroke-width:2"/>
+        <rect class="f-accent-soft s-line" x="420" y="150" width="110" height="50" rx="4"/><text class="t t-small t-bold" x="430" y="170">fuel gauge</text><text class="t t-small" x="430" y="186">counts charge</text>
+        <path class="s-thin s-dash" d="M330 255 V215 H475 V200"/>
+        <path class="s-thin" d="M530 175 H560"/><path class="s-thin" d="M394 80 V120 H560"/>
+        <rect class="f-panel s-line" x="560" y="20" width="80" height="260" rx="5"/><text class="t t-small t-bold" x="570" y="16">connector</text>
+        <text class="t t-small t-bold t-red" x="576" y="44">+</text><text class="t t-small t-bold" x="576" y="124">T (NTC)</text><text class="t t-small t-bold" x="576" y="179">D (data)</text><text class="t t-small t-bold t-blue" x="576" y="259">−</text>
+      </svg>
+      <figcaption>Figure 1. Inside a typical 3S2P pack. The protection IC watches every series group through the balance wires (B0 to B3) and can open the charge or discharge MOSFET separately. The fuel gauge counts charge through the sense resistor and reports over the data pin. Drawn for explanation; real packs differ in parts and pins.</figcaption>
+    </figure>
 
-    <p>A cell stores energy chemically. Pack protection monitors conditions such as overvoltage, undervoltage and excessive current. A fuel gauge estimates state of charge using voltage, current history, temperature and a battery model. The host’s charge controller regulates the charge profile and may juggle adapter, system and battery power. Some packs use thermistors or a digital link. A connector that fits does not establish electrical or firmware compatibility.</p>
-    <p>Many lithium-ion charging profiles use constant current first, then hold a specified voltage as current tapers before termination. Some include precharge and temperature limits. Limits vary by cell chemistry and vendor. Use only the documented pack and charge arrangement. Swelling, damage, unexpected heat or liquid exposure is a stop condition. Follow the device maker’s process for handling and qualified disposal. <a href="https://www.epa.gov/recycle/frequent-questions-lithium-ion-batteries">EPA guidance on damaged and swollen lithium-ion batteries</a>.</p>
+    <h2>Charging: constant current, then constant voltage</h2>
+    <p>Lithium-ion cells are charged in two phases. In <b>constant current</b> (CC) the charger pushes a fixed current, commonly 0.5C to 1C (for a 2.5 Ah cell, "1C" is 2.5 A), and the voltage rises. When the cell reaches its charge voltage, 4.2 V for most cells, the charger switches to <b>constant voltage</b> (CV): it holds 4.2 V and the current falls by itself as the cell fills. Charging ends when the current drops to a small fraction, often C/10 to C/20.</p>
+    <figure>
+      <svg viewBox="0 0 660 240" role="img" aria-label="Charge of one cell at 1.25 A: during constant current the voltage rises from about 3.6 to 4.2 volts in 1.6 hours; then the voltage is held at 4.2 volts while the current falls, and charging ends when the current drops below 0.125 A after 2.3 hours.">
+        <path class="s-thin" d="M60 200 H600" style="opacity:.35"/><text class="t t-small t-red" x="24" y="204">3.0</text><path class="s-thin" d="M60 151 H600" style="opacity:.35"/><text class="t t-small t-red" x="24" y="155">3.4</text><path class="s-thin" d="M60 102 H600" style="opacity:.35"/><text class="t t-small t-red" x="24" y="106">3.8</text><path class="s-thin" d="M60 52 H600" style="opacity:.35"/><text class="t t-small t-red" x="24" y="56">4.2</text><text class="t t-small t-blue" x="606" y="204">0.0 A</text><text class="t t-small t-blue" x="606" y="151">0.5 A</text><text class="t t-small t-blue" x="606" y="97">1.0 A</text><text class="t t-small t-blue" x="606" y="44">1.5 A</text><text class="t t-small" x="52" y="222">0 h</text><text class="t t-small" x="232" y="222">1 h</text><text class="t t-small" x="412" y="222">2 h</text><text class="t t-small" x="592" y="222">3 h</text>
+        <rect class="f-wash" x="342" y="40" width="134" height="160" style="opacity:.6"/>
+        <text class="t t-small t-bold" x="90" y="34">constant current (CC)</text>
+        <text class="t t-small t-bold" x="348" y="34">constant voltage (CV)</text>
+        <path class="s-red" d="M60.0 121.5 L63.0 119.5 L66.0 117.4 L69.0 115.4 L72.0 113.3 L75.0 111.3 L78.0 109.2 L81.0 108.5 L84.0 107.8 L87.0 107.1 L90.0 106.4 L93.0 105.6 L96.0 104.9 L99.0 104.2 L102.0 103.5 L105.0 102.8 L108.0 102.1 L111.0 101.3 L114.0 100.6 L117.0 100.2 L120.0 99.7 L123.0 99.3 L126.0 98.8 L129.0 98.4 L132.0 97.9 L135.0 97.5 L138.0 97.1 L141.0 96.6 L144.0 96.2 L147.0 95.7 L150.0 95.3 L153.0 94.8 L156.0 94.4 L159.0 93.9 L162.0 93.5 L165.0 93.1 L168.0 92.6 L171.0 92.2 L174.0 91.7 L177.0 91.3 L180.0 90.8 L183.0 90.4 L186.0 89.9 L189.0 89.5 L192.0 89.1 L195.0 88.6 L198.0 88.2 L201.0 87.7 L204.0 87.3 L207.0 86.8 L210.0 86.4 L213.0 85.9 L216.0 85.5 L219.0 85.1 L222.0 84.6 L225.0 83.8 L228.0 83.0 L231.0 82.3 L234.0 81.5 L237.0 80.7 L240.0 79.9 L243.0 79.1 L246.0 78.3 L249.0 77.5 L252.0 76.8 L255.0 76.0 L258.0 75.2 L261.0 74.4 L264.0 73.6 L267.0 72.8 L270.0 72.0 L273.0 71.2 L276.0 70.5 L279.0 69.7 L282.0 68.9 L285.0 68.1 L288.0 67.3 L291.0 66.5 L294.0 65.7 L297.0 65.0 L300.0 64.2 L303.0 63.4 L306.0 62.6 L309.0 61.8 L312.0 61.0 L315.0 60.2 L318.0 59.5 L321.0 58.7 L324.0 57.9 L327.0 57.1 L330.0 56.3 L333.0 55.3 L336.0 54.3 L339.0 53.2 L342.0 52.3 L345.0 52.3 L348.0 52.3 L351.0 52.3 L354.0 52.3 L357.0 52.3 L360.0 52.3 L363.0 52.3 L366.0 52.3 L369.0 52.3 L372.0 52.3 L375.0 52.3 L378.0 52.3 L381.0 52.3 L384.0 52.3 L387.0 52.3 L390.0 52.3 L393.0 52.3 L396.0 52.3 L399.0 52.3 L402.0 52.3 L405.0 52.3 L408.0 52.3 L411.0 52.3 L414.0 52.3 L417.0 52.3 L420.0 52.3 L423.0 52.3 L426.0 52.3 L429.0 52.3 L432.0 52.3 L435.0 52.3 L438.0 52.3 L441.0 52.3 L444.0 52.3 L447.0 52.3 L450.0 52.3 L453.0 52.3 L456.0 52.3 L459.0 52.3 L462.0 52.3 L465.0 52.3 L468.0 52.3 L471.0 52.3 L474.0 52.3" style="stroke-width:2.5"/><path class="s-blue" d="M60.0 66.7 L63.0 66.7 L66.0 66.7 L69.0 66.7 L72.0 66.7 L75.0 66.7 L78.0 66.7 L81.0 66.7 L84.0 66.7 L87.0 66.7 L90.0 66.7 L93.0 66.7 L96.0 66.7 L99.0 66.7 L102.0 66.7 L105.0 66.7 L108.0 66.7 L111.0 66.7 L114.0 66.7 L117.0 66.7 L120.0 66.7 L123.0 66.7 L126.0 66.7 L129.0 66.7 L132.0 66.7 L135.0 66.7 L138.0 66.7 L141.0 66.7 L144.0 66.7 L147.0 66.7 L150.0 66.7 L153.0 66.7 L156.0 66.7 L159.0 66.7 L162.0 66.7 L165.0 66.7 L168.0 66.7 L171.0 66.7 L174.0 66.7 L177.0 66.7 L180.0 66.7 L183.0 66.7 L186.0 66.7 L189.0 66.7 L192.0 66.7 L195.0 66.7 L198.0 66.7 L201.0 66.7 L204.0 66.7 L207.0 66.7 L210.0 66.7 L213.0 66.7 L216.0 66.7 L219.0 66.7 L222.0 66.7 L225.0 66.7 L228.0 66.7 L231.0 66.7 L234.0 66.7 L237.0 66.7 L240.0 66.7 L243.0 66.7 L246.0 66.7 L249.0 66.7 L252.0 66.7 L255.0 66.7 L258.0 66.7 L261.0 66.7 L264.0 66.7 L267.0 66.7 L270.0 66.7 L273.0 66.7 L276.0 66.7 L279.0 66.7 L282.0 66.7 L285.0 66.7 L288.0 66.7 L291.0 66.7 L294.0 66.7 L297.0 66.7 L300.0 66.7 L303.0 66.7 L306.0 66.7 L309.0 66.7 L312.0 66.7 L315.0 66.7 L318.0 66.7 L321.0 66.7 L324.0 66.7 L327.0 66.7 L330.0 66.7 L333.0 66.7 L336.0 66.7 L339.0 66.7 L342.0 67.3 L345.0 73.1 L348.0 78.6 L351.0 83.9 L354.0 89.0 L357.0 93.8 L360.0 98.4 L363.0 102.9 L366.0 107.1 L369.0 111.2 L372.0 115.1 L375.0 119.5 L378.0 123.7 L381.0 127.7 L384.0 131.5 L387.0 135.1 L390.0 138.4 L393.0 141.7 L396.0 144.7 L399.0 147.6 L402.0 150.3 L405.0 152.9 L408.0 155.4 L411.0 157.7 L414.0 159.9 L417.0 162.0 L420.0 164.0 L423.0 165.9 L426.0 167.6 L429.0 169.3 L432.0 170.9 L435.0 172.4 L438.0 173.9 L441.0 175.2 L444.0 176.5 L447.0 177.8 L450.0 178.9 L453.0 180.0 L456.0 181.1 L459.0 182.0 L462.0 183.0 L465.0 183.9 L468.0 184.7 L471.0 185.5 L474.0 186.3" style="stroke-width:2.5"/>
+        <text class="t t-small t-red t-bold" x="70" y="148">cell voltage</text>
+        <text class="t t-small t-blue t-bold" x="412" y="136">charge current</text>
+        <text class="t t-small" x="326" y="188">stops below C/20</text>
+      </svg>
+      <figcaption>Figure 2. A computed charge of a 2.5 Ah cell at 0.5C (1.25 A) from about 5%, with a simple cell model. CC takes 94 minutes and brings it to about 83%; CV adds the rest over 45 more minutes. Real cells differ in detail; the shape is what matters.</figcaption>
+    </figure>
+    <ul>
+      <li><b>Precharge.</b> A deeply discharged cell (below about 3.0 V) is first charged at a small current, around C/10, until it recovers.</li>
+      <li><b>Voltage accuracy matters.</b> A charger tolerance of tens of millivolts is normal; charging a 4.2 V cell to 4.3 V or more shortens its life and makes it less safe. That is why chargers and pack protection are matched to the cell.</li>
+      <li><b>Temperature limits.</b> Most cells may be charged only between about 0 and 45 °C. Below freezing, lithium plates out as metal on the negative electrode, permanently losing capacity and risking an internal short. Many chargers reduce current or voltage when the cell is cool or warm, so a phone left in a hot car may refuse to charge.</li>
+      <li><b>Battery policies.</b> Phones and laptops may hold the charge at 80% or delay the last part of the charge to extend battery life. A pack that "stops at 80%" may be obeying a setting, not failing.</li>
+    </ul>
+
+    <h2>Protection: what cuts the pack off</h2>
+    <p>The protection IC opens a MOSFET when a limit is crossed. Typical limits (the exact values belong to the pack design):</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Condition</th><th scope="col">Typical limit</th><th scope="col">What opens</th></tr></thead>
+      <tbody>
+        <tr><td>Overcharge</td><td>About 4.25–4.35 V on any series group</td><td>Charge FET: the pack can still discharge</td></tr>
+        <tr><td>Over-discharge</td><td>About 2.5–3.0 V on any group</td><td>Discharge FET: the pack reads 0 V or very low at its terminals until a charger wakes it</td></tr>
+        <tr><td>Overcurrent and short circuit</td><td>Set by the sense resistor; a short trips in microseconds</td><td>Discharge FET</td></tr>
+        <tr><td>Over-temperature</td><td>From the NTC thermistor</td><td>Charge or both</td></tr>
+        <tr><td>Severe or repeated fault</td><td>Second-level overvoltage</td><td>A fuse that cannot be reset: the pack is permanently disabled</td></tr>
+      </tbody>
+    </table></div>
+    <p>The two FETs sit back to back because a MOSFET's body diode conducts in one direction: with both in series, the IC can block charging while still allowing discharge, and the other way round. Multi-cell packs also <b>balance</b> their groups: the usual passive method bleeds a little current from the highest group through a resistor near the end of charge, so all groups reach full together. One weak group limits the whole pack, because protection acts on the first group to hit a limit.</p>
+    <p>A pack that has sat below its minimum voltage for a long time (weeks in a drawer) should not simply be recharged. Many cell makers forbid it, because copper from the negative electrode's foil can dissolve and later form internal shorts. Follow the device maker's procedure; in a workshop, replace the pack.</p>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=UUr-CJudg38">Most BMSs (Battery Management Systems) don&#x27;t cut it... I Built a BETTER One. · Haase Industries</a><br>Watch for the distinction between monitoring, balancing and protection. Compare those functions with a commercial pack’s documentation before choosing a charger or replacement.</p>
+
+    <h2>Fuel gauges and battery health</h2>
+    <p>The battery percentage is an estimate. A fuel gauge counts the charge that flows in and out through its sense resistor (coulomb counting), corrects the count using the cell voltage at rest, the temperature and a model of the cell, and learns the pack's real full-charge capacity over time. If a device is rarely charged fully or run down, the learned capacity drifts and the percentage can jump or drop suddenly.</p>
+    <p>Two numbers describe the pack's health: the <b>full-charge capacity</b> compared with the <b>design capacity</b>, and the <b>cycle count</b>. A laptop pack with a 56 Wh design capacity now holding 39 Wh is at 70%. Read them from the operating system: on Windows, <code>powercfg /batteryreport</code> writes a report; on a Mac, System Information shows cycle count and condition under Power; many phones show battery health in their settings. Packs are often considered worn out at around 80% of design capacity, but the device maker's own threshold applies.</p>
 
     <h2>What runtime tells you</h2>
-    <p>Charge capacity is measured in Ah. Approximate stored energy in Wh is nominal pack voltage times Ah. An 11.4 V, 3 Ah pack is nominally 34.2 Wh. A constant 10 W load would ideally run about 3.4 h. Cutoff, converter loss, age and temperature reduce available runtime. Under load, internal resistance causes a voltage drop roughly equal to I × R. A worn pack can report charge at idle and still shut down when the load rises.</p>
+    <p>Charge capacity is measured in ampere-hours (Ah). Stored energy in watt-hours (Wh) is about the nominal voltage times the Ah. An 11.4 V, 3 Ah pack holds about 34.2 Wh; a 10 W load would ideally run it for 3.4 h. Converter losses, the cut-off voltage, age and temperature all reduce that.</p>
+    <p><b>Internal resistance</b> is the reason a worn pack dies early. Under load, the pack's voltage drops by about I × R. A new cell may have 30 to 50 mΩ; an old one several times more. Near the end of discharge, the resting voltage is already low, the device draws more current to get the same power, and the extra drop pushes a group below the cut-off: the device shuts down while the gauge still shows charge left. Try it:</p>
+    <div class="widget" id="t28-w">
+      <span class="label">Interactive · Pack, runtime and voltage sag</span>
+      <label>Cells in series (S) <span class="out" id="t28-so">–</span><input type="range" id="t28-s" min="1" max="6" step="1" value="3"></label>
+      <label>Cells in parallel (P) <span class="out" id="t28-po">–</span><input type="range" id="t28-p" min="1" max="4" step="1" value="2"></label>
+      <label>Cell capacity <span class="out" id="t28-co">–</span><input type="range" id="t28-c" min="1500" max="5000" step="100" value="3000"></label>
+      <label>Cell internal resistance <span class="out" id="t28-ro">–</span><input type="range" id="t28-r" min="20" max="250" step="5" value="40"></label>
+      <label>Remaining capacity (health) <span class="out" id="t28-ho">–</span><input type="range" id="t28-h" min="40" max="100" step="5" value="100"></label>
+      <label>Load power <span class="out" id="t28-lo">–</span><input type="range" id="t28-l" min="1" max="80" step="1" value="15"></label>
+      <div class="readings">
+        <div><small>Nominal and full voltage</small><span class="out" id="t28-v">–</span></div>
+        <div><small>Usable energy</small><span class="out" id="t28-e">–</span></div>
+        <div><small>Runtime (90% efficient converter)</small><span class="out" id="t28-t">–</span></div>
+        <div><small>Current and sag at half charge</small><span class="out" id="t28-i">–</span></div>
+        <div><small>Near empty (3.5 V per cell at rest)</small><span class="out" id="t28-x">–</span></div>
+      </div>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function draw() {
+        var S = +g('t28-s').value, P = +g('t28-p').value, C = +g('t28-c').value / 1000, R = +g('t28-r').value / 1000, H = +g('t28-h').value / 100, L = +g('t28-l').value;
+        g('t28-so').textContent = S; g('t28-po').textContent = P; g('t28-co').textContent = (C * 1000).toFixed(0) + ' mAh';
+        g('t28-ro').textContent = (R * 1000).toFixed(0) + ' mΩ' + (R <= 0.05 ? ' (new)' : R >= 0.12 ? ' (worn)' : '');
+        g('t28-ho').textContent = Math.round(H * 100) + '%'; g('t28-lo').textContent = L + ' W';
+        var Rp = R * S / P, E = 3.6 * S * C * P * H, Vh = 3.7 * S, Ih = L / (0.9 * Vh), sag = Ih * Rp;
+        g('t28-v').textContent = (3.6 * S).toFixed(1) + ' V, ' + (4.2 * S).toFixed(1) + ' V full';
+        g('t28-e').textContent = E.toFixed(1) + ' Wh (' + (C * P * H).toFixed(2) + ' Ah)';
+        var hrs = E * 0.9 / L;
+        g('t28-t').textContent = hrs >= 1 ? hrs.toFixed(1) + ' h' : (hrs * 60).toFixed(0) + ' min';
+        g('t28-i').textContent = Ih.toFixed(2) + ' A, ' + sag.toFixed(2) + ' V (pack ' + (Rp * 1000).toFixed(0) + ' mΩ)';
+        var Ve = 3.5 * S, Ie = L / (0.9 * Ve), VL = Ve - Ie * Rp, cut = 3.0 * S;
+        g('t28-x').textContent = (VL < cut ? 'Shuts down early: ' : 'Keeps running: ') + VL.toFixed(2) + ' V against a ' + cut.toFixed(1) + ' V cut-off';
+      }
+      ['t28-s', 't28-p', 't28-c', 't28-r', 't28-h', 't28-l'].forEach(function (id) { g(id).addEventListener('input', draw); });
+      draw();
+    })();
+    </script>
+    <p>Set the cell resistance to 150 mΩ, one cell in parallel and a 40 W load, and the pack shuts down with charge left. More cells in parallel share the current and lower the pack resistance, which is one reason high-power packs use them.</p>
+    <p><b>Measuring internal resistance.</b> Read the pack voltage at rest, then under a known steady load. If it falls from 3.95 V to 3.80 V when 2.0 A flows, R = 0.15 V ÷ 2.0 A = 75 mΩ. Only do this with a supported load on a sound pack, and compare with a known-good pack measured the same way.</p>
+
+    <h2>Swelling, heat and safe handling</h2>
+    <p>A damaged, overcharged or internally shorted cell can enter <b>thermal runaway</b>: it heats, the heat drives reactions that make more heat, and the cell vents flammable gas and can burn fiercely. Water does not stop the reaction quickly, and neighbouring cells can follow.</p>
+    <ul>
+      <li><b>Swelling</b> is gas inside the pouch. A swollen pack is a stop condition: do not charge it, press it flat or puncture it. Lift the device's screen or back only as the maker's procedure says, without levering against the pack.</li>
+      <li><b>Never pry a pouch cell with metal tools.</b> Use the maker's adhesive-release method (pull tabs, isopropyl alcohol or gentle heat) and plastic tools, and keep a fire-safe container nearby.</li>
+      <li><b>Storage.</b> Store spare packs at about 40 to 60% charge, cool and dry. Tape the terminals of loose cells.</li>
+      <li><b>Disposal.</b> Never put lithium batteries in household waste or recycling bins; they start fires in collection trucks and recycling plants. In Australia, tape the terminals and take them to a drop-off point of <a href="https://bcycle.com.au/">B-cycle, the national battery stewardship scheme</a>. Damaged or swollen batteries need special handling: see the scheme's guidance or the <a href="https://www.epa.gov/recycle/frequent-questions-lithium-ion-batteries">US EPA's guidance on damaged lithium-ion batteries</a>.</li>
+    </ul>
 
     <h2>What bench evidence can tell you</h2>
-    <p>Use documented battery health and charge diagnostics on a physically sound device. Compare behaviour with a known-good supported adapter or pack where the manual permits. Check reporting, temperature, stated charge thresholds and whether system load consumes the adapter budget. Preserve the original pack labels and test context in the repair record.</p>
+    <p>Use documented battery health and charge diagnostics on a physically sound device. Compare with a known-good supported adapter or pack where the manual permits. Record the original pack labels and the test conditions in the repair record.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Symptom</th><th scope="col">Likely cause</th><th scope="col">Check</th></tr></thead>
+      <tbody>
+        <tr><td>Will not charge; pack reads 0 V at its terminals</td><td>Protection opened after over-discharge, or a permanent fault</td><td>Try a supported charger, which may wake the pack with a small current; if it stays at 0 V or was flat for weeks, replace it</td></tr>
+        <tr><td>Reaches 100% quickly, runs out fast</td><td>Lost capacity, or a gauge that has lost track</td><td>Battery report: full-charge capacity against design capacity, and cycle count</td></tr>
+        <tr><td>Shuts down at 20 to 40% under heavy load</td><td>High internal resistance</td><td>Voltage sag under a known load, compared with a good pack</td></tr>
+        <tr><td>Stops charging at 80%</td><td>Battery-saving policy</td><td>The device's battery settings</td></tr>
+        <tr><td>Will not charge when hot or cold</td><td>Charging temperature limits</td><td>Pack temperature reported by the device; retry at room temperature</td></tr>
+        <tr><td>Draws current from the adapter but the percentage stays the same</td><td>The running device uses all the adapter's power, or charging is limited</td><td>Battery charge rate in the device's diagnostics, with the device idle and with a stronger supported adapter</td></tr>
+      </tbody>
+    </table></div>
     <details class="quiz"><summary>Why might a device draw input current while its battery percentage stays constant?</summary><div class="answer"><p>Input power can be serving the running device. Charge may also be limited by temperature, battery policy, an adapter power limit or a fault in the charging path. The adapter meter alone cannot show which is happening.</p></div></details>
-    <p><a class="crosslink" href="../practice/p34-phone-module-service.html">Practice P34 · Use a phone’s model-specific module procedure</a></p>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>A pack is labelled 4S1P with 3.6 V, 3.5 Ah cells. What is its nominal voltage, full-charge voltage and energy?</summary><div class="answer"><p>4 × 3.6 = <strong>14.4 V</strong> nominal, 4 × 4.2 = <strong>16.8 V</strong> full, and 14.4 × 3.5 ≈ <strong>50 Wh</strong>.</p></div></details>
+    <details class="quiz"><summary>During charging, the voltage has reached 4.2 V and stays there while the current falls. Which phase is this, and is it a fault?</summary><div class="answer"><p>The <strong>constant-voltage</strong> phase. It is normal: the current tapers as the cell fills, and charging ends when it falls to the termination current.</p></div></details>
+    <details class="quiz"><summary>A phone left in a car on a 40 °C day will not charge. Is the charging port faulty?</summary><div class="answer"><p>Probably not. The charger stops or slows <strong>outside the cell's charging temperature range</strong>. Let it cool to room temperature and try again before suspecting hardware.</p></div></details>
+    <details class="quiz"><summary>A laptop shows 35% and then switches off when a game starts. What does that suggest?</summary><div class="answer"><p><strong>High internal resistance</strong>: the voltage sags under the heavy load and one series group crosses the cut-off. Check full-charge capacity and the sag under load against a good pack.</p></div></details>
+    <details class="quiz"><summary>A battery report shows design capacity 56 Wh and full-charge capacity 41 Wh. What is the health?</summary><div class="answer"><p>41 ÷ 56 ≈ <strong>73%</strong>, below the 80% many makers treat as worn out.</p></div></details>
+    <details class="quiz"><summary>A phone's back is bulging and the screen is lifting. The customer wants it charged to back up photos first. What do you do?</summary><div class="answer"><p><strong>Do not charge it.</strong> A swollen pack is a stop condition. Keep it away from heat and pressure, follow the maker's procedure, and recover data another way if the shop's process allows.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can tell a cell, a pack and the device's charger apart, and name what each does.</span></li>
+      <li><input type="checkbox"><span>I can work out voltage, capacity and energy from a pack's S and P numbers.</span></li>
+      <li><input type="checkbox"><span>I can explain CC/CV charging, precharge, termination and the charging temperature limits.</span></li>
+      <li><input type="checkbox"><span>I can explain what pack protection does and why a protected pack can read 0 V.</span></li>
+      <li><input type="checkbox"><span>I can read full-charge capacity and cycle count and judge battery health.</span></li>
+      <li><input type="checkbox"><span>I can explain why high internal resistance causes early shutdown, and measure it.</span></li>
+      <li><input type="checkbox"><span>I can handle swollen and damaged packs safely and dispose of batteries correctly.</span></li>
+    </ul>
+    <p><a class="crosslink" href="../practice/p32-laptop-service.html">Practice P32 · Laptop repair from intake to module replacement</a> <a class="crosslink" href="../practice/p34-phone-module-service.html">Practice P34 · Use a phone's model-specific module procedure</a> <a class="crosslink" href="../practice/p35-phone-board-triage.html">Practice P35 · Android charging faults and board-level triage</a></p>
   </main>
 </div>
 <script src="../assets/toc.js?v=20261201-books"></script>

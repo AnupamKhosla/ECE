@@ -189,7 +189,8 @@
   tuning, sequences, faults that look like bad tuning) and T56 (air handler point by point, start-up sequence, priority
   array widget, point quality, alarms) and T34 (PNP/NPN inputs, 4–20 mA scaling widget, scan cycle, ladder, missed-pulse
   widget, E-stops) and T24 (loading widget, burden voltage, accuracy, decision figure, datasheet rows) done 1 Dec;
-  next T73, T28 and T45.
+  T28 (pack diagram, computed CC/CV curve, protection table, runtime and sag widget, safe handling) done 1 Dec;
+  next T73 and T45.
 
 ## A beginner tutorial to follow from the start, with clickable parts (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov, after starting P01 as a first-time reader: P01 says "Start with a meter and one AA or AAA cell. Add a
