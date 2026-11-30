@@ -17,7 +17,7 @@
     <span class="eyebrow">Foundation · P182</span>
     <h1>Build your first breadboard circuits</h1>
     <p class="lede">Start with a battery, resistor and LED. Add one idea at a time until a rectifier and capacitor power a transistor-controlled indicator. A meter is enough for the battery exercises.</p>
-    <div class="meta"><span><b>Time</b> 3 short bench sessions</span><span><b>Supply</b> Three AA or AAA cells</span><span><b>Next</b> <a href="../theory/t26-pcb-rework-esd.html">T26 · Follow the same circuit onto copper</a></span></div>
+    <div class="meta"><span><b>Time</b> 3 short bench sessions</span><span><b>Status</b> Calculated, not yet bench-tested for this page</span><span><b>Supply</b> Three AA or AAA cells</span><span><b>Next</b> <a href="../theory/t26-pcb-rework-esd.html">T26 · Follow the same circuit onto copper</a></span></div>
     <nav class="otp" aria-label="On this page" data-auto></nav>
     <figure class="course-photo">
       <a class="image-preview-figure" href="../assets/photos/foundation/breadboard-probe-test-points.jpg" data-image-preview="Real breadboard LED and resistor with meter probes" data-preview-source="p182-bench" aria-haspopup="dialog" aria-label="Enlarge the breadboard LED circuit">
@@ -58,6 +58,34 @@
       <figcaption>Use the schematic and left-hand layout now. Save the drawing's copper side for the final transfer exercise.</figcaption>
     </figure>
 
+    <div class="widget" id="p182-w">
+      <span class="label">Interactive · LED current from Ohm's law</span>
+      <label>Pack voltage at the rails <span class="out" id="p182-vo">–</span><input type="range" id="p182-v" min="3.6" max="4.8" step="0.05" value="4.6"></label>
+      <label>Series resistor <select id="p182-r"><option value="100">100 Ω</option><option value="470">470 Ω</option><option value="1000" selected>1 kΩ</option><option value="4700">4.7 kΩ</option><option value="10000">10 kΩ</option></select></label>
+      <label>LED <select id="p182-l" style="max-width:360px"><option value="2.0" selected>red, about 2.0 V</option><option value="2.1">yellow, about 2.1 V</option><option value="2.2">older green, about 2.2 V</option><option value="3.0">blue, white or modern green, about 3.0 V</option></select></label>
+      <div class="readings">
+        <div><small>Drop across the resistor</small><span class="out" id="p182-dr">–</span></div>
+        <div><small>LED current</small><span class="out" id="p182-i">–</span></div>
+        <div><small>Heat in the resistor</small><span class="out" id="p182-p">–</span></div>
+      </div>
+      <p id="p182-vv"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function draw() {
+        var V = +g('p182-v').value, R = +g('p182-r').value, F = +g('p182-l').value;
+        var d = Math.max(0, V - F), i = d / R * 1000, p = d * d / R * 1000;
+        g('p182-vo').textContent = V.toFixed(2) + ' V';
+        g('p182-dr').textContent = d.toFixed(2) + ' V'; g('p182-i').textContent = i.toFixed(i < 1 ? 2 : 1) + ' mA'; g('p182-p').textContent = p.toFixed(p < 1 ? 2 : 0) + ' mW';
+        var t = i > 20 ? 'Too much for a typical 20 mA LED. Use a larger resistor.' : i >= 1 ? 'Clearly lit, and safe for the LED.' : i >= 0.1 ? 'Dim: a high-efficiency LED may still glow.' : 'Dark: the pack cannot push current through this LED.';
+        g('p182-vv').textContent = t + ' The resistor and LED drops add up to the ' + V.toFixed(2) + ' V at the rails.';
+      }
+      ['p182-r', 'p182-l'].forEach(function (id) { g(id).addEventListener('change', draw); }); g('p182-v').addEventListener('input', draw); draw();
+    })();
+    </script>
+    <p>The widget treats the LED's drop as fixed, which is close enough for choosing a resistor. Your measured LED drop at c8 to c10 is the real number for your part.</p>
+
     <h2 id="single-diode">2. Turn a diode around, then try half-wave rectification</h2>
     <ol class="steps">
       <li>With a loose 1N4007 and the meter in diode mode, put the red probe on the unbanded anode and black on the banded cathode. Expect about 0.5–0.8 V. Reverse the probes and expect OL. The meter supplies a small test current and displays the voltage the diode drops while it passes that current. The 1N4007 and the LED are both diodes with different forward voltage drops. <a href="../theory/t11-semiconductors-diodes.html">T11 · Diode theory</a>.</li>
@@ -96,6 +124,40 @@
       <li>Switch off and swap the source leads at b7 and a13. Turn on and repeat with the meter probes in the same positions. The reading stays positive. With red on b7, current goes through the 100 Ω resistor and D1 to strip 17, then through the load to strip 5 and D4 to a13. With red on a13, current goes through D2 to strip 17, through the same load to strip 5, and through D3 and the 100 Ω resistor to b7. In both cases the load current goes from strip 17 to strip 5.</li>
       <li>For actual AC, switch off and remove the battery holder completely. Use the same isolated 4–6 V AC source at the two input holes and the same 100 Ω limiter. Across RL in DC mode, look for a positive average. P06 shows the two pulses per input cycle. Return to the battery supply before the next stages.</li>
     </ol>
+
+    <h2 id="bridge-paths">See which diodes carry the current</h2>
+    <div class="widget" id="p182-b">
+      <span class="label">Interactive · Bridge current path</span>
+      <svg viewBox="0 0 620 245" role="img" aria-label="Bridge rectifier schematic with strip numbers. IN A at b7 goes through R0 to strip 9. IN B is strip 13. D1 from strip 9 and D2 from strip 13 both point to strip 17, DC plus. D3 and D4 from strip 5, DC minus, point to strips 9 and 13. RL, 1 kilohm, joins strip 17 to strip 5. The path that carries current is highlighted for the chosen battery direction." style="width:100%;height:auto;margin:6px 0"><path id="p182-ina" class="s-line" fill="none" d="M60 130 H110 M160 130 H200" style="stroke-width:2"/><rect class="f-amber s-line" x="110" y="122" width="50" height="16" rx="3"/><text class="t t-small t-bold" x="108" y="114">R0 100 Ω</text><circle class="f-red" cx="60" cy="130" r="5"/><text class="t t-small t-bold" x="20" y="156">IN A · b7</text><path id="p182-inb" class="s-line" fill="none" d="M360 130 H480" style="stroke-width:2"/><circle class="f-ink" cx="480" cy="130" r="5"/><text class="t t-small t-bold" x="446" y="156">IN B · a13</text><g id="p182-d1"><path class="s-line" d="M200 130 L280 50" style="stroke-width:2"/><path class="f-ink" d="M245.7 84.3 L240.7 102.0 L228.0 89.3 Z"/><path class="s-line" d="M252.0 90.7 L239.3 78.0" style="stroke-width:2.5"/></g><g id="p182-d2"><path class="s-line" d="M360 130 L280 50" style="stroke-width:2"/><path class="f-ink" d="M314.3 84.3 L332.0 89.3 L319.3 102.0 Z"/><path class="s-line" d="M320.7 78.0 L308.0 90.7" style="stroke-width:2.5"/></g><g id="p182-d3"><path class="s-line" d="M280 210 L200 130" style="stroke-width:2"/><path class="f-ink" d="M234.3 164.3 L252.0 169.3 L239.3 182.0 Z"/><path class="s-line" d="M240.7 158.0 L228.0 170.7" style="stroke-width:2.5"/></g><g id="p182-d4"><path class="s-line" d="M280 210 L360 130" style="stroke-width:2"/><path class="f-ink" d="M325.7 164.3 L320.7 182.0 L308.0 169.3 Z"/><path class="s-line" d="M332.0 170.7 L319.3 158.0" style="stroke-width:2.5"/></g><text class="t t-small t-bold" x="214" y="80">D1</text><text class="t t-small t-bold" x="334" y="80">D2</text><text class="t t-small t-bold" x="214" y="192">D3</text><text class="t t-small t-bold" x="334" y="192">D4</text><path id="p182-top" class="s-line" fill="none" d="M280 50 H560 V96" style="stroke-width:2"/><path id="p182-bot" class="s-line" fill="none" d="M560 164 V210 H280" style="stroke-width:2"/><rect class="f-amber s-line" x="552" y="96" width="16" height="68" rx="3"/><text class="t t-small t-bold" x="574" y="126">RL</text><text class="t t-small" x="574" y="142">1 kΩ</text><text class="t t-small t-accent t-bold" x="290" y="40">strip 17 · DC+</text><text class="t t-small t-accent t-bold" x="290" y="232">strip 5 · DC−</text><text class="t t-small t-accent t-bold" x="164" y="104">strip 9</text><text class="t t-small t-accent t-bold" x="368" y="104">strip 13</text><circle class="f-ink" cx="200" cy="130" r="3.5"/><circle class="f-ink" cx="360" cy="130" r="3.5"/><circle class="f-ink" cx="280" cy="50" r="3.5"/><circle class="f-ink" cx="280" cy="210" r="3.5"/></svg>
+      <label>Battery red lead on <select id="p182-bs" style="max-width:300px"><option value="a" selected>IN A, b7</option><option value="b">IN B, a13 (swapped)</option></select></label>
+      <div class="readings">
+        <div><small>Diodes conducting</small><span class="out" id="p182-bon">–</span></div>
+        <div><small>Diodes blocking</small><span class="out" id="p182-boff">–</span></div>
+        <div><small>Meter, d17 (+) to b5 (−)</small><span class="out">+2.5 to +3.8 V</span></div>
+      </div>
+      <p id="p182-bp"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var paths = {
+        a: { on: ['p182-ina', 'p182-d1', 'p182-top', 'p182-bot', 'p182-d4', 'p182-inb'], d: 'D1 and D4', x: 'D2 and D3', t: 'b7 → R0 → strip 9 → D1 → strip 17 → RL → strip 5 → D4 → strip 13 → a13' },
+        b: { on: ['p182-inb', 'p182-d2', 'p182-top', 'p182-bot', 'p182-d3', 'p182-ina'], d: 'D2 and D3', x: 'D1 and D4', t: 'a13 → strip 13 → D2 → strip 17 → RL → strip 5 → D3 → strip 9 → R0 → b7' }
+      };
+      var all = ['p182-ina', 'p182-inb', 'p182-d1', 'p182-d2', 'p182-d3', 'p182-d4', 'p182-top', 'p182-bot'];
+      function draw() {
+        var p = paths[g('p182-bs').value];
+        all.forEach(function (id) {
+          var el = g(id), on = p.on.indexOf(id) >= 0, list = el.tagName === 'g' ? el.querySelectorAll('path') : [el];
+          el.style.opacity = on || id.indexOf('-d') < 0 ? 1 : 0.3;
+          [].forEach.call(list, function (q) { if (q.getAttribute('class').indexOf('f-ink') < 0) q.setAttribute('class', on ? 's-red' : 's-line'); });
+        });
+        g('p182-bon').textContent = p.d; g('p182-boff').textContent = p.x;
+        g('p182-bp').textContent = 'Current path: ' + p.t + '. Either way, the load current runs from strip 17 to strip 5, so the meter reading stays positive.';
+      }
+      g('p182-bs').addEventListener('change', draw); draw();
+    })();
+    </script>
 
     <h2 id="capacitor">4. Store charge and watch it drain</h2>
     <ol class="steps">
@@ -148,6 +210,23 @@
       </tbody>
     </table></div>
     <p>Use the calculated readings as bench checkpoints and keep your own measured values in the sheet. For extra practice, build an adjustable divider, a coil with a flyback diode or a repeating timer. <a href="p12-sensors-adc.html">P12 · Potentiometer and sensor input</a> · <a href="p109-inductive-load-switch-and-flyback.html">P109 · Relay coil and flyback diode</a> · <a href="p09-555-timer.html">P09 · Make a 555 timer blink an LED</a>.</p>
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>The rails read 4.6 V and the LED drops 2.0 V. What current flows through the 1 kΩ?</summary><div class="answer"><p>(4.6 − 2.0) ÷ 1 kΩ = <strong>2.6 mA</strong>.</p></div></details>
+    <details class="quiz"><summary>Why not light the LED through the 100 Ω resistor instead?</summary><div class="answer"><p>(4.6 − 2.0) ÷ 100 Ω ≈ <strong>26 mA</strong>, more than a typical LED's 20 mA rating. The 100 Ω is only an input limiter in the rectifier builds.</p></div></details>
+    <details class="quiz"><summary>Why does the bridge output stay positive when you swap the battery leads?</summary><div class="answer"><p>A <strong>different pair of diodes</strong> conducts: D1 and D4 one way, D2 and D3 the other. Both pairs steer the current through RL from strip 17 to strip 5.</p></div></details>
+    <details class="quiz"><summary>The 470 µF capacitor starts at 3.4 V and drains through 10 kΩ. What does it read after 4.7 s?</summary><div class="answer"><p>One time constant leaves about 37%: <strong>about 1.25 V</strong>.</p></div></details>
+    <details class="quiz"><summary>In the transistor switch, about 0.8 mA flows into the base and 2.5 mA through the LED. Which current controls which?</summary><div class="answer"><p>The <strong>small base current</strong> through R2 lets the larger collector current flow through R1 and the LED. Take the command away and R3 holds the base low, so the LED goes out.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I found which holes connect on a bare board with continuity.</span></li>
+      <li><input type="checkbox"><span>I lit an LED and showed that the resistor and LED drops add up to the supply.</span></li>
+      <li><input type="checkbox"><span>I turned a diode round and saw it block.</span></li>
+      <li><input type="checkbox"><span>I built a bridge whose output stays positive either way round.</span></li>
+      <li><input type="checkbox"><span>I timed a capacitor draining and compared it with 4.7 s.</span></li>
+      <li><input type="checkbox"><span>I switched an LED with a transistor and measured both currents.</span></li>
+      <li><input type="checkbox"><span>I found a removed jumper by measuring in order from the source to the load.</span></li>
+    </ul>
     <a class="crosslink" href="../theory/t26-pcb-rework-esd.html">T26 · Move the first circuit from spring clips to copper</a>
     <a class="crosslink" href="p184-breadboard-switch-and-divider.html">P184 · Next build a switch input and divider</a>
     <a class="crosslink" href="p126-electronics-foundation-mastery-route.html#small-circuits">P126 · Follow the workshop route through to a soldered product</a>
