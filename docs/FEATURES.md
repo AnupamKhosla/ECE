@@ -197,7 +197,8 @@
   RC and Schmitt debounce widget) done 1 Dec; T29 (USB-C pinout, CC detection, PD and cable-limit widget) done 1 Dec;
   T27 (power tree, PG pull-up, start-up timing, seven-board sequence exercise) done 1 Dec;
   T23 (impedance, inrush and thermal-chain figures, ripple-heating widget) and T26 (cross-section, trace current
-  widget) done 1 Dec; next T70 to T72.
+  widget) done 1 Dec. T70 (inversion timelines, response-time widget), T71 (crossing widget with top view and distance
+  plot) and T72 (recovery timeline, WAL figure, RPO and RTO widget) done 1 Dec; next T74, T75 and the thin practice pages.
 
 ## A beginner tutorial to follow from the start, with clickable parts (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov, after starting P01 as a first-time reader: P01 says "Start with a meter and one AA or AAA cell. Add a

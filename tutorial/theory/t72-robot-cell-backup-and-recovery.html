@@ -16,7 +16,7 @@
     <span class="eyebrow">Theory · T72</span>
     <h1>Robot cell backups, software rollback and production recovery</h1>
     <p class="lede">A controller can boot with the wrong frames, and a database can open with yesterday’s good-part count. Recovery needs proof of what was configured, what production state survived and which functions have been retested.</p>
-    <div class="meta"><span><b>Time</b> 35–45 min</span><span><b>Before this</b> <a href="t60-industrial-robot-integration.html">T60 · Cell integration and acceptance</a> · <a href="t66-robot-station-identity-and-durable-completion.html">T66 · Durable completion</a></span></div>
+    <div class="meta"><span><b>Reading</b> 40 min</span><span><b>Before this</b> <a href="t60-industrial-robot-integration.html">T60 · Cell integration and acceptance</a> · <a href="t66-robot-station-identity-and-durable-completion.html">T66 · Durable completion</a></span></div>
     <nav class="otp" aria-label="On this page" data-auto></nav>
 
     <figure class="course-photo">
@@ -37,11 +37,86 @@
     <p>Use a documented release or stopped configuration-change window to coordinate versions. A consistent snapshot of one software database does not synchronize separate device controllers. A manifest identifies the bytes in a particular backup. Keep a trusted approved revision record so a correctly copied older PLC file or wrong camera transform can still be rejected.</p>
     <h2>Establish what a backup can lose and how long recovery takes</h2>
     <p>A recovery point objective (RPO) defines acceptable loss of recent records. A recovery time objective (RTO) defines acceptable time to restore service with required checks. Suppose a database snapshot stops at 14:00 and the line is interrupted at 14:37. On its own the snapshot leaves up to 37 minutes of events to reconcile, outside a 10-minute RPO. If a separate durable feed is proven through 14:35 and the suffix can be applied, the remaining unexplained time window shrinks to at most two minutes under those assumptions. Inventory and resolve the actual missing work in that window.</p>
+    <figure>
+      <svg viewBox="0 0 660 190" role="img" aria-label="Timeline from 14:00 to 14:45. A database snapshot at 14:00. A durable event feed proven up to 14:35. The line stops at 14:37. Without the feed, 37 minutes must be reconciled; with it, only 2 minutes.">
+        <path class="s-line" d="M60.0 60 H620.0" style="stroke-width:2"/>
+        <path class="s-thin" d="M60.0 54 V66"/><text class="t t-small" x="60.0" y="82" text-anchor="middle">14:00</text><path class="s-thin" d="M122.22222222222223 54 V66"/><text class="t t-small" x="122.22222222222223" y="82" text-anchor="middle">14:05</text><path class="s-thin" d="M184.44444444444446 54 V66"/><text class="t t-small" x="184.44444444444446" y="82" text-anchor="middle">14:10</text><path class="s-thin" d="M246.66666666666666 54 V66"/><text class="t t-small" x="246.66666666666666" y="82" text-anchor="middle">14:15</text><path class="s-thin" d="M308.8888888888889 54 V66"/><text class="t t-small" x="308.8888888888889" y="82" text-anchor="middle">14:20</text><path class="s-thin" d="M371.11111111111114 54 V66"/><text class="t t-small" x="371.11111111111114" y="82" text-anchor="middle">14:25</text><path class="s-thin" d="M433.3333333333333 54 V66"/><text class="t t-small" x="433.3333333333333" y="82" text-anchor="middle">14:30</text><path class="s-thin" d="M495.55555555555554 54 V66"/><text class="t t-small" x="495.55555555555554" y="82" text-anchor="middle">14:35</text><path class="s-thin" d="M557.7777777777778 54 V66"/><text class="t t-small" x="557.7777777777778" y="82" text-anchor="middle">14:40</text><path class="s-thin" d="M620.0 54 V66"/><text class="t t-small" x="620.0" y="82" text-anchor="middle">14:45</text>
+        <circle class="f-blue" cx="60.0" cy="60" r="7"/><text class="t t-small t-blue t-bold" x="54.0" y="36">snapshot</text>
+        <circle class="f-red" cx="520.4444444444443" cy="60" r="7"/><text class="t t-small t-red t-bold" x="500.44444444444434" y="36">line stops 14:37</text>
+        <rect class="f-red" x="60.0" y="100" width="460.44444444444434" height="20" style="fill-opacity:.3"/><text class="t t-small t-bold" x="68.0" y="114">snapshot alone: 37 min of events to reconcile (RPO target 10 min)</text>
+        <rect class="f-green" x="60.0" y="134" width="435.55555555555554" height="20" style="fill-opacity:.3"/><text class="t t-small t-bold" x="68.0" y="148">durable event feed proven to 14:35, applied in order</text>
+        <rect class="f-red" x="495.55555555555554" y="134" width="24.8888888888888" height="20" style="fill-opacity:.5"/><text class="t t-small t-red t-bold" x="528.4444444444443" y="148">2 min to resolve</text>
+        <text class="t t-small" x="60.0" y="180">Every unit in the unresolved window stays on hold until it is checked against an independent record.</text>
+      </svg>
+      <figcaption>Figure 1. The recovery-point example from the text. Drawn from its numbers.</figcaption>
+    </figure>
     <p>For a 60-minute RTO, a drill with 8 minutes to retrieve and identify the bundle, 12 minutes to restore the database and config, 7 minutes to reconcile events, and 18 minutes to check the simulated functions totals 45 minutes. A real plant drill also needs the agreed equipment, people and release checks. Time the entire handover from interruption to authorized service.</p>
+    <p>Try your own plan. The widget assumes the worst moment for an interruption: just before the next snapshot, and as far behind as the event feed is allowed to lag.</p>
+    <div class="widget" id="t72-w">
+      <span class="label">Interactive · Recovery point and recovery time</span>
+      <label>Snapshot interval <span class="out" id="t72-io">–</span><input type="range" id="t72-i" min="5" max="240" step="5" value="60"></label>
+      <label>Durable event feed <select id="t72-f"><option value="none">none</option><option value="lag" selected>yes</option></select></label>
+      <label>The feed may lag by up to <span class="out" id="t72-lo">–</span><input type="range" id="t72-l" min="0" max="15" step="0.5" value="2"></label>
+      <label>RPO target <span class="out" id="t72-ro">–</span><input type="range" id="t72-r" min="1" max="60" step="1" value="10"></label>
+      <label>Retrieve and identify the bundle <span class="out" id="t72-ao">–</span><input type="range" id="t72-a" min="1" max="30" step="1" value="8"></label>
+      <label>Restore the database and configuration <span class="out" id="t72-bo">–</span><input type="range" id="t72-b" min="1" max="40" step="1" value="12"></label>
+      <label>Reconcile events <span class="out" id="t72-co">–</span><input type="range" id="t72-c" min="1" max="40" step="1" value="7"></label>
+      <label>Check functions before release <span class="out" id="t72-do">–</span><input type="range" id="t72-d" min="1" max="60" step="1" value="18"></label>
+      <label>RTO target <span class="out" id="t72-to">–</span><input type="range" id="t72-t" min="10" max="180" step="5" value="60"></label>
+      <div class="readings">
+        <div><small>Worst-case window to reconcile</small><span class="out" id="t72-w1">–</span></div>
+        <div><small>Against the RPO</small><span class="out" id="t72-w2">–</span></div>
+        <div><small>Time to authorised service</small><span class="out" id="t72-w3">–</span></div>
+        <div><small>Against the RTO</small><span class="out" id="t72-w4">–</span></div>
+      </div>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function draw() {
+        var I = +g('t72-i').value, feed = g('t72-f').value === 'lag', L = +g('t72-l').value, R = +g('t72-r').value;
+        var A = +g('t72-a').value, B = +g('t72-b').value, C = +g('t72-c').value, D = +g('t72-d').value, T = +g('t72-t').value;
+        g('t72-io').textContent = I + ' min'; g('t72-lo').textContent = feed ? L + ' min' : 'no feed'; g('t72-l').disabled = !feed; g('t72-ro').textContent = R + ' min';
+        g('t72-ao').textContent = A + ' min'; g('t72-bo').textContent = B + ' min'; g('t72-co').textContent = C + ' min'; g('t72-do').textContent = D + ' min'; g('t72-to').textContent = T + ' min';
+        var w = feed ? Math.min(L, I) : I, tot = A + B + C + D;
+        g('t72-w1').textContent = w + ' min'; g('t72-w2').textContent = w <= R ? 'meets it' : 'misses by ' + (w - R) + ' min';
+        g('t72-w3').textContent = tot + ' min'; g('t72-w4').textContent = tot <= T ? 'meets it, ' + (T - tot) + ' min spare' : 'misses by ' + (tot - T) + ' min';
+      }
+      ['t72-i', 't72-l', 't72-r', 't72-a', 't72-b', 't72-c', 't72-d', 't72-t'].forEach(function (id) { g(id).addEventListener('input', draw); });
+      g('t72-f').addEventListener('change', draw); draw();
+    })();
+    </script>
+    <p>These are planning numbers. Only a timed drill on the agreed equipment, with the people who will do it, shows whether the plan holds.</p>
     <h2>Reconcile newer state when rolling back a configuration</h2>
     <p>Returning to an earlier robot program can leave the production database current. Check whether it can read the new schema and orders. If it cannot, stage a migration or compatible restore plan on a clone and reconcile with the independent ledger. Never assume you can roll a part’s history back just because the control file came from an earlier release.</p>
     <p>Use the database’s supported snapshot mechanism. In SQLite write-ahead logging, committed changes can live in the WAL until a checkpoint transfers them to the main database. A copied main file can have correct internal structure and still end at an older approved part. <a href="https://www.sqlite.org/wal.html">SQLite write-ahead logging</a> · <a href="https://www.sqlite.org/backup.html">SQLite Online Backup API</a>.</p>
+    <figure>
+      <svg viewBox="0 0 660 160" role="img" aria-label="An application writes to a SQLite database in write-ahead-log mode. New commits go to the WAL file first and move into the main file at a checkpoint. A copy of the main file alone ends at the last checkpoint; the online backup API copies a consistent whole.">
+        <rect class="f-panel s-line" x="20" y="50" width="120" height="44" rx="4"/><text class="t t-small t-bold" x="32" y="70">cell software</text><text class="t t-small" x="32" y="86">commits part 1042</text>
+        <path class="s-line" d="M140 72 H200" style="stroke-width:2"/>
+        <rect class="f-amber s-line" x="200" y="50" width="130" height="44" rx="4" style="fill-opacity:.5"/><text class="t t-small t-bold" x="212" y="70">cell.db-wal</text><text class="t t-small" x="212" y="86">parts 1031 to 1042</text>
+        <path class="s-line s-dash" d="M330 72 H390" style="stroke-width:2"/><text class="t t-small" x="326" y="40">checkpoint</text>
+        <rect class="f-blue s-line" x="390" y="50" width="130" height="44" rx="4" style="fill-opacity:.3"/><text class="t t-small t-bold" x="402" y="70">cell.db</text><text class="t t-small" x="402" y="86">up to part 1030</text>
+        <text class="t t-small t-red t-bold" x="390" y="122">copy cell.db alone → ends at 1030</text>
+        <text class="t t-small t-green t-bold" x="200" y="146">online backup API or .backup → a consistent copy to 1042</text>
+      </svg>
+      <figcaption>Figure 2. Why copying the main database file of a running SQLite database in WAL mode can silently lose the newest committed parts. Drawn for explanation.</figcaption>
+    </figure>
+    <h2>Check yourself</h2>
     <details class="quiz"><summary>What distinguishes a valid archived file from a usable recovery point?</summary><div class="answer"><p>Check file integrity first, then compare its release details and event cutoff to independently retained evidence. Restore and exercise the configured functions on a clean target. Recover or account for later production events before considering service release.</p></div></details>
+    <details class="quiz"><summary>The cell takes a database snapshot every hour and keeps no event feed. The RPO is 10 minutes. Is the plan good enough?</summary><div class="answer"><p><strong>No.</strong> An interruption just before the next snapshot leaves up to 60 minutes of events to reconcile. Snapshot more often, or add a durable event feed.</p></div></details>
+    <details class="quiz"><summary>A technician copied cell.db from the running PC but not cell.db-wal. What can be missing?</summary><div class="answer"><p>Every <strong>commit since the last checkpoint</strong>, which may be the newest good parts. Use the database's backup API, or stop the writer and checkpoint before copying.</p></div></details>
+    <details class="quiz"><summary>After a bad update, the robot program is rolled back to last week's release. Why might the cell still not run correctly?</summary><div class="answer"><p>The <strong>database and other devices kept their newer state</strong>: new orders, schema changes or recipes the old program cannot read. Check compatibility on a clone and reconcile with the independent record.</p></div></details>
+    <details class="quiz"><summary>The restored robot boots and runs its program. Which checks must pass before production resumes?</summary><div class="answer"><p>The restored <strong>versions and hashes match the approved record</strong>, the tool frame and payload are verified at a reference pose, station I/O and safeguards are tested, every place that can hold a part is reconciled, and uncertain units stay on hold.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can list what a robot cell's restore bundle must contain and what each restore must prove.</span></li>
+      <li><input type="checkbox"><span>I can work out a plan's worst-case recovery point and compare it with the RPO.</span></li>
+      <li><input type="checkbox"><span>I can time a recovery drill against the RTO.</span></li>
+      <li><input type="checkbox"><span>I can back up a running SQLite database safely.</span></li>
+      <li><input type="checkbox"><span>I can explain why rolling back a program does not roll back production history.</span></li>
+    </ul>
     <a class="crosslink" href="../practice/p171-rehearse-a-robot-cell-restore.html">Practice P171 · Verify a restore from the backup through the latest part</a>
   </main>
 </div>
