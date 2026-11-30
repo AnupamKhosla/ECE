@@ -17,7 +17,7 @@
     <span class="eyebrow">Foundation · P190</span>
     <h1>Build a guarded 5 V fan with rotation proof</h1>
     <p class="lede">Add a real fan to your mini building-management panel. The green light shows the ESP32 issued a command. The yellow light comes on when it measures pulses from the rotating fan.</p>
-    <div class="meta"><span><b>Time</b> 90–120 minutes</span><span><b>Before this</b> <a href="p189-build-a-mini-bms-panel.html">P189 · Build the mini ventilation panel</a></span></div>
+    <div class="meta"><span><b>Time</b> 90–120 minutes</span><span><b>Status</b> Calculated, not yet bench-tested for this page</span><span><b>Before this</b> <a href="p189-build-a-mini-bms-panel.html">P189 · Build the mini ventilation panel</a></span></div>
     <nav class="otp" aria-label="On this page" data-auto></nav>
     <figure class="course-photo">
       <a class="image-preview-figure" href="../assets/photos/foundation/axial-fan-example.jpg" data-image-preview="Real 40 mm axial fan and its corner mounting holes" data-preview-source="fan-photo" aria-label="Enlarge the fan photograph" aria-haspopup="dialog">
@@ -65,6 +65,45 @@
       <li>Open P189’s sketch files and change <code>constexpr bool useFanTach = false;</code> to <code>constexpr bool useFanTach = true;</code>. Leave the dial, door, reset and lamps wired. Upload with the external supply off and set Serial Monitor to 115200 baud. The header now ends in <code>tach_Hz</code>. <a href="../assets/labs/foundation-build/mini-bms/mini-bms.ino" download>mini-bms.ino</a> · <a href="../assets/labs/foundation-build/mini-bms/ventilation.h" download>ventilation.h</a>.</li>
       <li>Start with the door shut and the dial at or below 23 °C. Apply 5 V. Verify green and yellow are dark and frequency is zero. Raise the dial through 25 °C. The green light comes on, the relay drives the fan, and the yellow light comes on once the ESP32 counts enough falling edges. At full speed expect roughly 200–270 Hz in free air from 7,000 RPM at two pulses per revolution, allowing the rated speed tolerance. The trainer accepts 100–350 Hz as its running range.</li>
     </ol>
+    <h2 id="tach">Turn fan speed into a proof signal</h2>
+    <p>The fan's yellow FG wire pulses twice per revolution. The firmware counts falling edges over at least 250 ms, works out the frequency and calls the fan proven between 100 and 350 Hz.</p>
+    <div class="widget" id="p190-w">
+      <span class="label">Interactive · Tachometer pulses and proof</span>
+      <svg viewBox="0 0 600 120" id="p190-g" role="img" aria-label="The FG line at GPIO33 over 20 milliseconds: high at 3.3 volts through the pull-up, pulled low in pulses by the fan." style="width:100%;height:auto;margin:6px 0"></svg>
+      <label>Fan speed <span class="out" id="p190-ro">–</span><input type="range" id="p190-r" min="0" max="9000" step="100" value="7000"></label>
+      <label>Pulses per revolution <select id="p190-p"><option value="2" selected>2 (this fan)</option><option value="1">1</option></select></label>
+      <div class="readings">
+        <div><small>Frequency</small><span class="out" id="p190-f">–</span></div>
+        <div><small>Falling edges in 250 ms</small><span class="out" id="p190-e">–</span></div>
+        <div><small>Rotation proven (100 to 350 Hz)</small><span class="out" id="p190-ok">–</span></div>
+      </div>
+      <p id="p190-v"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function draw() {
+        var rpm = +g('p190-r').value, ppr = +g('p190-p').value, f = rpm * ppr / 60, ok = f >= 100 && f <= 350;
+        g('p190-ro').textContent = rpm.toLocaleString('en-GB') + ' RPM';
+        g('p190-f').textContent = f.toFixed(0) + ' Hz'; g('p190-e').textContent = Math.floor(f * 0.25);
+        g('p190-ok').textContent = ok ? 'yes' : 'no';
+        var X = function (t) { return 60 + t / 0.02 * 520; }, hi = 30, lo = 90, d = 'M60 ' + (f ? hi : hi);
+        if (f > 0) {
+          var T = 1 / f, t = 0;
+          while (t < 0.02) { var a = Math.min(t + T / 2, 0.02), b = Math.min(t + T, 0.02); d += ' H' + X(a).toFixed(1) + (a < 0.02 ? ' V' + lo + ' H' + X(b).toFixed(1) + (b < 0.02 ? ' V' + hi : '') : ''); t += T; }
+        } else d += ' H580';
+        var h = '<path class="s-line" fill="none" d="M60 100 H580" style="stroke-width:1"/><text class="t t-small" x="54" y="' + (hi + 4) + '" text-anchor="end">3.3 V</text><text class="t t-small" x="54" y="' + (lo + 4) + '" text-anchor="end">0 V</text>';
+        h += '<path class="s-accent" fill="none" style="stroke-width:2.5" d="' + d + '"/>';
+        h += '<text class="t t-small" x="60" y="116">0 ms</text><text class="t t-small" x="580" y="116" text-anchor="end">20 ms</text>';
+        g('p190-g').innerHTML = h;
+        var t2 = f === 0 ? 'A stopped fan leaves the line high: no edges, no proof. A broken yellow wire looks the same.' : f < 100 ? 'Too slow to count as running: a seized bearing, a low supply or a blocked rotor looks like this.' : f > 350 ? 'Faster than this fan can turn: suspect electrical noise on the FG line, or the wrong pulses-per-revolution setting.' : 'Inside the running window: the yellow lamp lights.';
+        if (ppr === 1 && f > 0) t2 += ' A one-pulse fan reads half the frequency at the same speed, so the window would need changing.';
+        g('p190-v').textContent = t2;
+      }
+      g('p190-r').addEventListener('input', draw); g('p190-p').addEventListener('change', draw); draw();
+    })();
+    </script>
+
     <h2>4 · Diagnose a missing signal and prove the interlock</h2>
     <div class="table-wrap"><table>
       <thead><tr><th scope="col">Your test</th><th scope="col">Expected</th><th scope="col">Where to look if it differs</th></tr></thead>
@@ -76,6 +115,34 @@
       </tbody>
     </table></div>
     <p>Verify air movement separately by holding a paper strip clear of the outlet guard. The tachometer tells you the rotor is turning. In a duct, a pressure or airflow switch can report whether useful air actually moves. Save your own readings and timestamps from the four tests. The tables give design expectations and the photos show examples. <a href="p79-fan-run-proof.html">P79 · Prove fan operation in a building system</a>.</p>
+    <h2>Record your readings</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Check</th><th scope="col">Accept</th><th scope="col">Yours</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Relay coil, pins 2 to 9, unpowered</th><td>about 167 Ω (150 to 185 Ω)</td><td>______</td></tr>
+        <tr><th scope="row">Collector, command off / on</th><td>near 5 V / under 0.3 V</td><td>______</td></tr>
+        <tr><th scope="row">Fan red to black while commanded</th><td>4.75 to 5.25 V</td><td>______</td></tr>
+        <tr><th scope="row">tach_Hz at full speed, free air</th><td>about 200 to 270 Hz</td><td>______</td></tr>
+        <tr><th scope="row">Yellow lead removed: seconds to <code>missing_proof</code></th><td>about 8 s</td><td>______</td></tr>
+        <tr><th scope="row">External 5 V off while running</th><td><code>lost_proof</code>, command off</td><td>______</td></tr>
+        <tr><th scope="row">Door opened while running</th><td>command off, proof gone within 3 s</td><td>______</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>The fan turns at 6,000 RPM with two pulses per revolution. What frequency does the ESP32 see?</summary><div class="answer"><p>6,000 × 2 ÷ 60 = <strong>200 Hz</strong>, inside the 100–350 Hz running window.</p></div></details>
+    <details class="quiz"><summary>Why does the circuit need one diode across the relay coil and another across the fan?</summary><div class="answer"><p>Both are <strong>coils that keep current flowing</strong> when switched off. The 1N4007 protects the transistor from the relay coil's spike; the 1N5819 gives the fan motor's current a path when the contact opens.</p></div></details>
+    <details class="quiz"><summary>Why does the yellow wire's pull-up go to 3.3 V and not to the fan's 5 V?</summary><div class="answer"><p>The fan's output only <strong>pulls the line low</strong>; the pull-up sets the high level. Pulling up to 3.3 V keeps the ESP32 input inside its own supply.</p></div></details>
+    <details class="quiz"><summary>The tach proves the rotor turns. Does it prove air is moving?</summary><div class="answer"><p><strong>No.</strong> A blocked outlet or a closed damper still lets the fan spin. A pressure or airflow switch proves air movement, which is why real systems often use one.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I fitted guards on both sides and checked blade clearance with the power off.</span></li>
+      <li><input type="checkbox"><span>I tested the relay and its driver before connecting the fan.</span></li>
+      <li><input type="checkbox"><span>I switched the fan through the relay with both clamp diodes in place.</span></li>
+      <li><input type="checkbox"><span>I read the tach frequency and saw proof follow rotation.</span></li>
+      <li><input type="checkbox"><span>I caused <code>missing_proof</code> and <code>lost_proof</code> on purpose and recovered from each.</span></li>
+    </ul>
     <a class="crosslink" href="p63-bms-point-to-point.html">P63 · Trace a building point from field wiring to the display</a>
     <a class="crosslink" href="p191-build-a-supervised-door-input.html">P191 · Build a door input that can identify wiring faults</a>
   </main>
