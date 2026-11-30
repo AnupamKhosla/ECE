@@ -14,41 +14,273 @@
     <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Theory Book › Part 8 · Embedded control, radio and telecom</div>
     <span class="eyebrow">Theory · T31</span>
     <h1>Feedback, interlocks and control loops</h1>
-    <p class="lede">Model a robot’s steering or an air handler’s output as a measured process. Decide what to command, how to recognise failure and when to leave the output off.</p>
-    <div class="meta"><span><b>Prerequisites</b> T14, T18, T19, T30</span><span><b>Bench</b> P28, P29</span></div>
+    <p class="lede">How a controller holds a temperature, a pressure or a wheel speed at its setpoint: on–off control, the P, I and D terms in the units a BMS uses, a loop simulator to try them on, how to tune a loop from a step test, and how to tell a badly tuned loop from a broken valve or a misplaced sensor.</p>
+    <div class="meta"><span><b>Reading</b> 40 min</span><span><b>Prerequisites</b> T14, T18, T19, T30</span><span><b>Bench</b> P29, P139, P28</span></div>
     <nav class="otp" aria-label="On this page" data-auto></nav>
 
     <h2>Open-loop and closed-loop control</h2>
-    <p>Open-loop control applies a command without measuring the result. A robot’s 50% PWM setting can produce different speeds as the battery and floor change. Closed-loop control measures the process, compares it with the setpoint and uses the error to adjust its command. The sign matters. If the adjustment makes the error grow, the loop is acting in the wrong direction.</p>
-    <div class="formula">e = setpoint − measurement &nbsp; · &nbsp; u = clamp(K<sub>p</sub>e + bias, u<sub>min</sub>, u<sub>max</sub>)</div>
-    <p>Proportional action changes the command immediately with error. Integral action accumulates error to correct a persistent offset. When the output is saturated, accumulation can cause windup and slow recovery. Anti-windup can stop or unwind the integral under defined conditions. Derivative action responds to the rate of change and can amplify noise. Delay and excessive gain can turn corrective action into oscillation. Start by testing a single change and recording the response over time. <a href="https://ctms.engin.umich.edu/CTMS/?example=MotorSpeed&amp;section=ControlPID">University of Michigan motor speed control tutorial</a>.</p>
+    <p>Open-loop control applies a command without measuring the result. A robot's 50% PWM setting gives a different speed as the battery runs down and the floor changes; a heating valve fixed at 40% gives a different supply-air temperature as the outside air changes. Closed-loop control measures the result, compares it with the <b>setpoint</b> and uses the difference, the <b>error</b>, to adjust its output.</p>
+    <figure>
+      <svg viewBox="0 0 640 200" role="img" aria-label="Closed-loop block diagram: the setpoint enters a summing junction; the error goes to the controller, which drives the actuator, which drives the process. A load disturbance enters the process. A sensor measures the process and feeds the measurement back to the summing junction with a minus sign.">
+        <defs><marker id="t31-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="f-ink" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+        <text class="t t-small t-bold" x="6" y="66">setpoint</text>
+        <path class="s-line" d="M10 75 H74" marker-end="url(#t31-arr)"/>
+        <circle class="f-panel s-line" cx="90" cy="75" r="14"/><text class="t t-small t-bold" x="85" y="79">Σ</text>
+        <text class="t t-small t-bold" x="64" y="68">+</text><text class="t t-small t-bold" x="98" y="104">−</text>
+        <path class="s-line" d="M104 75 H148" marker-end="url(#t31-arr)"/><text class="t t-small" x="108" y="66">error</text>
+        <rect class="f-accent-soft s-line" x="150" y="55" width="100" height="40" rx="4"/><text class="t t-small t-bold" x="162" y="72">controller</text><text class="t t-small" x="162" y="88">P, I, D</text>
+        <path class="s-line" d="M250 75 H288" marker-end="url(#t31-arr)"/><text class="t t-small" x="256" y="66">u (%)</text>
+        <rect class="f-panel s-line" x="290" y="55" width="122" height="40" rx="4"/><text class="t t-small t-bold" x="300" y="72">actuator</text><text class="t t-small" x="300" y="88">valve, damper, VSD</text>
+        <path class="s-line" d="M412 75 H438" marker-end="url(#t31-arr)"/>
+        <rect class="f-panel s-line" x="440" y="55" width="110" height="40" rx="4"/><text class="t t-small t-bold" x="450" y="72">process</text><text class="t t-small" x="450" y="88">coil and air</text>
+        <path class="s-red" d="M495 18 V53" marker-end="url(#t31-arr)"/><text class="t t-small t-red" x="503" y="28">load changes</text>
+        <path class="s-line" d="M550 75 H630"/><text class="t t-small" x="560" y="66">temperature</text>
+        <circle class="f-ink" cx="590" cy="75" r="3.5"/>
+        <path class="s-line" d="M590 75 V160 H422" marker-end="url(#t31-arr)"/>
+        <rect class="f-panel s-line" x="300" y="140" width="120" height="40" rx="4"/><text class="t t-small t-bold" x="312" y="157">sensor</text><text class="t t-small" x="312" y="173">adds delay, noise</text>
+        <path class="s-line" d="M300 160 H90 V91" marker-end="url(#t31-arr)"/><text class="t t-small" x="120" y="152">measurement</text>
+      </svg>
+      <figcaption>Figure 1. A closed loop on an air-handler heating coil. The controller sees only the measurement: a slow, badly placed or wrongly scaled sensor makes the whole loop behave badly, however well the controller is set up.</figcaption>
+    </figure>
+    <div class="formula">error e = setpoint − measurement</div>
+    <p><b>Direction matters.</b> A heating valve must open as the temperature falls below setpoint (in BMS terms it is <b>reverse acting</b>); a cooling valve must open as the temperature rises (<b>direct acting</b>). Get the direction wrong and the loop drives the error larger: the valve goes fully open or fully shut and stays there. That is the first thing to check on any loop that "does nothing".</p>
 
-    <h2>Read a step response before tuning</h2>
-    <p>With the feedback loop off in a simulator, increase duty from 20% to 40%. Suppose speed rises from 600 to 1,000 rpm. The static gain is 400 rpm per 0.20 duty fraction, or 2,000 rpm per unit duty. If it reaches 852 rpm, about 63% of the 400 rpm increase, at 0.18 s after the speed first begins to rise, 0.18 s is the time constant of a rough first-order model. Measure the separate delay from command to the start of that rise. Motor friction, changing load and driver limits can make a different step behave differently.</p>
-    <p>What you accept depends on the job. Compare rise time (time from 10% to 90% of the requested change), overshoot over the target, time to enter and stay within a chosen band, and final error. Agree on the band and the observation window. A delayed reading marked as present speed can look like a badly tuned loop. Plot setpoint, measurement, output and the sample timestamps together.</p>
+    <h2>On–off control and hysteresis</h2>
+    <p>The simplest controller switches the output fully on or fully off. A room heater controlled this way would chatter on and off around the setpoint, so the controller uses two switching points: on below 21 °C, off above 23 °C. The 2 K gap is <b>hysteresis</b> (or differential). Between the two points the controller keeps its last state.</p>
+    <p>On–off control suits slow processes with a lot of stored heat and loads that tolerate switching: a fridge compressor, an electric heater, a sump pump with high and low floats. A wider band means fewer starts but a bigger swing; a compressor typically has a minimum off-time as well, to protect it. On–off control does not suit a modulating valve or damper, which is what the P, I and D terms are for.</p>
 
-    <h2>Implement PI with real units and an output clamp</h2>
+    <h2>The three terms, in BMS units</h2>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=wkfEZmsQqiA">What Is PID Control? | Understanding PID Control, Part 1 · MATLAB</a><br>Watch what each of the three paths does with the error, then compare it with the simulator below.</p>
+    <h3>Proportional: output in proportion to the error</h3>
+    <div class="formula">u = bias + K<sub>p</sub> × e &nbsp; · &nbsp; K<sub>p</sub> = 100% ÷ PB
+      <small>The proportional band PB is the error that moves the output across its whole 0–100% range. PB = 4 K means K<sub>p</sub> = 25% per kelvin: 1 K below setpoint adds 25% valve. Some controllers show the gain K<sub>p</sub> instead, and some give PB as a percentage of the sensor span; check which before copying settings between systems.</small></div>
+    <p>Proportional action alone leaves an <b>offset</b>. The output only changes when there is an error, so if the load needs 64% valve and the bias is 50%, the controller can only hold 64% while the error is (64 − 50) ÷ K<sub>p</sub>. With PB = 8 K (K<sub>p</sub> = 12.5%/K), holding 64% would take 14 ÷ 12.5 = 1.1 K of error; the loop settles where output and load balance, 0.85 K below setpoint in the simulator below. A narrower band shrinks the offset but makes the loop more likely to oscillate.</p>
+    <h3>Integral: keeps adding until the error is gone</h3>
+    <div class="formula">I = (K<sub>p</sub> / T<sub>i</sub>) × ∫e dt
+      <small>T<sub>i</sub> is the integral time: with a constant error, the integral term adds as much again as the proportional term every T<sub>i</sub> seconds. Some controllers state "repeats per minute" instead, which is 60 ÷ T<sub>i</sub> (in seconds). A shorter T<sub>i</sub> removes offset faster and pushes the loop toward oscillation.</small></div>
+    <p>Integral action keeps moving the output for as long as any error remains, so a PI loop settles exactly on setpoint whatever the load. Most HVAC loops are PI.</p>
+    <h3>Derivative: reacts to how fast the measurement changes</h3>
+    <div class="formula">D = −K<sub>p</sub> × T<sub>d</sub> × d(measurement)/dt
+      <small>T<sub>d</sub> is the derivative time. Taking the derivative of the measurement, not of the error, stops a setpoint change from kicking the output.</small></div>
+    <p>Derivative action pushes back against a fast change before the error has grown, which helps a process with a slow response recover from a disturbance. It also amplifies sensor noise, so it needs a filter and is rarely used on HVAC loops, where measurements are noisy and the processes are slow enough for PI. It is common in motion control and some temperature control.</p>
+
+    <h2>Try it: a heating-coil loop simulator</h2>
+    <p>The simulator runs a first-order heating process with dead time: 100% valve raises the air 25 K above the entering air, the coil and air respond with a 60 s time constant, and the sensor sees each change after the dead time. At 0 s the plant starts cold (10 °C) with a setpoint of 22 °C. At 400 s the entering air gets 4 K colder, so the loop must find 16% more valve. The controller clamps its output at 0 to 100%.</p>
+    <div class="widget" id="t31-w">
+      <span class="label">Interactive · PID loop simulator</span>
+      <label>Preset <select id="t31-pre" style="max-width:440px">
+        <option value="start">Starting point from a step test (PB 12.5 K, Ti 60 s)</option>
+        <option value="pi" selected>PI, tuned on site (PB 8 K, Ti 30 s)</option>
+        <option value="p">P only (PB 8 K, 50% bias)</option>
+        <option value="hunt">Too aggressive (PB 2.5 K, Ti 15 s)</option>
+        <option value="windup">PI without anti-windup</option>
+        <option value="dead">Tuned PI, but a slow sensor (dead time 30 s)</option>
+        <option value="pid">PID (PB 5 K, Ti 30 s, Td 8 s)</option>
+      </select></label>
+      <label>Proportional band PB <span class="out" id="t31-pbo">–</span><input type="range" id="t31-pb" min="1" max="40" step="0.5" value="8"></label>
+      <label>Integral time T<sub>i</sub> <span class="out" id="t31-tio">–</span><input type="range" id="t31-ti" min="0" max="300" step="5" value="30"></label>
+      <label>Derivative time T<sub>d</sub> <span class="out" id="t31-tdo">–</span><input type="range" id="t31-td" min="0" max="30" step="1" value="0"></label>
+      <label>Sensor and transport dead time <span class="out" id="t31-dto">–</span><input type="range" id="t31-dt" min="0" max="40" step="1" value="10"></label>
+      <label><input type="checkbox" id="t31-aw" checked> Anti-windup: stop integrating while the output is clamped</label>
+      <svg id="t31-svg" viewBox="0 0 640 335" role="img" aria-label="Simulated temperature against setpoint, and the controller output, over 800 seconds">
+        <g id="t31-grid" style="opacity:.45"></g>
+        <rect class="f-wash" id="t31-band" x="60" y="0" width="560" height="0"/>
+        <text class="t t-small t-bold" x="62" y="14">Temperature (°C)</text>
+        <text class="t t-small t-bold" x="62" y="219">Output to the heating valve (%)</text>
+        <line class="s-accent s-dash" id="t31-sp" x1="60" y1="0" x2="620" y2="0"/>
+        <line class="s-thin s-dash" x1="340" y1="20" x2="340" y2="305"/>
+        <text class="t t-small t-red" x="346" y="34">entering air 4 K colder</text>
+        <path class="s-red" id="t31-y" d="" style="stroke-width:2.5"/>
+        <path class="s-blue" id="t31-u" d="" style="stroke-width:2"/>
+      </svg>
+      <div class="readings">
+        <div><small>Overshoot after the start</small><span class="out" id="t31-os">–</span></div>
+        <div><small>Settled within ±0.5 K at</small><span class="out" id="t31-st">–</span></div>
+        <div><small>Largest dip after the load change</small><span class="out" id="t31-dip">–</span></div>
+        <div><small>Error at 800 s</small><span class="out" id="t31-err">–</span></div>
+        <div><small>Valve travel in the last 200 s</small><span class="out" id="t31-tr">–</span></div>
+      </div>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var NS = 'http://www.w3.org/2000/svg';
+      var X0 = 60, X1 = 620, TMAX = 800, YT0 = 20, YT1 = 190, TLO = 8, THI = 30, YU0 = 225, YU1 = 305;
+      function x(t) { return X0 + t / TMAX * (X1 - X0); }
+      function yt(v) { return YT0 + (THI - Math.max(TLO - 2, Math.min(THI + 2, v))) / (THI - TLO) * (YT1 - YT0); }
+      function yu(u) { return YU0 + (100 - u) / 100 * (YU1 - YU0); }
+      function el(tag, attrs, text) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (text) e.textContent = text; return e; }
+      var grid = g('t31-grid');
+      [10, 15, 20, 25, 30].forEach(function (v) {
+        grid.appendChild(el('line', { 'class': 's-thin', x1: X0, y1: yt(v), x2: X1, y2: yt(v) }));
+        grid.appendChild(el('text', { 'class': 't t-small', x: 30, y: yt(v) + 4 }, String(v)));
+      });
+      [0, 50, 100].forEach(function (u) {
+        grid.appendChild(el('line', { 'class': 's-thin', x1: X0, y1: yu(u), x2: X1, y2: yu(u) }));
+        grid.appendChild(el('text', { 'class': 't t-small', x: 22, y: yu(u) + 4 }, u + '%'));
+      });
+      for (var t = 0; t <= TMAX; t += 100) {
+        grid.appendChild(el('line', { 'class': 's-thin', x1: x(t), y1: YT0, x2: x(t), y2: YU1 }));
+        grid.appendChild(el('text', { 'class': 't t-small', x: x(t) - (t ? 14 : 3), y: 325 }, t ? t + ' s' : '0'));
+      }
+      g('t31-sp').setAttribute('y1', yt(22)); g('t31-sp').setAttribute('y2', yt(22));
+      g('t31-band').setAttribute('y', yt(22.5)); g('t31-band').setAttribute('height', yt(21.5) - yt(22.5));
+      var PRE = { start: [12.5, 60, 0, 10, 1], pi: [8, 30, 0, 10, 1], p: [8, 0, 0, 10, 1], hunt: [2.5, 15, 0, 10, 1],
+                  windup: [8, 30, 0, 10, 0], dead: [8, 30, 0, 30, 1], pid: [5, 30, 8, 10, 1] };
+      function sim(PB, Ti, Td, theta, aw) {
+        var K = 0.25, tau = 60, sp = 22, dt = 0.5, d = Math.round(theta / dt), buf = [], out = [];
+        var y = 10, I = 0, prev = 10, Kc = 100 / PB, bias = Ti > 0 ? 0 : 50;
+        for (var i = 0; i <= d; i++) buf.push(0);
+        for (var k = 0; k < TMAX / dt; k++) {
+          var t = k * dt, amb = t >= 400 ? 6 : 10, e = sp - y, D = -Kc * Td * (y - prev) / dt;
+          prev = y;
+          var ur = bias + Kc * e + I + D, u = Math.min(100, Math.max(0, ur));
+          if (Ti > 0 && (!aw || !((ur > 100 && e > 0) || (ur < 0 && e < 0)))) I += Kc * e * dt / Ti;
+          buf.push(u); var ud = buf.shift();
+          y += dt / tau * (amb + K * ud - y);
+          out.push([t, y, u]);
+        }
+        return out;
+      }
+      function draw() {
+        var PB = +g('t31-pb').value, Ti = +g('t31-ti').value, Td = +g('t31-td').value, th = +g('t31-dt').value, aw = g('t31-aw').checked;
+        g('t31-pbo').textContent = PB + ' K (Kp ' + (100 / PB).toFixed(1) + '%/K)';
+        g('t31-tio').textContent = Ti > 0 ? Ti + ' s' : 'off (P only, 50% bias)';
+        g('t31-tdo').textContent = Td > 0 ? Td + ' s' : 'off';
+        g('t31-dto').textContent = th + ' s';
+        var o = sim(PB, Ti, Td, th, aw), dy = '', du = '';
+        for (var i = 0; i < o.length; i += 2) {
+          dy += (i ? ' L' : 'M') + x(o[i][0]).toFixed(1) + ' ' + yt(o[i][1]).toFixed(1);
+          du += (i ? ' L' : 'M') + x(o[i][0]).toFixed(1) + ' ' + yu(o[i][2]).toFixed(1);
+        }
+        g('t31-y').setAttribute('d', dy); g('t31-u').setAttribute('d', du);
+        var over = -1e9, dip = 1e9, settle = null, travel = 0;
+        for (i = 0; i < o.length; i++) {
+          if (o[i][0] < 400) over = Math.max(over, o[i][1] - 22); else dip = Math.min(dip, o[i][1] - 22);
+          if (o[i][0] >= 600 && i) travel += Math.abs(o[i][2] - o[i - 1][2]);
+        }
+        for (i = 799; i >= 0; i--) if (Math.abs(o[i][1] - 22) > 0.5) break;
+        settle = i < 799 ? o[i + 1][0] : null;
+        g('t31-os').textContent = over > 0.05 ? '+' + over.toFixed(2) + ' K' : 'none';
+        g('t31-st').textContent = settle === null ? 'not within 400 s' : settle.toFixed(0) + ' s';
+        g('t31-dip').textContent = dip.toFixed(2) + ' K';
+        var err = o[o.length - 1][1] - 22; if (Math.abs(err) < 0.005) err = 0;
+        g('t31-err').textContent = (err >= 0 ? '+' : '') + err.toFixed(2) + ' K';
+        g('t31-tr').textContent = travel.toFixed(0) + '%';
+      }
+      function preset() {
+        var p = PRE[g('t31-pre').value];
+        g('t31-pb').value = p[0]; g('t31-ti').value = p[1]; g('t31-td').value = p[2]; g('t31-dt').value = p[3]; g('t31-aw').checked = !!p[4];
+        draw();
+      }
+      g('t31-pre').addEventListener('change', preset);
+      ['t31-pb', 't31-ti', 't31-td', 't31-dt', 't31-aw'].forEach(function (id) { g(id).addEventListener('input', draw); g(id).addEventListener('change', draw); });
+      preset();
+    })();
+    </script>
+    <p><b>What to try.</b> Run each preset and read the numbers under the plot:</p>
+    <ul>
+      <li><b>P only</b> holds close at first, because the 50% bias happens to be near the 48% the first load needs. After the load change it settles 0.85 K low and stays there: the offset.</li>
+      <li><b>Tuned PI</b> overshoots 0.14 K, settles within 0.5 K in under a minute and recovers fully from the load change.</li>
+      <li><b>Too aggressive</b> never settles. The valve hunts up and down, here travelling several hundred percent every 200 s, which wears out actuators and valve seats.</li>
+      <li><b>Without anti-windup</b> the same PI overshoots by about 5 K after the cold start. That is the morning start-up overshoot occupants complain about.</li>
+      <li><b>A slow sensor</b> (30 s dead time instead of 10 s) makes the tuned PI oscillate. Settings that worked on one site can hunt on another.</li>
+      <li><b>PID</b> cuts the dip after the load change from about 1.0 K to 0.7 K, at the cost of an output that reacts to every wobble of the measurement.</li>
+    </ul>
+    <p>The simulator is a model with no noise, valve play or sensor error; a real loop behaves less cleanly.</p>
+
+    <h2>Integral windup</h2>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=NVLXCwc8HzM">Anti-windup for PID control | Understanding PID Control, Part 2 · MATLAB</a><br>Look for the moment the actuator saturates and what the integrator does from then on.</p>
+    <p>When the output is clamped at 100%, the error stays large and the integral keeps growing, although the valve cannot open further. By the time the temperature reaches setpoint, the integral is far too big, and the output stays at 100% until an equal amount of negative error has been collected: the temperature overshoots. In the simulator this is the difference between 0.14 K and 5 K of overshoot. Anti-windup stops (or bounds) the integral while the output is clamped. Most BMS PID blocks have it built in, and some also hold the loop's output until the fan is proven running, so the integral does not grow while the plant is off.</p>
+
+    <h2>Tune a loop from a step test</h2>
+    <p>Before tuning, find out what the process does on its own. Put the loop in manual, make one step in the output and record the response over time. Three numbers describe most heating, cooling and speed loops:</p>
+    <div class="formula">gain K = Δmeasurement ÷ Δoutput &nbsp; · &nbsp; dead time θ: until it starts to move &nbsp; · &nbsp; time constant τ: from then to 63% of the change
+      <small>A slow process (large τ) tolerates more gain. A long dead time forces gentler tuning, because the controller acts on old information.</small></div>
+    <p><b>Example on a coil.</b> Step the valve from 40% to 60%. The supply air starts to rise 10 s later and settles 5 K higher, reaching 63% of the change (3.15 K) 60 s after it started to move. So K = 5 K ÷ 20% = 0.25 K/%, θ = 10 s and τ = 60 s: the simulator's process. A common safe starting rule (lambda tuning) chooses a closed-loop response time λ, at least as long as θ, and sets:</p>
+    <div class="formula">K<sub>p</sub> = τ ÷ (K × (λ + θ)) &nbsp; · &nbsp; T<sub>i</sub> = τ
+      <small>With λ = 20 s: K<sub>p</sub> = 60 ÷ (0.25 × 30) = 8%/K, so PB = 12.5 K, and T<sub>i</sub> = 60 s. In the simulator this settles in about 110 s with no overshoot. A larger λ gives a calmer, slower loop.</small></div>
+    <p>Then refine on site, one change at a time, testing with both a setpoint change and a load change:</p>
+    <ol class="steps">
+      <li><p>Narrow the band in steps until the loop starts to oscillate after a setpoint change, then widen it again to about 1.5 to 2 times that value.</p></li>
+      <li><p>Shorten T<sub>i</sub> until the offset clears in a reasonable time without adding overshoot. If the loop oscillates slowly, T<sub>i</sub> is too short; if it creeps to setpoint, too long.</p></li>
+      <li><p>Record the final values, the date and the plot in the commissioning sheet, so the next technician starts from evidence.</p></li>
+    </ol>
+    <p>The same test works on a robot wheel. With feedback off in a simulator, increase duty from 20% to 40%. Suppose speed rises from 600 to 1,000 rpm. The gain is 400 rpm per 0.20 duty fraction, or 2,000 rpm per unit duty. If it reaches 852 rpm, about 63% of the 400 rpm rise, 0.18 s after the speed first begins to rise, then τ is about 0.18 s. Measure the separate delay from command to the start of the rise. Friction, load and driver limits make a different step behave differently, so test more than one.</p>
+    <p>What you accept depends on the job. Compare rise time (10% to 90% of the change), overshoot, the time to enter and stay within an agreed band, and the final error. A delayed reading recorded as the present value can look like a badly tuned loop, so plot setpoint, measurement, output and the sample timestamps together. The <a href="https://ctms.engin.umich.edu/CTMS/?example=MotorSpeed&amp;section=ControlPID">University of Michigan motor speed control tutorial</a> works the same ideas with a motor model.</p>
+
+    <h2>PI in code: real units and an output clamp</h2>
     <div class="formula">e[k] = r[k] − y[k] &nbsp; · &nbsp; ΔI = K<sub>i</sub> × e[k] × Δt<br>u<sub>raw</sub> = u<sub>ff</sub> + K<sub>p</sub>e[k] + I &nbsp; · &nbsp; u = clamp(u<sub>raw</sub>, 0, 1)</div>
-    <p>If speed is in rpm and output is a duty fraction, K<sub>p</sub> has units duty/rpm and K<sub>i</sub> has units duty/(rpm·s). With 200 rpm error, K<sub>p</sub> = 0.001 duty/rpm, K<sub>i</sub> = 0.004 duty/(rpm·s), and Δt = 0.02 s, proportional action adds 0.20 duty and one integration step adds 0.016 duty. Carry the integral across ticks. If the candidate output is above 1 and error is positive, skip that integration step. Allow a negative error to unwind a high integral. Apply the analogous rule at the lower limit.</p>
-    <p>Feedforward u<sub>ff</sub> comes from the approximate demand needed before feedback corrects the error. For the step above, moving from 600 to 900 rpm suggests adding about 0.15 duty to the original command. Change load and verify how much the PI term must add. Check a target beyond the drive’s range, then lower it and compare recovery with and without anti-windup.</p>
+    <p>If speed is in rpm and output is a duty fraction, K<sub>p</sub> has units duty/rpm and K<sub>i</sub> has units duty/(rpm·s). With 200 rpm error, K<sub>p</sub> = 0.001 duty/rpm, K<sub>i</sub> = 0.004 duty/(rpm·s), and Δt = 0.02 s, proportional action adds 0.20 duty and one integration step adds 0.016 duty. Carry the integral across ticks. If the candidate output is above 1 and the error is positive, skip that integration step. Allow a negative error to unwind a high integral. Apply the matching rule at the lower limit.</p>
+    <p>Feedforward u<sub>ff</sub> is the approximate output the process needs before feedback corrects the error. For the step above, moving from 600 to 900 rpm suggests adding about 0.15 duty to the original command. Change the load and see how much the PI term must add. Check a target beyond the drive's range, then lower it and compare recovery with and without anti-windup.</p>
 
     <h2>Sample the right quantity at the right rate</h2>
-    <p>At 2,400 counts per wheel revolution and a 20 ms speed window, one count is 1.25 rpm. At low speed, a one-count change or uneven scheduling is visible as speed noise. A longer window improves count resolution and adds delay. Measuring time between valid edges is another option at low speed, with a timeout for zero motion. Verify sign and scaling before closing the loop. In a cascaded servo, the inner current loop normally responds faster than the velocity loop, which responds faster than the outer position loop. Keep each boundary observable so you know which loop saturates first.</p>
+    <p>At 2,400 counts per wheel revolution and a 20 ms speed window, one count is 1.25 rpm. At low speed, a one-count change or uneven scheduling shows up as speed noise. A longer window improves count resolution and adds delay. Measuring the time between valid edges is another option at low speed, with a timeout for zero motion. Verify sign and scaling before closing the loop. In a cascaded servo, the inner current loop responds faster than the velocity loop, which responds faster than the outer position loop. Keep each boundary observable so you know which loop saturates first.</p>
+    <p>The same rule applies on a BMS: a loop should run several times per process time constant. A 60 s coil loop runs every 1 to 5 s in the controller. A loop that gets its measurement over a slow network every 30 s adds 30 s of effective dead time and has to be tuned much more gently.</p>
     <p><a class="crosslink" href="../practice/p139-wheel-speed-control.html">P139 · Compare PI tuning, sensor delay and saturation in the wheel simulator</a></p>
 
-    <h2>Hysteresis, permissives and proof</h2>
+    <h2>Sequences: one loop, two valves and a deadband</h2>
+    <figure>
+      <svg viewBox="0 0 640 230" role="img" aria-label="Heating and cooling sequence: the heating valve is 100% open at 19 °C and closes to 0% at 21 °C; neither valve is open between 21 and 23 °C; the cooling valve opens from 0% at 23 °C to 100% at 25 °C.">
+        <path class="s-line" d="M80 30 V180 H600"/>
+        <text class="t t-small" x="34" y="34">100%</text><text class="t t-small" x="50" y="184">0%</text>
+        <path class="s-thin s-dash" d="M80 30 H600"/>
+        <text class="t t-small" x="152" y="200">19</text><text class="t t-small" x="252" y="200">21</text><text class="t t-small" x="352" y="200">23</text><text class="t t-small" x="452" y="200">25 °C</text>
+        <rect class="f-wash" x="260" y="30" width="100" height="150"/>
+        <text class="t t-small t-bold" x="268" y="104">deadband</text><text class="t t-small" x="268" y="120">neither valve</text>
+        <path class="s-red" d="M90 30 H160 L260 180" style="stroke-width:3"/>
+        <path class="s-blue" d="M360 180 L460 30 H590" style="stroke-width:3"/>
+        <text class="t t-small t-red t-bold" x="92" y="22">heating valve (reverse acting)</text>
+        <text class="t t-small t-blue t-bold" x="420" y="22">cooling valve (direct acting)</text>
+        <text class="t t-small" x="230" y="222">measured space temperature (setpoint 22 °C)</text>
+      </svg>
+      <figcaption>Figure 2. A split-range sequence. One controller output, or two loops sharing one setpoint, drives heating below the deadband and cooling above it. Without the deadband, heating and cooling can run at the same time and fight.</figcaption>
+    </figure>
+    <p>Air handlers chain several devices on one temperature: heating valve, then outside-air damper (free cooling, the economiser), then the cooling valve. A sequence decides the order and makes sure only one stage works at a time. The deadband stops heating and cooling fighting, which wastes energy without anyone noticing, because the space temperature still looks fine. Trend both valve outputs on the same plot to catch it. <a href="t56-building-controls-commands-quality-and-sequences.html">T56</a> covers sequences, command priorities and point quality in a BMS.</p>
+
+    <h2>Problems that look like bad tuning</h2>
+    <p>Before changing any settings, rule out the hardware. Retuning to hide a mechanical or sensor fault makes the loop worse for everyone who comes later.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">What you see</th><th scope="col">Likely cause</th><th scope="col">How to check</th></tr></thead>
+      <tbody>
+        <tr><td>Output at 100% or 0% and the temperature going the wrong way</td><td>Wrong action (direct versus reverse), or valve wired or scaled backwards</td><td>In manual, step the output and watch which way the measurement moves</td></tr>
+        <tr><td>Small steady oscillation that no tuning removes</td><td>Valve or damper sticking (stiction) or slack in the linkage</td><td>Step the output by 2% at a time in manual; a stuck actuator does nothing, then jumps</td></tr>
+        <tr><td>Loop hunts only at low load</td><td>Oversized valve: the first few percent of opening give most of the flow</td><td>Compare valve position with measured change at low and high load</td></tr>
+        <tr><td>Slow oscillation, long dead time on the trend</td><td>Sensor far down the duct, in a thick pocket, or polled slowly over the network</td><td>Check the sensor location and the trend's sample timestamps</td></tr>
+        <tr><td>Reading jumps or is offset from a reference thermometer</td><td>Sensor fault, wrong type or scaling, or interference on the cable</td><td>Measure the sensor directly (<a href="t18-sensor-physics.html">T18</a>) and compare with a calibrated reference</td></tr>
+        <tr><td>Heating and cooling both partly open</td><td>No deadband, or two controllers with different setpoints</td><td>Trend both outputs and both setpoints together</td></tr>
+        <tr><td>Actuator moves slower than the loop expects</td><td>Long actuator stroke time (90 to 150 s is common) treated as fast</td><td>Read the actuator label; time a full stroke in manual</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Permissives, interlocks and proof</h2>
   <figure class="course-photo">
     <img src="../assets/bms/damper-actuator-shaft.jpg" alt="Damper actuator with shaft connection and position indicator" width="886" height="591" loading="lazy" decoding="async">
     <figcaption>The shaft and indicator show an actual mechanical position. A controller command can change while that position remains fixed, which is why a proof or feedback point helps.<br><small>Photo by Belimo Automation AG. <a href="https://commons.wikimedia.org/wiki/File:Klappenstellantrieb.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</small></figcaption>
   </figure>
   <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=Y4yhrT1ZA44">Webinar: Basic Actuator Trouble Shooting - Tips and Tricks · Belimo</a><br>Identify which checks establish command, supply and mechanical response independently in a real actuator investigation.</p>
-
-    <p>A controller can start cooling above 25 °C and stop below 23 °C. The gap is hysteresis. Between the limits the controller remembers the current state. A permissive is a condition that must be satisfied to allow action. An interlock prevents or stops a conflicting action. Feedback from a current switch, airflow switch, encoder or auxiliary contact gives independent evidence that a commanded action occurred.</p>
+    <p>A <b>permissive</b> is a condition that must be satisfied before an action is allowed: the fan must be proven running before the heating valve may modulate. An <b>interlock</b> prevents or stops a conflicting action: a low-temperature thermostat on the coil stops the fan and opens the heating valve to protect the coil from freezing. <b>Proof</b> is independent evidence that a command happened: a current switch, an airflow switch, an encoder or an auxiliary contact.</p>
     <p>In the BMS trainer, a simulated fan is commanded on, but its proof input stays off. After the proof deadline, drive the output off and latch an alarm. Record the command, feedback, alarm and timestamp separately. A proof switch can itself stick, so a field test should also check behaviour with the command off. Life-safety and plant protection require the approved system design and site procedures.</p>
 
     <h2>Check yourself</h2>
+    <details class="quiz"><summary>A controller has PB = 5 K. The measurement is 1.5 K below setpoint. How much does the proportional term add?</summary><div class="answer"><p>K<sub>p</sub> = 100% ÷ 5 K = 20%/K, so 1.5 K adds <strong>30%</strong>.</p></div></details>
+    <details class="quiz"><summary>A P-only loop with PB = 10 K and a 50% bias settles with the valve at 70%. How far from setpoint is it?</summary><div class="answer"><p>(70 − 50) ÷ (100/10) = 20 ÷ 10 = <strong>2 K</strong> of offset. Adding integral action removes it.</p></div></details>
+    <details class="quiz"><summary>Every morning the space overshoots by 4 K after the plant starts, then behaves well all day. What do you suspect?</summary><div class="answer"><p><strong>Integral windup</strong>: the loop runs while the plant is off or saturated, so the integral grows. Check that anti-windup is enabled and that the loop is held until the fan is proven.</p></div></details>
+    <details class="quiz"><summary>A step test gives K = 0.5 K/%, θ = 20 s and τ = 120 s. Using lambda tuning with λ = 40 s, what are K<sub>p</sub>, PB and T<sub>i</sub>?</summary><div class="answer"><p>K<sub>p</sub> = 120 ÷ (0.5 × (40 + 20)) = <strong>4%/K</strong>, so PB = <strong>25 K</strong>. T<sub>i</sub> = τ = <strong>120 s</strong>.</p></div></details>
+    <details class="quiz"><summary>A valve loop oscillates by ±0.3 K with a period of a few minutes whatever you set PB to. What do you check before retuning?</summary><div class="answer"><p>The <strong>actuator and linkage</strong>: step the output in small steps in manual. A sticking valve or slack linkage makes a limit cycle that tuning cannot remove.</p></div></details>
     <details class="quiz"><summary>A robot veers away from the line when the left sensor sees it. What do you check first?</summary><div class="answer"><p>Check sensor polarity and whether the command actually turns the robot left. Raise the wheels for this direction test. A swapped motor or reversed error sign can produce positive feedback even with a small gain.</p></div></details>
-    <p><a class="crosslink" href="../practice/p28-line-following-robot.html">Practice P28 · Build a line-following robot</a> <a class="crosslink" href="../practice/p29-bms-commissioning-lab.html">Practice P29 · Commission a simulated air handler</a></p>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can draw a closed loop and say which way a heating and a cooling valve must act.</span></li>
+      <li><input type="checkbox"><span>I can convert between proportional band and gain, and explain the offset of P-only control.</span></li>
+      <li><input type="checkbox"><span>I can explain what integral and derivative time do, and why most HVAC loops are PI.</span></li>
+      <li><input type="checkbox"><span>I can recognise integral windup and say how anti-windup prevents it.</span></li>
+      <li><input type="checkbox"><span>I can read gain, dead time and time constant from a step test and work out starting PI settings.</span></li>
+      <li><input type="checkbox"><span>I can rule out direction, stiction, valve sizing and sensor faults before retuning.</span></li>
+      <li><input type="checkbox"><span>I can explain permissives, interlocks and proof, and test a proof failure.</span></li>
+    </ul>
+    <p><a class="crosslink" href="../practice/p29-bms-commissioning-lab.html">Practice P29 · Commission a simulated air handler</a> <a class="crosslink" href="../practice/p139-wheel-speed-control.html">Practice P139 · Tune a wheel speed loop</a> <a class="crosslink" href="../practice/p28-line-following-robot.html">Practice P28 · Build a line-following robot</a></p>
   </main>
 </div>
 <script src="../assets/toc.js?v=20261201-books"></script>

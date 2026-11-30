@@ -105,7 +105,7 @@ window.TOC = {
         ]},
         { title: "Part 8 · Embedded control, radio and telecom", blurb: "Time, feedback, propagation and shared service paths.", chapters: [
           { n: "T30", file: "theory/t30-embedded-timing-states.html", title: "Firmware timing, state machines and recovery", d: "Debounce, millis rollover, watchdogs, brownouts and safe startup." },
-          { n: "T31", file: "theory/t31-feedback-control.html", title: "Feedback, interlocks and control loops", d: "Open and closed loops, PID, hysteresis, permissives and independent proof." },
+          { n: "T31", file: "theory/t31-feedback-control.html", title: "Feedback, interlocks and control loops", d: "On–off and PID control in BMS units, a loop simulator, windup, step-test tuning, sequences and proof." },
           { n: "T32", file: "theory/t32-rf-transmission-lines.html", title: "RF transmission lines, antenna matching and link budget", d: "Characteristic impedance, S11, SWR, antenna dimensions, polarisation and RSSI." },
           { n: "T44", file: "theory/t44-telecom-networks.html", title: "How broadband, mobile and voice services share a network", d: "Access media, aggregation, backhaul, DOCSIS, cellular signal units and SIP/RTP." }
         ]},

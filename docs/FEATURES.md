@@ -183,6 +183,10 @@
     strap Antistatic_wrist_strap.jpg (Kms, CC BY 3.0). The 500px and 960px thumbnails on upload.wikimedia.org load.
   - P01's first paragraph names the breadboard, jumpers, holder, LED, resistor and diode before its own "Breadboard
     and jumpers" section explains them. Link each name with data-part, and replace "P03 · …" code links with titles.
+- 1 Dec, point (5): a length check of every chapter found Theory Parts 1 to 5 complete (4,000 to 9,000 words,
+  figures and widgets) but most chapters from Part 6 on at 400 to 1,200 words with no figure. Deepening them in
+  order of use in the job books: T25 (filters, resonance, oscillators) and T31 (PID with a loop simulator, step-test
+  tuning, sequences, faults that look like bad tuning) done 1 Dec; next T56, T34, T24 and T73.
 
 ## A beginner tutorial to follow from the start, with clickable parts (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov, after starting P01 as a first-time reader: P01 says "Start with a meter and one AA or AAA cell. Add a
