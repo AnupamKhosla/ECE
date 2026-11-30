@@ -16,7 +16,7 @@
     <span class="eyebrow">Foundation · P107</span>
     <h1>Find a weak supply with a load and a meter</h1>
     <p class="lede">Measure source resistance, check the meter’s influence and distinguish a weak connection from current limiting.</p>
-    <div class="meta"><span><b>Time</b> 40–60 minutes</span><span><b>Before this</b> <a href="../practice/p03-multimeter-mastery.html">P03</a>, <a href="../practice/p04-series-parallel-dividers.html">P04</a>, <a href="../practice/p21-fault-finding.html">P21</a></span></div>
+    <div class="meta"><span><b>Time</b> 40–60 minutes</span><span><b>Status</b> Calculated, not yet bench-tested for this page</span><span><b>Before this</b> <a href="../practice/p03-multimeter-mastery.html">P03</a>, <a href="../practice/p04-series-parallel-dividers.html">P04</a>, <a href="../practice/p21-fault-finding.html">P21</a></span></div>
     <nav class="otp" aria-label="On this page" data-auto></nav>
 
     <h2>Build a five-volt source with a deliberate weak connection</h2>
@@ -45,8 +45,76 @@
     <h2>Prove which path loses voltage</h2>
     <p>Calculate equivalent series resistance as (V<sub>open</sub> − V<sub>load</sub>)/I<sub>load</sub> using both load readings from the test with the series resistor fitted. If the supply terminals also fall and the front panel shows constant-current mode, recheck the current limit and wiring before diagnosing the series path. Check directly across suspect joints while current flows. The same idea applies to an oxidised sensor terminal, a weak adapter lead or a blown protection device with a high-impedance meter on either side.</p><p>Extension. Measure a 1 MΩ resistor on a detached board first alone and then with a second 1 MΩ across it. The expected parallel result is 0.50 MΩ. To see voltage-mode loading, use a separate 5 V divider with two 1 MΩ resistors. For a verified 10 MΩ meter, the expected measured midpoint is about 2.38 V. Compare against the actual input specification of your meter.</p>
 
+    <div class="widget" id="p107-w">
+      <span class="label">Interactive · Weak joint or current limit?</span>
+      <svg viewBox="0 0 600 120" id="p107-g" role="img" aria-label="The supply, the series resistance standing for a weak joint, the OUT node and the load, with the voltages at each point." style="width:100%;height:auto;margin:6px 0"></svg>
+      <label>Series resistance of the joint <span class="out" id="p107-so">–</span><input type="range" id="p107-s" min="0" max="200" step="5" value="100"></label>
+      <label>Load from OUT to return <select id="p107-l"><option value="0">none</option><option value="220" selected>220 Ω</option><option value="100">100 Ω</option><option value="47">47 Ω</option></select></label>
+      <label>Supply current limit <select id="p107-c"><option value="30" selected>30 mA</option><option value="100">100 mA</option></select></label>
+      <div class="readings">
+        <div><small>Supply terminals</small><span class="out" id="p107-vs">–</span></div>
+        <div><small>OUT</small><span class="out" id="p107-vo">–</span></div>
+        <div><small>Across the joint</small><span class="out" id="p107-vj">–</span></div>
+        <div><small>Current</small><span class="out" id="p107-i">–</span></div>
+      </div>
+      <p id="p107-v"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function draw() {
+        var Rs = +g('p107-s').value, RL = +g('p107-l').value, Ilim = +g('p107-c').value / 1000, V = 5.0;
+        var I = RL ? V / (Rs + RL) : 0, cc = false;
+        if (I > Ilim) { I = Ilim; cc = true; }
+        var vs = RL ? (cc ? I * (Rs + RL) : V) : V, vo = RL ? I * RL : V, vj = vs - vo;
+        g('p107-so').textContent = Rs + ' Ω';
+        g('p107-vs').textContent = vs.toFixed(2) + ' V'; g('p107-vo').textContent = vo.toFixed(2) + ' V'; g('p107-vj').textContent = vj.toFixed(2) + ' V'; g('p107-i').textContent = (I * 1000).toFixed(1) + ' mA';
+        var h = '<rect class="f-panel s-line" x="10" y="30" width="110" height="56" rx="6"/><text class="t t-small t-bold" x="20" y="52">Supply</text><text class="t t-small" x="20" y="70">' + (cc ? 'CC, limiting' : 'CV, 5.00 V') + '</text>';
+        h += '<path class="s-line" d="M120 58 H200 M260 58 H380 M440 58 H560 V96 M560 96 H40 V86" style="stroke-width:2" fill="none"/>';
+        h += '<rect class="' + (Rs ? 'f-red' : 'f-wash') + ' s-line" x="200" y="48" width="60" height="20" rx="3" style="fill-opacity:.5"/><text class="t t-small t-bold" x="196" y="40">joint ' + Rs + ' Ω</text>';
+        h += '<circle class="f-ink" cx="320" cy="58" r="4"/><text class="t t-small t-bold" x="304" y="40">OUT</text>';
+        h += RL ? '<rect class="f-amber s-line" x="380" y="48" width="60" height="20" rx="3"/><text class="t t-small t-bold" x="380" y="40">load ' + RL + ' Ω</text>' : '<path class="s-line" d="M380 58 H400 M420 58 H440" style="stroke-width:2"/><text class="t t-small" x="380" y="40">no load</text>';
+        h += '<text class="t t-small t-accent t-bold" x="128" y="50">' + vs.toFixed(2) + ' V</text><text class="t t-small t-accent t-bold" x="300" y="80">' + vo.toFixed(2) + ' V</text><text class="t t-small" x="250" y="114">return</text>';
+        g('p107-g').innerHTML = h;
+        var t;
+        if (!RL) t = 'No current, so no drop across the joint: OUT reads 5 V even through a bad joint. Add a load to test it.';
+        else if (cc) t = 'The supply is in current limit: its own terminals have fallen too. Check the limit and the load before blaming the wiring.';
+        else if (vj > 0.1) t = 'The supply terminals hold 5.00 V but OUT is ' + vj.toFixed(2) + ' V lower: the loss is in the series path. (5.00 − ' + vo.toFixed(2) + ') ÷ ' + (I * 1000).toFixed(1) + ' mA = ' + Math.round(vj / I) + ' Ω.';
+        else t = 'OUT stays within 0.1 V of the supply under load: the path is good.';
+        g('p107-v').textContent = t;
+      }
+      ['p107-l', 'p107-c'].forEach(function (id) { g(id).addEventListener('change', draw); }); g('p107-s').addEventListener('input', draw); draw();
+    })();
+    </script>
+
     <h2>Record the transfer test</h2>
     <p>Give someone else the unloaded output, loaded output, drop across suspect part and supply mode. Ask them to locate the weak link without seeing the circuit. Save the two load readings and your calculated series resistance.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Reading</th><th scope="col">Predicted</th><th scope="col">Accept (±5% parts)</th><th scope="col">Yours</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">OUT, no load</th><td>5.00 V</td><td>4.95 to 5.05 V</td><td>______</td></tr>
+        <tr><th scope="row">OUT, 220 Ω load</th><td>3.44 V</td><td>3.33 to 3.54 V</td><td>______</td></tr>
+        <tr><th scope="row">Across the 100 Ω, 220 Ω load</th><td>1.56 V</td><td>1.46 to 1.67 V</td><td>______</td></tr>
+        <tr><th scope="row">OUT, 100 Ω load</th><td>2.50 V</td><td>2.38 to 2.63 V</td><td>______</td></tr>
+        <tr><th scope="row">Supply terminals under either load</th><td>5.00 V, CV mode</td><td>4.95 to 5.05 V</td><td>______</td></tr>
+        <tr><th scope="row">Series resistance worked out</th><td>100 Ω</td><td>90 to 110 Ω</td><td>______</td></tr>
+        <tr><th scope="row">1 MΩ / 1 MΩ divider midpoint, 10 MΩ meter</th><td>2.38 V</td><td>your meter's input resistance decides</td><td>______</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>OUT reads 5.00 V open and 3.44 V with 220 Ω. What is the series resistance?</summary><div class="answer"><p>Current = 3.44 ÷ 220 = 15.6 mA. (5.00 − 3.44) ÷ 15.6 mA ≈ <strong>100 Ω</strong>.</p></div></details>
+    <details class="quiz"><summary>OUT and the supply terminals both drop to 3.0 V and the panel shows CC. Is it a weak joint?</summary><div class="answer"><p><strong>No.</strong> The supply is limiting current, so its own terminals fell. A weak joint leaves the terminals at 5 V and drops voltage only after it.</p></div></details>
+    <details class="quiz"><summary>Why is a healthy 5 V reading with nothing connected weak evidence?</summary><div class="answer"><p>With <strong>no current</strong> there is no voltage drop across a bad joint, so it cannot show. Test under a realistic load.</p></div></details>
+    <details class="quiz"><summary>A 10 MΩ meter reads 2.38 V at the middle of a 1 MΩ / 1 MΩ divider from 5 V. Why not 2.50 V?</summary><div class="answer"><p>The meter's 10 MΩ sits <strong>in parallel</strong> with the bottom 1 MΩ, making about 0.91 MΩ, so the midpoint falls. On low-resistance circuits the effect is too small to see.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I measured a source with and without a load and worked out its series resistance.</span></li>
+      <li><input type="checkbox"><span>I measured the drop across the weak part while current flowed.</span></li>
+      <li><input type="checkbox"><span>I can tell a weak connection from a supply in current limit.</span></li>
+      <li><input type="checkbox"><span>I measured how my meter loads a high-resistance divider.</span></li>
+    </ul>
 
     <h2>Related lesson and source material</h2>
     <p><a href="../theory/t54-source-resistance-loading-and-uncertainty.html">T54 · Source resistance, loading and measurement uncertainty</a>.</p>
