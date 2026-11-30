@@ -1,0 +1,132 @@
+# Decisions
+
+Dated decisions, newest topics at the end. A later decision updates the old entry ("superseded …") instead of
+contradicting it. Goals are in [GOALS.md](GOALS.md).
+
+## Fable 5.2 runs this project as a trial (owner, 2026-11-30)
+
+- The owner switched the ECE session to Fable 5.2 himself (`/model`, effort xhigh) and said: "I have interntionally
+  put fable in charge here. I am lifting my own global ban on fable for a reason. I wanan see if fable is more
+  suitedfor this non coding tech sci based work."
+- Scope as stated: this project ("here"), to compare Fable 5.2 with Opus 5.5 on the course rewrite. Background and
+  the benchmark and Reddit notes are in docs/FEATURES.md (30 Nov, first entry).
+- Not changed: `~/.claude/CLAUDE.md` still says Fable 5.2 is banned in every project, and `/model` saved Fable 5.2 as
+  the default for new sessions. A new session in any project will therefore start on Fable 5.2 and refuse to work
+  until the owner either changes that file or switches the model. Raised with the owner on 30 Nov; his call.
+
+## Course scope: foundation in depth, the rest of ECE by name, one job in depth (owner, 2026-11-30)
+
+- Decided by the owner (his words are in GOALS.md, goal 2): a strong foundation, "having know the names of all ece
+  things", "then dedicate full on BMS job". Ruled out by him: deep study of "things i am never gonna touch", for
+  example the different types of commercial antenna.
+- What it means for the course, which today has about 300 chapters spread over many routes (welding sets, robotics,
+  laptop and phone repair, RF, telecom, BMS and more):
+  1. one foundation course in a fixed order is the main path;
+  2. the other ECE fields and equipment are covered by name, with a short description each;
+  3. only the target job's route goes deep.
+- The target job is not chosen (corrected by the owner, 30 Nov). A session told him "The working target is BMS
+  technician"; he answered "not truely. think again why i said bms might not be the target". BMS was his example
+  ("if e.g. we gonan eventually work as a bms technican"), and in the same message he asked the SEEK tracker for
+  10–20 kinds of ECE job and 10–20 kinds of IT job "to see my career options". So levels 1 and 2 are built first and
+  for any job; level 3 is filled in after the SEEK comparison.
+- Not decided yet: what happens to the chapters outside those three (kept as an optional library, or removed). The
+  owner has not said; nothing is deleted without his yes.
+- Status: plan put to the owner on 30 Nov; no restructuring done yet.
+
+## Course architecture: two books with links, or a third foundation book (owner's question, 2026-11-30)
+
+- The same session wrote that the tutorial would have "nothing used before it's explained". The owner: "no things
+  can be linked to theory pages. or you come up with ta third book? foundation book. thats the whole questi onwhat
+  archetecture to have?"
+- Corrected rule: a lesson may use a part or term before explaining it, as long as the name is a link that shows its
+  photo and a short explanation and leads to its theory. This is what he asked for on 30 Nov ("make those names
+  links", "an image which shows in pop up"). It also lets a reader who knows a topic skip it.
+- Recommendation given to the owner on 30 Nov (his decision is open): a third book, the Foundation course, as the
+  front door. It holds about 20 lessons in textbook order; each one has the theory in short, the parts as linked
+  cards, one bench experiment and check questions. The Theory book becomes the place for derivations and detail, the
+  Practice book the place for job skills, and the Reference shelf the breadth level (every ECE field and kind of
+  equipment by name). Links answer "what is this word"; only a single ordered book answers "what do I read next".
+- Owner's answer, 30 Nov: "i thnk we can have a theory book separate, it will be proper book with correct undergrad
+  level explanaitons. foundation book is good. but the confusiuon is theory and practicle then will have same topics
+  repeated? like in foundation book you goona explain same say led with battery circuit. i am confuesd. that is the
+  whole point the fundmanetal archetecture of this tutorial."
+  - Decided by him: the Foundation book is wanted. The Theory book stays a separate, complete book at undergraduate
+    level. The earlier idea that theory chapters "drop the duplicated basics and point back" is withdrawn.
+  - Open, his question: how one topic is divided between the books so nothing is repeated.
+- Division proposed to him on 30 Nov (waiting for his answer): one home for each level.
+  - Foundation: how to use it. The rule, a worked number and one bench experiment. No derivations.
+  - Theory: why it is so, at undergraduate level. Physics, derivations, limits. No bench builds or parts lists.
+  - Practice: doing a job with it. Procedures, products, fault-finding. It never teaches a rule; it links.
+  - Reference cards: the name, photo and symbol, shown as the pop-up in every book.
+  - Foundation and Theory have the same topic list in the same order, on purpose, at two levels. The beginner bench
+    chapters (Practice parts A, B and R) move into Foundation, so a circuit such as the LED on a battery exists once.
+- Role (owner, 30 Nov): "you are rushing into implementing things wihtou answer my questions., your task is not
+  implement yet. you are a planner here". Planning only; no course pages are built or changed until he says so.
+- Accepted by the owner, 30 Nov: "I like most of your points especially the three books approach." So: Foundation
+  (new, the basics of ECE for any job), Theory (separate, undergraduate level) and Practice (job skills), one home for
+  each level.
+- Status: architecture accepted 30 Nov. Nothing built; planning continues with the job books below.
+
+## Job books: a shared controls core plus short job books (owner's question, 2026-11-30)
+
+- Owner, 30 Nov: "shall we have 4-5 books on bms, automation, plc etc multiple things, because I have you only for 2-3
+  days, later if i find bms job is dead and i need to study somethign else at least i would have the book ready made."
+- Constraint: Fable 5.2 is his for 2–3 days (to about 2–3 Dec 2026). The other job routes are insurance.
+- Proposed to him 30 Nov (waiting for his answer):
+  - Not 4–5 separate full books, because BMS, industrial automation, data centres and fire or security work share
+    most of their content. Write the shared part once as a **Controls core** book: sensors and signals (4–20 mA,
+    0–10 V), actuators, controllers and their inputs and outputs, control loops and sequences, Modbus, BACnet and IP
+    networks, drawings, 24 V panels, commissioning and fault-finding.
+  - On top of it, short **job books** that hold only what is specific: BMS (HVAC plant, sequences, Niagara and the
+    makers' platforms) and Industrial automation (PLCs, SCADA and HMI, drives, safety) first; a third chosen from the
+    SEEK comparison.
+  - If the BMS route fails, Foundation and the Controls core still apply and only one short job book is new.
+  - Raw material that exists (catalogue, 30 Nov): about 25 chapters on BMS and building controls (Practice parts I, N
+    and S, P29, C01–C03, C17, T45, T56) and about 11 on industrial automation (P37, P39–P41, P56, P82, P83, P89, C10,
+    T19, T46). Fire has one chapter (C04); data centres have none.
+  - Order of work for the 2–3 days, so that what gets cut is worth least: (0) the lesson template, the chapter list
+    of every book and the automatic checks, so that another model can continue to the same standard; (1) Foundation;
+    (2) Controls core; (3) BMS job book; (4) Industrial automation job book; (5) the third job book and the breadth
+    cards as far as the plan's usage allows, otherwise as chapter lists with scope.
+- Status: waiting for the owner's answer. Planning only; nothing built.
+
+## How ECE and the SEEK tracker fit together (recorded 2026-11-30)
+
+- The SEEK tracker is a separate project: folder `~/Desktop/Projects/seek_flutter`, repo AnupamKhosla/seek, live at
+  https://anupamkhosla.github.io/seek/ ("Opportunity Radar"). Its goal 1 is "Find where the owner can get hired"
+  (seek_flutter/GOALS.md). It held 26,820 SEEK adverts on 28 Nov 2026 (seek_flutter/docs/FEATURES.md).
+- The tracker supplies the evidence and the course supplies the learning. The tracker shows which jobs exist, how many
+  people apply and what each advert asks for. The course teaches the foundation and the skills those adverts name.
+- What the course uses from it today: career chapter C00 is built from the tracker's 1–2 Nov 2026 capture of 2,764
+  adverts (BMS and controls: 51 adverts, median 19 applicants, against 38 for all adverts; most-named BMS skills:
+  drawings, IP networking, BACnet, Modbus, Niagara). The tracker now holds about ten times that capture, so C00 is
+  behind the data.
+- The tracker's own comparison of 28 Nov: BMS jobs asking 1–2 years had a median of 12.5 applicants; React Native
+  jobs asking 5+ years had a median of 83 (seek_flutter/docs/FEATURES.md).
+- Collection rules belong to the tracker (seek_flutter/DECISIONS.md and docs/COLLECT_JOBS.md): it runs in the
+  owner's signed-in SEEK tab, at most 1,300 requests an hour and 3,000 a day, and stops on any "too many requests".
+
+## Career direction: field jobs that need willing people, not software (owner, 2026-11-30)
+
+- The owner, on the PROFOUND "Service Engineer - BMS" advert (field experience "helpful, but not essential", "willing
+  to learn"): "i was looksing for things like this if hthiere is a field where they need a person willing to do job and
+  not many people wanana do labour of that kind. forget software. what about other similar jobs? like automation
+  instrumentation that kinda of stuff?"
+- So the target is ECE field and service work that takes newcomers who are willing to learn and that few people want
+  to do. Software is dropped from the comparison. Earlier the same day he said "I dont wanan do labour job"; site and
+  service work of this kind is what he now asks about.
+- The job is still to be chosen among BMS and its neighbours (automation, instrumentation and similar), from the SEEK
+  data and outside sources (docs/career-target-analysis.md).
+
+## Build now: three books, a BMS book and 2–3 more job books, 12 hours non-stop, deployed live (owner, 2026-12-01)
+
+- The owner, 1 Dec 00:30 IST: "with all this later tonight i would want you to improvise whole tutorial and books we
+  have, your target will be three books then BMS book and 2-3 more branches of jobs i can get like plc autoamtion or
+  somethign next after bms least cmopetetive. you will have to keep working no stop for 12 hopurs. this is a hard
+  condition ... you will keep improving and uplaoding deploying live to git branch ... i will leave computer on and you
+  HAVE TO keep working".
+- This ends the planner-only role of 30 Nov: build and deploy. Books: Foundation, Theory, Practice (DECISIONS.md,
+  "Course architecture"), then a BMS job book, then 2–3 job books chosen by the SEEK comparison
+  (docs/career-target-analysis.md). "plc autoamtion" is his example; the data ranks the next least competitive
+  branches.
+- Each finished piece is committed and pushed to main (GitHub Pages serves the site), with the catalogue test passing.

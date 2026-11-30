@@ -1,5 +1,55 @@
 # ECE features and asks
 
+## 2026-11-30: Fable 5.2 vs Opus 5.5 for electronics and scientific learning (owner, question). Asked: 3×
+- Owner, 30 Nov: "fable 5.2 vs opsu 5.5 in elctronics and scientific learning".
+- Answer 30 Nov (one web search): no published numbers for Fable 5.2 were found. Anthropic's Opus 5.5 pages compare
+  it with Fable 5.1: Terminal-Bench-Science 58.7% vs 52.6%, Humanity's Last Exam (with tools) 67.7% vs 65.6%,
+  Artificial Analysis Intelligence Index 58 vs 53. Fable 5.2 stays banned (global rule, 11 Nov).
+- Owner again, 30 Nov: "dont show me 5.1 data, dont stop until youd about 5.2 fable. there plenty of benchmarks
+  online".
+- Answer 30 Nov (5 web searches; mostly Anthropic-reported, some independent), Fable 5.2 vs Opus 5.5:
+  Terminal-Bench-Science 74.6% vs 58.7% (Artificial Analysis' own run 73.3% vs 59.0%); GPQA Diamond 93.9% vs 90.6%
+  (Respan); Humanity's Last Exam with tools 74.2% vs 67.7%; AA Intelligence Index v5 65 vs 59 (max effort); SciCode
+  Fable 5.2 67.7% at max (Opus not found). Opus 5.5 ahead on Vals' SWE-bench Multimodal 70.21% vs 62.29% and
+  AA-Briefcase Elo 1800 vs 1785. Vals' own science index: GPT-6 Astra first, Fable 5.2 second. No physics, chemistry
+  or electronics subscores published. Fable 5.2 stays banned on this Mac (owner's rule, 11 Nov). Status: answered.
+- Owner, 30 Nov: "my peronal usage of fable in coding showe dit was inferior to opus 5.5 and also it did not follow
+  instrucitons from claude md, tbh it looked like a weaker model that opus 5.5 which tells me benchmarks might not be
+  good way to judge ... what do people say on reddit(use our custom web search thing browser usage). I have ece project
+  i wanan rewrite, should i try fable".
+- Answer 30 Nov: six Reddit threads read through the chess-ai DevTools bridge, one page at a time, no block. Most of
+  them match the owner's experience. Fable 5.2 is praised for planning, judgement on vague tasks and review. As the
+  builder it is called slow and over-thinking: it re-plans approved plans, drifts in conversation, eats usage and,
+  according to users, costs twice as much per token. Common advice: keep Opus 5.5 as the default, plan or review with
+  Fable. No real user reports on physics or electronics teaching were found; the physics threads are headlines
+  about open research problems. The benchmark lead is at max/xhigh effort: on the AA index Fable 5.2 scores 56 at
+  medium vs Opus 5.5's 59 at max, and NeuralTrust's FrontierCode run at High puts them about level.
+  Recommendation: keep the ECE rewrite on Opus 5.5. Optionally test Fable on one bounded job (a coverage check of
+  core topics, or a physics-accuracy review of a few theory chapters) while Opus writes. Fable 5.1 is allowed; 5.2
+  needs the owner to lift the ban in their own words. Status: answered.
+- Owner, 30 Nov, on the usage point: "i have 2 days to burn all week usage that is why i was thinkging to use fable."
+  Checked claude.ai Settings → Usage (Max plan) on 30 Nov, evening IST. The page said "Fresh week. 1% of your weekly
+  limit used". The week resets Monday 6:30 PM, so the next reset is 7 Dec, and there is no usage to burn before it.
+  The page also lists 2 free "Fable reset"s, which expire 9 Mar 2027. Each one refills the 5-hour limit and the Fable
+  allowance, and gives back what Fable used of the weekly limit. Not used; that is the owner's click.
+  Answer: a Fable trial on ECE costs little, because a Fable reset can return what it used. Fable 5.1 is allowed; 5.2
+  needs the ban lifted in the owner's own words. Status: answered.
+- Owner again, 30 Nov (3rd ask; the earlier answers didn't answer it directly): "asnwer this simple queatino for my
+  exact task of writing tutorial would fable be inferior, then i already have in coding fable inferior then nothing is
+  left and anthroipic is a bitch liar that fable is betetr model? then overall fable is worst model?"
+- Answer 30 Nov, from the sources above:
+  - Writing a tutorial: no benchmark or user report measures it. Fable's reported strengths are judgement on vague
+    tasks, deciding what to do and science reasoning; that helps with what to teach, in what order, what's missing,
+    and getting the physics right. Its reported weaknesses are over-thinking, drifting and ignoring set rules over a
+    long session; those hurt the long, rule-heavy page production that ECE's AGENTS.md demands. So: probably not
+    worse on content, probably worse at the production. Unproven either way.
+  - Not lying about the numbers: Artificial Analysis' own run of Terminal-Bench-Science gave 73.3% vs 59.0%, and its
+    index ranks Fable 5.2 #1. But the claim is selective: the tests are hard, well-defined problems at top effort, and
+    they don't measure following instructions for hours, speed or cost.
+  - Not the worst model: a specialist with a higher ceiling and a worse day-to-day temperament. Reddit is split; several
+    users call it clearly better for thinking and writing.
+  - Status: answered.
+
 ## Free web address(es) for the ECE site, with backups (owner, 2026-11-27) — Asked: 2×
 - Owner, 26–27 Nov: "I also want my ece project have some easy name to open it." Then, 27 Nov, after the domain
   decisions for crimeWiki, musicsheets and liveradio (several free backup addresses each, and a top-menu banner on
@@ -18,4 +68,133 @@
 - Change: a GitHub Actions workflow (.github/workflows/pages.yml) publishes the tutorial/ folder as the site root, so
   /ECE/ is the course itself and /ECE/practice/... etc. are the lessons. Every old /ECE/tutorial/... page becomes a
   small redirect to its new address (canonical set), so old links keep working. Repo docs/tests are no longer served.
-- Status: in progress 28 Nov.
+- Done 28 Nov (commit "Serve the course at the Pages root..."): Pages build type switched to "workflow"; run succeeded.
+  Checked: /ECE/ returns the course index (200, 18.5 KB), /ECE/practice/p00-foundation-roadmap.html the lesson,
+  and the old /ECE/tutorial/practice/... address a redirect page to it. Status: live.
+
+## Job-specific books, several of them, ready before Fable is gone (owner, 2026-11-30) — Asked: 2×
+- Owner, 30 Nov: "I like most of your points especially the three books approach. I assume the third book is on
+  foundation of ece, wht about job specific." and "shall we have 4-5 books on bms, automation, plc etc multiple things,
+  because I have you only for 2-3 days, later if i find bms job is dead and i need to study somethign else at least i
+  would have the book ready made."
+- Constraint he stated: Fable 5.2 is his for 2–3 days (to about 2–3 Dec 2026). The job books are insurance: if the
+  BMS route fails, another route must already be written.
+- Asked again 1 Dec 00:30 IST: "later tonight i would want you to improvise whole tutorial and books we have, your
+  target will be three books then BMS book and 2-3 more branches of jobs i can get like plc autoamtion or somethign
+  next after bms least cmopetetive. you will have to keep working no stop for 12 hopurs. this is a hard condition ...
+  you will keep improving and uplaoding deploying live to git branch ... our usage finishes before 2dec so you have ot
+  fin d a way to work non stop without my intervention". DECISIONS.md, "Build now".
+- Status: building from 1 Dec 00:40 IST (12 hours, deployed live as it goes).
+
+## Is BMS the final target, or what should the ultimate goal be? (owner, question, 2026-11-30) — Asked: 1×
+- Owner, 30 Nov: "you also need to tell me if BMS is our final target or what should be my ultimater goal? you may go
+  thorugh all the data from seek tracker we already have and thinikg it fresh through new light, like i dont know if
+  total applicatn ocunt is betetr paramater becausew we dont know same eople applying diff jobs, so we just with
+  applicant count avg form all bms jobs idk. the whole point is you think from bigger picture perspective rather than
+  doing concrete things. go deep and thourghtly plan and think bigger picture first".
+- What is asked: (1) a recommended target, argued from all the SEEK data already saved, not only from applicant
+  counts; (2) a better measure than a total or average applicant count, since the same people apply to many adverts;
+  (3) the bigger picture first, as a plan, before any concrete work.
+- Answered 30 Nov from 26,869 saved adverts; numbers and method in docs/career-target-analysis.md.
+  - Main finding: low competition belongs to experience, not to a field. Experienced BMS adverts have a median of 14
+    applicants; the 4 entry adverts (3%) are crowded (the graduate one drew 404). So the BMS average describes a market
+    he is not in yet.
+  - Recommendation: BMS technician is not the final target. Aim for controls and automation engineer (buildings
+    first; industrial automation and data centres are the same skills), which keeps his software years and ECE
+    qualification in play.
+  - On the measure: a total counts applications, not people. Use median per advert split by entry and experienced,
+    adverts per month in his city, the share of adverts whose gates he passes, and repeated adverts.
+- Status: answered; waiting for three facts from the owner (where he lives and his right to work in Australia;
+  whether a trade licence is acceptable; job or own business as the end goal). Next analysis proposed, not started:
+  read the adverts that mention programming to see whether software experience is accepted in place of controls
+  experience.
+
+## How do the three books divide one topic? (owner, question, 2026-11-30) — Asked: 1×
+- Owner, 30 Nov: "foundation book is good. but the confusiuon is theory and practicle then will have same topics
+  repeated? like in foundation book you goona explain same say led with battery circuit. i am confuesd. that is the
+  whole point the fundmanetal archetecture of this tutorial." His decisions and the proposed division are in
+  DECISIONS.md, "Course architecture".
+- Status: division proposed 30 Nov; waiting for his answer.
+
+## Restart the 30 Nov course work on Fable 5.2, starting with its understanding (owner, 2026-11-30) — Asked: 3×
+- Asked again twice on 30 Nov: "stop and answer my qqursetion", then "start seek tracker as i asked you and answer
+  the uqestion". The first answer got two things wrong and he corrected both:
+  1. It said "The working target is BMS technician". Owner: "not truely. think again why i said bms might not be the
+     target". BMS was an example; the job is chosen from the SEEK data (GOALS.md, goal 2).
+  2. It said "nothing used before it's explained". Owner: "no things can be linked to theory pages. or you come up
+     with ta third book? foundation book. thats the whole questi onwhat archetecture to have?" The question to answer
+     is the architecture (DECISIONS.md, "Course architecture").
+- Owner, 30 Nov, after switching the session to Fable 5.2 (DECISIONS.md): "now you start again when i sent thte prompt
+  do it again the task, or first tell me what is your undertanding of the task, I wanan see how would you do what i
+  said and if you can improve opus. answer the qustion fierst give me your understanding of our goals and taks and
+  situaiton and how our projects links to seek project too".
+- In the same message he set the course's direction (GOALS.md, goal 2; DECISIONS.md, "Course scope"): a strong
+  foundation, the names of everything else in ECE, then full effort on the BMS job. He also asked for a SEEK run of
+  2–3k jobs across 10–20 kinds of ECE job and 10–20 kinds of IT job; that ask is recorded in
+  seek_flutter/docs/FEATURES.md (30 Nov) and waits for his go.
+- Answer given 30 Nov: understanding of the goals, the situation, the tasks and the SEEK link, and a plan built on
+  the three levels: (1) one foundation course in a fixed order, each lesson with its theory, parts, bench work and
+  checks; (2) a map of ECE where every field and kind of equipment gets a short card; (3) the BMS route in depth;
+  (4) the other chapters leave the main path. The four page asks below are done inside that, not as separate patches.
+- Status: waiting for the owner's answers (is BMS the target or wait for the SEEK table; keep or remove the
+  off-path chapters; go for the SEEK run; the global Fable rule). No course pages changed yet beyond the colour fix.
+
+## The principle behind the 30 Nov asks: course quality (owner, 2026-11-30) — Asked: 2×
+- Asked again 30 Nov to the Fable 5.2 session ("do it again the task"); see the entry above.
+- Owner, 30 Nov, right after the four asks below: "all of what i said were explamles, most importnat thing is the
+  principle", "meaning the quality".
+- So each ask below names one page; the rule applies to the whole course: (1) a part, tool or term is introduced (or
+  linked to its explanation and a photo) before a lesson relies on it; (2) the order of study is explained in plain
+  prose, not as bare chapter codes; (3) theory is short and to the point for a reader who knows basic physics;
+  (4) main reading text is in the full text colour; (5) core textbook topics are not missing.
+- Status: in progress 30 Nov. Beginner path first (home page, P00, a new parts-and-tools chapter, P01), then T01,
+  then the coverage check.
+- Stopped by the owner on 30 Nov (he may switch model). Where it stands: the text colour fix is done in local files and
+  not committed. Nothing else is written yet. Notes for whoever continues:
+  - New chapter "Meet the parts and tools", P192 (the ID is free), placed in toc.js Part A right after P00. It has one
+    card per part (photo, circuit symbol copied from R03's symbol grid, what it does, which way round it goes, a link
+    to the theory heading and the first lesson that uses it). Lesson links to a part use `data-part="<card id>"` and
+    the href of the card. App.js turns them into a pop-up that loads the card from P192, and without JS they are
+    plain links.
+  - Local photos and credits: run `node tmp/photo-credits.mjs <photo>` (tmp/ is gitignored). The theory anchors come
+    from `node tmp/headings.mjs <chapter>`.
+  - Commons photos checked on 30 Nov: push button BUTA-06-X-STAN-01.jpg (oomlout, CC BY-SA 2.0); soldering station
+    Soldering_station.JPG (Dmitry G, PD); side cutters Seitenschneider.JPG (CSonic, CC BY-SA 3.0); safety glasses
+    Safety_Eyewear.jpg (DJSparky, CC BY-SA 4.0); blown glass fuse G-Sicherung_ausgelöst.png (SLXViper, CC BY-SA
+    3.0); battery holder Battery_holder_box_2xAA_3V_1480283_4_5_HDR_Enhancer.jpg (Nevit Dilmen, CC BY-SA 3.0);
+    DC motors Dc_motors.jpg (1sfoerster, CC BY-SA 3.0); clip leads Three_alligator_clips.JPG (CC BY 2.5); wrist
+    strap Antistatic_wrist_strap.jpg (Kms, CC BY 3.0). The 500px and 960px thumbnails on upload.wikimedia.org load.
+  - P01's first paragraph names the breadboard, jumpers, holder, LED, resistor and diode before its own "Breadboard
+    and jumpers" section explains them. Link each name with data-part, and replace "P03 · …" code links with titles.
+
+## A beginner tutorial to follow from the start, with clickable parts (owner, 2026-11-30) — Asked: 1×
+- Owner, 30 Nov, after starting P01 as a first-time reader: P01 says "Start with a meter and one AA or AAA cell. Add a
+  three-cell holder, a breadboard, a few jumpers, a plain red LED" but "it never explained breadboard what it is what
+  are jumpers etc. looks like we have got reference books, but there is not tutorial I can follow."
+- "a normal book would have had those topics first ... our paratctile guide would have started like a components or
+  basics of ece where you show common fundamental components which names a re alcikcable. Basically the practical
+  guide would have all topics as clickable links which open their theory and an image which shows in pop up (these
+  images are not our assets would be just links)."
+- On the first page: "The first page is like a glossary of items but event that is not properly done. You could have
+  had it to be can explanation like a paragraph telling me I would learn x and y then learn some other topic like
+  components then circuits then ac the mdc etc etc. what you have is weird links to P01 P04 P0 ... Which is ok as a
+  reference, but then if all this is reference fodcumenation where the fuck is my tutorial?"
+- Plan: (1) a new first chapter that introduces the bench parts and tools (what each is, a photo pop-up, a link to
+  its theory); (2) P00 rewritten as a plain-language path (what you learn, in what order, and why); (3) P01's first
+  mentions of parts and tools become links to that chapter, with the photo pop-up; (4) the home page's "Start here"
+  explains the path instead of listing codes.
+- Status: in progress 30 Nov.
+
+## Does the course cover buck converters? Check for missing core topics (owner, 2026-11-30) — Asked: 1×
+- Owner, 30 Nov: "Do we have buck converter topic in our books? If you missed this meaning you would have missed many
+  other important things. I just asked gemini about replacing resistor in a led circuit with dc battery with something
+  that doesn't burn energy just to lower voltage."
+- Status: answering 30 Nov.
+
+## T01 is wordy; get to the point, and separate the maths from its uses (owner, 2026-11-30) — Asked: 1×
+- Owner, 30 Nov, on T01 (charge, current, voltage): "here you have water analogy a lot of word way of explaining
+  things. I want to the point things. you are kinda of explain basic physics here, I already know that. It is good you
+  explained maths involved. But do it properly like separate em out like first give a math concept, like log or
+  exponent function formally then tell how its used as decibels for power loudness whatever. Hang on, this is the
+  theory book, so maths is just one chapter. Ok may be leave it or slightly improve it?"
+- Status: todo.

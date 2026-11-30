@@ -1,0 +1,358 @@
+# Which job to aim for: what the saved SEEK adverts say
+
+Analysed 30 November 2026 for the owner's question "tell me if BMS is our final target or what should be my ultimater
+goal" (docs/FEATURES.md). Source: the SEEK tracker database `seek_flutter/data/seek_jobs.db`, 26,869 adverts at the
+time. Script: `tmp/seek_career.py <database> BMS` (tables 1 and 2) and `... BMS entry` (table 3); it only reads.
+
+## Method and limits
+
+- Each advert gets one kind from its **title** (first matching rule). 11,063 adverts matched an ECE or IT kind; the
+  other 15,806 are other work (nursing, mining, research and so on) or titles the rules miss.
+- Applicant numbers exist only for captures before 15 November 2026, when SEEK stopped showing them. A number is the
+  applications to one advert through SEEK. It is not people, not qualified people and not a chance of being hired.
+- "Experienced" and "entry" split by title: entry = junior, graduate, trainee, apprentice, assistant, intern, cadet.
+  Medians use adverts at least 5 days old when counted. Entry samples are small (often 2 to 15 adverts per kind).
+- "Asks for" columns are text matches in the advert. A match means the advert mentions it, not that it is required.
+- Coverage differs: ICT, Engineering and Trades technicians were swept fully on 2–5 Nov; some keyword kinds (fire,
+  telecom, audio-visual, data centre) only partly. Compare medians and shares, not raw advert totals, across kinds.
+
+## Finding 1: low competition belongs to experience, not to a field
+
+| Kind | Adverts | Experienced: median applicants | Entry adverts | Entry: median applicants |
+| --- | ---: | ---: | ---: | ---: |
+| BMS / building automation | 132 | 14 | 4 (3%) | 218 (n 2: 404 and 31) |
+| Fire systems | 234 | 14 | 11 | 51 |
+| Electrician (licensed) | 1,113 | 17 | 60 | 72 |
+| HVAC / refrigeration | 474 | 18 | 27 | 54 |
+| Field / service technician (other) | 1,297 | 20 | 67 | 80 |
+| Electronic security / CCTV | 253 | 20 | 25 | 202 |
+| Electronics technician / repair | 98 | 30 | 7 | 144 |
+| Data centre | 194 | 39 | 4 | 814 (n 2) |
+| PLC / SCADA / automation | 442 | 46 | 14 | 566 (n 2) |
+| Embedded / firmware | 36 | 60 | 0 | – |
+| Software engineer / developer (general) | 646 | 59 | 27 | 774 |
+| Mobile (React Native, Flutter, iOS, Android) | 34 | 79 | 0 | – |
+| Front end | 66 | 132 | 0 | – |
+| Full stack | 107 | 189 | 4 | 665 (n 1) |
+| IT support / help desk | 665 | 162 | 10 | 216 |
+
+- In every kind with data, entry adverts draw several times the applicants of experienced adverts. The gap inside one
+  field (BMS: 14 against 218) is larger than the gap between fields (BMS 14 against software 59).
+- So the average over all BMS adverts describes the market for people who already have BMS experience. It does not
+  describe how hard it is to get the first BMS job. The first job is the hard step: 4 of 132 BMS adverts are entry
+  adverts, and the graduate one drew 404 applicants in 14 days.
+
+## Finding 2: what BMS adverts ask for
+
+- 132 adverts from 48 employers. Johnson Controls 15, Honeywell 15, Siemens 7, Schneider 5; much of the rest is
+  recruiters. Sydney 31, Melbourne 20 (plus Scoresby 5, Abbotsford 3), Brisbane 12, Perth 8.
+- By title: technician / service / commissioning 72; engineer / programmer / integrator 43; project, manager, sales 16.
+- Electrical licence mentioned: 51% of technician adverts, 9% of engineer adverts. Programming or software mentioned:
+  35% and 44%. Degree: 6% and 42%. Years of experience where stated (about a quarter of adverts): median 3 and 5.
+- Pay where stated: median about A$125k (31 adverts). Citizenship or clearance mentioned in 19%; driver's licence 39%.
+- Terms: HVAC 80%, commissioning 75%, energy 49%, BACnet 37%, Modbus 34%, programming 34%, Niagara 33%, drawings 25%,
+  data centre 22%.
+- Re-advertised titles: Honeywell "Senior Field Service Technician - BMS" 5×, Innotech "BMS/HVAC Controls Technician"
+  3× (asks 1 year), Airmaster "BMS Service Technician" 3×, Arena 3× and 3×. This suggests seats that stay open; it does
+  not prove it.
+
+## Finding 3: the neighbours of BMS
+
+| Kind | Adverts | Employers | Software mentioned | Degree | Electrical licence | Pay median (stated) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| BMS / building automation | 132 | 48 | 37% | 23% | 32% | A$125k |
+| PLC / SCADA / automation | 442 | 304 | 54% | 46% | 13% | A$125k |
+| Data centre | 194 | 87 | 12% | 34% | 9% | A$110k |
+| Fire systems | 234 | 138 | 16% | 7% | 22% | A$109k |
+| Electronic security / CCTV | 253 | 149 | 24% | 4% | 9% | A$108k |
+| Field / service technician (other) | 1,297 | 765 | 4% | 9% | 18% | A$95k |
+| Embedded / firmware | 36 | 27 | 75% | 64% | 0% | A$132k (n 6) |
+
+- BMS and PLC/SCADA are the two hands-on kinds where software is asked for most. Together with data centres they share
+  one skill set (controllers, sensors and actuators, field buses, IP networks, drawings, commissioning).
+- Embedded and firmware is a very small market by title (36 adverts nationally) with 60 applicants per advert.
+- Visa sponsorship offered: 0–3% of adverts in every kind.
+
+## The owner's doubt about applicant counts
+
+- He is right that a total is wrong: adding the counts of all BMS adverts counts applications, and the same people apply
+  to many adverts. The tracker's own note (`seek_flutter/docs/skill_market_metric_design.md`) gives the only bound that
+  follows from counts: the number of people lies between the largest single count and the sum.
+- Overlap cannot be measured from this data. The split by experience can, and it changes the answer more.
+- Measures to use together: (1) median applicants per advert at a similar advert age, entry and experienced
+  separately; (2) adverts per month in his city; (3) share of adverts whose stated gates he passes (licence,
+  citizenship, years); (4) repeated adverts from one employer.
+
+## What "programming" and "electrical licence" mean (added 30 Nov; corrects findings 2 and 3)
+
+Script: `tmp/seek_terms.py <database>`. Share of adverts in each kind that mention a term:
+
+| Term | Embedded (36) | PLC / SCADA (455) | Data centre (203) | BMS (132) |
+| --- | ---: | ---: | ---: | ---: |
+| Python | 44% | 13% | 0% | 0% |
+| C / C++ | 61% | 1% | 0% | 0% |
+| SQL | 2% | 9% | 0% | 0% |
+| APIs | 8% | 20% | 0% | 0% |
+| JavaScript, Java, C#, HTML | 0–2% | 0–7% | 0% | 0% |
+| Linux | 55% | 2% | 8% | 0% |
+| Microcontroller / RTOS / firmware | 38% / 38% / 52% | 0% | 0–3% | 0% |
+| SCADA / HMI | 2% / 0% | 37% / 20% | 4% / 0% | 3% / 0% |
+| Siemens / Rockwell / Schneider | 0% | 20% / 16% / 11% | 1% | 24% / 0% / 27% |
+| BACnet / Modbus / Niagara | 0% / 5% / 0% | 0% / 5% / 0% | 0% | 37% / 34% / 37% |
+| IP networking | 30% | 34% | 37% | 59% |
+| Commissioning | 2% | 43% | 32% | 77% |
+| HVAC | 0% | 1% | 13% | 79% |
+| Degree | 58% | 37% | 26% | 13% |
+
+- **BMS has a lot of programming and almost no typed code.** Programming is named as a duty in 59% of the 44 BMS
+  engineer adverts and 43% of the 71 technician adverts (words "programming" or "program"); graphics in 25% and 7%;
+  logic, strategy or sequence in 43% and 16%. A coding language (Python, JavaScript, Java, C#, SQL) is named in 0 of
+  132. The programming is graphical: the course's own chapter C02 describes Niagara wire sheets as "graphical logic.
+  You drag function blocks (math, logic, PID loops, timers) onto a sheet and wire them together." Adverts word it as
+  "designing, programming, testing, commissioning", "develop control strategies, software configurations" and "points
+  lists, ddc software and graphics". The "software mentioned 37%" figure in finding 3 is mostly this.
+- The owner had been told "BMS job is 50% programming" (30 Nov). The adverts support programming as a main duty of
+  engineer roles; they list duties, not hours, so the share of the working day is not confirmed. The session's earlier
+  wording ("No", "not what gets you hired there") was wrong in emphasis and confused him.
+- The other main asks are HVAC knowledge (79%) and commissioning (77%); those are what a software engineer lacks.
+- General-purpose code is asked for in PLC/SCADA by a minority (APIs 20%, Python 13%, SQL 9%) and in embedded work by
+  most (C/C++ 61%), but embedded is 36 adverts.
+- Controls and automation is not microcontroller work: PLC/SCADA adverts mention microcontrollers and firmware in 0%.
+  They name finished industrial controllers (Siemens, Rockwell, Schneider), SCADA and HMI screens, and commissioning.
+- Electrical licence in the 72 BMS technician adverts: 39 do not mention one, 12 word it as required, 16 as preferred
+  or as one of several accepted backgrounds, 5 unclear. In the 60 other BMS adverts, 55 do not mention one. So "51%
+  mention it" in finding 2 overstates the barrier; about one technician advert in six clearly requires it. The wording
+  check is rough (sentence keywords).
+- Entry adverts that take people without BMS experience exist but are few. Oztech's: "hvac, controls or programming
+  experience is a bonus, but not essential", with a driver's licence and full working rights.
+
+## Reading (the session's interpretation, 30 Nov; the owner decides)
+
+- BMS is a strong destination and a weak first job. As a destination: fewest applicants per experienced advert, pay
+  about A$125k, and most adverts do not need an electrical licence. As a first job: almost no entry adverts, and the
+  ones that exist are crowded. His coding is not what BMS adverts ask for; it helps him learn the tools fast and
+  with networks and integration.
+- Recommended goal: controls and automation engineer, meaning the person who programs and commissions real equipment.
+  Buildings first, with industrial automation and data centres as the same skills. It keeps his software years and
+  his ECE qualification in play, which "BMS technician from zero" does not, and it has 768 adverts across the three
+  kinds against 132.
+- Not yet checked: how many BMS and PLC/SCADA adverts accept software experience in place of controls experience.
+  That needs a read of the roughly 290 adverts that mention programming.
+- Facts that decide it and are not in any document: where he lives and his right to work in Australia; whether a
+  trade licence or apprenticeship is acceptable; whether the end goal is a job or his own business.
+
+## Programming jobs and the golden ratio (30 Nov, second version)
+
+The first version of this section was wrong and the owner caught it ("no way this data has to be wrong"). The faults:
+
+- Job counts in this database are not market totals. Adverts came in through about 137 searches of uneven depth: BMS
+  through four searches (bms, building management, building automation, building controls), trades through whole
+  SEEK categories, software through a few samples. "Jobs in 4 weeks" is a floor. It is near complete only for kinds
+  the tracker searched by name. Checked against SEEK's own totals on 30 Nov (section below): the ICT categories are
+  within about 10% of SEEK's count of open adverts; electricians are undercounted about threefold.
+- "React Native anywhere in the advert" (27 adverts, 196 applicants) counted every advert that mentions it. By title
+  there were 5 in 4 weeks (2 in Victoria), which matches his "2-5 jobs in react native a month". Counts: 135 at
+  12 days, 122 at 6 days, 57 at 25 days, 79 at 30 days.
+- The niches matched on words in the advert (IoT, embedded, "with a coding language") mix seniorities and roles. They
+  are too rough to rank, and the recommendation built on them ("software for devices") is withdrawn.
+
+Applicants per advert is the part that holds. Median for adverts 10–25 days old when counted (4 weeks listed
+5 Oct–2 Nov 2026 for the job counts), entry-level titles left out, grouped by SEEK's own category unless marked:
+
+| Group | Applicants: median (middle half) | Adverts measured |
+| --- | ---: | ---: |
+| Building Services Engineering | 12 (7–17) | 29 |
+| BMS, by title | 14 (10–31) | 26 |
+| Electricians | 16 (8–26) | 162 |
+| Air Conditioning & Refrigeration | 18 (10–29) | 81 |
+| Technicians (Trades & Services) | 20 (11–39) | 371 |
+| Engineering - Network (ICT) | 35 (24–58) | 46 |
+| Electrical/Electronic Engineering | 40 (19–65) | 159 |
+| Security (ICT) | 46 (23–88) | 108 |
+| Networks & Systems Administration (ICT) | 64 (26–121) | 114 |
+| Developers/Programmers (ICT) | 80 (34–169); senior 54, others 96 | 155 |
+| Engineering - Software (ICT) | 87 (33–162); senior 69, others 119 | 204 |
+| Testing & Quality Assurance (ICT) | 156 (97–255) | 44 |
+| Help Desk & IT Support (ICT) | 199 (92–329) | 177 |
+| Full stack, by title, not senior | 210 | 30 |
+| Front end, by title, not senior | 251 | 9 |
+| React Native, by title | 57–135 | 4 |
+
+Golden ratio: withdrawn (30 Nov, third check). A table of jobs in 4 weeks ÷ median applicants ranked cyber security
+(8) and network/systems administration (6) above BMS (5.6). The owner: "no way cycber secuirty and network and sys
+admins have less competition and more opportuinities". He was right. Three faults:
+
+- Mixed seniority. The low cyber and network medians came from senior titles (31–48 applicants). At the same level
+  and gate as a BMS advert they draw five to six times as many applicants (table below).
+- Job count multiplied in. Dividing by one median assumes the same people apply to every advert in the group. That
+  holds for a narrow kind like BMS, not for a category of many specialities (cyber: governance, SOC, penetration
+  testing, cloud security, identity), so broad categories always scored high. The tracker's own design note
+  (seek_flutter `docs/skill_market_metric_design.md`) warns against a headline golden ratio for this reason.
+- No count for 40% of adverts. Adverts that take applications on the employer's own site (apply_type "external")
+  never have a count: 0 of 5,648 listed 5 Oct–2 Nov. All medians come from adverts that take applications through
+  SEEK.
+
+Comparable slices: adverts listed 5 Oct–2 Nov 2026 (Australia; a floor, see the first fault above), median applicants
+at 10–25 days. Level from the title (entry: junior, graduate, trainee...; senior: senior, lead, principal,
+manager...; mid: neither). "Gated" = the advert asks for citizenship or a security clearance. Script:
+`tmp/seek_levels.py <database>`.
+
+| Group | Mid, not gated: adverts / applicants (n) | Senior, not gated | Entry, any |
+| --- | --- | --- | --- |
+| BMS, by title | 41 / 17 (18) | 19 / 14 (6) | 3 / 404 (2) |
+| Security (ICT category) | 111 / 88 (27) | 156 / 31 (45) | 5 / 402 (1) |
+| Networks & Systems Administration (ICT) | 195 / 95 (62) | 95 / 48 (26) | 6 / 226 (2) |
+| Developers/Programmers (ICT) | 247 / 110 (90) | 165 / 57 (29) | 14 / 910 and 81 (5) |
+| Engineering - Software (ICT) | 211 / 132 (69) | 259 / 91 (88) | 14 / 833 and 226 (6) |
+
+- At the same level and gate, BMS adverts draw 5–8 times fewer applicants than cyber, network or software ones.
+- In every group, senior titles draw fewer applicants than mid ones, and entry adverts draw hundreds.
+- The comparison that decides his choice is level by level: in software he applies as an experienced developer; in
+  BMS, cyber or networks he starts as a newcomer, and BMS has very few entry adverts (finding 1).
+- Ratios are not used any more. Applicants per advert, at the level and gate he would apply at, and the number of
+  such adverts per month are reported separately.
+
+## SEEK's own totals of open adverts (30 Nov 2026, 15:05–15:12 UTC)
+
+Read from SEEK's search in the tracker's signed-in tab (34 requests, one page each). Open adverts at that moment;
+SEEK adverts run up to 30 days, so this is close to "listed in the last month".
+
+| Search | Australia | Melbourne | Tracker, listed 5 Oct–2 Nov (Australia) |
+| --- | ---: | ---: | ---: |
+| ICT: Security | 414 | 88 | 398 |
+| ICT: Networks & Systems Administration | 384 | 83 | 410 |
+| ICT: Engineering - Network | 221 | 52 | – |
+| ICT: Engineering - Software | 671 | 163 | 602 |
+| ICT: Developers/Programmers | 559 | 126 | 552 |
+| ICT: Help Desk & IT Support | 550 | 108 | 473 |
+| ICT: Web Development & Production | 20 | 7 | 29 |
+| Eng: Electrical/Electronic Engineering | 687 | 153 | 583 |
+| Trades: Technicians | 1,686 | 250 | 1,081 |
+| Trades: Electricians | 1,963 | 246 | 712 |
+| BMS in the title | 19 in the newest 100 of 439 "bms" results | 17 (all 84 results read) | 78 |
+| React Native in the title | 1 in the newest 100 of 160 | 0 (all 55 results read) | 5 |
+
+- SEEK's keyword search matches loosely, so keyword totals are not job counts: "building management system" returned
+  8,865 adverts in Australia, "plc" 2,980, "cyber security" 2,225, "react native" 160 with one React Native title among
+  the newest 100. Count titles, as in the last two rows.
+- Melbourne right now: 17 open BMS adverts and no React Native adverts.
+
+## What a BMS job is, and whether ECE counts (30 Nov)
+
+From the 132 adverts with BMS words in the title (`tmp/seek_bms_role.py <database> show`): 60 technician, 45 engineer
+or programmer, 27 manager, sales or project titles. Shares are of each role's adverts; the term patterns are rough.
+
+| | Technician | Engineer / programmer |
+| --- | ---: | ---: |
+| Names a degree | 5% | 33% |
+| Names a trade certificate (Cert III/IV) or apprenticeship | 26% | 4% |
+| Fault-finding | 85% | 64% |
+| HVAC | 75% | 82% |
+| IP networking | 45% | 48% |
+| BACnet MS/TP, Modbus, RS-485 | 33% | 40% |
+| Programming as a duty | 33% | 42% |
+| Graphics / front ends | 10% | 22% |
+| Niagara / Tridium | 25% | 55% |
+| A typed language (Python, C#, Java, JavaScript, SQL) | 0% | 0% |
+| Driver's licence or company vehicle | 71% | 51% |
+| Client sites named | 48% | 44% |
+| On-call or after hours | 28% | 24% |
+| Heights, roofs, ceilings, plant rooms named | 6% | 13% |
+| Office, hybrid or remote named | 18% | 37% |
+
+- Qualification fields named: electrical, mechanical/HVAC, controls/mechatronics/instrumentation, electronics, IT or
+  computer science. Examples: Johnson Controls "Degree qualification in Engineering or a related technical
+  discipline"; Honeywell names "Electrical, Electronics, Communications"; Innotech accepts a Cert III in "Electronics
+  and Communications"; PROFOUND accepts Computer Science.
+- Melbourne adverts open to newcomers (read 30 Nov): Oztech "Graduate Engineer, BMS" (listed 19 Oct; degree in
+  Electrical, Mechatronics, Mechanical, Computer Systems or related; "HVAC, controls or programming experience is a
+  bonus, but not essential"; 404 applicants); PROFOUND "Service Engineer - BMS" (listed 8 Nov, A$130–160k, field
+  experience "helpful, but not essential", "willing to learn", Medium band); Oberix via Prospex "BMS Service Engineer"
+  (listed 19 Nov, A$80–95k, Medium band). All ask for a driver's licence.
+
+## BMS and its neighbours, and why their counts are low (30 Nov)
+
+Owner's direction the same day: field jobs that need willing people, software dropped (DECISIONS.md). Script:
+`tmp/seek_similar.py <database>`. Listed 5 Oct–2 Nov 2026; "mid" = title neither entry nor senior; applicants =
+median at 10–25 days, citizenship/clearance adverts left out; "newcomer wording" = training provided, willing to learn,
+experience not essential and similar; "licence required" = a sentence that names an electrical or refrigerant licence
+with must/required/current and no softening word (rough).
+
+| Kind | Adverts (Victoria) | Mid applicants (n) | Newcomer wording | Licence required | Driving | Degree | Stated pay |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| BMS / building automation | 78 (25) | 14 (18) | 16% | 11% | 51% | 21% | A$128k |
+| Solar / battery / EV | 64 (14) | 16 (12) | 31% | 14% | 57% | 28% | A$119k |
+| Fire systems | 150 (24) | 17 (55) | 28% | 6% | 70% | 9% | A$109k |
+| Electrician | 450 (77) | 18 (83) | 27% | 33% | 61% | 0% | A$109k |
+| HVAC / refrigeration trade | 235 (43) | 19 (69) | 19% | 28% | 81% | 8% | A$109k |
+| Electronic security / CCTV | 130 (32) | 20 (26) | 26% | 1% | 77% | 5% | A$105k |
+| Field / service technician | 789 (135) | 22 (243) | 34% | 5% | 72% | 7% | A$94k |
+| Electronics technician / repair | 48 (6) | 32 (18) | 31% | 2% | 22% | 4% | A$80k |
+| Instrumentation / E&I | 90 (8) | 40 (17) | 10% | 11% | 32% | 33% | A$151k |
+| Electrical engineer (power) | 290 (58) | 48 (49) | 13% | 2% | 21% | 75% | A$133k |
+| Telecom / cabling / NBN | 121 (12) | 60 (38) | 28% | 0% | 66% | 7% | A$92k |
+| Test / calibration / commissioning | 93 (20) | 62 (23) | 20% | 5% | 31% | 39% | A$101k |
+| PLC / SCADA / automation | 234 (58) | 66 (54) | 16% | 2% | 16% | 50% | A$130k |
+| Data centre | 101 (45) | 174 (12) | 9% | 2% | 31% | 25% | A$110k |
+
+- Mid-level adverts that take newcomers: field service technician 24 applicants (78 adverts), fire 42 (12), security
+  49 (9), BMS 25 (2 only).
+- Why counts are low, all these kinds together (mid level): adverts naming a driver's licence or vehicle (a stand-in
+  for site work) 22 applicants (389 adverts) against 41 without (259); a required licence 17–18 either way. Site work
+  roughly halves the count, a licence lowers it further, and BMS is low (14) although only half its adverts name
+  driving, so niche knowledge (HVAC plus vendor platforms) is the other gate. PLC/automation, mostly not site work
+  (16% driving), draws 66.
+
+Outside sources, read 30 Nov:
+- Energy Safe Victoria: "A licensed electrician must install any electrical equipment that normally operates at a
+  voltage greater than extra low voltage (ELV), that is, 50V ac or 120V ripple free dc" (large-scale solar farms
+  guidance). BMS controls at 24 V are below that line; 230 V supplies, motors and panels are not.
+- ARC: the refrigerant handling licence (RAC01) is "To work on air conditioning and refrigeration equipment and handle
+  refrigerant"; BMS work on controls does not handle refrigerant.
+- Jobs and Skills Australia, 2026 Occupation Shortage List: Technicians and Trades Workers have the highest share of
+  occupations in shortage (48%). Its Dec 2025 shortage report gives about 20 applicants per vacancy for that group,
+  close to the SEEK medians above. Per-occupation ratings are only in the downloadable spreadsheet
+  (2026_occupation_shortage_list_-_6_digit_anzsco_and_osca.xlsx), not yet read.
+- Industry: HVAC&R News (2025) says instrumentation and control "is struggling to attract the next generation";
+  Johnson Controls adverts say it is "regularly looking to add new technicians from various backgrounds".
+
+## The fresher problem, and an outlier checked (30 Nov)
+
+- Owner: "freshers too much compettition". Field and technical adverts in Australia, counted at 10–25 days, senior
+  titles and citizenship adverts left out: adverts with an entry title (graduate, junior, trainee, apprentice,
+  assistant) median 70 applicants (25 adverts, middle half 42–183); adverts without an entry title whose text says
+  they take newcomers ("training provided", "willing to learn", "not essential") median 29 (154 adverts, middle half
+  14–57); the rest (experienced) median 20 (459 adverts). A fresher does better applying to the second group than to
+  graduate adverts.
+- Owner doubted that a licensed-electrician BMS advert drew more than the BMS engineer adverts: "no way licenced
+  electriovican get more applicants". Spectrol "A-Grade Electrician – BMS & Mech-Elec (EBA)" (95276547) has one reading,
+  109 on 5 Nov at day 21. It is the highest of 21 Melbourne electrician adverts counted at 10–25 days; their median is
+  10. The two electrician adverts with BMS in the title drew 41 and 109. Why is not known (the count includes anyone who
+  applied, licensed or not). The owner's view holds for electrician adverts in general.
+
+## Search keywords and the backup plan (1 Dec)
+
+Owner, 1 Dec: "give me some keywords to search for like BMS, what if we dont hit bms job, I need some escap hatch or
+contigency plan". Search SEEK in Melbourne. The keyword search matches loosely, so read each title.
+
+| Plan | Keywords |
+| --- | --- |
+| A: BMS and building controls | BMS technician, BMS engineer, building management system, building automation, building controls, BMCS, controls technician, HVAC controls, DDC, Niagara, Tridium, BACnet, energy management system, building services technician |
+| B: neighbours that train newcomers | fire technician, fire alarm technician, fire detection, fire systems technician, EWIS; security technician, CCTV technician, access control technician, electronic security, intercom; field service technician, service technician, maintenance technician, equipment technician, electronics technician, test and tag |
+| C: automation and testing | PLC technician, automation technician, instrument technician, electrical technician, SCADA, commissioning technician, test technician, calibration technician |
+| D: energy | solar technician, battery technician, EV charger technician, metering technician |
+
+Add "trainee", "training provided" or "no experience" to any of them to find the adverts that take newcomers.
+
+Backup plan, in order (the session's reading of the data above; the owner decides):
+1. Plan A from day one: BMS service and engineer adverts that say they take newcomers (about 2 a month in Melbourne:
+   14 Victorian BMS adverts listed 1–30 Nov, 16% with newcomer wording).
+2. Plan B at the same time: fire, electronic security and field service adverts that train newcomers (about six times
+   as many, 20–42 applicants). They build the BMS skills (fault-finding on site, panels, 24 V field devices,
+   networks), and BMS adverts accept that experience (PROFOUND names fire, security and CCTV; Safetyline names fire and
+   smoke systems). Move to BMS after one or two years. Electronic security in Victoria may need a Victoria Police
+   private security licence (to check before applying).
+3. Plan C if A and B are slow: bench and test work (electronics technician, test and commissioning): less site work,
+   32–62 applicants.
+4. Plan D, the long route: a traineeship or adult apprenticeship (electrical, or refrigeration and air conditioning).
+   Licensed trades have the fewest applicants (Melbourne electrician adverts: median 10) but it takes years.
