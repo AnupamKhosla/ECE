@@ -97,7 +97,7 @@ window.TOC = {
         { title: "Part 7 · Measuring and repairing boards", blurb: "Read specifications, understand real instruments and follow the board’s power path.", chapters: [
           { n: "T73", file: "theory/t73-how-digital-multimeters-work.html", title: "How a digital multimeter works", d: "Follow each jack through dividers, shunts, AC processing and the converter that drives the display." },
           { n: "T24", file: "theory/t24-measurement-datasheets.html", title: "Measurement loading, tolerance and datasheets", d: "Meter impedance, burden voltage, accuracy and guaranteed operating conditions." },
-          { n: "T25", file: "theory/t25-filters-resonance.html", title: "Filters, frequency response and resonance", d: "RC gain and phase, step response, RLC resonance and damping." },
+          { n: "T25", file: "theory/t25-filters-resonance.html", title: "Filters, frequency response and resonance", d: "RC filters and Bode plots, rise time, resonance and Q, oscillators and unwanted oscillation." },
           { n: "T26", file: "theory/t26-pcb-rework-esd.html", title: "PCB basics from breadboard to copper traces", d: "Follow a battery, resistor and LED from hidden breadboard clips to copper traces, pads and solder joints." },
           { n: "T27", file: "theory/t27-board-power-sequencing.html", title: "Board power rails, enables and startup sequencing", d: "Standby rails, laptop embedded controllers, phone PMICs, EN, power-good and reset." },
           { n: "T28", file: "theory/t28-lithium-batteries.html", title: "Lithium-ion cells, charging and protection", d: "Pack protection, fuel gauges, charge controllers, energy and runtime." },

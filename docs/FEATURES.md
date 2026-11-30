@@ -219,7 +219,10 @@
   instrumentation amplifier, the Wheatstone bridge in depth (only T18 names it), LC and RC oscillators, the DAC (only
   T15 names it), Bode plots or the Laplace transform. Done 1 Dec: T14 "Difference and instrumentation amplifiers"
   (common-mode voltage, CMRR from resistor tolerance, the three-op-amp in-amp with a diagram, the T18 bridge into a
-  3.3 V ADC, fault-finding); T18's bridge links to it. Next: oscillators; Bode and Laplace only as far as T25 needs.
+  3.3 V ADC, fault-finding); T18's bridge links to it. T25 rebuilt from about 500 words: filters with a worked
+  table, an interactive Bode plot, high-pass and band-pass, rise time, resonance and Q with ringing curves,
+  oscillators (five types, Wien bridge and crystal examples) and unwanted oscillation. Laplace stays out (not needed
+  for bench work). Next: DAC basics in T15.
 
 ## T01 is wordy; get to the point, and separate the maths from its uses (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov, on T01 (charge, current, voltage): "here you have water analogy a lot of word way of explaining

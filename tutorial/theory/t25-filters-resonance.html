@@ -14,30 +14,294 @@
     <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Theory Book › Part 7 · Measuring and repairing boards</div>
     <span class="eyebrow">Theory · T25</span>
     <h1>Filters, frequency response and resonance</h1>
-    <p class="lede">Follow amplitude and phase as frequency changes. The same ideas explain a sensor filter, audio coupling, power-rail decoupling and antenna tuning.</p>
-    <div class="meta"><span><b>Prerequisites</b> T05–T07</span><span><b>Bench</b> P25</span></div>
+    <p class="lede">Every circuit with a capacitor or an inductor treats slow and fast signals differently. This chapter shows how to predict that with a corner frequency and a Bode plot, why some circuits ring, and how the feedback that makes an oscillator can also make an amplifier oscillate by mistake.</p>
+    <div class="meta"><span><b>Reading</b> 35 min</span><span><b>Prerequisites</b> T05–T07</span><span><b>Maths</b> <a href="t00-maths-toolkit.html#logarithms-and-decibels">logarithms and decibels</a></span><span><b>Bench</b> P25, P09</span></div>
     <nav class="otp" aria-label="On this page" data-auto></nav>
 
-    <h2>A time constant becomes a corner frequency</h2>
-    <p>In an unloaded RC low-pass, R goes in series and C goes from the output to the return. DC passes, while increasing frequency reduces capacitor reactance. The output is the complex divider result V<sub>out</sub>/V<sub>in</sub> = 1/(1 + j2πfRC).</p>
-    <div class="formula">f<sub>c</sub> = 1/(2πRC) &nbsp; · &nbsp; |V<sub>out</sub>/V<sub>in</sub>| = 1/√(1 + (f/f<sub>c</sub>)²)</div>
-    <p>At f<sub>c</sub> the amplitude ratio is about 0.707, or −3.01 dB, and the output phase lags by 45°. Well beyond the corner, amplitude falls at about 20 dB per decade. With the same two parts arranged as a series capacitor and a shunt resistor, the output across the resistor is a high-pass. It passes fast changes and attenuates steady offsets.</p>
-    <p>A step gives a different view of the same low-pass. After one time constant RC, the voltage has travelled about 63% of the way from its starting voltage to its final voltage. The 10–90% rise time is about 2.2RC. The DC gain, measured corner and rise time all change if the real source, load or probe changes the effective circuit.</p>
+    <h2>What a filter does</h2>
+    <p>A filter passes some frequencies and reduces others. You will find these four on almost every board you open:</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Filter</th><th scope="col">Typical parts</th><th scope="col">What it does</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">RC low-pass at a sensor input</th><td>10 kΩ in series, 10 µF to 0 V (corner 1.6 Hz)</td><td>Removes 50 Hz hum picked up from nearby mains cables and passes the slow temperature change</td></tr>
+        <tr><th scope="row">Coupling capacitor (high-pass)</th><td>10 µF into a 10 kΩ amplifier input (corner 1.6 Hz)</td><td>Blocks the DC level of the previous stage and passes the audio</td></tr>
+        <tr><th scope="row">Decoupling capacitor</th><td>100 nF from a chip's supply pin to 0 V</td><td>Supplies fast current spikes locally so they do not travel along the supply wiring</td></tr>
+        <tr><th scope="row">LC output filter</th><td>33 µH and 220 µF after a buck converter's switch</td><td>Turns 150 kHz pulses into steady DC (<a href="t21-switching-converters-control.html#the-three-basic-dc-dc-converters">T21</a>)</td></tr>
+      </tbody>
+    </table></div>
+    <p>Each works because a capacitor's reactance X<sub>C</sub> = 1/(2πfC) falls as frequency rises, and an inductor's X<sub>L</sub> = 2πfL rises (<a href="t07-ac-fundamentals.html">T07</a>). Put one of them in a voltage divider with a resistor and the division ratio depends on frequency.</p>
 
-    <h2>Resonance and damping</h2>
-    <p>In ideal series LC, inductive and capacitive reactance cancel at f<sub>0</sub> = 1/(2π√LC). A real series RLC has minimum impedance near resonance. A matching parallel topology can show an impedance peak. Resistance determines how much the real network rings and how sharply it selects a band. For a simple series RLC with total series resistance R, Q = 2πf<sub>0</sub>L/R and the current response has a half-power bandwidth of f<sub>0</sub>/Q.</p>
-    <p>Real inductors have winding capacitance and real capacitors have lead or package inductance. Resonance or an impedance minimum can occur at frequencies the ideal component model misses. Locate the frequency range of interest before choosing a decoupling component or interpreting a switching spike.</p>
+    <h2>The RC low-pass and its corner frequency</h2>
+    <figure>
+      <svg viewBox="0 0 640 175" role="img" aria-label="RC low-pass: input, series resistor R, output node with capacitor C to 0 V. RC high-pass: input, series capacitor C, output node with resistor R to 0 V.">
+        <text class="t t-small t-bold" x="20" y="22">Low-pass: output across C</text>
+        <circle class="f-ink" cx="30" cy="60" r="3"/><text class="t t-small" x="18" y="48">V<tspan baseline-shift="sub" font-size="9">in</tspan></text>
+        <path class="s-line" d="M30 60 H80 M140 60 H250"/>
+        <rect class="f-panel s-line" x="80" y="52" width="60" height="16"/><text class="t t-small" x="104" y="44">R</text>
+        <circle class="f-ink" cx="190" cy="60" r="3"/>
+        <path class="s-line" d="M190 60 V95 M176 95 H204 M176 105 H204 M190 105 V140"/><text class="t t-small" x="210" y="104">C</text>
+        <circle class="f-ink" cx="250" cy="60" r="3"/><text class="t t-small" x="232" y="48">V<tspan baseline-shift="sub" font-size="9">out</tspan></text>
+        <path class="s-line" d="M30 140 H250"/><text class="t t-small" x="18" y="158">0 V</text>
+        <text class="t t-small t-red" x="20" y="172">Passes slow changes and DC</text>
+        <text class="t t-small t-bold" x="340" y="22">High-pass: output across R</text>
+        <circle class="f-ink" cx="350" cy="60" r="3"/><text class="t t-small" x="338" y="48">V<tspan baseline-shift="sub" font-size="9">in</tspan></text>
+        <path class="s-line" d="M350 60 H424 M424 46 V74 M434 46 V74 M434 60 H570"/><text class="t t-small" x="424" y="38">C</text>
+        <circle class="f-ink" cx="500" cy="60" r="3"/>
+        <path class="s-line" d="M500 60 V80 M500 120 V140"/>
+        <rect class="f-panel s-line" x="492" y="80" width="16" height="40"/><text class="t t-small" x="514" y="104">R</text>
+        <circle class="f-ink" cx="570" cy="60" r="3"/><text class="t t-small" x="552" y="48">V<tspan baseline-shift="sub" font-size="9">out</tspan></text>
+        <path class="s-line" d="M350 140 H570"/><text class="t t-small" x="338" y="158">0 V</text>
+        <text class="t t-small t-red" x="340" y="172">Blocks DC, passes fast changes</text>
+      </svg>
+      <figcaption>Figure 1. The same two parts make a low-pass or a high-pass, depending on which one the output is taken across. Both have the same corner frequency f<sub>c</sub> = 1/(2πRC).</figcaption>
+    </figure>
+    <p>Treat the low-pass as a voltage divider with complex impedances (<a href="t00-maths-toolkit.html#vectors-and-phasors-in-brief">phasors</a>): R on top, X<sub>C</sub> below.</p>
+    <div class="formula">V<sub>out</sub>/V<sub>in</sub> = 1 / (1 + j·f/f<sub>c</sub>) &nbsp; with &nbsp; f<sub>c</sub> = 1/(2πRC)<br>|V<sub>out</sub>/V<sub>in</sub>| = 1/√(1 + (f/f<sub>c</sub>)²) &nbsp; · &nbsp; phase = −arctan(f/f<sub>c</sub>)
+      <small>At f<sub>c</sub> the capacitor's reactance equals R. The output is 0.707 of the input (−3 dB, half the power) and lags it by 45°. Gain in decibels for voltages is 20 log<sub>10</sub>(V<sub>out</sub>/V<sub>in</sub>).</small></div>
+    <p><b>Worked example.</b> 10 kΩ and 100 nF: RC = 1 ms and f<sub>c</sub> = 1/(2π × 1 ms) = 159 Hz. With 2.00 V peak-to-peak in:</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">f / f<sub>c</sub></th><th scope="col">Frequency</th><th scope="col">Gain</th><th scope="col">Gain in dB</th><th scope="col">Phase</th><th scope="col">Output</th></tr></thead>
+      <tbody>
+        <tr><td>0.1</td><td>15.9 Hz</td><td>0.995</td><td>−0.04 dB</td><td>−5.7°</td><td>1.99 V p-p</td></tr>
+        <tr><td>1</td><td>159 Hz</td><td>0.707</td><td>−3.0 dB</td><td>−45°</td><td>1.41 V p-p</td></tr>
+        <tr><td>2</td><td>318 Hz</td><td>0.447</td><td>−7.0 dB</td><td>−63°</td><td>0.89 V p-p</td></tr>
+        <tr><td>10</td><td>1.59 kHz</td><td>0.0995</td><td>−20 dB</td><td>−84°</td><td>0.199 V p-p</td></tr>
+        <tr><td>100</td><td>15.9 kHz</td><td>0.0100</td><td>−40 dB</td><td>−89.4°</td><td>0.020 V p-p</td></tr>
+      </tbody>
+    </table></div>
+    <p>Well above the corner, every tenfold rise in frequency divides the output by ten: <b>−20 dB per decade</b>. Well below it, the filter does almost nothing.</p>
 
-    <h2>Worked example and bench check</h2>
-  <figure class="course-photo">
-    <img src="../assets/photos/breadboard.jpg" alt="Unpopulated solderless breadboard with terminal groups and side rails" width="960" height="571" loading="lazy" decoding="async">
-    <figcaption>Put the resistor and capacitor on separate row groups, attach scope ground to the filter’s common return, and identify the output node before applying the test signal.<br><small>Photo by Evan-Amos, resized. <a href="https://commons.wikimedia.org/wiki/File:Electronics-White-Breadboard.jpg">Original photo</a> · Public domain.</small></figcaption>
-  </figure>
-  <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=YEKe5WyCzIg">Low Pass Filter - Simple Example ep3 · Kiss Analog</a><br>Look for the relationship between frequency and amplitude, then compare it to the corner frequency calculated by hand.</p>
+    <h2>Reading a Bode plot</h2>
+    <p>A Bode plot draws gain in decibels against frequency on a logarithmic axis, with the phase underneath. On those axes a first-order filter becomes two straight lines that meet at f<sub>c</sub>: flat at 0 dB, then falling 20 dB per decade. The real curve is 3 dB below the corner of the lines and within 1 dB of them an octave (a factor of 2) away. The phase moves from 0° to −90°: about −6° a decade below the corner, −45° at it and −84° a decade above. Engineers sketch these straight lines by hand to estimate a circuit in seconds.</p>
+    <div class="widget" id="t25-w">
+      <span class="label">Interactive · RC filter Bode plot</span>
+      <label>Filter <select id="t25-type"><option value="lp" selected>Low-pass</option><option value="hp">High-pass</option></select></label>
+      <label>R <select id="t25-r"><option value="1000">1 kΩ</option><option value="4700">4.7 kΩ</option><option value="10000" selected>10 kΩ</option><option value="47000">47 kΩ</option><option value="100000">100 kΩ</option></select></label>
+      <label>C <select id="t25-c"><option value="1e-8">10 nF</option><option value="4.7e-8">47 nF</option><option value="1e-7" selected>100 nF</option><option value="1e-6">1 µF</option><option value="1e-5">10 µF</option></select></label>
+      <label>Test frequency <span class="out" id="t25-fo">1.00 kHz</span><input type="range" id="t25-f" min="-100" max="600" step="1" value="300"></label>
+      <svg id="t25-svg" viewBox="0 0 640 335" role="img" aria-label="Bode plot of the chosen RC filter: gain in decibels and phase against frequency on a logarithmic axis, with the straight-line approximation and a marker at the test frequency">
+        <defs><clipPath id="t25-clip"><rect x="70" y="20" width="550" height="170"/></clipPath></defs>
+        <g id="t25-grid" style="opacity:.45"></g>
+        <text class="t t-small t-bold" x="72" y="14">Gain (dB)</text>
+        <text class="t t-small t-bold" x="72" y="219">Phase</text>
+        <g clip-path="url(#t25-clip)">
+          <path class="s-thin s-dash" id="t25-asy" d=""/>
+          <path class="s-red" id="t25-mag" d="" style="stroke-width:2.5"/>
+        </g>
+        <path class="s-blue" id="t25-ph" d="" style="stroke-width:2.5"/>
+        <line class="s-accent s-dash" id="t25-fcm" x1="0" y1="20" x2="0" y2="190"/>
+        <line class="s-accent s-dash" id="t25-fcp" x1="0" y1="225" x2="0" y2="305"/>
+        <text class="t t-small t-accent" id="t25-fcl" x="0" y="34">f<tspan baseline-shift="sub" font-size="9">c</tspan></text>
+        <line class="s-thin" id="t25-fl" x1="0" y1="20" x2="0" y2="305"/>
+        <circle class="f-red" id="t25-dm" cx="0" cy="0" r="5"/>
+        <circle class="f-blue" id="t25-dp" cx="0" cy="0" r="5"/>
+      </svg>
+      <div class="readings">
+        <div><small>Corner frequency f<sub>c</sub> = 1/(2πRC)</small><span class="out" id="t25-fc">–</span></div>
+        <div><small>Test frequency ÷ f<sub>c</sub></small><span class="out" id="t25-ratio">–</span></div>
+        <div><small>Gain V<sub>out</sub>/V<sub>in</sub></small><span class="out" id="t25-g">–</span></div>
+        <div><small>Gain in dB</small><span class="out" id="t25-db">–</span></div>
+        <div><small>Phase of the output</small><span class="out" id="t25-p">–</span></div>
+        <div><small>Output for 2.00 V p-p in</small><span class="out" id="t25-vo">–</span></div>
+      </div>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var X0 = 70, X1 = 620, LMIN = -1, LMAX = 6, YM0 = 20, YM1 = 190, DBT = 10, DBB = -70, YP0 = 225, YP1 = 305;
+      var NS = 'http://www.w3.org/2000/svg';
+      function x(f) { return X0 + (Math.log10(f) - LMIN) / (LMAX - LMIN) * (X1 - X0); }
+      function ym(db) { return YM0 + (DBT - db) / (DBT - DBB) * (YM1 - YM0); }
+      function yp(d) { return YP0 + (90 - d) / 180 * (YP1 - YP0); }
+      function hz(f) {
+        var u = f >= 1e6 ? [1e6, ' MHz'] : f >= 1e3 ? [1e3, ' kHz'] : [1, ' Hz'], v = f / u[0];
+        return (v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2)) + u[1];
+      }
+      function resp(hp, r) { var m = 1 / Math.sqrt(1 + r * r); return { mag: hp ? r * m : m, ph: (hp ? 90 : 0) - Math.atan(r) * 180 / Math.PI }; }
+      function el(tag, attrs, text) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (text) e.textContent = text; return e; }
+      var grid = g('t25-grid'), labels = ['0.1 Hz', '1 Hz', '10 Hz', '100 Hz', '1 kHz', '10 kHz', '100 kHz', '1 MHz'];
+      for (var d = LMIN; d <= LMAX; d++) {
+        var xx = x(Math.pow(10, d));
+        grid.appendChild(el('line', { 'class': 's-thin', x1: xx, y1: YM0, x2: xx, y2: YM1 }));
+        grid.appendChild(el('line', { 'class': 's-thin', x1: xx, y1: YP0, x2: xx, y2: YP1 }));
+        grid.appendChild(el('text', { 'class': 't t-small', x: xx - 16, y: 325 }, labels[d - LMIN]));
+      }
+      [0, -20, -40, -60].forEach(function (db) {
+        grid.appendChild(el('line', { 'class': 's-thin', x1: X0, y1: ym(db), x2: X1, y2: ym(db) }));
+        grid.appendChild(el('text', { 'class': 't t-small', x: 22, y: ym(db) + 4 }, db + ' dB'));
+      });
+      [90, 45, 0, -45, -90].forEach(function (p) {
+        grid.appendChild(el('line', { 'class': 's-thin' + (p ? ' s-dash' : ''), x1: X0, y1: yp(p), x2: X1, y2: yp(p) }));
+        grid.appendChild(el('text', { 'class': 't t-small', x: 30, y: yp(p) + 4 }, (p > 0 ? '+' : '') + p + '°'));
+      });
+      function draw() {
+        var hp = g('t25-type').value === 'hp', R = +g('t25-r').value, C = +g('t25-c').value;
+        var f = Math.pow(10, +g('t25-f').value / 100), fc = 1 / (2 * Math.PI * R * C);
+        var dm = '', dp = '';
+        for (var i = 0; i <= 350; i++) {
+          var ff = Math.pow(10, LMIN + i / 50), q = resp(hp, ff / fc);
+          dm += (i ? ' L' : 'M') + x(ff).toFixed(1) + ' ' + ym(20 * Math.log10(q.mag)).toFixed(1);
+          dp += (i ? ' L' : 'M') + x(ff).toFixed(1) + ' ' + yp(q.ph).toFixed(1);
+        }
+        g('t25-mag').setAttribute('d', dm); g('t25-ph').setAttribute('d', dp);
+        var xa = x(fc), fl = Math.pow(10, LMIN), fh = Math.pow(10, LMAX);
+        g('t25-asy').setAttribute('d', hp
+          ? 'M' + X0 + ' ' + ym(20 * Math.log10(fl / fc)) + ' L' + xa + ' ' + ym(0) + ' L' + X1 + ' ' + ym(0)
+          : 'M' + X0 + ' ' + ym(0) + ' L' + xa + ' ' + ym(0) + ' L' + X1 + ' ' + ym(-20 * Math.log10(fh / fc)));
+        ['t25-fcm', 't25-fcp'].forEach(function (id) { g(id).setAttribute('x1', xa); g(id).setAttribute('x2', xa); });
+        g('t25-fcl').setAttribute('x', xa + 4);
+        var q = resp(hp, f / fc), db = 20 * Math.log10(q.mag), xf = x(f);
+        g('t25-fl').setAttribute('x1', xf); g('t25-fl').setAttribute('x2', xf);
+        g('t25-dm').setAttribute('cx', xf); g('t25-dm').setAttribute('cy', Math.min(YM1, Math.max(YM0, ym(db))));
+        g('t25-dp').setAttribute('cx', xf); g('t25-dp').setAttribute('cy', yp(q.ph));
+        g('t25-fo').textContent = hz(f);
+        g('t25-fc').textContent = hz(fc);
+        var r = f / fc;
+        g('t25-ratio').textContent = r >= 100 ? r.toFixed(0) : r >= 1 ? r.toFixed(2) : r.toPrecision(2);
+        g('t25-g').textContent = q.mag >= 0.01 ? q.mag.toFixed(3) : q.mag.toExponential(1);
+        g('t25-db').textContent = (Math.abs(db) < 1 ? db.toFixed(2) : db.toFixed(1)) + ' dB';
+        g('t25-p').textContent = (q.ph > 0 ? '+' : '') + q.ph.toFixed(1) + '°';
+        var vo = 2 * q.mag;
+        g('t25-vo').textContent = vo >= 0.1 ? vo.toFixed(2) + ' V p-p' : (vo * 1000).toPrecision(2) + ' mV p-p';
+      }
+      ['t25-type', 't25-r', 't25-c', 't25-f'].forEach(function (id) { g(id).addEventListener('input', draw); g(id).addEventListener('change', draw); });
+      draw();
+    })();
+    </script>
+    <p><b>Try this.</b> With 10 kΩ and 100 nF, move the test frequency to 159 Hz, 1.59 kHz and 15.9 kHz and watch the gain fall by 20 dB each time. Then pick 10 µF: the corner drops to 1.6 Hz, which is the sensor filter from the first table. At 50 Hz it reduces mains hum about 31 times (−30 dB).</p>
 
-    <p>With 10 kΩ and 100 nF, RC = 1 ms and f<sub>c</sub> ≈ 159 Hz. At 1 kHz an unloaded sine input of 2.00 V peak-to-peak gives about 0.314 V peak-to-peak. If a square wave gives an output with rounded corners, compare its time constant with the period and inspect a single step before calculating sine gain.</p>
+    <h2>High-pass, band-pass and steeper filters</h2>
+    <p>Swap R and C and take the output across R (Figure 1, right). Now the capacitor blocks DC and the filter passes everything above f<sub>c</sub>:</p>
+    <div class="formula">V<sub>out</sub>/V<sub>in</sub> = j(f/f<sub>c</sub>) / (1 + j·f/f<sub>c</sub>) &nbsp; · &nbsp; |V<sub>out</sub>/V<sub>in</sub>| = (f/f<sub>c</sub>) / √(1 + (f/f<sub>c</sub>)²)
+      <small>Below f<sub>c</sub> the gain rises 20 dB per decade and the output leads the input by up to +90°. Above f<sub>c</sub> the gain is close to 1.</small></div>
+    <p><b>Coupling example.</b> A 10 µF capacitor into an amplifier with 10 kΩ input resistance gives f<sub>c</sub> = 1.6 Hz, so 20 Hz bass loses only 0.03 dB. With 1 µF instead the corner moves to 16 Hz and 20 Hz is about 2 dB down. The input resistance of the next stage is part of the filter, so the same capacitor gives a different corner on a different amplifier.</p>
+    <ul>
+      <li><b>Band-pass:</b> a high-pass followed by a low-pass passes the band between the two corners. Each stage loads the one before it, so make the second stage's impedance at least ten times higher, or put a <a href="t14-op-amps.html#the-three-basic-amplifiers">voltage follower</a> between them.</li>
+      <li><b>Steeper slopes:</b> two RC stages fall 40 dB per decade, three fall 60 dB per decade. The slope above the corner tells you how many reactive parts (the <b>order</b>) the filter has.</li>
+      <li><b>Active filters:</b> an op-amp with two resistors and two capacitors (for example the Sallen–Key low-pass) gives a second-order filter with a chosen corner and shape and no loading problem. Filters in front of an ADC that remove frequencies above half the sample rate (<a href="t16-signals-noise-loops.html#sampling-and-the-nyquist-idea">T16</a>) are often built this way.</li>
+    </ul>
+
+    <h2>The same filter in time: steps and rise time</h2>
+    <p>A switch closing or the edge of a square wave is a <b>step</b>. A low-pass output follows it along an exponential (<a href="t05-capacitors-fields.html">T05</a>): 63% of the way after one time constant τ = RC, 86% after 2τ, 95% after 3τ and 99.3% after 5τ. The 10–90% <b>rise time</b> is 2.2RC. Because f<sub>c</sub> = 1/(2πRC), rise time and bandwidth are two views of one fact:</p>
+    <div class="formula">t<sub>r</sub> = 2.2RC ≈ 0.35 / f<sub>c</sub>
+      <small>10 kΩ and 100 nF: τ = 1 ms, t<sub>r</sub> = 2.2 ms, f<sub>c</sub> = 159 Hz. A 100 MHz oscilloscope has a rise time of about 3.5 ns, so it cannot show an edge faster than that.</small></div>
+    <ul>
+      <li><b>Square-wave period much longer than 5τ:</b> the output reaches the input level and only the corners are rounded.</li>
+      <li><b>Period much shorter than τ:</b> the output never gets far, and becomes a small triangle around the input's average. The filter is averaging (integrating) the input. A 2 kHz, 2 V p-p square wave through the 1 ms filter gives a triangle of about 0.25 V p-p.</li>
+      <li><b>Switch debounce:</b> 10 kΩ and 1 µF give τ = 10 ms, longer than a typical contact bounce (<a href="../practice/p110-digital-edges-bounce-and-logic-thresholds.html">P110</a>).</li>
+    </ul>
+
+    <h2>Resonance, Q and ringing</h2>
+    <p>An inductor stores energy in its magnetic field, a capacitor in its electric field, and connected together they pass energy back and forth. In a series L and C their reactances are equal and opposite at one frequency and cancel, leaving only the resistance R:</p>
+    <div class="formula">f<sub>0</sub> = 1 / (2π√(LC)) &nbsp; · &nbsp; Q = X<sub>L</sub>/R = (1/R)√(L/C) &nbsp; · &nbsp; bandwidth = f<sub>0</sub>/Q
+      <small>Q (quality factor) compares the energy stored with the energy lost each cycle. High Q: a sharp, narrow resonance and long ringing. Low Q: a broad, well-damped response.</small></div>
+    <p><b>Worked example.</b> L = 10 µH, C = 100 nF, R = 1 Ω. √(LC) = 1 µs, so f<sub>0</sub> = 159 kHz. X<sub>L</sub> = 2π × 159 kHz × 10 µH = 10 Ω, so Q = 10 and the bandwidth is 15.9 kHz. At resonance the capacitor voltage is Q times the drive: 1 V in gives 10 V across C. A resonant circuit can put more voltage across a part than the supply has.</p>
+    <p>A parallel L and C (a <b>tank</b>) does the opposite: its impedance peaks at f<sub>0</sub>. Radios use tanks to pick one station (<a href="t10-em-waves-antennas-fibre.html">T10</a>).</p>
+    <figure>
+      <svg viewBox="0 0 640 260" role="img" aria-label="Step response of a second-order circuit for Q of 0.5, 2 and 10, plotted against cycles of the resonant frequency. Q 0.5 rises without overshoot; Q 2 overshoots to about 1.44 and settles in about three cycles; Q 10 overshoots to about 1.85 and rings for about ten cycles.">
+        <path class="s-line" d="M60 20 V210 H600"/>
+        <path class="s-thin s-dash" d="M60 110 H600"/>
+        <text class="t t-small" x="44" y="214">0</text><text class="t t-small" x="44" y="114">1</text>
+        <text class="t t-small" x="60" y="230">0</text><text class="t t-small" x="146" y="230">2</text><text class="t t-small" x="236" y="230">4</text><text class="t t-small" x="326" y="230">6</text><text class="t t-small" x="416" y="230">8</text><text class="t t-small" x="502" y="230">10</text><text class="t t-small" x="592" y="230">12</text>
+        <text class="t t-small" x="250" y="250">time, in cycles of f<tspan baseline-shift="sub" font-size="9">0</tspan></text>
+        <path class="s-blue" d="M60.0 210.0 L62.2 206.0 L64.5 196.9 L66.8 185.7 L69.0 174.2 L71.2 163.4 L73.5 153.8 L75.8 145.5 L78.0 138.5 L80.2 132.6 L82.5 127.9 L84.8 124.1 L87.0 121.0 L89.2 118.6 L91.5 116.6 L93.8 115.1 L96.0 114.0 L98.2 113.0 L100.5 112.3 L102.8 111.8 L105.0 111.4 L107.2 111.0 L109.5 110.8 L111.8 110.6 L114.0 110.5 L116.2 110.3 L118.5 110.3 L120.8 110.2 L123.0 110.1 L125.2 110.1 L127.5 110.1 L129.8 110.1 L132.0 110.0 L600.0 110.0" style="stroke-width:2.5"/>
+        <path class="s-green" d="M60.0 210.0 L62.2 205.4 L64.5 192.7 L66.8 174.5 L69.0 153.0 L71.2 130.8 L73.5 109.9 L75.8 92.1 L78.0 78.4 L80.2 69.7 L82.5 65.8 L84.8 66.5 L87.0 71.1 L89.2 78.5 L91.5 87.7 L93.8 97.6 L96.0 107.1 L98.2 115.6 L100.5 122.3 L102.8 126.9 L105.0 129.3 L107.2 129.6 L109.5 128.1 L111.8 125.2 L114.0 121.3 L116.2 117.0 L118.5 112.6 L120.8 108.7 L123.0 105.4 L125.2 103.1 L127.5 101.7 L129.8 101.2 L132.0 101.6 L134.2 102.8 L136.5 104.4 L138.8 106.3 L141.0 108.2 L143.2 110.0 L145.5 111.6 L147.8 112.8 L150.0 113.5 L152.2 113.9 L154.5 113.8 L156.8 113.4 L159.0 112.8 L161.2 111.9 L163.5 111.1 L165.8 110.2 L168.0 109.5 L170.2 108.9 L172.5 108.5 L174.8 108.3 L177.0 108.3 L179.2 108.4 L181.5 108.7 L183.8 109.0 L186.0 109.4 L188.2 109.8 L190.5 110.1 L192.8 110.4 L195.0 110.6 L197.2 110.7 L199.5 110.8 L201.8 110.7 L204.0 110.6 L206.2 110.5 L208.5 110.3 L210.8 110.2 L213.0 110.0 L215.2 109.9 L217.5 109.8 L219.8 109.7 L222.0 109.7 L224.2 109.7 L226.5 109.7 L228.8 109.8 L231.0 109.8 L233.2 109.9 L235.5 110.0 L240.0 110.1 L242.2 110.1 L244.5 110.1 L246.8 110.2 L249.0 110.1 L251.2 110.1 L253.5 110.1 L255.7 110.1 L258.0 110.0 L264.8 109.9 L267.0 109.9 L269.2 109.9 L271.5 109.9 L273.8 109.9 L276.0 110.0 L600.0 110.0" style="stroke-width:2.5"/>
+        <path class="s-red" d="M60.0 210.0 L62.2 205.2 L64.5 191.3 L66.8 170.0 L69.0 143.6 L71.2 114.8 L73.5 86.4 L75.8 61.2 L78.0 41.4 L80.2 28.9 L82.5 24.6 L84.8 28.6 L87.0 40.3 L89.2 58.5 L91.5 81.0 L93.8 105.6 L96.0 129.9 L98.2 151.5 L100.5 168.4 L102.8 179.2 L105.0 183.0 L107.2 179.6 L109.5 169.7 L111.8 154.3 L114.0 135.1 L116.2 114.0 L118.5 93.3 L120.8 74.8 L123.0 60.2 L125.2 50.9 L127.5 47.6 L129.8 50.4 L132.0 58.9 L134.2 72.0 L136.5 88.4 L138.8 106.3 L141.0 124.1 L143.2 139.9 L145.5 152.4 L147.8 160.4 L150.0 163.3 L152.2 161.0 L154.5 153.8 L156.8 142.6 L159.0 128.7 L161.2 113.3 L163.5 98.2 L165.8 84.6 L168.0 73.9 L170.2 67.0 L172.5 64.5 L174.8 66.4 L177.0 72.5 L179.2 82.0 L181.5 93.9 L183.8 107.0 L186.0 120.0 L188.2 131.6 L190.5 140.8 L192.8 146.7 L195.0 148.9 L197.2 147.3 L199.5 142.2 L201.8 134.1 L204.0 123.9 L206.2 112.7 L208.5 101.6 L210.8 91.7 L213.0 83.8 L215.2 78.7 L217.5 76.8 L219.8 78.1 L222.0 82.5 L224.2 89.3 L226.5 98.0 L228.8 107.6 L231.0 117.0 L233.2 125.6 L235.5 132.3 L237.8 136.7 L240.0 138.4 L242.2 137.3 L244.5 133.6 L246.8 127.7 L249.0 120.4 L251.2 112.2 L253.5 104.1 L255.7 96.8 L258.0 91.0 L260.2 87.2 L262.5 85.7 L264.8 86.6 L267.0 89.8 L269.2 94.8 L271.5 101.1 L273.8 108.0 L276.0 115.0 L278.2 121.2 L280.5 126.2 L282.8 129.4 L285.0 130.7 L287.2 130.0 L289.5 127.3 L291.8 123.1 L294.0 117.7 L296.2 111.8 L298.5 105.8 L300.8 100.5 L303.0 96.2 L305.2 93.4 L307.5 92.3 L309.8 92.9 L312.0 95.2 L314.2 98.8 L316.5 103.4 L318.8 108.4 L321.0 113.5 L323.2 118.1 L325.5 121.7 L327.8 124.2 L330.0 125.1 L332.2 124.6 L334.5 122.7 L336.8 119.6 L339.0 115.7 L341.2 111.4 L343.5 107.1 L345.8 103.1 L348.0 100.0 L350.2 97.9 L352.5 97.1 L354.8 97.5 L357.0 99.1 L359.2 101.7 L361.5 105.1 L363.8 108.8 L366.0 112.5 L368.2 115.8 L370.5 118.5 L372.8 120.3 L375.0 121.0 L377.2 120.7 L379.5 119.3 L381.8 117.1 L384.0 114.3 L386.2 111.1 L388.5 107.9 L390.8 105.1 L393.0 102.7 L395.2 101.2 L397.5 100.6 L399.8 100.9 L402.0 102.0 L404.2 103.9 L406.5 106.3 L408.8 109.0 L411.0 111.7 L413.2 114.2 L415.5 116.2 L417.8 117.5 L420.0 118.1 L422.3 117.8 L424.5 116.8 L426.8 115.2 L429.0 113.2 L431.2 110.9 L433.5 108.5 L435.8 106.4 L438.0 104.7 L440.2 103.6 L442.5 103.1 L444.8 103.3 L447.0 104.1 L449.2 105.5 L451.5 107.3 L453.8 109.2 L456.0 111.2 L458.2 113.0 L460.5 114.5 L462.7 115.5 L465.0 115.9 L467.3 115.7 L469.5 115.0 L471.8 113.9 L474.0 112.4 L476.2 110.7 L478.5 109.0 L480.8 107.4 L483.0 106.2 L485.2 105.3 L487.5 105.0 L489.8 105.1 L492.0 105.7 L494.2 106.7 L496.5 108.0 L498.8 109.4 L501.0 110.9 L503.2 112.2 L505.5 113.2 L507.7 114.0 L510.0 114.3 L512.2 114.2 L514.5 113.7 L516.8 112.8 L519.0 111.7 L521.2 110.5 L523.5 109.3 L525.8 108.2 L528.0 107.2 L530.2 106.6 L532.5 106.3 L534.8 106.4 L537.0 106.8 L539.2 107.6 L541.5 108.5 L543.8 109.5 L546.0 110.6 L548.2 111.6 L550.5 112.4 L552.8 112.9 L555.0 113.1 L557.2 113.1 L559.5 112.7 L561.8 112.1 L564.0 111.3 L566.2 110.4 L568.5 109.5 L570.8 108.7 L573.0 108.0 L575.2 107.5 L577.5 107.3 L579.8 107.4 L582.0 107.7 L584.2 108.2 L586.5 108.9 L588.8 109.6 L591.0 110.4 L593.2 111.1 L595.5 111.7 L597.8 112.1 L600.0 112.3" style="stroke-width:2"/>
+        <text class="t t-small t-blue t-bold" x="440" y="40">Q = 0.5: no overshoot</text>
+        <text class="t t-small t-green t-bold" x="440" y="56">Q = 2: overshoots 44%</text>
+        <text class="t t-small t-red t-bold" x="440" y="72">Q = 10: rings for about 10 cycles</text>
+      </svg>
+      <figcaption>Figure 2. The output of a second-order low-pass (an LC filter, or an RLC circuit) after a step, for three values of Q. Calculated, not measured. The ringing fades to about 4% after Q cycles, so you can estimate Q on a scope by counting the visible rings.</figcaption>
+    </figure>
+    <p>Q = 0.707 is a common design choice: it gives the flattest gain up to the corner, with a 4% overshoot on a step. Second-order filters fall 40 dB per decade above f<sub>0</sub>. Three places you will meet resonance on real boards:</p>
+    <ul>
+      <li><b>Buck converter output filter.</b> 33 µH and 220 µF resonate at 1.87 kHz. The 150 kHz switching frequency is 80 times higher, so the filter divides the ripple by about 80² ≈ 6,400 (−76 dB). The designer keeps f<sub>0</sub> far below the switching frequency (<a href="t21-switching-converters-control.html#the-three-basic-dc-dc-converters">T21</a>).</li>
+      <li><b>Decoupling capacitors.</b> A 100 nF ceramic capacitor with about 1 nH of package and mounting inductance self-resonates near 16 MHz. Above that it behaves as an inductor. That is why decoupling capacitors sit right at the chip's pins with short tracks (<a href="t40-pcb-layout-and-emc.html">T40</a>).</li>
+      <li><b>Scope probe ground leads.</b> A 15 cm ground lead (roughly 150 nH) with the probe's 12 pF or so resonates near 120 MHz, so a fast edge shows ringing that is not in the circuit. Use the short spring ground tip for fast edges (<a href="../practice/p15-oscilloscope-logic-analyser.html">P15</a>).</li>
+    </ul>
+
+    <h2>Oscillators: feedback that keeps itself going</h2>
+    <figure>
+      <svg viewBox="0 0 640 200" role="img" aria-label="Oscillator loop: an amplifier with gain A drives the output; part of the output returns through a frequency-selective network beta to the amplifier input.">
+        <defs><marker id="t25-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="f-ink" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+        <polygon class="f-accent-soft s-line" points="220,40 220,110 300,75"/>
+        <text class="t t-bold" x="236" y="80">A</text>
+        <text class="t t-small" x="210" y="30">amplifier, gain A</text>
+        <path class="s-line" d="M300 75 H520" marker-end="url(#t25-arr)"/>
+        <text class="t t-small t-bold" x="528" y="79">output</text>
+        <circle class="f-ink" cx="460" cy="75" r="3.5"/>
+        <path class="s-line" d="M460 75 V140 H382" marker-end="url(#t25-arr)"/>
+        <rect class="f-panel s-line" x="200" y="120" width="180" height="40" rx="4"/>
+        <text class="t t-small t-bold" x="214" y="137">network β</text>
+        <text class="t t-small" x="214" y="153">RC, LC or a crystal</text>
+        <path class="s-line" d="M200 140 H160 V75 H218" marker-end="url(#t25-arr)"/>
+        <text class="t t-small t-red" x="20" y="190">Oscillates where the loop gain A × β ≥ 1 and the signal returns in phase (360°).</text>
+      </svg>
+      <figcaption>Figure 3. Every oscillator is a loop. The network β decides the frequency; the amplifier makes up for the losses.</figcaption>
+    </figure>
+    <p>An oscillator is an amplifier whose output returns to its own input through a network that favours one frequency. It oscillates where two conditions hold together: the signal comes back in phase (the loop's total phase shift is 360°), and the loop gain A × β is at least 1. At switch-on, a gain slightly above 1 lets electrical noise grow into a steady wave; then something limits the amplitude: the supply rails, a lamp or diodes in the feedback, or the amplifier's own gain falling. This pair of conditions is called the Barkhausen criterion.</p>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=eYVOdlK15Og">Electronic Basics #17: Oscillators || RC, LC, Crystal · GreatScott!</a><br>For each circuit, find the part that sets the frequency and the part that supplies the gain.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Type</th><th scope="col">What sets the frequency</th><th scope="col">Typical accuracy</th><th scope="col">Where you meet it</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Relaxation (RC with a comparator or Schmitt trigger)</th><td>A capacitor charging between two thresholds</td><td>±1 to ±10%, from R and C tolerance</td><td>555 blinkers and PWM (<a href="../practice/p09-555-timer.html">P09</a>), simple clocks</td></tr>
+        <tr><th scope="row">Wien bridge, RC phase-shift</th><td>An RC network, with the amplifier gain held at the value the network needs</td><td>±1 to ±5%</td><td>Low-distortion sine sources for audio testing</td></tr>
+        <tr><th scope="row">LC (Colpitts, Hartley)</th><td>f<sub>0</sub> = 1/(2π√(LC))</td><td>Set by L and C tolerance; drifts with temperature</td><td>Radio transmitters and receivers, metal detectors</td></tr>
+        <tr><th scope="row">Ceramic resonator</th><td>Mechanical resonance of a ceramic plate</td><td>About ±0.5%</td><td>Microcontroller clocks; the Arduino Uno's main chip runs from a 16 MHz resonator</td></tr>
+        <tr><th scope="row">Quartz crystal</th><td>Mechanical resonance of a quartz blank, Q of 10,000 to over 100,000</td><td>±10 to ±50 ppm</td><td>Real-time clocks, USB, Ethernet, radios</td></tr>
+      </tbody>
+    </table></div>
+    <p><b>Worked example: a Wien-bridge sine oscillator.</b> Its RC network has f<sub>0</sub> = 1/(2πRC) and passes one third of the signal at f<sub>0</sub>, with zero phase shift. So the amplifier needs a gain of exactly 3: a non-inverting stage with R<sub>f</sub> = 2R<sub>g</sub>. With R = 10 kΩ and C = 16 nF, f<sub>0</sub> = 995 Hz. A gain a little below 3 and the oscillation dies; a little above and it grows until it clips. Hewlett-Packard's first product, the 200A audio oscillator of 1939, held the gain at 3 with a small lamp whose resistance rises as it warms.</p>
+    <p><b>Worked example: why clocks use crystals.</b> A watch crystal runs at 32,768 Hz, which is 2<sup>15</sup>, so fifteen divide-by-two stages give exactly one pulse per second. At ±20 ppm the clock can gain or lose 20 × 10<sup>−6</sup> × 86,400 s = 1.7 s a day, about a minute a month. A ±0.5% ceramic resonator could be out by 7 minutes a day: fine for serial data, useless as a clock. Projects that need the time use a crystal-based real-time clock module.</p>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=_2By2ane2I4">How a quartz watch works - its heart beats 32,768 times a second · Steve Mould</a><br>Look for how the quartz tuning fork is kept vibrating and how 32,768 Hz becomes one tick per second.</p>
+
+    <h3>When an amplifier oscillates by mistake</h3>
+    <p>Every amplifier with negative feedback is a loop too. If extra phase lag pushes the loop round to 360° at a frequency where the gain is still 1 or more, the amplifier becomes an oscillator. Usual causes:</p>
+    <ul>
+      <li>an op-amp output driving a capacitive load, such as a long cable or a large capacitor;</li>
+      <li>a voltage regulator with an output capacitor outside the type, value or ESR range its datasheet requires;</li>
+      <li>missing decoupling at a fast amplifier's supply pins, or long feedback tracks.</li>
+    </ul>
+    <p>On a scope it looks like a sine wave or a burst riding on a level that should be flat, often at a frequency nothing in the circuit should make, and sometimes only at one load or temperature. A multimeter may show only a slightly wrong DC reading and a warm chip. The usual fixes: follow the datasheet's capacitor rules, put 47 to 100 Ω in series between an op-amp output and a capacitive load, and decouple at the pins. The theory of loop stability is in <a href="t31-feedback-control.html">T31</a>.</p>
+
+    <h2>Bench check</h2>
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <img src="../assets/photos/breadboard.jpg" alt="Unpopulated solderless breadboard with terminal groups and side rails" width="960" height="571" loading="lazy" decoding="async">
+        <figcaption>Put the resistor and capacitor on separate row groups, take the scope ground to the filter's common return, and identify the output node before applying the test signal.<br><small>Photo by Evan-Amos, resized. <a href="https://commons.wikimedia.org/wiki/File:Electronics-White-Breadboard.jpg">Original photo</a> · Public domain.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <img src="../assets/photos/scope.jpg" alt="Four-channel digital oscilloscope displaying several traces" width="960" height="1106" loading="lazy" decoding="async">
+        <figcaption>Show the input on channel 1 and the output on channel 2, so you can read both the gain and the time shift from one screen.<br><small>Photo by Radarvector, resized. <a href="https://commons.wikimedia.org/wiki/File:Digital_oscilloscope_in_use.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>.</small></figcaption>
+      </figure>
+    </div>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=YEKe5WyCzIg">Low Pass Filter - Simple Example ep3 · Kiss Analog</a><br>Look for the relationship between frequency and amplitude, then compare it to the corner frequency calculated by hand.</p>
+    <ol class="steps">
+      <li><p><b>Build</b> the 10 kΩ, 100 nF low-pass. Feed a 2.00 V p-p sine from a function generator. Channel 1 on the input, channel 2 on the output, both probes on ×10, both grounds on the common return.</p></li>
+      <li><p><b>Measure the gain</b> at 16 Hz, 159 Hz and 1.59 kHz. Expect about 1.99, 1.41 and 0.20 V p-p.</p></li>
+      <li><p><b>Measure the phase</b> at 159 Hz: the output crosses zero about 0.79 ms after the input (45° of the 6.3 ms period).</p></li>
+      <li><p><b>Switch to a square wave.</b> At 20 Hz the output reaches each level with rounded corners; at 2 kHz it becomes a triangle of about 0.25 V p-p.</p></li>
+    </ol>
+    <p>These are calculated expectations. Results within a few percent are normal: the capacitor's tolerance is often ±10%, and the generator's 50 Ω output adds to R. A large difference usually means a wrong part value, a probe on ×1, or the output node measured in the wrong place. The full lab is <a href="../practice/p25-scope-filters.html">P25</a>.</p>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>A 4.7 kΩ resistor and a 1 µF capacitor form a low-pass. What is the corner frequency, and roughly what is the gain at 340 Hz?</summary><div class="answer"><p>f<sub>c</sub> = 1/(2π × 4.7 kΩ × 1 µF) = <strong>33.9 Hz</strong>. 340 Hz is ten times higher, so the gain is about 0.1, or <strong>−20 dB</strong>.</p></div></details>
+    <details class="quiz"><summary>A filter's Bode plot falls 40 dB per decade above its corner. What does that tell you?</summary><div class="answer"><p>It is a <strong>second-order</strong> filter: two reactive parts, such as an L and a C, or two RC stages. A first-order filter falls 20 dB per decade.</p></div></details>
+    <details class="quiz"><summary>A series circuit has L = 100 µH, C = 10 nF and R = 10 Ω. Find f<sub>0</sub> and Q. How many cycles of ringing do you expect after a step?</summary><div class="answer"><p>√(LC) = √(10<sup>−12</sup>) = 1 µs, so f<sub>0</sub> = <strong>159 kHz</strong>. Q = (1/10) × √(100 µH / 10 nF) = 0.1 × 100 = <strong>10</strong>. Expect about <strong>10 visible cycles</strong> before the ringing fades to a few percent.</p></div></details>
+    <details class="quiz"><summary>A 32.768 kHz crystal is rated ±20 ppm. What is the worst-case clock error after one week?</summary><div class="answer"><p>One week is 604,800 s. 20 × 10<sup>−6</sup> × 604,800 = <strong>12 s</strong>.</p></div></details>
+    <details class="quiz"><summary>An op-amp follower driving 10 m of shielded cable shows a 2 MHz sine wave on its output. What is the likely cause, and what is the usual fix?</summary><div class="answer"><p>The cable's capacitance adds phase lag inside the feedback loop, so the follower <strong>oscillates</strong>. Put 47 to 100 Ω in series between the op-amp output and the cable (outside the feedback loop), or use an op-amp rated to drive capacitive loads.</p></div></details>
     <details class="quiz"><summary>Why can aliasing still appear after smoothing the samples in software?</summary><div class="answer"><p>Once an out-of-band analogue signal has been sampled as a false lower frequency, digital smoothing cannot distinguish it from genuine in-band content. Limit the analogue bandwidth before sampling. <a href="t16-signals-noise-loops.html">T16 · Sampling and noise</a>.</p></div></details>
-    <p><a class="crosslink" href="../practice/p25-scope-filters.html">Practice P25 · Measure a low-pass response</a></p>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can calculate an RC filter's corner frequency, and its gain and phase at any frequency.</span></li>
+      <li><input type="checkbox"><span>I can read a Bode plot and sketch one with straight lines.</span></li>
+      <li><input type="checkbox"><span>I can convert between rise time and bandwidth (t<sub>r</sub> ≈ 0.35/f<sub>c</sub>).</span></li>
+      <li><input type="checkbox"><span>I can calculate f<sub>0</sub>, Q and bandwidth for an RLC circuit, and predict ringing from Q.</span></li>
+      <li><input type="checkbox"><span>I can state the two conditions for oscillation and compare relaxation, RC, LC, resonator and crystal oscillators.</span></li>
+      <li><input type="checkbox"><span>I can recognise unwanted oscillation on a scope and name the usual fixes.</span></li>
+    </ul>
+    <a class="crosslink" href="../practice/p25-scope-filters.html">Practice P25 · Measure a low-pass response</a><a class="crosslink" href="../practice/p09-555-timer.html">Practice P09 · Build a relaxation oscillator with a 555</a>
   </main>
 </div>
 <script src="../assets/toc.js?v=20261201-books"></script>
