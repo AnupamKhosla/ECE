@@ -201,7 +201,11 @@
   plot) and T72 (recovery timeline, WAL figure, RPO and RTO widget) done 1 Dec; T74 (fault path, RCCB widget) done 1 Dec.
   Practice pages P24, P25, P108, P109 and P110 gained parts lists, drawings, expected readings with limits,
   troubleshooting tables and questions on 1 Dec, each marked calculated and not yet bench-tested. Also done 1 Dec: P113,
-  P115, P117, P120, P125 and P132 (drawings, widgets, records, questions). Next: P114, P118, P121, P122, P112, P185.
+  P115, P117, P120, P125 and P132 (drawings, widgets, records, questions); P112, P118, P121 and P122 the same.
+  The first-build route P183–P189 done 1 Dec: drawn schematics and hole-by-hole breadboard layouts in place of text
+  schematics (P184–P187), RC, hysteresis and door-cycle widgets, a pad-to-pad meter widget for the PCB (P188),
+  simulators that follow the P183 and P189 firmware, records, questions and checklists. Part names in P184–P187 now
+  match the door indicator's schematic and P188. Next: P114.
 
 ## A beginner tutorial to follow from the start, with clickable parts (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov, after starting P01 as a first-time reader: P01 says "Start with a meter and one AA or AAA cell. Add a

@@ -17,7 +17,7 @@
     <span class="eyebrow">Practice · P183</span>
     <h1>Control a circuit from your laptop over Wi-Fi</h1>
     <p class="lede">Build a wireless status light for your workshop. Your laptop reads a job list, counts the jobs and decides whether to show green or red. A separately powered ESP32 board receives the command and switches the light.</p>
-    <div class="meta"><span><b>Time</b> 60–90 minutes</span><span><b>Before this</b> <a href="p182-first-breadboard-circuits.html#first-led">P182 · Wire an LED</a></span><span><b>Theory</b> <a href="../theory/t15-digital-logic-microcontrollers.html">Microcontrollers</a> · <a href="../theory/t17-networking-theory.html">IP and UDP</a></span></div>
+    <div class="meta"><span><b>Time</b> 60–90 minutes</span><span><b>Status</b> Calculated, not yet bench-tested for this page</span><span><b>Before this</b> <a href="p182-first-breadboard-circuits.html#first-led">P182 · Wire an LED</a></span><span><b>Theory</b> <a href="../theory/t15-digital-logic-microcontrollers.html">Microcontrollers</a> · <a href="../theory/t17-networking-theory.html">IP and UDP</a></span></div>
     <nav class="otp" aria-label="On this page" data-auto></nav>
 
     <h2 id="who-does-what">The laptop decides and the board executes</h2>
@@ -101,6 +101,75 @@ python3 queue_light.py set off</code></pre>
     <p>Python reads the file, applies the rule and renews the command about once a second. Press Ctrl+C to stop and send <code>off</code>. To test a lost link, leave the board powered, run the watcher and disconnect the laptop from its Wi-Fi. The LED should go out within about five seconds of the most recent command that reached the board.</p>
     <p>The message <code>1a2b3c4d red</code> is one <a href="../theory/t17-networking-theory.html">UDP datagram</a> to port 4210. The board checks the command, sets GPIO26 high and sends <code>1a2b3c4d red</code> back to confirm. The eight matching characters let the laptop tell which request the reply belongs to. If a reply is missing, the laptop reports it. The timeout runs on the board even when the laptop is disconnected.</p>
 
+    <h2 id="simulate">Rehearse the whole chain in your browser</h2>
+    <p>This simulator follows the same rules as <code>queue_light.py</code> and <code>queue-light.ino</code>: the board accepts four commands, replies with the request's eight characters, and turns a colour off five seconds after the last colour command. Try it before and after the bench test.</p>
+    <div class="widget" id="p183-w">
+      <span class="label">Interactive · Laptop, Wi-Fi and board</span>
+      <label>queue.txt, one job per line<textarea id="p183-q" rows="3" style="width:100%;font:15px var(--mono);margin-top:6px;padding:6px 8px;border:1px solid var(--control-border, var(--line));border-radius:6px;background:var(--bg);color:var(--ink)"></textarea></label>
+      <label><input type="checkbox" id="p183-link" checked> Laptop joined to ECE-Queue-Light</label>
+      <div class="lab-controls">
+        <button type="button" data-cmd="status">status</button><button type="button" data-cmd="green">set green</button><button type="button" data-cmd="red">set red</button><button type="button" data-cmd="off">set off</button>
+        <button type="button" id="p183-watch">Start watch queue.txt</button>
+      </div>
+      <svg viewBox="0 0 600 60" id="p183-leds" role="img" aria-label="The board's green and red LEDs and their GPIO voltages." style="width:100%;max-width:520px;height:auto;margin:4px 0"></svg>
+      <div class="readings">
+        <div><small>Board light</small><span class="out" id="p183-s">–</span></div>
+        <div><small>Turns off by itself in</small><span class="out" id="p183-t">–</span></div>
+        <div><small>Jobs counted by the laptop</small><span class="out" id="p183-n">–</span></div>
+      </div>
+      <pre style="margin-top:12px"><code id="p183-log"></code></pre>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var now = 0, light = 'off', last = 0, watching = false, nextSend = 0, prev = null, log = [];
+      function hex() { var h = ''; for (var i = 0; i < 8; i++) h += '0123456789abcdef'[Math.floor(Math.random() * 16)]; return h; }
+      function say(t) { log.push(t); if (log.length > 9) log.shift(); g('p183-log').textContent = log.join('\n'); }
+      function count() { return g('p183-q').value.split('\n').filter(function (l) { return l.trim(); }).length; }
+      function board(cmd) {
+        if (cmd === 'green' || cmd === 'red') { light = cmd; last = now; }
+        else if (cmd === 'off') light = 'off';
+        return light;
+      }
+      function send(cmd) {
+        var id = hex();
+        say('laptop → ' + id + ' ' + cmd);
+        if (!g('p183-link').checked) return null;
+        var state = board(cmd);
+        say('board  → ' + id + ' ' + state);
+        return state;
+      }
+      function stopWatch(reason) {
+        watching = false; g('p183-watch').textContent = 'Start watch queue.txt';
+        if (!send('off')) say('No off acknowledgement. The ESP32 will time out.');
+        if (reason === 'lost') say('Queue light: No matching ESP32 acknowledgement.');
+      }
+      function tick() {
+        now += 100;
+        if (light !== 'off' && now - last >= 5000) light = 'off';
+        if (watching && now >= nextSend) {
+          nextSend = now + 1000;
+          var n = count(), st = send(n ? 'red' : 'green');
+          if (!st) stopWatch('lost');
+          else if (n !== prev) { say(n + ' pending · ESP32: ' + st); prev = n; }
+        }
+        var gv = light === 'green' ? '3.3 V' : '0 V', rv = light === 'red' ? '3.3 V' : '0 V';
+        g('p183-leds').innerHTML = '<circle class="' + (light === 'green' ? 'f-green' : 'f-wash') + ' s-line" cx="30" cy="28" r="18"/><text class="t t-small t-bold" x="56" y="26">GREEN · GPIO25</text><text class="t t-small" x="56" y="42">' + gv + '</text>' +
+          '<circle class="' + (light === 'red' ? 'f-red' : 'f-wash') + ' s-line" cx="260" cy="28" r="18"/><text class="t t-small t-bold" x="286" y="26">RED · GPIO26</text><text class="t t-small" x="286" y="42">' + rv + '</text>';
+        g('p183-s').textContent = light;
+        g('p183-t').textContent = light === 'off' ? '–' : ((5000 - (now - last)) / 1000).toFixed(1) + ' s';
+        g('p183-n').textContent = count() + (count() ? ' → red' : ' → green');
+      }
+      [].forEach.call(document.querySelectorAll('#p183-w [data-cmd]'), function (b) { b.addEventListener('click', function () { var st = send(b.getAttribute('data-cmd')); say(st ? 'ESP32: ' + st : 'Queue light: No matching ESP32 acknowledgement.'); }); });
+      g('p183-watch').addEventListener('click', function () {
+        if (watching) stopWatch('ctrl');
+        else { watching = true; nextSend = now; prev = null; g('p183-watch').textContent = 'Stop watch (Ctrl+C)'; }
+      });
+      say('Queue light ready at 192.168.4.1'); tick(); setInterval(tick, 100);
+    })();
+    </script>
+    <p>Things to try: send <code>set green</code>, then press <code>status</code> every second and watch the light still go out after five seconds. Start the watcher, type a job and delete it. Then untick the Wi-Fi box while the watcher runs: the laptop gives up, and the board turns the light off by itself.</p>
+
     <h2>Find the fault by following the chain</h2>
     <ul>
       <li><b>No USB serial port.</b> Try a known data cable and watch the port list when you unplug and replug the board. Use the board supplier’s USB serial driver instructions if needed.</li>
@@ -109,6 +178,35 @@ python3 queue_light.py set off</code></pre>
       <li><b>Queue stays red.</b> Check that the editor saved the very same <code>queue.txt</code> file as plain text. A single nonblank line keeps red on. The laptop prints the count to help you check the rule.</li>
     </ul>
     <p>To add motion later, start with the low-voltage driver in <a href="p13-actuators-motors.html">P13 · Actuators</a> and the local stop logic in <a href="p27-firmware-state-machine.html">P27 · Timed controllers</a>. A motor needs its own rated driver and power path. Keep limit switches and emergency stopping local to the equipment. For a shared network and multiple boards, continue with <a href="p18-esp32-iot-mqtt.html">P18 · Wi-Fi and MQTT</a>.</p>
+    <h2>Record your results</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Command or condition</th><th scope="col">Reply</th><th scope="col">GPIO25 / GPIO26</th><th scope="col">Lights</th><th scope="col">Pass?</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Boot, then <code>status</code></th><td>______</td><td>______</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row"><code>set green</code></th><td>______</td><td>______</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row"><code>set red</code></th><td>______</td><td>______</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row">Six seconds later</th><td>______</td><td>______</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row">On a power bank</th><td>______</td><td>______</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row">Watch, empty file / one job</th><td>______</td><td>______</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row">Watch, Wi-Fi disconnected</th><td>______</td><td>______</td><td>______</td><td>______</td></tr>
+      </tbody>
+    </table></div>
+    <p>Accept: the requested GPIO at 3.0–3.4 V and the other under 0.2 V; both lights dark within about five seconds of the last colour command that reached the board.</p>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>You send <code>set green</code>, then <code>status</code> every two seconds. When does the green light go out?</summary><div class="answer"><p><strong>Five seconds after <code>set green</code>.</strong> Only a colour command restarts the board's timer; <code>status</code> just reads the state.</p></div></details>
+    <details class="quiz"><summary>Why does the board turn the light off by itself?</summary><div class="answer"><p>So a crashed laptop or a lost Wi-Fi link <strong>cannot leave an old status showing</strong>. The light is only on while fresh commands keep arriving.</p></div></details>
+    <details class="quiz"><summary>A red LED drops about 1.9 V. What current flows from a 3.3 V GPIO through 1 kΩ?</summary><div class="answer"><p>(3.3 − 1.9) ÷ 1 kΩ ≈ <strong>1.4 mA</strong>, a small and safe load for the pin.</p></div></details>
+    <details class="quiz"><summary>The reply says <code>red</code> and GPIO26 reads 3.3 V, but the LED is dark and the resistor has 0 V across it. What does that tell you?</summary><div class="answer"><p><strong>No current flows</strong>, so the path after the resistor is open: the LED is reversed or in the wrong strip, or its return jumper misses the GND rail.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I wired two LED branches from a table of holes and checked them before power.</span></li>
+      <li><input type="checkbox"><span>I uploaded a sketch, read its startup message and joined the board's network.</span></li>
+      <li><input type="checkbox"><span>I measured the GPIO for each command and saw the five-second timeout.</span></li>
+      <li><input type="checkbox"><span>I changed the light by editing a file the laptop watches.</span></li>
+      <li><input type="checkbox"><span>I can follow a fault from the reply to the GPIO, the resistor, the LED and the return.</span></li>
+    </ul>
     <p class="caption">The component photos show the individual parts. The two drawings show the proposed build and its wiring. The circuit still needs a physical bench check using the acceptance table above.</p>
   </main>
 </div>
