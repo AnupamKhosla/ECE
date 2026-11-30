@@ -14,8 +14,8 @@
     <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Theory Book › Part 7 · Measuring and repairing boards</div>
     <span class="eyebrow">Theory · T27</span>
     <h1>Board power rails, enables and startup sequencing</h1>
-    <p class="lede">Understand why a laptop or phone can have power at its connector and still show no signs of life. Follow energy and the control signals that decide where it goes next.</p>
-    <div class="meta"><span><b>Prerequisites</b> T13, T21, T24</span><span><b>Bench</b> P33, P35</span></div>
+    <p class="lede">Why a laptop or phone can have power at its connector and still show no sign of life. Follow the power tree from the adapter to the processor, read the enable and power-good signals that decide each step, and find where a start-up sequence stops.</p>
+    <div class="meta"><span><b>Reading</b> 30 min</span><span><b>Prerequisites</b> T13, T21, T24</span><span><b>Bench</b> P33, P35</span></div>
     <nav class="otp" aria-label="On this page" data-auto></nav>
 
     <h2>Power path and control path</h2>
@@ -25,18 +25,129 @@
   </figure>
 
     <p>The power path takes input through some combination of a fuse, protection switch, charge controller and converters. The control path tells these blocks when to turn on. A standby or always-on rail powers part of the logic while other rails are off. A laptop’s embedded controller (EC) or a phone’s power-management IC (PMIC) participates in startup. The actual order, voltages and control signals depend on the design and system state.</p>
+    <figure>
+      <svg viewBox="0 0 680 300" role="img" aria-label="Laptop power tree. A USB-C adapter feeds the protection and charger block, which with the battery makes the B plus system rail. From B plus, an always-on regulator powers the embedded controller, run regulators make 5 and 3.3 volts, and a core regulator makes the processor's core voltage. The embedded controller reads the power button, enables the run regulators and then the core regulator, reads their power-good signals and finally releases the processor's reset.">
+        <rect class="f-panel s-line" x="20" y="24" width="120" height="46" rx="4"/><text class="t t-small t-bold" x="30" y="44">USB-C adapter</text><text class="t t-small" x="30" y="60">20 V after PD</text>
+        <path class="s-red" d="M140 47 H170" style="stroke-width:2.5"/>
+        <rect class="f-panel s-line" x="170" y="24" width="130" height="46" rx="4"/><text class="t t-small t-bold" x="180" y="44">Protection</text><text class="t t-small t-bold" x="180" y="60">and charger</text>
+        <path class="s-red" d="M300 47 H660" style="stroke-width:3"/><text class="t t-small t-red t-bold" x="312" y="38">B+ system rail, about 12.6 V</text>
+        <path class="s-red" d="M235 70 V100" style="stroke-width:2.5"/>
+        <rect class="f-amber s-line" x="170" y="100" width="130" height="40" rx="4" style="fill-opacity:.5"/><text class="t t-small t-bold" x="180" y="124">Battery, 3 cells</text>
+        <path class="s-red" d="M385 47 V96 M495 47 V96 M610 47 V96" style="stroke-width:2"/>
+        <rect class="f-accent-soft s-line" x="340" y="96" width="90" height="44" rx="4"/><text class="t t-small t-bold" x="348" y="114">ALW reg.</text><text class="t t-small" x="348" y="130">+3VALW</text>
+        <rect class="f-accent-soft s-line" x="450" y="96" width="90" height="44" rx="4"/><text class="t t-small t-bold" x="458" y="114">Run regs</text><text class="t t-small" x="458" y="130">5 V, 3.3 V</text>
+        <rect class="f-accent-soft s-line" x="560" y="96" width="100" height="44" rx="4"/><text class="t t-small t-bold" x="568" y="114">Core reg.</text><text class="t t-small" x="568" y="130">VCORE ≈ 1 V</text>
+        <path class="s-red" d="M385 140 V200" style="stroke-width:2"/><text class="t t-small t-red" x="378" y="176" text-anchor="end">always-on 3.3 V</text>
+        <rect class="f-panel s-line" x="340" y="200" width="90" height="50" rx="4"/><text class="t t-bold" x="350" y="222">EC</text><text class="t t-small" x="350" y="240">controller</text>
+        <rect class="f-panel s-line" x="200" y="206" width="110" height="36" rx="4"/><text class="t t-small t-bold" x="210" y="229">Power button</text>
+        <path class="s-line" d="M310 224 H340"/>
+        <path class="s-accent" d="M430 210 H466 V140" style="stroke-width:2"/>
+        <path class="s-green s-dash" d="M430 222 H478 V140" style="stroke-width:2"/>
+        <path class="s-accent" d="M430 234 H545 V128 H560" style="stroke-width:2"/>
+        <path class="s-green s-dash" d="M430 246 H572 V140" style="stroke-width:2"/>
+        <path class="s-red" d="M620 140 V196" style="stroke-width:2"/>
+        <rect class="f-panel s-line" x="580" y="196" width="80" height="50" rx="4"/><text class="t t-small t-bold" x="590" y="218">CPU and</text><text class="t t-small t-bold" x="590" y="234">memory</text>
+        <path class="s-accent s-dash" d="M385 250 V272 H640 V246" style="stroke-width:1.5"/><text class="t t-small t-accent t-bold" x="446" y="268">reset released last</text>
+        <text class="t t-small" x="20" y="294">Solid blue: enable (EN) from the EC · Dashed green: power good (PG) back to the EC · Red: power</text>
+      </svg>
+      <figcaption>Figure 1. A simplified laptop power tree. The rail names (+3VALW and so on) follow a common schematic style; names, voltages and the number of rails vary by maker and model. Phones use one power-management IC (PMIC) for most of these regulators, with the same logic. Drawn for explanation.</figcaption>
+    </figure>
     <p>A regulator’s <b>EN</b> input tells it whether to run. <b>PG</b> or power-good reports the output condition according to the regulator’s thresholds and timing. It often has an open-drain output, which can pull low and relies on an external pull-up to go high. A missing pull-up supply can mimic an asserted fault. <b>RESET</b> may hold processing logic until supply rails and clocks are ready. Check active polarity and reference in the schematic or datasheet.</p>
+    <figure>
+      <svg viewBox="0 0 560 190" role="img" aria-label="Power-good open-drain output. Inside the regulator a transistor can pull the PG line to ground. Outside, a pull-up resistor to a 3.3 volt rail pulls the line high when the transistor is off. The EC input reads the line.">
+        <rect class="f-panel s-line" x="20" y="30" width="170" height="140" rx="6"/><text class="t t-small t-bold" x="30" y="50">Regulator</text>
+        <text class="t t-small" x="30" y="70">PG transistor is on</text><text class="t t-small" x="30" y="86">while the output is</text><text class="t t-small" x="30" y="102">out of range</text>
+        <path class="s-line" d="M168 80 V118 M168 144 V158 M154 158 H182 M158 164 H178 M163 170 H173" style="stroke-width:2"/><path class="s-line" d="M168 142 L182 121" style="stroke-width:2"/><circle class="f-ink" cx="168" cy="120" r="2.5"/><circle class="f-ink" cx="168" cy="143" r="2.5"/>
+        <path class="s-green" d="M168 80 H330" style="stroke-width:2.5"/>
+        <rect class="f-amber s-line" x="320" y="34" width="20" height="40" rx="2"/><text class="t t-small t-bold" x="348" y="50">100 kΩ pull-up</text>
+        <path class="s-red" d="M330 34 V18 H400" style="stroke-width:2"/><text class="t t-small t-red t-bold" x="406" y="22">+3VALW</text>
+        <path class="s-green" d="M330 74 V80 H440" style="stroke-width:2.5"/>
+        <rect class="f-panel s-line" x="440" y="62" width="100" height="40" rx="4"/><text class="t t-small t-bold" x="452" y="86">EC input</text>
+        <text class="t t-small t-green t-bold" x="210" y="100">PG line</text>
+        <text class="t t-small" x="200" y="140">No pull-up rail, or the resistor open:</text><text class="t t-small" x="200" y="156">PG reads 0 V even when the rail is good.</text>
+      </svg>
+      <figcaption>Figure 3. Most power-good outputs are open drain: the regulator can only pull the line low. The pull-up makes it high. Drawn for explanation.</figcaption>
+    </figure>
+    <figure>
+      <svg viewBox="0 0 680 290" role="img" aria-label="Start-up timing. B plus appears, then the always-on 3.3 volt rail. The power button line is pulled low briefly. The EC raises EN_RUN, the run rail ramps up, PG_RUN goes high, the EC raises EN_VCORE, the core rail ramps up, and finally the processor reset is released.">
+        <path class="s-thin s-dash" d="M260 22 V266 M380 22 V266 M500 22 V266" style="opacity:.5"/>
+        <text class="t t-small t-bold" x="12" y="44">B+</text><path class="s-line" d="M150 48 H170 V34 H660" style="stroke-width:2"/><text class="t t-small t-bold" x="12" y="70">+3VALW</text><path class="s-line" d="M150 74 H190 L200 60 H660" style="stroke-width:2"/><text class="t t-small t-bold" x="12" y="96">PWR_BTN#</text><path class="s-line" d="M150 100 H200 V86 H260 V100 H300 V86 H660" style="stroke-width:2"/><text class="t t-small t-bold" x="12" y="122">EN_RUN</text><path class="s-accent" d="M150 126 H320 V112 H660" style="stroke-width:2"/><text class="t t-small t-bold" x="12" y="148">+3VS (run)</text><path class="s-line" d="M150 152 H330 L355 138 H660" style="stroke-width:2"/><text class="t t-small t-bold" x="12" y="174">PG_RUN</text><path class="s-green" d="M150 178 H380 V164 H660" style="stroke-width:2"/><text class="t t-small t-bold" x="12" y="200">EN_VCORE</text><path class="s-accent" d="M150 204 H400 V190 H660" style="stroke-width:2"/><text class="t t-small t-bold" x="12" y="226">VCORE</text><path class="s-line" d="M150 230 H410 L430 222 H660" style="stroke-width:2"/><text class="t t-small t-bold" x="12" y="252">PLT_RST#</text><path class="s-line" d="M150 256 H500 V242 H660" style="stroke-width:2"/>
+        <text class="t t-small t-bold" x="232" y="282">1 · button</text><text class="t t-small t-bold" x="346" y="282">2 · run good</text><text class="t t-small t-bold" x="466" y="282">3 · reset release</text>
+      </svg>
+      <figcaption>Figure 2. The order of a typical start-up. Each step waits for the one before it: the EC enables the core rail only after the run rails report power good, and releases the processor's reset only after every rail is good. A # in a name means the signal is active low. The times are not to scale; real sequences take tens to hundreds of milliseconds.</figcaption>
+    </figure>
 
     <h2>Resistance and current clues</h2>
     <p>With the board unpowered and isolated per its service instructions, a rising resistance reading can reflect decoupling capacitors charging from the meter. Low resistance can be normal on a high-current processor rail. Short your probes to establish lead resistance, use the same polarity and mode across comparisons, and choose an identical board revision or documented reference. The first low reading does not identify a failed capacitor. <a href="t24-measurement-datasheets.html">T24 · Test signal and in-circuit readings</a>.</p>
     <p>A current spike, pulse or collapse can represent startup inrush, a failed sequence or a power supply entering protection. A DMM may average a brief pulse into a steady-looking number. A scope trace is useful on a documented low-voltage test point when the reference and probe connection are safe. <a href="t21-switching-converters-control.html">T21 · Converters and protection</a>.</p>
 
+    <h2>Find where the sequence stops</h2>
+    <p>Each board below has been measured at the same points, with the adapter connected and the power button pressed. Readings are to ground, on a teaching laptop with the rail names of Figure 1. Decide where the sequence stops and what you would check next, then open the answer.</p>
+    <div class="widget" id="t27-w">
+      <span class="label">Interactive · Read the sequence</span>
+      <label>Board <select id="t27-b" style="max-width:440px">
+        <option value="0">Board A · works (reference)</option>
+        <option value="1">Board B · dead, adapter current stays at 0.02 A</option>
+        <option value="2">Board C · dead, adapter current never changes after the button</option>
+        <option value="3">Board D · dead, adapter current pulses</option>
+        <option value="4">Board E · dead, adapter current steady at 0.10 A</option>
+        <option value="5">Board F · fans spin briefly, then everything turns off</option>
+        <option value="6">Board G · no response, and nothing on the ALW rail</option>
+      </select></label>
+      <div class="table-wrap"><table id="t27-t"><thead><tr><th scope="col">Point</th><th scope="col">This board</th><th scope="col">Good board (A)</th></tr></thead><tbody></tbody></table></div>
+      <details class="quiz" id="t27-d"><summary>Where does it stop, and what do you check next?</summary><div class="answer"><p id="t27-a"></p></div></details>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var P = ['B+', '+3VALW', 'PWR_BTN# while pressed', 'EN_RUN', '+3VS (run)', 'PG_RUN', 'EN_VCORE', 'VCORE', 'PLT_RST#', 'Adapter current'];
+      var B = [
+        [['12.6 V', '3.30 V', '0 V (3.3 V released)', '3.3 V', '3.30 V', '3.3 V', '3.3 V', '0.85 V', '3.3 V', '0.02 A, then 0.4 to 1 A'],
+         'The whole sequence completes. Keep these readings as the reference for the boards below.'],
+        [['12.6 V', '3.30 V', '3.3 V (does not go low)', '0 V', '0 V', '0 V', '0 V', '0 V', '0 V', '0.02 A'],
+         'It stops at the <strong>power button</strong>: PWR_BTN# never goes low, so the EC never hears the press. Check the button, its flex cable and connector, and continuity from the connector to the EC pin, before suspecting the EC.'],
+        [['12.6 V', '3.30 V', '0 V (3.3 V released)', '0 V', '0 V', '0 V', '0 V', '0 V', '0 V', '0.02 A'],
+         'It stops at the <strong>EC</strong>: it has its supply and sees the press but never raises EN_RUN. Check the EC\u2019s other needs: its clock (often a 32.768 kHz crystal), its reset, and the firmware chip it reads. Also check whether the EC is waiting for something else, such as a lid switch or a battery detect line, in the schematic.'],
+        [['12.6 V', '3.30 V', '0 V (3.3 V released)', '3.3 V', '0.1 V, pulsing', '0 V', '0 V', '0 V', '0 V', 'pulses of 0.05 to 0.3 A'],
+         'It stops at the <strong>run rail</strong>: the regulator is enabled but its output keeps collapsing (a protection retry, often called hiccup). Something on +3VS is drawing too much. With power off, compare the rail\u2019s resistance to ground against a good board, then find the hot spot with a thermal camera or by injecting a limited current.'],
+        [['12.6 V', '3.30 V', '0 V (3.3 V released)', '3.3 V', '3.30 V', '0 V', '0 V', '0 V', '0 V', '0.10 A'],
+         'It stops at <strong>power good</strong>: the run rail is correct, but PG_RUN reads 0 V. PG is open drain (Figure 3), so check its pull-up resistor and the rail that feeds it. If the pull-up is fine, check whether the regulator\u2019s feedback divider makes it think the output is out of range.'],
+        [['12.6 V', '3.30 V', '0 V (3.3 V released)', '3.3 V', '3.30 V, then 0 V', '3.3 V, then 0 V', '3.3 V, then 0 V', '0.02 V', '0 V', 'jumps to 1.5 A, then 0.02 A'],
+         'It stops at <strong>VCORE</strong>: everything is good until the core regulator is enabled, then its output stays near 0 V and the EC shuts the board down. A short on the core rail is likely: often a ceramic capacitor near the processor, sometimes the processor itself. On many boards a good core rail measures only a few ohms to ground, so compare with a good board of the same model.'],
+        [['12.6 V', '0 V', '0 V', '0 V', '0 V', '0 V', '0 V', '0 V', '0 V', '0.00 to 0.01 A'],
+         'It stops at the <strong>always-on regulator</strong>: B+ is present but +3VALW is missing, so the EC has no supply and the button line has no pull-up. Check the ALW regulator\u2019s input and its enable (often tied to B+ through a divider), then the +3VALW rail\u2019s resistance to ground.'],
+      ];
+      function draw() {
+        var b = B[+g('t27-b').value], rows = '';
+        for (var i = 0; i < P.length; i++) rows += '<tr><th scope="row">' + P[i] + '</th><td>' + (b[0][i] === B[0][0][i] ? b[0][i] : '<strong>' + b[0][i] + '</strong>') + '</td><td>' + B[0][0][i] + '</td></tr>';
+        g('t27-t').querySelector('tbody').innerHTML = rows;
+        g('t27-a').innerHTML = b[1];
+        g('t27-d').open = false;
+      }
+      g('t27-b').addEventListener('change', draw); draw();
+    })();
+    </script>
+
     <h2>Worked example</h2>
   <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=cWqWGFVEMA8">RTC, 3V &amp; 5V Are OK But Laptop Still Won&#x27;t Turn ON? | What to Check Next? | Full Logic in Course 7.0 · Laptex</a><br>Listen for which standby supplies are already present and which startup stage comes next. Record the sequence before testing your trainer.</p>
 
     <p>On a teaching board, 5.0 V arrives at the regulator and standby is 3.3 V. The run rail remains at 0 V. If its EN is low and active-high, first check the prerequisite or switch that should request it. If EN is valid high, check whether input stays up and whether the output load is normal. If output is valid but PG stays low, check PG’s pull-up rail, thresholds and associated timing. These readings direct the next test before you replace a part.</p>
+    <h2>Check yourself</h2>
     <details class="quiz"><summary>Does the presence of an always-on rail prove the board has completed startup?</summary><div class="answer"><p>It proves that rail exists in the measured state. The controller, run rails, clocks, reset release and any platform self-tests still need their own evidence.</p></div></details>
+    <details class="quiz"><summary>A regulator's EN is 3.3 V (active high), its input is 12.6 V, and its output is 0 V. What do you check next?</summary><div class="answer"><p>Whether the output is <strong>overloaded or shorted</strong> (resistance to ground with power off, against a good board), and whether the regulator itself is damaged. The request to run is present, so the fault is at or after the regulator.</p></div></details>
+    <details class="quiz"><summary>A run rail measures a correct 3.30 V but its PG line reads 0 V. Name two causes that have nothing to do with the rail being bad.</summary><div class="answer"><p>A <strong>missing pull-up</strong> (open resistor or unpowered pull-up rail) and a <strong>wrong threshold</strong> (for example a damaged feedback or PG-sense divider). Something else on the PG line pulling it low is a third.</p></div></details>
+    <details class="quiz"><summary>Why does a USB-C power meter or a bench supply's current reading help before you open a laptop?</summary><div class="answer"><p>The current pattern shows <strong>how far the sequence gets</strong>: a steady standby draw, pulses from a regulator retrying into a short, or a jump and drop when a shorted rail is enabled.</p></div></details>
+    <details class="quiz"><summary>A rail measures 2 Ω to ground. Is it shorted?</summary><div class="answer"><p><strong>Not necessarily.</strong> A processor core rail can be that low on a good board. Compare with the same rail on a good board of the same model, with the same meter range and lead polarity.</p></div></details>
     <p><a class="crosslink" href="../practice/p33-laptop-power-diagnostics.html">Practice P33 · Follow laptop power rails</a> <a class="crosslink" href="../practice/p35-phone-board-triage.html">Practice P35 · Phone charging and board triage</a></p>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can draw a board's power tree: input, system rail, always-on rail, controller, run rails and core rail.</span></li>
+      <li><input type="checkbox"><span>I can explain EN, PG and RESET and read their polarity in a schematic.</span></li>
+      <li><input type="checkbox"><span>I can explain why an open-drain PG line needs a pull-up and how a missing one fools a test.</span></li>
+      <li><input type="checkbox"><span>I can find the step where a start-up sequence stops from rail and control-signal readings.</span></li>
+      <li><input type="checkbox"><span>I can use the input current pattern to narrow a fault before opening the device.</span></li>
+    </ul>
   </main>
 </div>
 <script src="../assets/toc.js?v=20261201-books"></script>
