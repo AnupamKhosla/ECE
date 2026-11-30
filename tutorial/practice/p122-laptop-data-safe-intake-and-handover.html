@@ -16,10 +16,19 @@
     <span class="eyebrow">Practice · P122</span>
     <h1>Protect laptop data and run a repeatable handover test</h1>
     <p class="lede">Separate diagnosis from destructive work, record owner authorization and deliver acceptance tests for storage, firmware, repairs and peripherals.</p>
-    <div class="meta"><span><b>Time</b> 40–60 minutes</span><span><b>Before this</b> <a href="../practice/p116-laptop-models-and-oem-diagnostics.html">P116</a>, <a href="../practice/p117-windows-laptop-startup-and-driver-diagnosis.html">P117</a></span></div>
+    <div class="meta"><span><b>Time</b> 40–60 minutes</span><span><b>Status</b> A workshop procedure; run it as a mock intake first</span><span><b>Before this</b> <a href="../practice/p116-laptop-models-and-oem-diagnostics.html">P116</a>, <a href="../practice/p117-windows-laptop-startup-and-driver-diagnosis.html">P117</a></span></div>
     <nav class="otp" aria-label="On this page" data-auto></nav>
 
     <h2>Record who owns the data and what the job allows</h2>
+    <figure>
+      <svg viewBox="0 0 660 170" role="img" aria-label="Six steps of a repair job: intake records the symptom, model, backup and owner; diagnosis uses read-only tests only; a consent gate requires written scope before anything that writes to the storage; the repair makes one recorded change; acceptance repeats the same test twice with cold boots; handover states what failed and what passed.">
+        <text class="t t-small t-bold" x="8" y="24">A repair job, with one gate before anything that can lose data</text>
+        <rect class="f-panel s-line" x="8" y="40" width="96" height="70" rx="6"/><text class="t t-small t-bold" x="16" y="62">Intake</text><text class="t t-small" x="16" y="82">symptom,</text><text class="t t-small" x="16" y="98">data, owner</text><path class="s-line" d="M104 75 H112" style="stroke-width:2"/><path class="f-ink" d="M116 75 l-6 -4 v8 z"/><rect class="f-panel s-line" x="116" y="40" width="96" height="70" rx="6"/><text class="t t-small t-bold" x="124" y="62">Diagnose</text><text class="t t-small" x="124" y="82">read-only</text><text class="t t-small" x="124" y="98">tests only</text><path class="s-line" d="M212 75 H220" style="stroke-width:2"/><path class="f-ink" d="M224 75 l-6 -4 v8 z"/><rect class="f-amber s-line" x="224" y="40" width="96" height="70" rx="6" style="fill-opacity:.35"/><text class="t t-small t-bold" x="232" y="62">Consent</text><text class="t t-small" x="232" y="82">in writing,</text><text class="t t-small" x="232" y="98">before writes</text><path class="s-line" d="M320 75 H328" style="stroke-width:2"/><path class="f-ink" d="M332 75 l-6 -4 v8 z"/><rect class="f-panel s-line" x="332" y="40" width="96" height="70" rx="6"/><text class="t t-small t-bold" x="340" y="62">Repair</text><text class="t t-small" x="340" y="82">one change,</text><text class="t t-small" x="340" y="98">recorded</text><path class="s-line" d="M428 75 H436" style="stroke-width:2"/><path class="f-ink" d="M440 75 l-6 -4 v8 z"/><rect class="f-panel s-line" x="440" y="40" width="96" height="70" rx="6"/><text class="t t-small t-bold" x="448" y="62">Accept</text><text class="t t-small" x="448" y="82">same test</text><text class="t t-small" x="448" y="98">run twice</text><path class="s-line" d="M536 75 H544" style="stroke-width:2"/><path class="f-ink" d="M548 75 l-6 -4 v8 z"/><rect class="f-panel s-line" x="548" y="40" width="96" height="70" rx="6"/><text class="t t-small t-bold" x="556" y="62">Hand over</text><text class="t t-small" x="556" y="82">what failed,</text><text class="t t-small" x="556" y="98">what passed</text>
+        <path class="s-red" d="M224 124 V134 H8 V124 M332 124 V134 H656 V124" style="stroke-width:1.5"/>
+        <text class="t t-small t-bold" x="8" y="156">nothing written to the owner's storage</text><text class="t t-small t-red t-bold" x="332" y="156">writes allowed only within the agreed scope</text>
+      </svg>
+      <figcaption>Figure 1. The consent gate separates diagnosis from work that can change or lose data. Drawn for explanation.</figcaption>
+    </figure>
     <p>Run this first as a mock intake on your own laptop, using disposable test files. Write the customer symptom in their words, and separately record exact model, power input, owner’s data priority, available backup and allowed operations. Ask the owner to use the manufacturer’s supported unlock or enrollment procedure themselves. Never store a password, recovery key or account code in a bench ticket. An organization’s system needs its administrator’s authorised workflow.</p><p>Review boot configuration, storage detection and signs of data-risk before changes. Get explicit scope for initialization, a reset, reinstall, disk writes, major board changes that affect storage, or a destructive firmware restore. A known-good backup includes a test restore or verification of representative files. Keep a failing drive out of stress tests while the owner decides the priority of recovery. Compare the options in <a href="../practice/p93-qualify-used-ssd.html">P93 · Qualify a used SATA or NVMe SSD without reading files</a> and <a href="../theory/t50-ssd-health-and-bad-blocks.html">T50 · Inside SSDs: flash wear, spare blocks and health reports</a>.</p>
     <div class="photo-pair">
 <figure class="course-photo">
@@ -42,8 +51,65 @@
     </div>
     <p class="course-video"><a href="https://www.youtube.com/watch?v=jn5BaLyTSwQ">See how to read storage health information as one part of a repair record</a>.</p>
 
+    <h2>Know which actions put data at risk</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Action</th><th scope="col">Risk to data</th><th scope="col">Needs first</th></tr></thead>
+      <tbody>
+        <tr><td>Maker's pre-boot diagnostics; reading drive health</td><td>None expected</td><td>The owner's agreement to diagnose</td></tr>
+        <tr><td>Booting a live USB without mounting the internal drive</td><td>None expected</td><td>As above</td></tr>
+        <tr><td>Long stress or surface tests on a drive with errors</td><td>A weak drive can fail completely</td><td>The owner's decision on recovery first</td></tr>
+        <tr><td>Disk check that repairs, or a startup repair</td><td>Writes to the file system</td><td>Written scope and a verified backup</td></tr>
+        <tr><td>Firmware update or a mainboard change</td><td>Can trigger an encryption recovery prompt</td><td>Confirm the owner has the recovery key</td></tr>
+        <tr><td>Reset, reinstall or recovery</td><td>Erases local data</td><td>Written scope and a verified backup</td></tr>
+        <tr><td>Replacing the drive</td><td>The data leaves with the old drive</td><td>Agree what happens to the old drive</td></tr>
+      </tbody>
+    </table></div>
+    <p>A backup counts only when it has been checked: open a few representative files from it, or restore them to another place.</p>
+
+    <h2>Use an intake sheet</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Field</th><th scope="col">Example</th><th scope="col">Your record</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Symptom in the owner's words</th><td>"It shuts off when I unplug it"</td><td>______</td></tr>
+        <tr><th scope="row">Model, serial, charger fitted</th><td>Exact model from the label or firmware</td><td>______</td></tr>
+        <tr><th scope="row">Managed by an organisation?</th><td>Name of the administrator to contact</td><td>______</td></tr>
+        <tr><th scope="row">Data priority and backup state</th><td>"Photos matter; backed up last week, not checked"</td><td>______</td></tr>
+        <tr><th scope="row">Encryption and who holds the key</th><td>"Owner has it in their account"</td><td>______</td></tr>
+        <tr><th scope="row">Allowed actions, signed</th><td>Diagnose only; repair up to an agreed cost</td><td>______</td></tr>
+        <tr><th scope="row">Never recorded</th><td colspan="2">Passwords, PINs, recovery keys, account codes</td></tr>
+      </tbody>
+    </table></div>
+
     <h2>Use a handover sheet that proves the specific repair</h2>
     <ol class="steps"><li>Record one reproducible pre-repair failure and how it was observed. Note conditions such as charger, outlet, access state, boot device, display or dock.</li><li>After repair, repeat the same test twice. Confirm two cold boots, charging and battery discharge, expected sleep/wake, display and input, and any adjacent port, audio or Wi-Fi path that was disturbed. Run stress checks on appropriate known-good hardware with temperature and shutdown limits.</li><li>Compare detected storage, memory and battery to intake. Record diagnostic results without identifiers or contents that the owner has not agreed to share. List the exact part fitted, any model-specific calibration, unresolved symptoms and data outcome.</li></ol><p>Write a two-sentence handover for a mock customer. State what failed, why the observed result supports it and what checks passed. Include one condition you could not reproduce. Continue to <a href="../career/c16-repair-work-portfolio.html">C16 · Build a repair portfolio and a shop workflow</a> for portfolio examples without customer data.</p>
+
+    <h2>Fill the acceptance sheet</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Test</th><th scope="col">Before repair</th><th scope="col">After, run 1</th><th scope="col">After, run 2</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">The original failure, same conditions</th><td>______</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row">Cold boot</th><td>______</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row">Charging and battery discharge</th><td>______</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row">Sleep and wake</th><td>______</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row">Display, keyboard, touchpad</th><td>______</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row">Anything disturbed: ports, audio, Wi-Fi</th><td>______</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row">Storage, memory and battery as detected</th><td>______</td><td>______</td><td>______</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>A drive shows read errors and the owner's photos are not backed up. Do you run a long surface test to confirm?</summary><div class="answer"><p><strong>No.</strong> A long test can finish off a weak drive. Stop, explain the risk, and let the owner decide on recovery first.</p></div></details>
+    <details class="quiz"><summary>Why must you check the owner has their encryption recovery key before a mainboard change?</summary><div class="answer"><p>The new board has a different security chip, so the laptop <strong>may ask for the recovery key</strong>. Without it the data cannot be read.</p></div></details>
+    <details class="quiz"><summary>The owner offers to write their password on the job ticket. What do you do?</summary><div class="answer"><p><strong>Decline.</strong> Ask them to sign in themselves when needed, or to use the maker's supported procedure. Passwords never go on a ticket.</p></div></details>
+    <details class="quiz"><summary>What makes a handover statement convincing?</summary><div class="answer"><p>It names <strong>what failed</strong>, the evidence for it, the change made, and the same test passing twice afterwards, with anything not reproduced stated plainly.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can run an intake that records the symptom, data priority, backup and allowed actions, and no secrets.</span></li>
+      <li><input type="checkbox"><span>I can sort repair actions by their risk to data and get the right consent first.</span></li>
+      <li><input type="checkbox"><span>I filled an acceptance sheet with the same tests before and twice after the repair.</span></li>
+      <li><input type="checkbox"><span>I wrote a short handover that a customer can understand.</span></li>
+    </ul>
 
     <h2>Related lesson and source material</h2>
     <p><a href="../theory/t57-laptop-firmware-boot-and-board-architecture.html">T57 · How laptop power, firmware, storage and operating systems meet</a>.</p>
