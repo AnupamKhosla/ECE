@@ -194,7 +194,8 @@
   T45 (VAV figure and airflow widget, actuator signal figure, fan-proof comparison, CO₂ baseline drift) done 1 Dec;
   T46 (power and demand worked examples, CT ratio and reversal widget, 24 V branch drop figure) done 1 Dec;
   T54 (two-reading source resistance widget, buffers, worst case and RSS) and T55 (logic level bands, 3.3 V to 5 V,
-  RC and Schmitt debounce widget) done 1 Dec; next the Part 6 power chapters (T23, T26, T27, T29) and T70 to T72.
+  RC and Schmitt debounce widget) done 1 Dec; T29 (USB-C pinout, CC detection, PD and cable-limit widget) done 1 Dec;
+  next T27, T23, T26 and T70 to T72.
 
 ## A beginner tutorial to follow from the start, with clickable parts (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov, after starting P01 as a first-time reader: P01 says "Start with a meter and one AA or AAA cell. Add a

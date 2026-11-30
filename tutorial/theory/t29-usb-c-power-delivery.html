@@ -14,8 +14,8 @@
     <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Theory Book › Part 7 · Measuring and repairing boards</div>
     <span class="eyebrow">Theory · T29</span>
     <h1>USB-C attachment, power delivery and diagnosis</h1>
-    <p class="lede">Separate the connector, cable, power roles and charging negotiation. Use external tests to narrow a fault before opening a laptop or a phone.</p>
-    <div class="meta"><span><b>Prerequisites</b> T15, T27</span><span><b>Bench</b> P32, P35</span></div>
+    <p class="lede">What the 24 contacts of a USB-C socket do, how a charger and a device detect each other through the CC pins, how Power Delivery negotiates more than 5 V, why the cable can be the limit, and how to narrow a charging fault from outside before opening a laptop or phone.</p>
+    <div class="meta"><span><b>Reading</b> 30 min</span><span><b>Prerequisites</b> T15, T27</span><span><b>Bench</b> P32, P35</span></div>
     <nav class="otp" aria-label="On this page" data-auto></nav>
 
     <h2>The connector and the protocol</h2>
@@ -26,6 +26,68 @@
   <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=eCsUkQvHHlU">USB-C Power Delivery · STMicroelectronics</a><br>Follow the attached device and charger as they establish a power contract. Identify which change requires negotiation.</p>
 
     <p>USB Type-C describes a connector system. Data speed, alternate modes and USB Power Delivery (PD) depend on the port, device and cable. The configuration channel (CC) lets the source and sink detect attachment and orientation. After attach, a compliant Type-C source initially supplies nominal 5 V on VBUS. If both sides support PD, the source advertises capabilities and the sink can request a supported operating point. A higher-voltage contract changes VBUS only after the relevant exchange. Cable capability can limit the offered power. <a href="https://www.usb.org/sites/default/files/D2T2-1%20-%20USB%20Power%20Delivery.pdf">USB-IF power-delivery architecture presentation</a> · <a href="https://usb.org/usbc">USB-IF Type-C resources</a>.</p>
+    <figure>
+      <svg viewBox="0 0 660 214" role="img" aria-label="USB-C receptacle pins, looking into the socket. Top row A1 to A12: ground, TX1 plus and minus, VBUS, CC1, D plus, D minus, SBU1, VBUS, RX2 minus and plus, ground. Bottom row B12 to B1 mirrors it, with CC2 and SBU2, so the plug works either way up.">
+        <rect class="f-none s-line" x="28" y="48" width="612" height="118" rx="40" style="stroke-width:2"/>
+        <rect class="f-grey s-line" x="40" y="60" width="44" height="34" rx="3" style="fill-opacity:.4"/><text class="t t-small t-bold" x="62" y="75" text-anchor="middle">GND</text><text class="t t-small" x="62" y="89" text-anchor="middle">A1</text><rect class="f-grey s-line" x="40" y="120" width="44" height="34" rx="3" style="fill-opacity:.4"/><text class="t t-small t-bold" x="62" y="135" text-anchor="middle">GND</text><text class="t t-small" x="62" y="149" text-anchor="middle">B12</text><rect class="f-blue s-line" x="90" y="60" width="44" height="34" rx="3" style="fill-opacity:.4"/><text class="t t-small t-bold" x="112" y="75" text-anchor="middle">TX1+</text><text class="t t-small" x="112" y="89" text-anchor="middle">A2</text><rect class="f-blue s-line" x="90" y="120" width="44" height="34" rx="3" style="fill-opacity:.4"/><text class="t t-small t-bold" x="112" y="135" text-anchor="middle">RX1+</text><text class="t t-small" x="112" y="149" text-anchor="middle">B11</text><rect class="f-blue s-line" x="140" y="60" width="44" height="34" rx="3" style="fill-opacity:.4"/><text class="t t-small t-bold" x="162" y="75" text-anchor="middle">TX1−</text><text class="t t-small" x="162" y="89" text-anchor="middle">A3</text><rect class="f-blue s-line" x="140" y="120" width="44" height="34" rx="3" style="fill-opacity:.4"/><text class="t t-small t-bold" x="162" y="135" text-anchor="middle">RX1−</text><text class="t t-small" x="162" y="149" text-anchor="middle">B10</text><rect class="f-red s-line" x="190" y="60" width="44" height="34" rx="3" style="fill-opacity:.4"/><text class="t t-small t-bold" x="212" y="75" text-anchor="middle">VBUS</text><text class="t t-small" x="212" y="89" text-anchor="middle">A4</text><rect class="f-red s-line" x="190" y="120" width="44" height="34" rx="3" style="fill-opacity:.4"/><text class="t t-small t-bold" x="212" y="135" text-anchor="middle">VBUS</text><text class="t t-small" x="212" y="149" text-anchor="middle">B9</text><rect class="f-amber s-line" x="240" y="60" width="44" height="34" rx="3" style="fill-opacity:.4"/><text class="t t-small t-bold" x="262" y="75" text-anchor="middle">CC1</text><text class="t t-small" x="262" y="89" text-anchor="middle">A5</text><rect class="f-wash s-line" x="240" y="120" width="44" height="34" rx="3" style="fill-opacity:.4"/><text class="t t-small t-bold" x="262" y="135" text-anchor="middle">SBU2</text><text class="t t-small" x="262" y="149" text-anchor="middle">B8</text><rect class="f-green s-line" x="290" y="60" width="44" height="34" rx="3" style="fill-opacity:.4"/><text class="t t-small t-bold" x="312" y="75" text-anchor="middle">D+</text><text class="t t-small" x="312" y="89" text-anchor="middle">A6</text><rect class="f-green s-line" x="290" y="120" width="44" height="34" rx="3" style="fill-opacity:.4"/><text class="t t-small t-bold" x="312" y="135" text-anchor="middle">D−</text><text class="t t-small" x="312" y="149" text-anchor="middle">B7</text><rect class="f-green s-line" x="340" y="60" width="44" height="34" rx="3" style="fill-opacity:.4"/><text class="t t-small t-bold" x="362" y="75" text-anchor="middle">D−</text><text class="t t-small" x="362" y="89" text-anchor="middle">A7</text><rect class="f-green s-line" x="340" y="120" width="44" height="34" rx="3" style="fill-opacity:.4"/><text class="t t-small t-bold" x="362" y="135" text-anchor="middle">D+</text><text class="t t-small" x="362" y="149" text-anchor="middle">B6</text><rect class="f-wash s-line" x="390" y="60" width="44" height="34" rx="3" style="fill-opacity:.4"/><text class="t t-small t-bold" x="412" y="75" text-anchor="middle">SBU1</text><text class="t t-small" x="412" y="89" text-anchor="middle">A8</text><rect class="f-amber s-line" x="390" y="120" width="44" height="34" rx="3" style="fill-opacity:.4"/><text class="t t-small t-bold" x="412" y="135" text-anchor="middle">CC2</text><text class="t t-small" x="412" y="149" text-anchor="middle">B5</text><rect class="f-red s-line" x="440" y="60" width="44" height="34" rx="3" style="fill-opacity:.4"/><text class="t t-small t-bold" x="462" y="75" text-anchor="middle">VBUS</text><text class="t t-small" x="462" y="89" text-anchor="middle">A9</text><rect class="f-red s-line" x="440" y="120" width="44" height="34" rx="3" style="fill-opacity:.4"/><text class="t t-small t-bold" x="462" y="135" text-anchor="middle">VBUS</text><text class="t t-small" x="462" y="149" text-anchor="middle">B4</text><rect class="f-blue s-line" x="490" y="60" width="44" height="34" rx="3" style="fill-opacity:.4"/><text class="t t-small t-bold" x="512" y="75" text-anchor="middle">RX2−</text><text class="t t-small" x="512" y="89" text-anchor="middle">A10</text><rect class="f-blue s-line" x="490" y="120" width="44" height="34" rx="3" style="fill-opacity:.4"/><text class="t t-small t-bold" x="512" y="135" text-anchor="middle">TX2−</text><text class="t t-small" x="512" y="149" text-anchor="middle">B3</text><rect class="f-blue s-line" x="540" y="60" width="44" height="34" rx="3" style="fill-opacity:.4"/><text class="t t-small t-bold" x="562" y="75" text-anchor="middle">RX2+</text><text class="t t-small" x="562" y="89" text-anchor="middle">A11</text><rect class="f-blue s-line" x="540" y="120" width="44" height="34" rx="3" style="fill-opacity:.4"/><text class="t t-small t-bold" x="562" y="135" text-anchor="middle">TX2+</text><text class="t t-small" x="562" y="149" text-anchor="middle">B2</text><rect class="f-grey s-line" x="590" y="60" width="44" height="34" rx="3" style="fill-opacity:.4"/><text class="t t-small t-bold" x="612" y="75" text-anchor="middle">GND</text><text class="t t-small" x="612" y="89" text-anchor="middle">A12</text><rect class="f-grey s-line" x="590" y="120" width="44" height="34" rx="3" style="fill-opacity:.4"/><text class="t t-small t-bold" x="612" y="135" text-anchor="middle">GND</text><text class="t t-small" x="612" y="149" text-anchor="middle">B1</text>
+        <text class="t t-small t-bold" x="40" y="36">Looking into a USB-C socket (the B row is the A row rotated 180°)</text>
+        <text class="t t-small" x="40" y="188">Red: VBUS power · Amber: CC configuration · Green: USB 2.0 data</text><text class="t t-small" x="40" y="206">Blue: high-speed data pairs · Pale: sideband (SBU) · Grey: ground</text>
+      </svg>
+      <figcaption>Figure 1. The 24 contacts of a USB-C receptacle. A plug has only one CC wire; which of CC1 or CC2 it lands on tells each end which way up the plug is.</figcaption>
+    </figure>
+
+    <h2>How the two ends find each other: the CC pins</h2>
+    <p>No power flows when a USB-C cable is first plugged in. A source (charger) pulls its CC pin up through a resistor R<sub>p</sub>; a sink (phone, laptop) pulls CC down through R<sub>d</sub> = 5.1 kΩ. The source sees the voltage on CC fall, knows a sink is attached, and only then switches 5 V onto VBUS. The sink reads the CC voltage to learn how much current it may take before any PD message:</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Source's R<sub>p</sub> (pulled up to 5 V)</th><th scope="col">Voltage the sink sees across its 5.1 kΩ</th><th scope="col">Current the sink may draw at 5 V</th></tr></thead>
+      <tbody>
+        <tr><td>56 kΩ</td><td>about 0.42 V</td><td>Default USB: 500 mA (USB 2.0) or 900 mA (USB 3)</td></tr>
+        <tr><td>22 kΩ</td><td>about 0.94 V</td><td>1.5 A</td></tr>
+        <tr><td>10 kΩ</td><td>about 1.69 V</td><td>3.0 A</td></tr>
+      </tbody>
+    </table></div>
+    <p><b>A classic fault:</b> a cheap gadget with a USB-C socket charges from an old USB-A to C cable but not from a C-to-C charger. Its designer left out the two 5.1 kΩ R<sub>d</sub> resistors. The A-to-C cable has its own pull-up inside and the old USB-A port supplies 5 V regardless, but a proper USB-C charger never sees a sink attach, so it never turns VBUS on. The charger and the cable are fine; the gadget is not compliant.</p>
+
+    <h2>Power Delivery: asking for more than 5 V</h2>
+    <p>If both ends support USB Power Delivery, they talk over the CC wire. The source lists what it can supply (its power data objects, PDOs); the sink asks for one; the source accepts and, only then, changes VBUS. Common fixed voltages are 5, 9, 15 and 20 V, at up to 3 A, or 5 A with a suitable cable: up to 100 W. Extended Power Range adds 28, 36 and 48 V for up to 240 W. Programmable Power Supply (PPS) lets a phone request voltage in fine steps for fast charging with less heat in the phone.</p>
+    <p><b>The cable takes part.</b> A cable carries up to 3 A unless it contains an electronic marker (e-marker) chip that tells the source it is rated for 5 A. A 100 W charger with an ordinary cable offers a laptop at most 20 V × 3 A = 60 W.</p>
+    <div class="widget" id="t29-w">
+      <span class="label">Interactive · What does this charger, cable and device agree on?</span>
+      <label>Charger <select id="t29-c" style="max-width:360px"><option value="20">20 W phone charger</option><option value="30">30 W</option><option value="45">45 W</option><option value="65" selected>65 W laptop charger</option><option value="100">100 W</option></select></label>
+      <label>Cable <select id="t29-k"><option value="3" selected>Ordinary, 3 A</option><option value="5">E-marked, 5 A</option></select></label>
+      <label>Device <select id="t29-d" style="max-width:360px"><option value="phone">Phone, wants about 20 W at 9 V</option><option value="lap65" selected>Laptop, wants 65 W at 20 V</option><option value="lap100">Laptop, wants 100 W at 20 V</option></select></label>
+      <div class="readings">
+        <div><small>Contract</small><span class="out" id="t29-v">–</span></div>
+        <div><small>Power available</small><span class="out" id="t29-p">–</span></div>
+        </div>
+      <p id="t29-r" style="margin:.6rem 0 0"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var PDO = { 20: [[5, 3], [9, 2.22]], 30: [[5, 3], [9, 3], [15, 2], [20, 1.5]], 45: [[5, 3], [9, 3], [15, 3], [20, 2.25]],
+                  65: [[5, 3], [9, 3], [15, 3], [20, 3.25]], 100: [[5, 3], [9, 3], [15, 3], [20, 5]] };
+      var DEV = { phone: [9, 20], lap65: [20, 65], lap100: [20, 100] };
+      function draw() {
+        var c = +g('t29-c').value, k = +g('t29-k').value, d = DEV[g('t29-d').value], want = d[1];
+        var list = PDO[c], best = null;
+        for (var i = 0; i < list.length; i++) if (list[i][0] <= d[0]) best = list[i];
+        var v = best[0], imax = Math.min(best[1], k, v === 5 ? 3 : 5), p = v * imax;
+        var use = Math.min(p, want), cur = use / v;
+        g('t29-v').textContent = v + ' V, up to ' + imax.toFixed(2).replace(/\.00$/, '') + ' A';
+        g('t29-p').textContent = p.toFixed(0) + ' W (device uses ' + use.toFixed(0) + ' W at ' + cur.toFixed(2) + ' A)';
+        var why = '';
+        if (best[1] > k && v * best[1] > p) why = ' The cable, not the charger, is the limit.';
+        if (v < d[0]) g('t29-r').textContent = 'What happens: No ' + d[0] + ' V offer, so it settles for ' + v + ' V: slow charging or none for a laptop.' + why;
+        else if (p >= want * 0.97) g('t29-r').textContent = 'What happens: Full speed.' + why;
+        else if (p >= want * 0.5) g('t29-r').textContent = 'What happens: Runs and charges slowly, or charges only when idle.' + why;
+        else g('t29-r').textContent = 'What happens: May only slow the battery drain, or warn about a low-power charger.' + why;
+      }
+      ['t29-c', 't29-k', 't29-d'].forEach(function (id) { g(id).addEventListener('change', draw); });
+      draw();
+    })();
+    </script>
+    <p>The offers in the widget are typical for chargers of those ratings; real chargers vary, and many laptops accept 15 V as well. A USB-C power meter that shows the negotiated contract turns this from guesswork into a reading.</p>
 
     <h2>Interpret observations in context</h2>
     <div class="table-wrap"><table>
@@ -41,7 +103,20 @@
 
     <h2>Check yourself</h2>
     <details class="quiz"><summary>Why does a C-to-C cable that charges a phone prove little about whether it powers a laptop?</summary><div class="answer"><p>The two sinks can request different voltages and currents. The charger and cable have to support the laptop’s requirements together. A charging phone only proves that combination worked at the operating point it used.</p></div></details>
+    <details class="quiz"><summary>A gadget charges from a USB-A to C cable but not from a C-to-C phone charger. What is the likely cause?</summary><div class="answer"><p>The gadget lacks the <strong>5.1 kΩ R<sub>d</sub> pull-downs on CC</strong>, so a USB-C charger never detects it and never turns on VBUS.</p></div></details>
+    <details class="quiz"><summary>A sink measures 1.7 V on CC before any PD messages. How much current may it draw at 5 V?</summary><div class="answer"><p>About 1.7 V means R<sub>p</sub> = 10 kΩ: <strong>3.0 A</strong>.</p></div></details>
+    <details class="quiz"><summary>A 100 W charger powers a 100 W laptop at only about 60 W. The charger is genuine. What do you check?</summary><div class="answer"><p>The <strong>cable</strong>: without an e-marker it is limited to 3 A, so 20 V × 3 A = 60 W. Use a 5 A e-marked cable.</p></div></details>
+    <details class="quiz"><summary>Why must you never apply 20 V to a USB-C socket's VBUS pin on a bench supply to "test" a phone?</summary><div class="answer"><p>VBUS stays at <strong>5 V until the sink has asked for more</strong>. A phone that did not negotiate 20 V may have parts on VBUS rated only for 5 V operation, and forcing it can destroy them.</p></div></details>
     <p><a class="crosslink" href="../practice/p35-phone-board-triage.html">Practice P35 · Run a charging comparison</a></p>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can name the main USB-C pins and say why the plug works either way up.</span></li>
+      <li><input type="checkbox"><span>I can explain how R<sub>p</sub> and R<sub>d</sub> on CC detect attachment and advertise current.</span></li>
+      <li><input type="checkbox"><span>I can explain how a PD contract is made and why VBUS starts at 5 V.</span></li>
+      <li><input type="checkbox"><span>I can work out what a charger, cable and device combination will deliver, and which part limits it.</span></li>
+      <li><input type="checkbox"><span>I can use external tests to narrow a charging fault before opening a device.</span></li>
+    </ul>
   </main>
 </div>
 <script src="../assets/toc.js?v=20261201-books"></script>

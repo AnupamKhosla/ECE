@@ -101,7 +101,7 @@ window.TOC = {
           { n: "T26", file: "theory/t26-pcb-rework-esd.html", title: "PCB basics from breadboard to copper traces", d: "Follow a battery, resistor and LED from hidden breadboard clips to copper traces, pads and solder joints." },
           { n: "T27", file: "theory/t27-board-power-sequencing.html", title: "Board power rails, enables and startup sequencing", d: "Standby rails, laptop embedded controllers, phone PMICs, EN, power-good and reset." },
           { n: "T28", file: "theory/t28-lithium-batteries.html", title: "Lithium-ion cells, charging and protection", d: "Cell chemistries, S and P packs, CC/CV charging, protection and balancing, fuel gauges and health, voltage sag, safe handling." },
-          { n: "T29", file: "theory/t29-usb-c-power-delivery.html", title: "USB-C attachment, power delivery and diagnosis", d: "CC, VBUS, power contracts, cables and charging tests." }
+          { n: "T29", file: "theory/t29-usb-c-power-delivery.html", title: "USB-C attachment, power delivery and diagnosis", d: "The USB-C pinout, CC detection and the missing 5.1 kΩ fault, Power Delivery contracts, cable limits and charging tests." }
         ]},
         { title: "Part 8 · Embedded control, radio and telecom", blurb: "Time, feedback, propagation and shared service paths.", chapters: [
           { n: "T30", file: "theory/t30-embedded-timing-states.html", title: "Firmware timing, state machines and recovery", d: "Debounce, millis rollover, watchdogs, brownouts and safe startup." },
