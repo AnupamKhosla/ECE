@@ -98,8 +98,10 @@
   Next: each job book's "the job and the way in" chapter, then the planned lessons (P193 to P196).
 - Done 1 Dec: C22 to C25 open the BMS, fire and security, field service and automation books with the work, the
   advert numbers and the way in. P193 (identify and measure the five field signal types) and P194 (a BMS service call: four interactive
-  "room too hot" work orders and the service report) and P195 (test a fire detector zone and its end-of-line supervision, with a half-split fault-finding interactive) are
-  written. Next: P196.
+  "room too hot" work orders and the service report) and P195 (test a fire detector zone and its end-of-line supervision, with a half-split fault-finding interactive) and
+  P196 (loop-check four instruments: an interactive check sheet with injection at the field and the marshalling) are
+  written. All four planned job-book lessons are done. Next: link first part mentions in P02 to P05, then review the
+  Foundation lessons for beginners.
 
 ## Is BMS the final target, or what should the ultimate goal be? (owner, question, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov: "you also need to tell me if BMS is our final target or what should be my ultimater goal? you may go

@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P196 · Loop-check an instrument from the field to the PLC</title>
+<meta name="description" content="Read a loop diagram, inject known currents at the field and at the marshalling panel, fill in a five-point loop check sheet, check the alarms, and find scaling, wiring and alarm faults before a plant starts.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-books">
+<style>
+  .lc-bar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  .lc-bar button,.lc-btn{font:600 14px var(--sans);padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer}
+  .lc-bar button[aria-pressed="true"]{border-color:var(--accent);background:var(--wash)}
+  .lc-btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  .lc-info{background:var(--wash);border-radius:8px;padding:10px 14px;margin:10px 0}
+  .lc-sheet td,.lc-sheet th{font-size:14px}
+  .lc-sheet .bad{color:var(--warn);font-weight:600}
+  .lc-sheet .ok{color:var(--found);font-weight:600}
+</style>
+</head>
+<body class="book-auto">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Automation and Instrumentation › Part 3 · PLCs, drives and SCADA</div>
+    <span class="eyebrow">Automation · P196</span>
+    <h1>Loop-check an instrument from the field to the PLC</h1>
+    <p class="lede">Before a plant starts, every instrument loop is proved from the field to the operator's screen: the right wires on the right PLC channel, the right range, the right alarms. Read a loop diagram, inject known currents, fill in the check sheet, and find the faults hidden in four loops.</p>
+    <div class="meta"><span><b>Time</b> 1.5 hours</span><span><b>Kit</b> a browser; for the bench step, the current source from P193 and the receiver from P37</span><span><b>Before this</b> <a href="p193-field-signal-types.html#four-twenty">4–20 mA on the bench</a>, <a href="p37-current-loop-calibration.html">calibrate a 4–20 mA input</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <h2 id="you-will">What you will be able to do</h2>
+    <ul>
+      <li>follow a loop from the instrument tag to the PLC channel on a loop diagram;</li>
+      <li>work out the current that should give any reading, and the reading any current should give;</li>
+      <li>fill in a five-point loop check sheet with errors in percent of span;</li>
+      <li>tell a scaling fault, a wiring fault and an alarm fault apart, and say where each is fixed.</li>
+    </ul>
+
+    <h2 id="what-it-is">What a loop check proves</h2>
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <img src="../assets/photos/pressure.jpg" width="390" height="500" loading="lazy" decoding="async" alt="Industrial pressure transmitter with process fitting and housing">
+        <figcaption>A pressure transmitter: the field end of a loop. Its tag (for example PT-101) is on a plate on the housing and on every drawing that mentions it.<br><small>Photo by Bro37. <a href="https://commons.wikimedia.org/wiki/File:Druckmessumformer.jpg">Original photo</a> · Public domain.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <img src="../assets/photos/terminal.jpg" width="960" height="638" loading="lazy" decoding="async" alt="An installed WAGO controller with field cables landed on rows of terminals">
+        <figcaption>The other end: field cables landed on terminals beside the controller. A loop check proves that each pair arrives on the channel the program expects.<br><small>Photo by Pierre75000, resized. <a href="https://commons.wikimedia.org/wiki/File:Automate_industriel_WAGO_pour_un_syst%C3%A8me_de_monitoring_en_industrie_pharmaceutique.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</small></figcaption>
+      </figure>
+    </div>
+    <p>A new plant can have hundreds of loops, each wired through several terminals by different people. A loop check, done during commissioning, proves each one end to end before the process runs. The instrument technician injects known currents with a loop calibrator (the tool your <a href="p193-field-signal-types.html#four-twenty">bench current source</a> imitates) while a second person reads the PLC or SCADA screen, and both sign the sheet.</p>
+    <div class="callout why"><span class="label">The key idea</span><p>A calibrator tests everything <i>after</i> the point where it is connected. Injecting at the transmitter's terminals proves the cable, the terminals, the PLC channel, the scaling and the screen. It does not prove the transmitter, because the calibrator has replaced its signal. The transmitter is checked separately, by calibration (<a href="p37-current-loop-calibration.html">P37</a>) or by applying a real pressure.</p></div>
+
+    <h2 id="loop-diagram">Read the loop diagram</h2>
+    <p>The P&amp;ID shows what each instrument does (<a href="../career/c10-plc-instrumentation.html#reading-a-p-id">reading a P&amp;ID</a>); the loop diagram shows where every wire goes. Each terminal on the way is a place where a wire can be wrong, and a place where you can connect to test.</p>
+    <figure>
+      <svg viewBox="0 0 640 250" role="img" aria-label="Loop diagram for PT-101: the transmitter in the field, a field cable to junction box JB-01 terminals 7 and 8, a multicore cable to marshalling panel terminals TB-3 21 and 22, then the PLC analogue input card slot 1 channel 3, then the HMI screen. Injection point A is at the transmitter, injection point B at the marshalling terminals.">
+        <defs><marker id="p196-a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="f-red" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+        <text class="t t-small t-muted" x="12" y="22">FIELD</text>
+        <text class="t t-small t-muted" x="390" y="22">CONTROL ROOM / PANEL</text>
+        <path class="s-line" d="M372 10 V200" stroke-dasharray="5 5"/>
+        <rect class="f-panel s-line" x="12" y="50" width="98" height="80" rx="8"/>
+        <text class="t t-small t-bold" x="22" y="76">PT-101</text>
+        <text class="t t-small" x="22" y="96">transmitter</text>
+        <text class="t t-small" x="22" y="114">0–10 bar</text>
+        <rect class="f-panel s-line" x="140" y="50" width="98" height="80" rx="8"/>
+        <text class="t t-small t-bold" x="150" y="76">JB-01 · 7/8</text>
+        <text class="t t-small" x="150" y="96">junction box</text>
+        <text class="t t-small" x="150" y="114">terminals</text>
+        <rect class="f-panel s-line" x="268" y="50" width="98" height="80" rx="8"/>
+        <text class="t t-small t-bold" x="278" y="76">TB-3 · 21/22</text>
+        <text class="t t-small" x="278" y="96">marshalling</text>
+        <text class="t t-small" x="278" y="114">terminals</text>
+        <rect class="f-panel s-line" x="396" y="50" width="98" height="80" rx="8"/>
+        <text class="t t-small t-bold" x="406" y="76">PLC AI</text>
+        <text class="t t-small" x="406" y="96">slot 1</text>
+        <text class="t t-small" x="406" y="114">channel 3</text>
+        <rect class="f-panel s-line" x="524" y="50" width="104" height="80" rx="8"/>
+        <text class="t t-small t-bold" x="534" y="76">HMI</text>
+        <text class="t t-small" x="534" y="96">PT-101 in bar,</text>
+        <text class="t t-small" x="534" y="114">high alarm 8.0</text>
+        <path class="s-line" d="M110 82 H140 M110 98 H140"/>
+        <path class="s-line" d="M238 82 H268 M238 98 H268"/>
+        <path class="s-line" d="M366 82 H396 M366 98 H396"/>
+        <path class="s-line" d="M494 90 H524"/>
+        <text class="t t-small" x="104" y="150">field cable</text>
+        <text class="t t-small" x="222" y="150">multicore pair 4</text>
+        <text class="t t-small" x="476" y="150">scaling</text>
+        <path class="s-red" d="M61 196 V138" marker-end="url(#p196-a)"/>
+        <text class="t t-small t-red" x="16" y="214">A: inject at the</text>
+        <text class="t t-small t-red" x="16" y="230">transmitter</text>
+        <path class="s-red" d="M317 196 V138" marker-end="url(#p196-a)"/>
+        <text class="t t-small t-red" x="262" y="214">B: inject at the</text>
+        <text class="t t-small t-red" x="262" y="230">marshalling</text>
+      </svg>
+      <figcaption>Figure 1. One loop, five places. A reading that is right from B but wrong from A puts the fault in the field cable or the junction box; wrong from both puts it in the panel wiring, the card or the program.</figcaption>
+    </figure>
+
+    <h2 id="the-numbers">The numbers on a check sheet</h2>
+    <p>Most check sheets test five points: 0, 25, 50, 75 and 100% of the range, which is 4, 8, 12, 16 and 20 mA. For each, the expected reading is</p>
+    <div class="formula">expected = range low + (range high − range low) × (I − 4) ÷ 16
+      <small>and the error in percent of span is (shown − expected) ÷ (range high − range low) × 100. This job's sheet allows ±0.5% of span.</small></div>
+    <p>Alarms are tested at the current that gives the alarm value: for a high alarm at 8.0 bar on a 0–10 bar loop, I = 4 + 16 × 8 ÷ 10 = 16.8 mA. Also test the fault limits: below 3.8 mA or above 20.5 mA the channel should report a fault, not a value (<a href="../theory/t16-signals-noise-loops.html#why-industry-sends-current-4-20-ma">why 4–20 mA has a live zero</a>).</p>
+
+    <h2 id="interactive">Interactive: loop-check four instruments</h2>
+    <p>The instrument datasheets and alarm schedule are on the sheet; the PLC is configured by someone else and may be wrong. Choose a loop, an injection point and a current; each injection adds a row to the check sheet. When you have enough evidence, give the result for that loop.</p>
+    <div class="widget" id="w-loop">
+      <span class="label">Interactive · Loop check sheet</span>
+      <label>Loop
+        <select id="lc-loop">
+          <option value="0">PT-101 · Pump discharge pressure</option>
+          <option value="1">LT-102 · Tank level</option>
+          <option value="2">FT-103 · Inlet flow</option>
+          <option value="3">TT-104 · Tank temperature</option>
+        </select>
+      </label>
+      <div class="lc-info" id="lc-info"></div>
+      <p style="margin:6px 0 0"><b>Inject at</b></p>
+      <div class="lc-bar" id="lc-at"></div>
+      <p style="margin:6px 0 0"><b>Current</b></p>
+      <div class="lc-bar" id="lc-ma"></div>
+      <div class="table-wrap"><table class="lc-sheet">
+        <thead><tr><th scope="col">At</th><th scope="col">mA</th><th scope="col">Expected</th><th scope="col">HMI shows</th><th scope="col">Error, % span</th><th scope="col">Alarm expected / shown</th></tr></thead>
+        <tbody id="lc-rows"><tr><td colspan="6">No injections yet.</td></tr></tbody>
+      </table></div>
+      <p style="margin:12px 0 4px"><b>Result for this loop</b></p>
+      <div id="lc-dx"></div>
+      <p><button type="button" class="lc-btn primary" id="lc-go">Sign off this loop</button> <button type="button" class="lc-btn" id="lc-clear">Clear this loop's sheet</button></p>
+      <div id="lc-out" aria-live="polite"></div>
+    </div>
+    <script>
+    (function(){
+      var L=[
+        {tag:'PT-101',desc:'Pump discharge pressure',lo:0,hi:10,u:'bar',d:2,path:'JB-01 7/8 → TB-3 21/22 → AI slot 1 ch 3',al:{k:'High',s:8.0,c:8.0},sc:[0,10],f:'pass',
+         why:'Every point is within ±0.5% of span from the transmitter terminals, the high alarm comes in at 8.0 bar (16.8 mA), and the channel reports a fault below 3.8 mA and above 20.5 mA. Sign it off. The transmitter itself still needs its own calibration check.'},
+        {tag:'LT-102',desc:'Tank level',lo:0,hi:5,u:'m',d:2,path:'JB-01 9/10 → TB-3 23/24 → AI slot 1 ch 4',al:{k:'Low',s:0.5,c:0.5},sc:[0,4],f:'scale',
+         why:'At 4 mA the reading is right, but the error grows with the current: 1.00 instead of 1.25 m at 8 mA, 4.00 instead of 5.00 m at 20 mA. An error that grows in proportion to the reading is a span (scaling) error. The PLC is scaled 0–4 m; the datasheet says 0–5 m. The fix is in the PLC configuration, by whoever owns the program, then repeat all five points. The low alarm is wrong too: the screen under-reads by a fifth, so it comes on when the real level is 0.625 m, not 0.5 m.'},
+        {tag:'FT-103',desc:'Inlet flow',lo:0,hi:50,u:'m³/h',d:1,path:'JB-02 3/4 → TB-4 5/6 → AI slot 2 ch 1',al:null,sc:[0,50],f:'field',
+         why:'From the transmitter terminals (A) the channel sees no current at all, whatever you inject; from the marshalling terminals (B) every point is right. So the panel wiring, the card and the scaling are good, and the break is between A and B: the field cable or junction box JB-02. Check the terminations at JB-02 first.'},
+        {tag:'TT-104',desc:'Tank temperature',lo:0,hi:150,u:'°C',d:1,path:'JB-02 5/6 → TB-4 7/8 → AI slot 2 ch 2',al:{k:'High',s:120,c:100},sc:[0,150],f:'alarm',
+         why:'The readings are right, but the high alarm is already on at 16 mA (112.5 °C), and on at 16.8 mA where the schedule says it should first come on. It is configured at 100 °C instead of 120 °C. Have it corrected to the alarm schedule and re-test just below and just above 120 °C (16.7 and 16.9 mA).'}
+      ];
+      var DX=[
+        {id:'pass',t:'Pass: every point within ±0.5% of span and the alarm at its scheduled value'},
+        {id:'scale',t:'The PLC scaling does not match the instrument’s range'},
+        {id:'field',t:'Wiring fault between the instrument and the marshalling panel'},
+        {id:'panel',t:'Wiring fault between the marshalling panel and the PLC card'},
+        {id:'alarm',t:'The alarm setpoint does not match the alarm schedule'},
+        {id:'tx',t:'The transmitter is out of calibration'}
+      ];
+      var HINT={
+        tx:'A calibrator replaces the transmitter’s signal, so this test cannot see the transmitter at all. Look again at what changed between the expected and shown columns.',
+        panel:'If the panel wiring or the card were wrong, injecting at the marshalling terminals (B) would also give wrong readings. Did it?',
+        pass:'Look at every row again: is each error within ±0.5%, and does the alarm come on where the schedule says?'
+      };
+      var $=function(id){return document.getElementById(id);};
+      var cur=0, at='A', rows=[[],[],[],[]];
+      function f(x,d){return x.toFixed(d);}
+      function alarmI(l){return 4+16*(l.al.s-l.lo)/(l.hi-l.lo);}
+      function currents(l){var c=[3.6,4,8,12,16,20,21]; if(l.al){c.push(+alarmI(l).toFixed(2));} return c.sort(function(a,b){return a-b;});}
+      function shown(l,I){
+        var seen=(l.f==='field'&&at==='A')?0:I;
+        if(seen<3.8) return {bad:'BAD, under-range'+(seen===0?' (0.0 mA)':'')};
+        if(seen>20.5) return {bad:'BAD, over-range'};
+        return {v:l.sc[0]+(l.sc[1]-l.sc[0])*(seen-4)/16};
+      }
+      function alarmOn(l,v,cfg){ if(!l.al||v===undefined) return null; return l.al.k==='High'?v>=cfg-1e-9:v<=cfg+1e-9; }
+      function info(){
+        var l=L[cur];
+        $('lc-info').innerHTML='<b>'+l.tag+'</b> · '+l.desc+' · Datasheet range <b>'+l.lo+' to '+l.hi+' '+l.u+'</b> · '+(l.al?'Alarm schedule: <b>'+l.al.k.toLowerCase()+' alarm at '+l.al.s+' '+l.u+'</b>':'No alarm on this loop')+'<br>Loop diagram: transmitter → '+l.path+' → HMI';
+      }
+      function bars(){
+        var l=L[cur], a=$('lc-at'), m=$('lc-ma'); a.innerHTML=''; m.innerHTML='';
+        [['A','A: transmitter terminals'],['B','B: marshalling terminals']].forEach(function(p){
+          var b=document.createElement('button'); b.type='button'; b.textContent=p[1]; b.setAttribute('aria-pressed',at===p[0]?'true':'false');
+          b.addEventListener('click',function(){at=p[0]; bars();}); a.appendChild(b);
+        });
+        currents(l).forEach(function(I){
+          var b=document.createElement('button'); b.type='button';
+          b.textContent=(l.al&&Math.abs(I-alarmI(l))<0.005)?I.toFixed(2)+' mA (alarm point)':I+' mA';
+          b.addEventListener('click',function(){inject(I);}); m.appendChild(b);
+        });
+      }
+      function inject(I){
+        var l=L[cur], s=shown(l,I), exp, expTxt, err='—', cls='';
+        if(I<3.8) expTxt='BAD, under-range'; else if(I>20.5) expTxt='BAD, over-range';
+        else { exp=l.lo+(l.hi-l.lo)*(I-4)/16; expTxt=f(exp,l.d)+' '+l.u; }
+        var showTxt=s.bad?s.bad:f(s.v,l.d)+' '+l.u;
+        if(exp!==undefined&&s.v!==undefined){ var e=(s.v-exp)/(l.hi-l.lo)*100; err=(e>=0?'+':'')+e.toFixed(2); cls=Math.abs(e)<=0.5?'ok':'bad'; }
+        else if(exp!==undefined&&s.bad){ cls='bad'; } else if(exp===undefined&&s.bad){ cls='ok'; err='fault reported'; }
+        var ae=alarmOn(l,exp,l.al?l.al.s:0), as=alarmOn(l,s.v,l.al?l.al.c:0);
+        var alTxt=l.al?((ae===null?'—':(ae?'on':'off'))+' / '+(as===null?'—':(as?'on':'off'))):'no alarm';
+        var alCls=(l.al&&ae!==null&&as!==null&&ae!==as)?'bad':'';
+        rows[cur].push('<tr><td>'+at+'</td><td>'+I+'</td><td>'+expTxt+'</td><td>'+showTxt+'</td><td class="'+cls+'">'+err+'</td><td class="'+alCls+'">'+alTxt+'</td></tr>');
+        draw();
+      }
+      function draw(){ $('lc-rows').innerHTML=rows[cur].length?rows[cur].join(''):'<tr><td colspan="6">No injections yet.</td></tr>'; }
+      function dx(){
+        var d=$('lc-dx'); d.innerHTML='';
+        DX.forEach(function(o){ var lab=document.createElement('label'); lab.style.display='block'; lab.innerHTML='<input type="radio" name="lc-d" value="'+o.id+'"> '+o.t; d.appendChild(lab); });
+      }
+      function load(){ info(); bars(); draw(); dx(); $('lc-out').innerHTML=''; }
+      $('lc-loop').addEventListener('change',function(){cur=+this.value; at='A'; load();});
+      $('lc-clear').addEventListener('click',function(){rows[cur]=[]; draw(); $('lc-out').innerHTML='';});
+      $('lc-go').addEventListener('click',function(){
+        var l=L[cur], p=document.querySelector('input[name="lc-d"]:checked'), o=$('lc-out');
+        if(!p){o.innerHTML='<p>Choose a result first.</p>'; return;}
+        if(rows[cur].length<3){o.innerHTML='<p>A loop is not signed off on fewer than three points. Inject more.</p>'; return;}
+        if(p.value!==l.f){o.innerHTML='<p><b>Not proven.</b> '+(HINT[p.value]||'Which rows support that? Compare the expected and shown columns, and try the other injection point.')+'</p>'; return;}
+        o.innerHTML='<p><b>Right.</b> '+l.why+'</p>';
+      });
+      load();
+    })();
+    </script>
+    <p>Work all four loops. The order that saves time on a real job: inject 4, 12 and 20 mA first (zero, middle, span), then the alarm points, then the fault limits; move to the other injection point only when a reading is wrong.</p>
+
+    <h2 id="bench">Bench practice: one loop, on paper and on the bench</h2>
+    <ol class="steps">
+      <li><p>Invent a tag for your bench loop, for example PT-001 with a range of 0 to 6 bar and a high alarm at 5 bar. Work out the five expected readings and the alarm current (4 + 16 × 5 ÷ 6 = 17.33 mA) before you touch anything.</p></li>
+      <li><p>Use the <a href="p193-field-signal-types.html#four-twenty">current source from P193</a> as the calibrator, with your <a href="p192-meet-the-parts-and-tools.html#part-multimeter" data-part="multimeter">multimeter</a> in series to set each current, and the <a href="p37-current-loop-calibration.html#prove-the-receiver-using-a-known-current">receiver from P37</a> as the PLC, scaled 0 to 6 bar.</p></li>
+      <li><p>Fill in a sheet with the same columns as the interactive. Then change the receiver's scaling to 0 to 5 bar on purpose and repeat: your errors should grow with the current, exactly like LT-102.</p></li>
+    </ol>
+
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=QfYqJyTFx8k">Loop test and checking of a pressure transmitter · Industrial E&amp;I Engineering</a><br>A loop test on a real pressure transmitter loop, done after the PLC, the cables and the instrument are installed. Watch where the tester connects, and how each injected value is compared with the reading in the control room. For the theory and the common faults behind it, see <a href="https://www.youtube.com/watch?v=UYSrKKegQbc">testing and troubleshooting 4–20 mA control loops · Fluke and Transcat</a>.</p>
+
+    <h2 id="final-check">Final check</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Task</th><th scope="col">Pass if</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Four loops in the interactive</th><td>Correct result for each, with at least three points on each sheet</td></tr>
+        <tr><th scope="row">Expected values for PT-001, 0–6 bar</th><td>0, 1.5, 3, 4.5 and 6 bar at 4, 8, 12, 16 and 20 mA; alarm at 17.33 mA</td></tr>
+        <tr><th scope="row">Bench sheet</th><td>Every point within the limit your P37 receiver met, and the deliberate 0–5 bar scaling error visible and growing with current</td></tr>
+        <tr><th scope="row">Explain</th><td>In one sentence each: why a calibrator check does not prove the transmitter; why A wrong and B right puts the fault in the field</td></tr>
+      </tbody>
+    </table></div>
+    <p>A filled loop check sheet is evidence that automation and instrumentation employers recognise (<a href="../career/c25-automation-and-instrumentation-technician.html#evidence">evidence to bring</a>).</p>
+
+    <h2 id="check-yourself">Check yourself</h2>
+    <details class="quiz"><summary>A 0–200 kPa transmitter loop reads 50 kPa on the screen with 8 mA injected. What should it read, and what kind of fault is this likely to be?</summary><div class="answer"><p>It should read 200 × (8 − 4) ÷ 16 = 50 kPa, so it is right. If it read 40 kPa at 8 mA and 160 kPa at 20 mA, the error growing with the reading would point to the PLC being scaled 0–160 kPa: a span error.</p></div></details>
+    <details class="quiz"><summary>Every point is wrong by the same amount, +2% of span, from 4 to 20 mA. What is different about this fault from LT-102's?</summary><div class="answer"><p>A constant error is an offset (zero) error, for example the range low value configured wrongly or an offset in the input. LT-102's error grew with the reading: a span error. The shape of the error tells you which setting to look at.</p></div></details>
+    <details class="quiz"><summary>The loop check passed, but the next day the operator says the pressure reading looks too high. Is the loop check wrong?</summary><div class="answer"><p>Not necessarily. The loop check proved the wiring, channel, scaling and screen from the transmitter's terminals onwards. The transmitter itself may be out of calibration or mis-ranged; check it against a reference pressure (P37).</p></div></details>
+    <details class="quiz"><summary>What current proves a high alarm at 90 °C on a 0–150 °C loop?</summary><div class="answer"><p>4 + 16 × 90 ÷ 150 = 13.6 mA. Test just below and just above it (13.5 and 13.7 mA) to see the alarm come on at the right place.</p></div></details>
+  </main>
+</div>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-books"></script>
+</body>
+</html>
