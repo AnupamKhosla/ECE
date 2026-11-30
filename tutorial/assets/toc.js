@@ -233,7 +233,7 @@ window.TOC = {
         ]},
         { title: "Part 2 · Fire detection", blurb: "Detectors, panels, warning systems and supervised circuits.", chapters: [
           { n: "C04", file: "career/c04-fire-detection-ewis.html", title: "Fire detection and EWIS basics", d: "Detectors, panels, loops, EOL resistors and the Australian standards around them." },
-          { n: "P195", file: "practice/p195-fire-detector-circuit.html", title: "Test a detector circuit and its end-of-line supervision", d: "Build a 24 V detector loop with an end-of-line resistor and read normal, alarm, open and short at the panel input.", planned: true }
+          { n: "P195", file: "practice/p195-fire-detector-circuit.html", title: "Test a detector circuit and its end-of-line supervision", d: "Build a 24 V detector loop with an end-of-line resistor and read normal, alarm, open and short at the panel input." }
         ]},
         { title: "Part 3 · Electronic security", blurb: "Cameras, recording, doors, alarms and the security platforms.", chapters: [
           { n: "C05", file: "career/c05-cctv-ip-cameras.html", title: "CCTV and IP camera installation", d: "Camera types, lenses and field of view, PoE, NVRs, storage maths and a job walkthrough." },

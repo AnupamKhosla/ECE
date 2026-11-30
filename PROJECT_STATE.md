@@ -21,8 +21,8 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
   them. Files stay in `practice/`, `theory/`, `career/`, `welding/`, `reference/` whatever book they are in.
 - A chapter marked `planned: true` shows as "planned" in the sidebar and is skipped by the tests until written.
   Each job book opens with a "the work and the way in" chapter built from docs/career-target-analysis.md: C22 BMS,
-  C23 fire and security, C24 field service, C25 automation (1 Dec). Planned on 1 Dec: P195 fire detector circuit,
-  P196 instrument loop check. Written on 1 Dec: P193 (five field signal types), P194 (BMS service call).
+  C23 fire and security, C24 field service, C25 automation (1 Dec). Planned on 1 Dec: P196 instrument loop check.
+  Written on 1 Dec: P193 (five field signal types), P194 (BMS service call), P195 (fire detector zone).
 - Bench circuits not yet built for the course say so on the page ("Built or calculated?"), with what was calculated.
 - Each page hard-codes its book label: `<body class="book-<id>">`, the breadcrumb line and the eyebrow. After moving
   chapters, run `node scripts/sync-chapter-labels.mjs`; the catalogue test fails if a page's label drifts.

@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P195 · Test a detector circuit and its end-of-line supervision</title>
+<meta name="description" content="Build a conventional fire detection zone on the bench, read its normal, alarm, open and short states, see why the end-of-line resistor must be at the end, and find a broken wire by halving the line.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-books">
+<style>
+  .hs-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+  .hs-row button{font:600 14px var(--sans);min-width:52px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer}
+  .hs-row button[data-r="ol"]{border-color:var(--warn)}
+  .hs-row button[data-r="eol"]{border-color:var(--accent);background:var(--wash)}
+  .hs-row .end{font:600 13px var(--sans);padding:8px 10px;border-radius:8px;background:var(--wash)}
+  .hs-btn{font:600 14px var(--sans);padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer}
+  .hs-btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+</style>
+</head>
+<body class="book-firesec">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Fire and Security › Part 2 · Fire detection</div>
+    <span class="eyebrow">Fire and security · P195</span>
+    <h1>Test a detector circuit and its end-of-line supervision</h1>
+    <p class="lede">A conventional fire panel watches each zone through one pair of wires and a resistor at the far end. Build a zone on the bench, read the four states the panel must tell apart, prove why the resistor belongs at the end, and find a broken wire the way a fire technician does.</p>
+    <div class="meta"><span><b>Time</b> 1.5 to 2 hours</span><span><b>Kit</b> Foundation kit, a 12 V supply and the parts below</span><span><b>Before this</b> <a href="../career/c04-fire-detection-ewis.html#conventional-zones-and-end-of-line-supervision">conventional zones</a>, <a href="p04-series-parallel-dividers.html">dividers</a>, <a href="p191-build-a-supervised-door-input.html">supervised door input</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <h2 id="you-will">What you will be able to do</h2>
+    <ul>
+      <li>explain how one pair of wires reports normal, alarm, open circuit and short circuit;</li>
+      <li>measure a zone and say which state it is in, with numbers;</li>
+      <li>show why an end-of-line resistor fitted anywhere but the end hides faults;</li>
+      <li>find an open circuit on a zone in three or four measurements by halving it.</li>
+    </ul>
+
+    <h2 id="the-zone">The zone you are building</h2>
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <img src="../assets/photos/fire.jpg" width="960" height="720" loading="lazy" decoding="async" alt="A wall-mounted fire alarm panel with indicators and operator controls">
+        <figcaption>A fire indicator panel. On a conventional system each zone indicator stands for one pair of wires like the one you build here.<br><small>Photo by Robert Aslin, resized. <a href="https://commons.wikimedia.org/wiki/File:Sensiscan_1000.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <img src="../assets/photos/firecall.jpg" width="960" height="640" loading="lazy" decoding="async" alt="Red manual fire alarm call point">
+        <figcaption>A manual call point. Like a detector in alarm, it connects a known resistance across the zone, which the panel sees as a drop in zone voltage.<br><small>Photo by Honeywell Gent, resized. <a href="https://commons.wikimedia.org/wiki/File:GENT_S4_MCP.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>.</small></figcaption>
+      </figure>
+    </div>
+    <p>Every detector on a conventional zone sits across the same two wires, in parallel. In standby it draws almost nothing. In alarm it switches in a resistance (a few hundred ohms; the value depends on the detector and panel). At the far end sits the <a href="../career/c04-fire-detection-ewis.html#conventional-zones-and-end-of-line-supervision">end-of-line (EOL) resistor</a>. The panel feeds the zone through its own resistance and watches the voltage, so each state gives a different reading:</p>
+    <figure>
+      <svg viewBox="0 0 640 270" role="img" aria-label="Bench zone: +12 V through a 1 kilohm panel resistor to the zone positive rail; a voltmeter across the zone; three detectors each a 680 ohm resistor and a push button between the rails, each behind a jumper link J1 to J3 on the positive rail; a 4.7 kilohm end-of-line resistor at the far end">
+        <text class="t t-small t-bold" x="10" y="84">+12 V</text>
+        <path class="s-line" d="M56 80 H80 l6 -10 l10 20 l10 -20 l10 20 l10 -20 l10 20 l6 -10 H234"/>
+        <text class="t t-small" x="80" y="58">1 kΩ "panel"</text>
+        <circle class="f-ink" cx="190" cy="80" r="3.5"/>
+        <path class="s-line" d="M190 80 V122"/>
+        <circle class="f-panel s-line" cx="190" cy="140" r="18"/>
+        <text class="t t-small t-bold" x="183" y="145">V</text>
+        <path class="s-line" d="M190 158 V200"/>
+        <text class="t t-small" x="132" y="186">zone</text>
+        <!-- links and detectors -->
+        <circle class="f-panel s-line" cx="236" cy="80" r="3"/><circle class="f-panel s-line" cx="252" cy="80" r="3"/>
+        <path class="s-line" d="M236 77 Q244 64 252 77"/><text class="t t-small" x="234" y="58">J1</text>
+        <path class="s-line" d="M255 80 H324"/>
+        <circle class="f-panel s-line" cx="326" cy="80" r="3"/><circle class="f-panel s-line" cx="342" cy="80" r="3"/>
+        <path class="s-line" d="M326 77 Q334 64 342 77"/><text class="t t-small" x="324" y="58">J2</text>
+        <path class="s-line" d="M345 80 H414"/>
+        <circle class="f-panel s-line" cx="416" cy="80" r="3"/><circle class="f-panel s-line" cx="432" cy="80" r="3"/>
+        <path class="s-line" d="M416 77 Q424 64 432 77"/><text class="t t-small" x="414" y="58">J3</text>
+        <path class="s-line" d="M435 80 H560"/>
+        <path class="s-line" d="M280 80 V96 l-10 6 l20 8 l-20 8 l20 8 l-20 8 l10 6 V146"/>
+        <path class="s-line" d="M370 80 V96 l-10 6 l20 8 l-20 8 l20 8 l-20 8 l10 6 V146"/>
+        <path class="s-line" d="M460 80 V96 l-10 6 l20 8 l-20 8 l20 8 l-20 8 l10 6 V146"/>
+        <circle class="f-ink" cx="280" cy="80" r="3.5"/><circle class="f-ink" cx="370" cy="80" r="3.5"/><circle class="f-ink" cx="460" cy="80" r="3.5"/>
+        <text class="t t-small t-bold" x="296" y="110">D1</text><text class="t t-small" x="296" y="126">680 Ω</text>
+        <text class="t t-small t-bold" x="386" y="110">D2</text><text class="t t-small" x="386" y="126">680 Ω</text>
+        <text class="t t-small t-bold" x="476" y="110">D3</text><text class="t t-small" x="476" y="126">680 Ω</text>
+        <g>
+          <circle class="f-panel s-line" cx="280" cy="152" r="4"/><circle class="f-panel s-line" cx="280" cy="180" r="4"/><path class="s-line" d="M266 148 V184 M266 166 H254"/><path class="s-line" d="M280 184 V200"/>
+          <circle class="f-panel s-line" cx="370" cy="152" r="4"/><circle class="f-panel s-line" cx="370" cy="180" r="4"/><path class="s-line" d="M356 148 V184 M356 166 H344"/><path class="s-line" d="M370 184 V200"/>
+          <circle class="f-panel s-line" cx="460" cy="152" r="4"/><circle class="f-panel s-line" cx="460" cy="180" r="4"/><path class="s-line" d="M446 148 V184 M446 166 H434"/><path class="s-line" d="M460 184 V200"/>
+        </g>
+        <path class="s-line" d="M560 80 V96 l-10 6 l20 8 l-20 8 l20 8 l-20 8 l10 6 V200"/>
+        <text class="t t-small t-bold" x="576" y="110">EOL</text><text class="t t-small" x="576" y="126">4.7 kΩ</text>
+        <path class="s-line" d="M56 200 H560"/>
+        <text class="t t-small t-bold" x="10" y="204">0 V</text>
+        <text class="t t-small t-red" x="10" y="236">Press a button: alarm. Lift a J link: a detector head removed.</text>
+        <text class="t t-small t-red" x="10" y="256">Pull the wire before the EOL: open circuit. Join the two rails: short circuit.</text>
+      </svg>
+      <figcaption>Figure 1. The bench zone. The 1 kΩ plays the panel's internal feed resistor, the buttons with 680 Ω are detectors in alarm, and each J link stands for a detector head: on a real conventional base, removing the head breaks the line to everything beyond it.</figcaption>
+    </figure>
+
+    <h2 id="parts">Parts and tools</h2>
+    <p>Prices were listed on 1 December 2026. <a href="../career/c04-fire-detection-ewis.html#what-a-fire-alarm-technician-does-on-site">C04's version</a> of this circuit uses a 470 Ω feed; 1 kΩ keeps every resistor inside a ¼ W rating even with the zone shorted (12 V ÷ 1 kΩ = 12 mA, 0.14 W).</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Qty and part</th><th scope="col">Specification</th><th scope="col">Australia</th><th scope="col">India</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">1 · 12 V DC supply</th><td>Bench supply limited to 50 mA, or a regulated 12 V plug pack</td><td><a href="https://www.jaycar.com.au/12v-dc-1-5a-slim-power-supply-7dc-plugs/p/MP3486">Jaycar MP3486</a></td><td>Any regulated 12 V adaptor</td></tr>
+        <tr><th scope="row"><a href="p192-meet-the-parts-and-tools.html#part-resistor" data-part="resistor">Resistors</a>, ¼ W</th><td>1 × 1 kΩ, 3 × 680 Ω, 1 × 4.7 kΩ</td><td><a href="https://www.jaycar.com.au/the-easy-way-to-buy-1-4-watt-carbon-film-resistors/p/RR1697">Jaycar RR1697 E12 assortment</a></td><td><a href="https://quartzcomponents.com/products/1k-ohm-1-4-watt-resistor-with-1-tolerance-pack-of-10">QuartzComponents 1 kΩ pack · ₹10</a> and the same packs for 680 Ω and 4.7 kΩ</td></tr>
+        <tr><th scope="row">3 · <a href="p192-meet-the-parts-and-tools.html#part-push-button" data-part="push-button">Push buttons</a></th><td>The "detectors"</td><td colspan="2">Foundation kit</td></tr>
+        <tr><th scope="row"><a href="p192-meet-the-parts-and-tools.html#part-breadboard" data-part="breadboard">Breadboard</a>, <a href="p192-meet-the-parts-and-tools.html#part-jumper" data-part="jumper">jumpers</a>, <a href="p192-meet-the-parts-and-tools.html#part-multimeter" data-part="multimeter">multimeter</a></th><td>Three short jumpers become the J links</td><td colspan="2">Foundation kit</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout warn"><span class="label">On a real system</span><p>Never test or disconnect a live fire system on your own. Testing follows the site's procedure: the panel's zones are disabled and the brigade connection or monitoring is isolated first, so a test does not call the fire brigade, and every disablement is logged and restored. The panel's 230 V supply is for a licensed electrician. This bench zone runs at 12 V and 12 mA at most.</p></div>
+    <p><b>Built or calculated?</b> The readings in the tables below were calculated on 1 December 2026 from the resistor values, not measured on a bench for this course. Your readings will differ a little with resistor tolerance and your supply's exact voltage; the ratio column removes the second.</p>
+
+    <h2 id="four-states">1 · Read the four states</h2>
+    <ol class="steps">
+      <li><p>Build Figure 1 with power off. Check with the meter on ohms, supply disconnected, across the two zone rails: about 4.7 kΩ (the EOL alone).</p></li>
+      <li><p>Power on. Measure the supply voltage V<sub>s</sub> and write it down. Then measure the zone voltage V<sub>z</sub> in each state below. Divide V<sub>z</sub> by V<sub>s</sub>: the ratio does not depend on your supply.</p></li>
+    </ol>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">State</th><th scope="col">What the zone looks like</th><th scope="col">Zone resistance</th><th scope="col">V<sub>z</sub> at 12.0 V</th><th scope="col">Ratio V<sub>z</sub> ÷ V<sub>s</sub></th><th scope="col">Bench panel would show</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Normal</th><td>EOL only</td><td>4.7 kΩ</td><td>9.89 V</td><td>0.82</td><td>Normal: 0.75 to 0.90</td></tr>
+        <tr><th scope="row">One detector in alarm</th><td>680 Ω in parallel with the EOL</td><td>594 Ω</td><td>4.47 V</td><td>0.37</td><td>Fire: 0.15 to 0.50</td></tr>
+        <tr><th scope="row">Two in alarm</th><td>Two 680 Ω and the EOL</td><td>317 Ω</td><td>2.89 V</td><td>0.24</td><td>Fire</td></tr>
+        <tr><th scope="row">Open circuit</th><td>A wire broken before the EOL</td><td>Very high</td><td>about 12 V</td><td>1.00</td><td>Fault: above 0.95</td></tr>
+        <tr><th scope="row">Short circuit</th><td>The two rails joined</td><td>Near 0 Ω</td><td>near 0 V</td><td>0.00</td><td>Fault: below 0.08</td></tr>
+      </tbody>
+    </table></div>
+    <p>The bands are this bench's, chosen with gaps between them so that resistor tolerance cannot move one state into another. A real panel's bands and EOL value come from its manual; fitting the wrong EOL value can put a healthy zone into fault. The same idea runs <a href="p191-build-a-supervised-door-input.html">the supervised door input</a> you built for a security system.</p>
+
+    <h2 id="head-removal">2 · Remove a detector head</h2>
+    <ol class="steps">
+      <li><p>Lift J2. The EOL and D2 and D3 are now cut off. V<sub>z</sub> goes to about 12 V: an open-circuit fault.</p></li>
+      <li><p>Keep J2 out and press D1. V<sub>z</sub> drops to about 4.9 V (680 Ω alone, ratio 0.40): D1 can still raise an alarm. Press D3: nothing happens.</p></li>
+      <li><p>Refit J2 and check the zone is normal again.</p></li>
+    </ol>
+    <p>That is why a removed or stolen detector head must show as a fault: every detector beyond it stops working. When you change a detector during testing, the zone fault is expected; when you refit it, the fault must clear.</p>
+
+    <h2 id="eol-at-end">3 · Prove the EOL must be at the end</h2>
+    <ol class="steps">
+      <li><p>Power off. Move the 4.7 kΩ EOL from the far end to just after the panel resistor, at the start of the zone, as a careless installer might do "to clear a fault".</p></li>
+      <li><p>Power on: the zone reads normal (9.89 V). Now lift J2, a broken wire in the middle of the zone. The zone <i>still</i> reads normal.</p></li>
+      <li><p>Press D3. Nothing happens. The panel shows a healthy zone while D2 and D3 are dead. Put the EOL back at the far end and repeat: the lifted J2 now shows as a fault straight away.</p></li>
+    </ol>
+    <p>The same reason rules out T-junctions (spurs) on a conventional zone: a broken wire on a spur would leave the EOL connected, and the detectors on the spur would be dead without a fault showing. The zone must run from detector to detector and end at the EOL.</p>
+
+    <h2 id="half-split">4 · Find an open circuit by halving the zone</h2>
+    <p>A zone in fault with eight detectors along a corridor: where is the break? Walking to every detector wastes the afternoon. Use the <a href="p21-fault-finding.html">half-split method</a>: with the zone isolated, remove the head at a base halfway along and measure resistance across the terminals that lead on towards the EOL. If you see about 4.7 kΩ, the line from there to the EOL is good and the break is closer to the panel; if you see OL, the break is beyond. Each measurement halves the search.</p>
+    <div class="widget" id="w-half">
+      <span class="label">Interactive · Find the break</span>
+      <p>The zone runs from the panel through bases 1 to 8 to the EOL. Click a base to measure from it towards the EOL: 4.7 kΩ (✓) means the line from there to the EOL is intact; OL (✗) means the break is beyond it. When you know, choose below.</p>
+      <div class="hs-row" id="hs-bases"><span class="end">Panel</span></div>
+      <div class="readings">
+        <div><small>Measurements</small><span class="out" id="hs-n">0</span></div>
+        <div><small>Last reading</small><span class="out" id="hs-last">—</span></div>
+      </div>
+      <p><label>The break is after base
+        <select id="hs-ans"><option value="0">the panel (before base 1)</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8 (before the EOL)</option></select></label>
+        <button type="button" class="hs-btn primary" id="hs-go">Check</button> <button type="button" class="hs-btn" id="hs-new">New fault</button></p>
+      <p id="hs-out" aria-live="polite"></p>
+    </div>
+    <script>
+    (function(){
+      var row=document.getElementById('hs-bases'), brk=0, n=0;
+      function build(){
+        row.querySelectorAll('button,.eol').forEach(function(e){e.remove();});
+        for(var i=1;i<=8;i++){
+          var b=document.createElement('button'); b.type='button'; b.textContent=i; b.dataset.i=i;
+          b.addEventListener('click',function(){
+            var i=+this.dataset.i; n++;
+            var ok=brk<i; // break before this base: the run from here to the EOL is intact
+            this.dataset.r=ok?'eol':'ol'; this.title=ok?'4.7 kΩ: intact to the EOL':'OL: break beyond';
+            this.textContent=i+(ok?' ✓':' ✗');
+            document.getElementById('hs-n').textContent=n;
+            document.getElementById('hs-last').textContent='Base '+i+': '+(ok?'4.7 kΩ':'OL');
+          });
+          row.appendChild(b);
+        }
+        var e=document.createElement('span'); e.className='end eol'; e.textContent='EOL'; row.appendChild(e);
+      }
+      function fresh(){ brk=Math.floor(Math.random()*9); n=0; build(); document.getElementById('hs-n').textContent='0'; document.getElementById('hs-last').textContent='—'; document.getElementById('hs-out').textContent=''; }
+      document.getElementById('hs-new').addEventListener('click',fresh);
+      document.getElementById('hs-go').addEventListener('click',function(){
+        var a=+document.getElementById('hs-ans').value, out=document.getElementById('hs-out');
+        if(a!==brk){ out.textContent='Not proven yet. Find the last base that reads OL and the first that reads 4.7 kΩ: the break lies between them.'; return; }
+        out.textContent=(brk===0?'Right: the break is between the panel and base 1.':'Right: the break is between base '+brk+(brk===8?' and the EOL.':' and base '+(brk+1)+'.'))+' You used '+n+' measurement'+(n===1?'':'s')+'. Halving needs at most 4 for nine possible places.';
+      });
+      fresh();
+    })();
+    </script>
+    <p>On the bench: ask someone to lift one J link while you look away, then find it by measuring from each base position (power off, meter on ohms, towards the EOL).</p>
+
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=9VdSFqe8Ow8">What happens if you break a fire alarm resistor? · The Fire Alarm Expert</a><br>Watch what the panel reports when the end-of-line resistor is broken, and compare it with the open circuit you made in step 2. Panels differ in names and values by country and maker (some call a fault a "trouble"), but the supervision works the same way. For the same idea on security panels, see <a href="https://www.youtube.com/watch?v=RFv8MsmvgiM">EOL resistor wiring explained · Alarm System Store</a>.</p>
+
+    <h2 id="final-check">Final check</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Test</th><th scope="col">Your ratio V<sub>z</sub> ÷ V<sub>s</sub></th><th scope="col">Pass if</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Normal</th><td></td><td>0.80 to 0.85</td></tr>
+        <tr><th scope="row">One detector in alarm</th><td></td><td>0.35 to 0.40</td></tr>
+        <tr><th scope="row">Open (wire pulled before the EOL)</th><td></td><td>above 0.98</td></tr>
+        <tr><th scope="row">Short</th><td></td><td>below 0.02</td></tr>
+        <tr><th scope="row">Head removed (J2 out), then D1 pressed</th><td></td><td>about 1.00, then 0.38 to 0.42 (D1 still works)</td></tr>
+        <tr><th scope="row">EOL moved to the start, J2 out</th><td></td><td>reads normal: write one sentence on why this is dangerous</td></tr>
+        <tr><th scope="row">Hidden open circuit</th><td></td><td>found in four measurements or fewer</td></tr>
+      </tbody>
+    </table></div>
+    <p>Photograph the bench with your table. It is the evidence C23 suggests bringing to a fire or security interview (<a href="../career/c23-fire-and-security-technician.html#get-in">how to get in</a>).</p>
+
+    <h2 id="check-yourself">Check yourself</h2>
+    <details class="quiz"><summary>A zone reads exactly the supply voltage. What state is it in, and what are the likely causes?</summary><div class="answer"><p>Open circuit: no current flows, so nothing drops across the panel's resistance. A broken or loose wire, a removed detector head, or a missing EOL resistor.</p></div></details>
+    <details class="quiz"><summary>Why does a detector in alarm lower the zone voltage rather than raise it?</summary><div class="answer"><p>It connects an extra resistance in parallel with the EOL. The zone's total resistance falls, more current flows through the panel's feed resistance, and more voltage is lost across it, so less is left across the zone.</p></div></details>
+    <details class="quiz"><summary>An installer wants to add a detector by running a spur off the middle of an existing zone. What do you tell them?</summary><div class="answer"><p>No T-junctions on a conventional zone: a break on the spur would leave the EOL connected and the spur's detectors dead with no fault showing. Extend the zone in and out of each detector, with the EOL after the last one.</p></div></details>
+    <details class="quiz"><summary>Measuring towards the EOL from base 4 reads 4.7 kΩ, and from base 2 reads OL. Where is the break?</summary><div class="answer"><p>Between base 2 and base 4: either between 2 and 3 or between 3 and 4. Measure at base 3 to decide.</p></div></details>
+  </main>
+</div>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-books"></script>
+</body>
+</html>
