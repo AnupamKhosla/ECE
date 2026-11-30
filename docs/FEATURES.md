@@ -226,4 +226,6 @@
   explained maths involved. But do it properly like separate em out like first give a math concept, like log or
   exponent function formally then tell how its used as decibels for power loudness whatever. Hang on, this is the
   theory book, so maths is just one chapter. Ok may be leave it or slightly improve it?"
-- Status: todo.
+- Status: done 1 Dec (the owner allowed "slightly improve it"). T01 opens with "The chapter in six results" (each
+  result with its formula, a number and a link to its section); the history is an optional fold-out; the water
+  analogy is its table plus five one-line limits. The maths-concept-first structure stays in T00, the maths chapter.
