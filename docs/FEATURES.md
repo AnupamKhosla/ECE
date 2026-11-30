@@ -205,7 +205,11 @@
   The first-build route P183–P189 done 1 Dec: drawn schematics and hole-by-hole breadboard layouts in place of text
   schematics (P184–P187), RC, hysteresis and door-cycle widgets, a pad-to-pad meter widget for the PCB (P188),
   simulators that follow the P183 and P189 firmware, records, questions and checklists. Part names in P184–P187 now
-  match the door indicator's schematic and P188. Next: P114.
+  match the door indicator's schematic and P188. Also done 1 Dec: P114 (layer figure, worksheet, time-stamp widget);
+  P182, P107, P190, P191 and P124 in Foundation (LED-current, bridge-path, weak-joint, tach-proof, supervised-loop and
+  hidden-fault widgets); and the BMS Technician field pages P77, P78, P79, P80, P81, P88, P38, P29 and P111 (drawings of
+  each measurement chain, fault widgets, records, questions and checklists; P29's simulator runs the page's own
+  sketch, P111's drawing is read from ahu-simulator.js). Next: Controls Core P37, P54, P63, P83, then Field Service.
 
 ## A beginner tutorial to follow from the start, with clickable parts (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov, after starting P01 as a first-time reader: P01 says "Start with a meter and one AA or AAA cell. Add a
