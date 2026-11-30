@@ -198,7 +198,10 @@
   T27 (power tree, PG pull-up, start-up timing, seven-board sequence exercise) done 1 Dec;
   T23 (impedance, inrush and thermal-chain figures, ripple-heating widget) and T26 (cross-section, trace current
   widget) done 1 Dec. T70 (inversion timelines, response-time widget), T71 (crossing widget with top view and distance
-  plot) and T72 (recovery timeline, WAL figure, RPO and RTO widget) done 1 Dec; next T74, T75 and the thin practice pages.
+  plot) and T72 (recovery timeline, WAL figure, RPO and RTO widget) done 1 Dec; T74 (fault path, RCCB widget) done 1 Dec.
+  Practice pages P24, P25, P108, P109 and P110 gained parts lists, drawings, expected readings with limits,
+  troubleshooting tables and questions on 1 Dec, each marked calculated and not yet bench-tested. Next: other thin
+  practice pages (P113 to P125 BMS and laptop service pages).
 
 ## A beginner tutorial to follow from the start, with clickable parts (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov, after starting P01 as a first-time reader: P01 says "Start with a meter and one AA or AAA cell. Add a
