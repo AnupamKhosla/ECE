@@ -17,7 +17,7 @@
     <span class="eyebrow">Foundation · P191</span>
     <h1>Build a door input that detects its own wiring faults</h1>
     <p class="lede">Make a small door monitor from three resistors, a magnetic contact and your ESP32. Use a meter to prove what each of four states looks like, then let the board identify them on the laptop.</p>
-    <div class="meta"><span><b>Time</b> 45–75 minutes</span><span><b>Before this</b> <a href="p184-breadboard-switch-and-divider.html">P184 · Switches and voltage dividers</a></span></div>
+    <div class="meta"><span><b>Time</b> 45–75 minutes</span><span><b>Status</b> Calculated, not yet bench-tested for this page</span><span><b>Before this</b> <a href="p184-breadboard-switch-and-divider.html">P184 · Switches and voltage dividers</a></span></div>
     <nav class="otp" aria-label="On this page" data-auto></nav>
     <figure class="course-photo">
       <a class="image-preview-figure" href="../assets/photos/foundation/door-magnet-contact.jpg" data-image-preview="Real magnetic contact on a cabinet door" data-preview-source="zone-reed-photo" aria-label="Enlarge the door contact photograph" aria-haspopup="dialog">
@@ -64,6 +64,55 @@
       </tbody>
     </table></div>
     <p>Unplug USB before each jumper change. Keep R1 in the circuit. If you see 3.3 V for every door position, verify both outgoing and return jumpers and then measure the disconnected loop. For 0 V in every position, check for a short to the ground rail at SENSE or along the pair.</p>
+    <h2 id="windows">See where each fault lands in the firmware's windows</h2>
+    <p>The sketch's <code>classify()</code> sorts the averaged SENSE reading into five zones. The gaps between the door windows are deliberate: a reading there means the loop is neither a clean 2.2 kΩ nor a clean 4.4 kΩ. Try a corroded joint or a damp cable and watch the reading drift out of its window.</p>
+    <div class="widget" id="p191-w">
+      <span class="label">Interactive · Supervised loop and firmware zones</span>
+      <svg viewBox="0 0 620 116" id="p191-g" role="img" aria-label="A bar from 0 to 3.3 volts marked with the firmware windows: cable_short up to 0.25 V, door_shut 1.40 to 1.90 V, door_open 1.95 to 2.45 V, cable_open from 2.80 V, and check_wiring in the gaps. A marker shows the present SENSE voltage." style="width:100%;height:auto;margin:6px 0"></svg>
+      <label>At the door <select id="p191-c" style="max-width:320px"><option value="shut" selected>door shut, reed closed</option><option value="open">door open, reed open</option><option value="cut">cable cut</option><option value="short">cable shorted at the door</option></select></label>
+      <label>Extra series resistance (corroded joint, long thin cable) <span class="out" id="p191-ro">–</span><input type="range" id="p191-r" min="0" max="3000" step="50" value="0"></label>
+      <label>Leakage across the pair <select id="p191-l" style="max-width:320px"><option value="0" selected>none (dry cable)</option><option value="47000">47 kΩ (slightly damp)</option><option value="10000">10 kΩ (wet joint)</option><option value="4700">4.7 kΩ (water in the box)</option></select></label>
+      <div class="readings">
+        <div><small>Loop resistance seen at c6</small><span class="out" id="p191-rl">–</span></div>
+        <div><small>SENSE at d6</small><span class="out" id="p191-v">–</span></div>
+        <div><small>Firmware zone</small><span class="out" id="p191-z">–</span></div>
+        <div><small>Red lamp</small><span class="out" id="p191-a">–</span></div>
+      </div>
+      <p id="p191-t"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var zones = [[0, 0.25, 'cable_short', 'f-red'], [1.4, 1.9, 'door_shut', 'f-green'], [1.95, 2.45, 'door_open', 'f-amber'], [2.8, 3.3, 'cable_open', 'f-red']];
+      function classify(mv) { if (mv <= 250) return 'cable_short'; if (mv >= 2800) return 'cable_open'; if (mv >= 1400 && mv <= 1900) return 'door_shut'; if (mv >= 1950 && mv <= 2450) return 'door_open'; return 'check_wiring'; }
+      function par(a, b) { return !isFinite(a) ? b : !isFinite(b) ? a : a * b / (a + b); }
+      function draw() {
+        var c = g('p191-c').value, rs = +g('p191-r').value, lk = +g('p191-l').value || Infinity;
+        var door = c === 'shut' ? 2200 : c === 'open' ? 4400 : c === 'cut' ? Infinity : 0;
+        var loop = par(rs + door, lk), v = isFinite(loop) ? 3.3 * loop / (2200 + loop) : 3.3, z = classify(Math.round(v * 1000));
+        g('p191-ro').textContent = rs + ' Ω';
+        g('p191-rl').textContent = isFinite(loop) ? (loop >= 1000 ? (loop / 1000).toFixed(2) + ' kΩ' : Math.round(loop) + ' Ω') : 'OL';
+        g('p191-v').textContent = v.toFixed(2) + ' V'; g('p191-z').textContent = z; g('p191-a').textContent = z === 'door_shut' ? 'off' : 'on';
+        var X = function (u) { return 30 + u / 3.3 * 560; };
+        var h = '<rect class="f-grey" x="30" y="30" width="560" height="26" style="fill-opacity:.35"/>';
+        zones.forEach(function (q) { h += '<rect class="' + q[3] + '" x="' + X(q[0]).toFixed(1) + '" y="30" width="' + (X(q[1]) - X(q[0])).toFixed(1) + '" height="26" style="fill-opacity:.55"/>'; });
+        h += '<text class="t t-small t-bold" x="' + X(0.02) + '" y="22">short</text><text class="t t-small t-bold" x="' + X(1.42) + '" y="22">shut</text><text class="t t-small t-bold" x="' + X(1.97) + '" y="22">open</text><text class="t t-small t-bold" x="' + X(2.82) + '" y="22">cable open</text><text class="t t-small" x="' + X(0.55) + '" y="48">check_wiring</text>';
+        [0, 1, 2, 3].forEach(function (u) { h += '<text class="t t-small" x="' + X(u) + '" y="74" text-anchor="middle">' + u + ' V</text>'; });
+        var mx = X(Math.min(v, 3.3));
+        h += '<path class="s-line" d="M' + mx.toFixed(1) + ' 26 V60" style="stroke-width:3"/><path class="f-ink" d="M' + mx.toFixed(1) + ' 82 l-7 12 h14 z"/><text class="t t-small t-bold" x="' + mx.toFixed(1) + '" y="110" text-anchor="' + (v > 2.9 ? 'end' : v < 0.4 ? 'start' : 'middle') + '">' + v.toFixed(2) + ' V</text>';
+        g('p191-g').innerHTML = h;
+        var t;
+        if (z === 'check_wiring') t = 'Neither door state fits. Note whether the door is shut or open, unplug USB and measure the loop at the controller. Higher than that state’s 2.2 kΩ or 4.4 kΩ points to a series joint; lower points to leakage across the pair.';
+        else if (c === 'cut' && z === 'cable_open') t = 'No current flows, so SENSE rises to the rail. The ESP32 may report a little under 3.3 V because its ADC flattens near the top; it is still inside the cable_open window.';
+        else if (c === 'short') t = 'The pair is joined, so the lower leg is almost zero and SENSE falls near 0 V.';
+        else if (rs || lk !== Infinity) t = 'Still inside its window, but closer to the edge. Record the voltage now so a later drift can be compared.';
+        else t = 'A clean reading in the middle of its window.';
+        g('p191-t').textContent = t;
+      }
+      ['p191-c', 'p191-l'].forEach(function (id) { g(id).addEventListener('change', draw); }); g('p191-r').addEventListener('input', draw); draw();
+    })();
+    </script>
+
     <h2 id="upload">3 · Let the ESP32 report what the meter proved</h2>
     <ol>
       <li>Save <a href="../assets/labs/foundation-build/supervised-door/supervised-door.ino" download>supervised-door.ino</a> in a folder named <code>supervised-door</code>. Open it in <a href="p192-meet-the-parts-and-tools.html#part-arduino" data-part="arduino">Arduino</a> IDE. Select ESP32 Dev Module and the USB port, then upload. Open Serial Monitor at 115200 baud. <a href="p183-control-a-circuit-from-your-laptop.html#upload">P183 · Board and upload setup</a>.</li>
@@ -82,6 +131,36 @@
       <li>Repeat the disconnected 2.2 kΩ and 4.4 kΩ checks at the end of the cable. Then connect the module to c6 and GND in place of the original door-side jumpers. Repeat all four voltage and firmware checks from the controller side. Keep your measured reference values with the wiring drawing.</li>
     </ol>
     <p>The voltage table and sample log show expected results. Real controllers use their own resistor values and acceptance windows. For the trainer, the useful skill is locating the fault by comparing a device-end resistance with a controller-end voltage. <a href="p04-series-parallel-dividers.html#end-of-line">P04 · Compare one and two end-of-line resistors</a>.</p>
+    <h2>Record your readings</h2>
+    <p>The accept column allows for ±5% resistors. Your own measured values become the reference for this loop.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Check</th><th scope="col">Accept</th><th scope="col">Yours</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Loop at the controller, USB unplugged, door shut</th><td>2.09 to 2.31 kΩ</td><td>______</td></tr>
+        <tr><th scope="row">Loop, door open</th><td>4.18 to 4.62 kΩ</td><td>______</td></tr>
+        <tr><th scope="row">SENSE at d6, door shut</th><td>1.57 to 1.73 V</td><td>______</td></tr>
+        <tr><th scope="row">SENSE, door open</th><td>2.13 to 2.27 V</td><td>______</td></tr>
+        <tr><th scope="row">SENSE, cable open</th><td>above 3.2 V on the meter</td><td>______</td></tr>
+        <tr><th scope="row">SENSE, cable shorted</th><td>below 0.05 V</td><td>______</td></tr>
+        <tr><th scope="row">ESP32 sense_mV minus meter, door shut</th><td>within ±100 mV</td><td>______</td></tr>
+        <tr><th scope="row">Soldered module: all four states repeated</th><td>same zones as the breadboard</td><td>______</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>Why put two resistors at the door instead of wiring the reed straight back to the ESP32?</summary><div class="answer"><p>A bare reed gives only two readings, so a <strong>cut cable looks like an open door</strong> and a shorted cable looks like a shut one. With the resistors, shut and open each sit at their own voltage, away from both 0 V and the rail, so the two cable faults can be told apart.</p></div></details>
+    <details class="quiz"><summary>The loop reports <code>check_wiring</code> at 1.92 V. Name two causes.</summary><div class="answer"><p>A shut door with about <strong>830 Ω of extra series resistance</strong> (a corroded joint), or an open door with about <strong>10 kΩ of leakage</strong> across the pair (a wet joint). A resistance check at the controller tells them apart.</p></div></details>
+    <details class="quiz"><summary>Why does the sketch wait 80 ms before accepting a new state?</summary><div class="answer"><p>A reed <strong>bounces</strong> as it opens and closes, and the voltage can pass briefly through another window on the way. Waiting for a steady reading stops a false state from flashing up.</p></div></details>
+    <details class="quiz"><summary>Why is the red lamp on for every state except <code>door_shut</code>?</summary><div class="answer"><p>So that <strong>a fault fails safe</strong>: a cut, shorted or doubtful loop must never look like a shut door.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I measured the loop resistance with the door shut and open, with the power off.</span></li>
+      <li><input type="checkbox"><span>I predicted and measured SENSE for all four states.</span></li>
+      <li><input type="checkbox"><span>I compared the ESP32's millivolt reading with my meter at the same point.</span></li>
+      <li><input type="checkbox"><span>I can explain which fault moves the reading up and which moves it down.</span></li>
+      <li><input type="checkbox"><span>I soldered the door module and repeated every check from the controller end.</span></li>
+    </ul>
     <a class="crosslink" href="p63-bms-point-to-point.html">P63 · Trace a point from field cable to screen</a>
   </main>
 </div>
