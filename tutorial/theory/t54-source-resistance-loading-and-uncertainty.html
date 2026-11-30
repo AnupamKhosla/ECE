@@ -15,8 +15,8 @@
     <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Theory Book › Part 14 · Foundations, controls and laptop architecture</div>
     <span class="eyebrow">Theory · T54</span>
     <h1>Source resistance, loading and measurement uncertainty</h1>
-    <p class="lede">Learn why voltage changes under load and how a meter, amplifier input or tolerance changes the result.</p>
-    <div class="meta"><span><b>Time</b> 20–35 minutes</span><span><b>Before this</b> <a href="../theory/t02-resistance-ohms-law.html">T02</a>, <a href="../theory/t04-circuit-laws.html">T04</a>, <a href="../theory/t24-measurement-datasheets.html">T24</a></span></div>
+    <p class="lede">Why a supply or sensor voltage changes when something draws current from it, how to measure a source's resistance with two readings, when to add a buffer, and how to predict the range a reading should fall in before you measure.</p>
+    <div class="meta"><span><b>Reading</b> 25 min</span><span><b>Before this</b> <a href="../theory/t02-resistance-ohms-law.html">T02</a>, <a href="../theory/t04-circuit-laws.html">T04</a>, <a href="../theory/t24-measurement-datasheets.html">T24</a></span></div>
     <nav class="otp" aria-label="On this page" data-auto></nav>
 
     <h2>Replace a linear source with a bench model</h2>
@@ -44,11 +44,65 @@
     </div>
     <p class="course-video"><a href="https://www.youtube.com/watch?v=rPGoMbVSUu8">See how a multimeter connects differently for voltage and current</a>.</p>
 
+    <h2>Find a source's resistance with two readings</h2>
+    <p>You can measure R<sub>th</sub> without opening anything. Read the voltage with no load (the open-circuit voltage, V<sub>oc</sub>), then with a known load resistor R<sub>L</sub> (V<sub>L</sub>). The missing voltage was lost across R<sub>th</sub>, carrying the load current V<sub>L</sub> ÷ R<sub>L</sub>:</p>
+    <div class="formula">R<sub>th</sub> = R<sub>L</sub> × (V<sub>oc</sub> − V<sub>L</sub>) ÷ V<sub>L</sub>
+      <small>A 9 V battery reads 9.40 V open and 8.95 V across 47 Ω. R<sub>th</sub> = 47 × 0.45 ÷ 8.95 = 2.4 Ω. Once you know V<sub>oc</sub> and R<sub>th</sub>, you can predict the voltage into any other load.</small></div>
+    <div class="widget" id="t54-w">
+      <span class="label">Interactive · Two readings give the source model</span>
+      <label>Open-circuit voltage V<sub>oc</sub> <span class="out" id="t54-vo">–</span><input type="range" id="t54-v" min="1" max="15" step="0.05" value="9.4"></label>
+      <label>Voltage with the load connected V<sub>L</sub> <span class="out" id="t54-lo">–</span><input type="range" id="t54-l" min="0.5" max="15" step="0.05" value="8.95"></label>
+      <label>Test load R<sub>L</sub> <span class="out" id="t54-ro">–</span><input type="range" id="t54-r" min="10" max="1000" step="1" value="47"></label>
+      <label>Predict for another load <span class="out" id="t54-po">–</span><input type="range" id="t54-p" min="1" max="1000" step="1" value="10"></label>
+      <div class="readings">
+        <div><small>Source resistance R<sub>th</sub></small><span class="out" id="t54-rth">–</span></div>
+        <div><small>Test load current</small><span class="out" id="t54-i">–</span></div>
+        <div><small>Predicted voltage into the other load</small><span class="out" id="t54-vp">–</span></div>
+      </div>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function draw() {
+        var V = +g('t54-v').value, L = Math.min(+g('t54-l').value, V), R = +g('t54-r').value, P = +g('t54-p').value;
+        g('t54-vo').textContent = V.toFixed(2) + ' V'; g('t54-lo').textContent = L.toFixed(2) + ' V' + (+g('t54-l').value > V ? ' (capped at the open-circuit voltage)' : '');
+        g('t54-ro').textContent = R + ' Ω'; g('t54-po').textContent = P + ' Ω';
+        var rth = R * (V - L) / L;
+        g('t54-rth').textContent = rth < 0.01 ? 'under 0.01 Ω' : rth.toFixed(rth < 10 ? 2 : 1) + ' Ω';
+        g('t54-i').textContent = (L / R * 1000).toFixed(0) + ' mA';
+        g('t54-vp').textContent = (V * P / (P + rth)).toFixed(2) + ' V';
+      }
+      ['t54-v', 't54-l', 't54-r', 't54-p'].forEach(function (id) { g(id).addEventListener('input', draw); });
+      draw();
+    })();
+    </script>
+    <p>Choose a test load that draws enough current to make a clear drop, but stays within the source's rating and the resistor's power rating, and keep the test short on batteries. If the voltage keeps falling while the load is connected, the source is not a fixed resistance (a weak battery, a current limit or a heating contact), which is itself a finding.</p>
+
+    <h2>A buffer stops the load from pulling the signal</h2>
+    <p>When a signal source has a high resistance (a sensor divider, a high-value potentiometer, a pH probe), anything that draws current from it changes its voltage: the meter, an ADC's sampling capacitor, the next stage. An op-amp voltage follower (<a href="t14-op-amps.html">T14</a>) draws almost no current from the source and drives the load from its own supply, so the source sees almost nothing and the load gets the full voltage. Its limits are its output current, its output swing near the supply rails and its input offset; <a href="../practice/p108-op-amp-sensor-buffer.html">P108</a> finds them on the bench.</p>
+
     <h2>Understand what your reading includes</h2>
     <p>A 10 MΩ voltage input placed across a 1 MΩ load is a parallel resistance. A current-range meter introduces burden voltage in series. Resistance mode drives its own test current, and other paths on the board often change the result. Read data-sheet input resistance, accuracy format and range resolution. For an illustrative ±(0.5% of reading + 2 counts) meter on a 0.01 V resolution range at 5.00 V, the stated contribution is ±0.045 V before probes or contact effects.</p>
 
     <h2>Make uncertainty useful</h2>
-    <p>Predict a range before measuring. For an ideal 5 V supply and nominally identical divider resistors with ±5% tolerance, opposite extremes predict 2.375–2.625 V. A reading of 2.47 V is plausible. A loaded midpoint of 1.67 V suggests a changed circuit. Take a second measurement that can distinguish these explanations. Use <a href="../practice/p107-source-impedance-and-bench-measurements.html">P107 · Find a weak supply with a load and a meter</a> for a loaded supply and <a href="../practice/p108-op-amp-sensor-buffer.html">P108 · Buffer a weak sensor signal and find the limits</a> for a buffer.</p>
+    <p>Predict a range before measuring. For an ideal 5 V supply and nominally identical divider resistors with ±5% tolerance, opposite extremes predict 2.375–2.625 V. A reading of 2.47 V is plausible. A loaded midpoint of 1.67 V suggests a changed circuit. Take a second measurement that can distinguish these explanations.</p>
+    <p><b>Worst case or statistical?</b> Adding every tolerance at its worst gives a range that is certain but wide. Independent errors rarely all hit their extremes together, so designers also combine them as the root of the sum of squares (RSS): three independent ±1% errors give about ±1.7% instead of ±3%. Use worst case where a failure is unacceptable (a safety limit) and RSS to judge what is likely; say which one you used.</p>
+    <p> Use <a href="../practice/p107-source-impedance-and-bench-measurements.html">P107 · Find a weak supply with a load and a meter</a> for a loaded supply and <a href="../practice/p108-op-amp-sensor-buffer.html">P108 · Buffer a weak sensor signal and find the limits</a> for a buffer.</p>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>A supply reads 12.0 V open and 11.4 V with a 10 Ω load. What is its source resistance?</summary><div class="answer"><p>R<sub>th</sub> = 10 × 0.6 ÷ 11.4 ≈ <strong>0.53 Ω</strong>.</p></div></details>
+    <details class="quiz"><summary>With that source, what voltage would a 2 Ω load get?</summary><div class="answer"><p>12.0 × 2 ÷ (2 + 0.53) ≈ <strong>9.5 V</strong>, if the source stays linear and does not current-limit.</p></div></details>
+    <details class="quiz"><summary>A divider of two ±5% resistors from exactly 5 V reads 2.47 V. Is that a fault?</summary><div class="answer"><p><strong>No.</strong> The worst-case range is 2.375 to 2.625 V; 2.47 V is inside it.</p></div></details>
+    <details class="quiz"><summary>A 100 kΩ sensor divider reads correctly on a 10 MΩ meter but wrong on the microcontroller's ADC. What do you add?</summary><div class="answer"><p>A <strong>buffer</strong> (op-amp follower) or a capacitor at the ADC input sized for the sample rate, because the ADC's input draws charge that the 100 kΩ source cannot supply quickly.</p></div></details>
+    <details class="quiz"><summary>Three independent errors are ±0.5%, ±1% and ±2%. What are the worst-case and RSS totals?</summary><div class="answer"><p>Worst case <strong>±3.5%</strong>; RSS √(0.25 + 1 + 4) ≈ <strong>±2.3%</strong>.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can model a source as V<sub>th</sub> and R<sub>th</sub> and predict its voltage into a load.</span></li>
+      <li><input type="checkbox"><span>I can measure a source's resistance with two readings.</span></li>
+      <li><input type="checkbox"><span>I can explain when a buffer is needed and what limits it.</span></li>
+      <li><input type="checkbox"><span>I can predict a range from tolerances, worst case and RSS, before I measure.</span></li>
+    </ul>
 
     <h2>Related lesson and source material</h2>
     <p><a href="../practice/p107-source-impedance-and-bench-measurements.html">P107 · Find a weak supply with a load and a meter</a>.</p>

@@ -15,12 +15,27 @@
     <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Theory Book › Part 14 · Foundations, controls and laptop architecture</div>
     <span class="eyebrow">Theory · T55</span>
     <h1>Logic thresholds, hysteresis and signal timing</h1>
-    <p class="lede">Read a logic data sheet to explain noise margin, input thresholds, debounce, probe loading and edge detection.</p>
-    <div class="meta"><span><b>Time</b> 20–35 minutes</span><span><b>Before this</b> <a href="../theory/t15-digital-logic-microcontrollers.html">T15</a>, <a href="../theory/t25-filters-resonance.html">T25</a></span></div>
+    <p class="lede">What voltage counts as a 1 or a 0, why a 3.3 V chip cannot always talk to a 5 V one, how a Schmitt trigger and an RC filter turn a bouncing switch into one clean edge, and what a scope and a logic analyser each show you.</p>
+    <div class="meta"><span><b>Reading</b> 30 min</span><span><b>Before this</b> <a href="../theory/t15-digital-logic-microcontrollers.html">T15</a>, <a href="../theory/t25-filters-resonance.html">T25</a></span></div>
     <nav class="otp" aria-label="On this page" data-auto></nav>
 
     <h2>Separate the voltage from the interpretation</h2>
     <p>Logic inputs accept defined voltage ranges. Compare driver V<sub>OH(min)</sub> and V<sub>OL(max)</sub> with receiver requirements under the specified supply, current and temperature. A guaranteed high noise margin is V<sub>OH(min)</sub> − V<sub>IH(min)</sub>, and the low margin is V<sub>IL(max)</sub> − V<sub>OL(max)</sub>. Negative margin means the chosen combination lacks a guarantee. Check input voltage tolerance if one side remains powered while the other is off.</p>
+    <figure>
+      <svg viewBox="0 0 660 240" role="img" aria-label="Voltage bands. A 3.3 volt CMOS output: guaranteed high above about 2.9 volts. A 74HC input on 5 volts: needs at least 3.5 volts for high, below 1.5 volts for low. A 74HCT input on 5 volts: high above 2.0 volts, low below 0.8 volts.">
+        <path class="s-thin" d="M50 200 H640" style="opacity:.3"/><text class="t t-small" x="14" y="204">0 V</text><path class="s-thin" d="M50 167 H640" style="opacity:.3"/><text class="t t-small" x="14" y="171">1 V</text><path class="s-thin" d="M50 135 H640" style="opacity:.3"/><text class="t t-small" x="14" y="139">2 V</text><path class="s-thin" d="M50 102 H640" style="opacity:.3"/><text class="t t-small" x="14" y="106">3 V</text><path class="s-thin" d="M50 69 H640" style="opacity:.3"/><text class="t t-small" x="14" y="73">4 V</text><path class="s-thin" d="M50 36 H640" style="opacity:.3"/><text class="t t-small" x="14" y="40">5 V</text>
+        <text class="t t-small t-bold" x="70" y="16">3.3 V output drives</text>
+        <rect class="f-green" x="60" y="92" width="150" height="13" style="fill-opacity:.45"/><text class="t t-small t-bold" x="66" y="103">high: 2.9–3.3 V</text><rect class="f-blue" x="60" y="187" width="150" height="13" style="fill-opacity:.45"/><text class="t t-small t-bold" x="66" y="197">low: 0–0.4 V</text>
+        <text class="t t-small t-bold" x="250" y="16">74HC input on 5 V needs</text>
+        <rect class="f-green" x="240" y="36" width="170" height="49" style="fill-opacity:.45"/><text class="t t-small t-bold" x="246" y="65">high: above 3.5 V</text><rect class="f-red" x="240" y="85" width="170" height="65" style="fill-opacity:.45"/><text class="t t-small t-bold" x="246" y="122">undefined</text><rect class="f-blue" x="240" y="151" width="170" height="49" style="fill-opacity:.45"/><text class="t t-small t-bold" x="246" y="179">low: below 1.5 V</text>
+        <text class="t t-small t-bold" x="450" y="16">74HCT input on 5 V needs</text>
+        <rect class="f-green" x="450" y="36" width="170" height="98" style="fill-opacity:.45"/><text class="t t-small t-bold" x="456" y="89">high: above 2.0 V</text><rect class="f-red" x="450" y="135" width="170" height="39" style="fill-opacity:.45"/><text class="t t-small t-bold" x="456" y="158">undefined</text><rect class="f-blue" x="450" y="174" width="170" height="26" style="fill-opacity:.45"/><text class="t t-small t-bold" x="456" y="191">low: below 0.8 V</text>
+        <path class="s-red s-dash" d="M60 105 H620" style="stroke-width:2"/>
+        <text class="t t-small t-red t-bold" x="600" y="100">2.9 V</text>
+      </svg>
+      <figcaption>Figure 1. Why a 3.3 V output cannot reliably drive a 5 V 74HC input but can drive a 74HCT input: its 2.9 V high (dashed line) falls in the HC's undefined band but 0.9 V above the HCT's threshold. The band edges are rounded from typical data sheets (74HC at V<sub>CC</sub> = 5 V: V<sub>IH</sub> = 0.7 × V<sub>CC</sub>); use your parts' tables.</figcaption>
+    </figure>
+    <p><b>Example.</b> A 3.3 V microcontroller output guarantees about 2.9 V when high. A 74HC gate on 5 V needs at least 3.5 V to guarantee a high: the margin is 2.9 − 3.5 = −0.6 V, so it may work on the bench and fail on a cold morning. A 74HCT gate needs only 2.0 V: margin 0.9 V. The other direction is worse: a 5 V output driving a 3.3 V input pushes current through the input's protection diodes unless the input is rated 5 V-tolerant. Use a level shifter, a 74HCT buffer upward, or a divider or tolerant buffer downward.</p>
     <div class="photo-pair">
 <figure class="course-photo">
       <div class="photo-annotation">
@@ -55,6 +70,80 @@
 
     <h2>Follow an edge in time</h2>
     <p>A Schmitt input crosses an upper threshold on a rising input and a lower threshold on a falling input. The gap resists chatter when noise is smaller than the margin at that moment. An RC filter trades noise attenuation for delay, and the timing depends on which threshold is crossed. In a first-order charge from zero toward 5 V, crossing 3 V takes approximately 0.92 time constants. Compare the data-sheet limits and the actual charge curve.</p><p>A scope shows edge shape. A logic analyser represents voltage events in time after thresholding and sampling. Practise with <a href="../practice/p110-digital-edges-bounce-and-logic-thresholds.html">P110 · See a bouncing switch and clean up a digital edge</a>, then combine sensor, filter and threshold in <a href="../practice/p124-foundation-mixed-signal-capstone.html">P124 · Commission a complete low-voltage sensor and alarm</a>.</p>
+
+    <h2>Clean up a bouncing switch</h2>
+    <p>When metal contacts close, they bounce apart and together several times before settling, typically over a few milliseconds. A counter or interrupt input sees every bounce as a press. Two fixes are common: in software, accept a new state only after it has been stable for a set time (often 10 to 20 ms); in hardware, an RC filter smooths the bounces and a Schmitt-trigger input turns the slow curve back into one clean edge. Try the hardware fix:</p>
+    <div class="widget" id="t55-w">
+      <span class="label">Interactive · RC filter and Schmitt trigger on a bouncing switch</span>
+      <label>RC time constant <span class="out" id="t55-to">–</span><input type="range" id="t55-t" min="0" max="8" step="0.1" value="0"></label>
+      <label>Schmitt hysteresis (gap between the thresholds) <span class="out" id="t55-ho">–</span><input type="range" id="t55-h" min="0" max="2" step="0.1" value="0"></label>
+      <svg viewBox="0 0 640 250" role="img" aria-label="Raw switch voltage with bounce, the RC-filtered voltage with the two thresholds, and the logic output, over 40 milliseconds">
+        <text class="t t-small t-bold" x="4" y="18">switch (raw)</text>
+        <text class="t t-small t-bold" x="4" y="98">after RC, with thresholds</text>
+        <text class="t t-small t-bold" x="4" y="188">logic output</text>
+        <path class="s-line" id="t55-raw" d="" style="stroke-width:1.5"/>
+        <path class="s-accent s-dash" id="t55-up" d=""/><path class="s-accent s-dash" id="t55-dn" d=""/>
+        <path class="s-blue" id="t55-f" d="" style="stroke-width:2"/>
+        <path class="s-green" id="t55-o" d="" style="stroke-width:2.5"/>
+        <g id="t55-ax"></g>
+      </svg>
+      <div class="readings">
+        <div><small>Output changes for one press</small><span class="out" id="t55-n">–</span></div>
+        <div><small>Delay from first contact to output change</small><span class="out" id="t55-d">–</span></div>
+      </div>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var T = 40, dt = 0.02, X0 = 40, X1 = 630;
+      var toggles = [8, 8.3, 8.9, 9.15, 9.9, 10.2, 11.4];
+      var seed = 7, noise = [];
+      for (var i = 0; i <= T / dt; i++) { seed = (seed * 16807) % 2147483647; noise.push((seed / 2147483647 - 0.5) * 0.5); }
+      function raw(t) { var n = 0; for (var k = 0; k < toggles.length; k++) if (t >= toggles[k]) n++; return n % 2 ? 0 : 5; }
+      function x(t) { return X0 + t / T * (X1 - X0); }
+      var ax = g('t55-ax'), NS = 'http://www.w3.org/2000/svg';
+      for (var t = 0; t <= T; t += 10) { var e = document.createElementNS(NS, 'text'); e.setAttribute('class', 't t-small'); e.setAttribute('x', x(t) - 8); e.setAttribute('y', 246); e.textContent = t + ' ms'; ax.appendChild(e); }
+      function draw() {
+        var tau = +g('t55-t').value, h = +g('t55-h').value, up = 2.5 + h / 2, dn = 2.5 - h / 2;
+        g('t55-to').textContent = tau ? tau.toFixed(1) + ' ms' : 'none'; g('t55-ho').textContent = h ? h.toFixed(1) + ' V (' + dn.toFixed(2) + ' and ' + up.toFixed(2) + ' V)' : 'none: one threshold at 2.5 V';
+        var v = 5, out = 1, n = 0, first = null, dr = '', df = '', dO = '';
+        for (var i = 0; i <= T / dt; i++) {
+          var tt = i * dt, r = Math.max(-0.3, Math.min(5.3, raw(tt) + noise[i]));
+          v = tau > 0 ? v + (r - v) * (1 - Math.exp(-dt / tau)) : r;
+          var prev = out;
+          if (out === 1 && v < dn) out = 0; else if (out === 0 && v > up) out = 1;
+          if (out !== prev) { n++; if (first === null) first = tt; }
+          if (i % 2 === 0) {
+            dr += (i ? ' L' : 'M') + x(tt).toFixed(1) + ' ' + (70 - r * 10).toFixed(1);
+            df += (i ? ' L' : 'M') + x(tt).toFixed(1) + ' ' + (160 - v * 10).toFixed(1);
+            dO += (i ? ' L' : 'M') + x(tt).toFixed(1) + ' ' + (out ? 196 : 226);
+          }
+        }
+        g('t55-raw').setAttribute('d', dr); g('t55-f').setAttribute('d', df); g('t55-o').setAttribute('d', dO);
+        g('t55-up').setAttribute('d', 'M' + X0 + ' ' + (160 - up * 10) + ' H' + X1); g('t55-dn').setAttribute('d', 'M' + X0 + ' ' + (160 - dn * 10) + ' H' + X1);
+        g('t55-n').textContent = n + (n === 1 ? ' (clean)' : ' (the counter sees ' + Math.ceil(n / 2) + ' presses)');
+        g('t55-d').textContent = first === null ? 'no change' : (first - 8).toFixed(2) + ' ms';
+      }
+      g('t55-t').addEventListener('input', draw); g('t55-h').addEventListener('input', draw); draw();
+    })();
+    </script>
+    <p>With no filter and a single threshold, the output follows every bounce and the noise near the threshold. Hysteresis alone stops the noise chatter but not the bounces. An RC filter alone smooths the bounces, but on its slow edge any noise that is left can push the signal back and forth across a single threshold; hysteresis guards against that. Together, a time constant of a couple of milliseconds and about 1 V of hysteresis give one clean edge, a few milliseconds late. The delay is the cost: fine for a push button, too slow for a fast encoder.</p>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>A driver guarantees V<sub>OH(min)</sub> = 2.4 V and V<sub>OL(max)</sub> = 0.4 V. The receiver needs V<sub>IH(min)</sub> = 2.0 V and V<sub>IL(max)</sub> = 0.8 V. What are the noise margins?</summary><div class="answer"><p>High: 2.4 − 2.0 = <strong>0.4 V</strong>. Low: 0.8 − 0.4 = <strong>0.4 V</strong>.</p></div></details>
+    <details class="quiz"><summary>A 3.3 V sensor output (high at about 2.9 V) drives a 74HC input on 5 V, and the input occasionally reads low when it should read high. Why, and what fixes it?</summary><div class="answer"><p>2.9 V is <strong>below the 74HC's guaranteed high threshold</strong> (about 3.5 V on 5 V). Use a 74HCT part, a level shifter, or run the logic from 3.3 V.</p></div></details>
+    <details class="quiz"><summary>An RC filter charges from 0 toward 5 V with τ = 2 ms. When does it cross a 3 V threshold?</summary><div class="answer"><p>t = −τ ln(1 − 3/5) = 0.92τ ≈ <strong>1.8 ms</strong>.</p></div></details>
+    <details class="quiz"><summary>A push-button counter counts 3 or 4 for each press. What is happening, and what are two fixes?</summary><div class="answer"><p>The <strong>contacts bounce</strong>. Debounce in software (accept a state only after it is stable for 10 to 20 ms) or in hardware (RC filter into a Schmitt-trigger input).</p></div></details>
+    <details class="quiz"><summary>A logic analyser shows a clean single edge, but the counter still double-counts. Why can both be true?</summary><div class="answer"><p>The analyser has <strong>its own threshold and sample rate</strong>: a short glitch between its samples, or one that does not cross its threshold, is invisible to it but not to the counter. Look at the analogue edge with a scope.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can read V<sub>OH</sub>, V<sub>OL</sub>, V<sub>IH</sub> and V<sub>IL</sub> from data sheets and calculate both noise margins.</span></li>
+      <li><input type="checkbox"><span>I can connect 3.3 V and 5 V logic safely in both directions.</span></li>
+      <li><input type="checkbox"><span>I can explain how a Schmitt trigger and an RC filter clean up a noisy or bouncing signal, and what delay they add.</span></li>
+      <li><input type="checkbox"><span>I can calculate when an RC edge crosses a threshold.</span></li>
+      <li><input type="checkbox"><span>I can choose between a scope and a logic analyser for a timing problem.</span></li>
+    </ul>
 
     <h2>Related lesson and source material</h2>
     <p><a href="../practice/p110-digital-edges-bounce-and-logic-thresholds.html">P110 · See a bouncing switch and clean up a digital edge</a>.</p>
