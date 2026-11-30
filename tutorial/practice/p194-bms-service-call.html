@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P194 · Run a BMS service call from work order to handover</title>
+<meta name="description" content="Work a 'room too hot' BMS service call from the work order to the signed report: talk to the occupant, follow the chain from room to plant, fix what is yours, escalate what is not, and prove it.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-books">
+<style>
+  .sc-checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:10px 0}
+  .sc-checks button,.sc-btn{font:600 14px var(--sans);text-align:left;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer}
+  .sc-checks button[aria-pressed="true"]{border-color:var(--accent);background:var(--wash)}
+  .sc-checks button small{display:block;font-weight:400;color:var(--muted)}
+  .sc-btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  .sc-log{list-style:none;padding:0;margin:10px 0}
+  .sc-log li{background:var(--wash);border-radius:8px;padding:9px 12px;margin:6px 0}
+  .sc-log li b{display:block}
+  .sc-wo{background:var(--wash);border-radius:8px;padding:10px 14px;margin:10px 0}
+  .sc-dx label{display:block;margin:4px 0}
+  .sc-result{margin-top:12px}
+</style>
+</head>
+<body class="book-bms">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › BMS Technician › Part 4 · Sequences, commissioning and service</div>
+    <span class="eyebrow">BMS · P194</span>
+    <h1>Run a BMS service call from work order to handover</h1>
+    <p class="lede">Most BMS service calls start with a person who is too hot or too cold. Work four of them from the work order to the signed report: talk to the person, follow the chain from the room back to the plant, fix what is yours to fix, pass on what is not, and prove the result.</p>
+    <div class="meta"><span><b>Time</b> 1.5 to 2 hours</span><span><b>Kit</b> a browser, your notebook; for the bench step a thermometer and a multimeter</span><span><b>Before this</b> <a href="p193-field-signal-types.html">the five field signals</a>, <a href="p63-bms-point-to-point.html">prove a BMS point</a>, <a href="../career/c13-first-day-on-site.html">first day on site</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <h2 id="you-will">What you will be able to do</h2>
+    <ul>
+      <li>turn a complaint into a short list of checks, cheapest and most telling first;</li>
+      <li>use a reference reading to tell a real problem from a wrong sensor;</li>
+      <li>say which faults are yours to fix and which go to the mechanical contractor, an electrician or the facility manager;</li>
+      <li>write a service report that the customer and the next technician can act on.</li>
+    </ul>
+
+    <h2 id="the-call">How a service call runs</h2>
+    <figure class="course-photo">
+      <img src="../assets/photos/kmc.jpg" width="917" height="1000" loading="lazy" decoding="async" alt="KMC building-controls hardware including electronic controllers, valve and damper actuators, and pneumatic devices">
+      <figcaption>Building-controls hardware of the kind a service call ends at: controllers, and the valve and damper actuators they drive. Most calls are solved by finding which link between the room and the plant is not doing its job.<br><small>Photo by Mstucky2, hardware courtesy of KMC Controls. <a href="https://commons.wikimedia.org/wiki/File:KMC_Controls_BAS_Product_Family_Samples_2010_Large.jpg">Original</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</small></figcaption>
+    </figure>
+    <ol class="steps">
+      <li><p><b>Read the work order.</b> Where, what was reported, by whom, how urgent, and which equipment serves the area. Look up the floor plan and the points for that equipment before you leave.</p></li>
+      <li><p><b>Arrive and sign in.</b> Site sign-in, then a Take-5 for the work you expect (<a href="../career/c13-first-day-on-site.html#swms-jsas-and-take-5s">SWMS, JSAs and Take-5s</a>). Ceiling work needs a ladder and, in older buildings, a look at the asbestos register first.</p></li>
+      <li><p><b>Talk to the person who reported it.</b> When does it happen, since when, is it only this room, did anything change? Two minutes here often saves an hour in the ceiling.</p></li>
+      <li><p><b>Measure the complaint yourself</b> with a reference thermometer at desk height. Now you know whether the room really is hot.</p></li>
+      <li><p><b>Follow the chain</b> on the BMS screen first (it is quick), then go to the field device that the screen points at.</p></li>
+      <li><p><b>Fix what is yours; pass on what is not.</b> Write down what you changed, and get approval before changing a setpoint or a schedule.</p></li>
+      <li><p><b>Prove it</b> with a reading after the fix, and leave a trend running so the next day can be checked.</p></li>
+      <li><p><b>Report and hand over</b> (<a href="#report">the service report</a>).</p></li>
+    </ol>
+
+    <h3 id="whose-job">Whose job is it?</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Part of the system</th><th scope="col">Usually fixed by</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Sensors, controllers, actuators and their extra-low-voltage wiring; programs, points and trends</th><td>The BMS technician (you)</td></tr>
+        <tr><th scope="row">Setpoints and schedules</th><td>You make the change, but the facility manager decides: it changes comfort and energy cost</td></tr>
+        <tr><th scope="row">Chillers, boilers, refrigeration, fans, belts, coils and pipework</th><td>The mechanical or refrigeration contractor</td></tr>
+        <tr><th scope="row">230 V and 400 V supplies, switchboards, motor starters</th><td>A licensed electrician (<a href="../career/c11-licences-pathways.html">licences and pathways</a>)</td></tr>
+      </tbody>
+    </table></div>
+    <p>Contracts differ: on some sites the BMS company also holds the mechanical maintenance contract. Ask your supervisor what your company is engaged to do on each site.</p>
+
+    <h2 id="chain">Follow the chain from the room to the plant</h2>
+    <p>In a building with <a href="../career/c03-hvac-for-technicians.html#vav-boxes-and-fan-coil-units">VAV boxes</a>, cold air comes from the air handler, and each room's box lets in as much as the room needs. The controller compares the room sensor with the setpoint and commands the box's damper. A "too hot" complaint means one link in this loop is not doing its job:</p>
+    <figure>
+      <svg viewBox="0 0 640 250" role="img" aria-label="The cooling chain: chiller and air handler supply cold air to the VAV box, the box lets air into the room, the room sensor measures the room, the controller compares it with the setpoint and commands the box. Under each link is what you check.">
+        <defs><marker id="p194-a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="f-ink" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+        <rect class="f-panel s-line" x="12" y="58" width="104" height="84" rx="8"/>
+        <text class="t t-small t-bold" x="22" y="86">Chiller and</text>
+        <text class="t t-small t-bold" x="22" y="104">air handler</text>
+        <text class="t t-small" x="22" y="126">cold supply air</text>
+        <rect class="f-panel s-line" x="140" y="58" width="104" height="84" rx="8"/>
+        <text class="t t-small t-bold" x="150" y="86">VAV box</text>
+        <text class="t t-small" x="150" y="108">damper lets</text>
+        <text class="t t-small" x="150" y="126">air in</text>
+        <rect class="f-panel s-line" x="268" y="58" width="104" height="84" rx="8"/>
+        <text class="t t-small t-bold" x="278" y="86">Room</text>
+        <text class="t t-small" x="278" y="108">people, sun,</text>
+        <text class="t t-small" x="278" y="126">computers</text>
+        <rect class="f-panel s-line" x="396" y="58" width="104" height="84" rx="8"/>
+        <text class="t t-small t-bold" x="406" y="86">Room sensor</text>
+        <text class="t t-small" x="406" y="108">measures</text>
+        <text class="t t-small" x="406" y="126">the room</text>
+        <rect class="f-panel s-line" x="524" y="58" width="104" height="84" rx="8"/>
+        <text class="t t-small t-bold" x="534" y="86">Controller</text>
+        <text class="t t-small" x="534" y="108">setpoint, mode,</text>
+        <text class="t t-small" x="534" y="126">schedule</text>
+        <path class="s-line" d="M116 100 H136" marker-end="url(#p194-a)"/>
+        <path class="s-line" d="M244 100 H264" marker-end="url(#p194-a)"/>
+        <path class="s-line" d="M372 100 H392" marker-end="url(#p194-a)"/>
+        <path class="s-line" d="M500 100 H520" marker-end="url(#p194-a)"/>
+        <path class="s-line" d="M576 142 V206 H192 V146" marker-end="url(#p194-a)"/>
+        <text class="t t-small" x="210" y="230">command to the damper (0–10 V or a network value)</text>
+        <text class="t t-small t-red" x="12" y="22">supply-air temp,</text>
+        <text class="t t-small t-red" x="12" y="40">chiller status</text>
+        <text class="t t-small t-red" x="140" y="22">airflow vs setpoint,</text>
+        <text class="t t-small t-red" x="140" y="40">shaft mark</text>
+        <text class="t t-small t-red" x="268" y="22">reference</text>
+        <text class="t t-small t-red" x="268" y="40">thermometer</text>
+        <text class="t t-small t-red" x="396" y="22">sensor vs</text>
+        <text class="t t-small t-red" x="396" y="40">reference</text>
+        <text class="t t-small t-red" x="524" y="22">setpoint, mode,</text>
+        <text class="t t-small t-red" x="524" y="40">schedule, trend</text>
+      </svg>
+      <figcaption>Figure 1. The cooling chain for one room. Above each link, in red, is how you check it. Ask four questions in order: is the room really hot? Does the BMS know it is? Is the BMS asking for cooling? Is the cooling arriving?</figcaption>
+    </figure>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Question</th><th scope="col">How you answer it</th><th scope="col">If the answer is no</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">1. Is the room really hot?</th><td>Reference thermometer at desk height, away from windows and vents</td><td>Comfort, draught or expectation: talk it through; check the setpoint is the agreed one</td></tr>
+        <tr><th scope="row">2. Does the BMS know?</th><td>Room temperature on the screen against your reference</td><td>The sensor: is it accurate, and is it in this room? (<a href="../theory/t45-commercial-hvac-device-signals.html#know-what-a-room-sensor-can-tell-you">what a room sensor can tell you</a>)</td></tr>
+        <tr><th scope="row">3. Is the BMS asking for cooling?</th><td>Mode, setpoint, schedule, airflow setpoint, damper command</td><td>The logic: schedule, mode, override or setpoint (<a href="../theory/t56-building-controls-commands-quality-and-sequences.html#understand-whose-command-currently-wins">whose command wins</a>)</td></tr>
+        <tr><th scope="row">4. Is the cooling arriving?</th><td>Measured airflow against its setpoint; supply-air temperature</td><td>The box (damper, actuator, airflow sensor) or the plant (air handler, chiller) (<a href="../theory/t45-commercial-hvac-device-signals.html#separate-actuator-command-position-and-result">command, position and result</a>)</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="interactive">Interactive: work four service calls</h2>
+    <p>Each work order says the same thing: a room is too hot. Choose your checks one at a time; each costs site time, as it would on the job. When you are sure, choose the cause. Each call can be solved in three or four well-chosen checks.</p>
+    <div class="widget" id="w-call">
+      <span class="label">Interactive · BMS service call</span>
+      <label>Work order
+        <select id="sc-case">
+          <option value="0">WO 24817 · Meeting room 3.12</option>
+          <option value="1">WO 24903 · Office 4.06</option>
+          <option value="2">WO 25011 · Open office 2.14</option>
+          <option value="3">WO 25120 · Training room G.02</option>
+        </select>
+      </label>
+      <div class="sc-wo" id="sc-wo"></div>
+      <p style="margin-bottom:4px"><b>Choose a check.</b></p>
+      <div class="sc-checks" id="sc-checks"></div>
+      <div class="readings">
+        <div><small>Checks made</small><span class="out" id="sc-n">0</span></div>
+        <div><small>Time on site</small><span class="out" id="sc-t">0 min</span></div>
+      </div>
+      <ol class="sc-log" id="sc-log" aria-live="polite"></ol>
+      <p style="margin:12px 0 4px"><b>What is the cause?</b></p>
+      <div class="sc-dx" id="sc-dx"></div>
+      <p><button type="button" class="sc-btn primary" id="sc-go">Check my diagnosis</button> <button type="button" class="sc-btn" id="sc-reset">Start this call again</button></p>
+      <div class="sc-result" id="sc-result" aria-live="polite"></div>
+    </div>
+    <script>
+    (function(){
+      var CHECKS=[
+        {id:'talk',t:'Ask the person who reported it',m:5},
+        {id:'ref',t:'Measure the room with a reference thermometer',m:3},
+        {id:'zone',t:'BMS: room temperature, setpoint and mode',m:3},
+        {id:'vav',t:'BMS: airflow setpoint, airflow and damper command',m:3},
+        {id:'ahu',t:'BMS: air handler supply-air temperature',m:3},
+        {id:'trend',t:'BMS: trend of the last three days',m:5},
+        {id:'nbr',t:'Walk to the neighbouring rooms',m:5},
+        {id:'sensor',t:'At the room sensor: reference beside it, then its resistance',m:10},
+        {id:'box',t:'Above the ceiling at the VAV box',m:25}
+      ];
+      var DX=[
+        {id:'sensorbad',t:'The room sensor is faulty and reads wrong'},
+        {id:'sensorwrong',t:'The room sensor is measuring a different room'},
+        {id:'slip',t:'The damper actuator has slipped on its shaft'},
+        {id:'flow',t:'The box’s airflow sensor tubes are blocked or off'},
+        {id:'plant',t:'The cooling plant has failed; the BMS and the box are working'},
+        {id:'sched',t:'The schedule does not cover the times the room is used'},
+        {id:'setpt',t:'The setpoint is set too high'}
+      ];
+      var CASES=[
+        {wo:'<b>WO 24817</b> · Level 3, meeting room 3.12 · Priority: next business day<br>"Room is too hot in the afternoons, about 27 degrees. Staff are complaining." Served by VAV-3-07.',
+         ans:'sensorwrong', best:4,
+         r:{talk:'"It has been like this since the office was rearranged three weeks ago. Worst after lunch. The room next door is fine — they say it is cold."',
+            ref:'26.4 °C at desk height in the middle of the room.',
+            zone:'Room temperature 22.4 °C. Cooling setpoint 23.0 °C. Mode: Occupied. The BMS thinks this room is slightly cool.',
+            vav:'Airflow setpoint 60 L/s (the minimum), airflow 58 L/s, damper command 18%. The box is doing what the controller asks: almost nothing.',
+            ahu:'Supply air 13.1 °C, setpoint 13.0 °C. Normal.',
+            trend:'Room temperature flat between 22.1 and 22.8 °C for three days, afternoons included. Airflow at the minimum the whole time.',
+            nbr:'Room 3.13 next door is 22.5 °C. On its wall, just inside the door at the new partition, is a room sensor labelled RS-3-07: the sensor for room 3.12.',
+            sensor:'There is no sensor on any wall of 3.12. RS-3-07 is in 3.13. Your reference beside it reads 22.5 °C; disconnected, it measures 11.2 kΩ, which is 22.5 °C on its 10 kΩ curve. The sensor is accurate: it is measuring the wrong room.',
+            box:'Damper command measured 1.8 V; the actuator, shaft mark and damper all show about 18%. Airflow tubes connected. Nothing wrong at the box.'},
+         why:'The sensor for 3.12 ended up on the 3.13 side of the new partition. It reads 3.13 accurately, so the controller sees a cool room and holds the box at minimum while 3.12 overheats. The reference in 3.12 (26.4 °C) against the screen (22.4 °C) was the first clue; the neighbouring room gave the answer.',
+         fix:'Not a same-day fix: the sensor has to be moved back into 3.12, which means new cable and a patch in the wall. Report it and quote the move. Do not lower the setpoint to compensate: the controller would still be reading 3.13, so it would hold the box fully open and overcool 3.12 instead.'},
+        {wo:'<b>WO 24903</b> · Level 4, office 4.06 · Priority: within 4 hours<br>"Office is really hot every afternoon this week." Served by VAV-4-03.',
+         ans:'slip', best:4,
+         r:{talk:'"Hot every afternoon since about last Tuesday. Before that it was fine. There was a contractor working in the ceiling around then, I think on the lights."',
+            ref:'27.1 °C at desk height.',
+            zone:'Room temperature 27.0 °C. Cooling setpoint 23.0 °C. Mode: Occupied. The BMS knows the room is hot.',
+            vav:'Airflow setpoint 320 L/s (the maximum), airflow 45 L/s, damper command 100%. An airflow alarm is active.',
+            ahu:'Supply air 13.0 °C, setpoint 13.0 °C. Normal.',
+            trend:'Before last Tuesday the airflow followed its setpoint up to about 300 L/s each afternoon. Since Tuesday it never goes above 50 L/s while the damper command sits at 100%.',
+            nbr:'Offices 4.05 and 4.07 are 23 °C and comfortable.',
+            sensor:'Your reference beside the sensor reads 27.0 °C. Disconnected, the sensor measures 9.2 kΩ, which is 27.0 °C on its curve. The sensor is accurate.',
+            box:'Damper command measured 10.0 V. The actuator’s position pointer shows fully open, but the mark on the end of the damper shaft shows the damper nearly closed. The actuator’s shaft clamp is loose: the actuator turns, the shaft does not. A light fitting was installed beside the box last week.'},
+         why:'The command, the actuator and the airflow disagree: 100% command and an actuator showing open, but only 45 L/s. The shaft mark shows why: the clamp slipped, probably when the contractor knocked it, so the damper stays nearly shut.',
+         fix:'Yours to fix: drive the actuator closed, close the damper by hand, tighten the clamp to the torque on the actuator label, then command 0% and 100% and watch the shaft mark follow. Prove it: airflow reaches its 320 L/s setpoint, and the room falls towards 23 °C within the hour on the trend.'},
+        {wo:'<b>WO 25011</b> · Level 2, open office 2.14 · Priority: urgent<br>"Whole area is hot since this morning." Served by VAV-2-11.',
+         ans:'plant', best:4,
+         r:{talk:'"It started this morning around ten. Everyone on the floor is complaining, not just us."',
+            ref:'26.0 °C at desk height.',
+            zone:'Room temperature 25.9 °C. Cooling setpoint 23.0 °C. Mode: Occupied.',
+            vav:'Airflow setpoint 320 L/s, airflow 315 L/s, damper command 78%. The box is delivering full airflow.',
+            ahu:'Supply air 19.6 °C against its setpoint of 13.0 °C. Chilled-water valve command 100%. Chilled-water supply 15.8 °C; its trend shows it normally sits near 6.5 °C on this site.',
+            trend:'Supply-air temperature rose from 13 to 19 °C between 10:05 and 10:40 today, together with the chilled-water temperature. The chiller status point has shown Fault since 10:02.',
+            nbr:'Every area on the floor that you check is 25 to 26 °C.',
+            sensor:'The sensor agrees with your reference within 0.2 °C.',
+            box:'Command measured 7.8 V; damper and shaft agree. Airflow is normal. The air from the diffuser is cool, not cold.'},
+         why:'The box delivers its full airflow, but the air itself is 19.6 °C instead of 13 °C, because the chilled water is warm. The chiller went into fault at 10:02. The BMS, the sensors and the box are doing their jobs.',
+         fix:'Not yours to repair. Tell the facility manager straight away and pass the chiller fault, the time and the trend to the refrigeration contractor (or call them yourself if your contract says so). Do not keep resetting a chiller that trips: the fault is protecting it. Your report records what you found and when cooling returned.'},
+        {wo:'<b>WO 25120</b> · Ground floor, training room G.02 · Priority: next business day<br>"Training room is unbearable during evening sessions." Served by VAV-G-02.',
+         ans:'sched', best:3,
+         r:{talk:'"It is fine in the day. It is hot when we run evening training, Tuesdays and Thursdays from five until eight. Twenty people in there."',
+            ref:'23.1 °C at 2 pm. Comfortable now.',
+            zone:'Room temperature 23.1 °C. Cooling setpoint 23.0 °C. Mode: Occupied. Schedule: Occupied 07:00 to 17:00, Monday to Friday.',
+            vav:'Airflow 180 L/s, following its setpoint. Normal.',
+            ahu:'Supply air 13.0 °C. Normal. The air handler’s own schedule also ends at 17:00.',
+            trend:'Every weekday at 17:00 the mode changes to Unoccupied, the cooling setpoint jumps to 28 °C and the airflow falls to zero. On Tuesday and Thursday evenings the room climbs to 27–28 °C by 19:30.',
+            nbr:'Nothing unusual in the neighbouring rooms during the day.',
+            sensor:'The sensor agrees with your reference within 0.2 °C. Disconnected it reads 10.9 kΩ, which is 23.1 °C on its curve.',
+            box:'Command, actuator, shaft and airflow all agree. Nothing wrong.'},
+         why:'Everything works; the building is doing what it was told. The schedule ends at 17:00, so on training evenings the room switches to unoccupied while twenty people are in it.',
+         fix:'A schedule change costs energy, and here the air handler must run too, so the facility manager decides. Offer two options: extend Tuesday and Thursday to 20:00, or fit an after-hours button that runs the room for two hours. Change it only with written approval, then check the next Tuesday’s trend.'}
+      ];
+      var $=function(id){return document.getElementById(id);};
+      var cur=0, used=[];
+      function render(){
+        var c=CASES[cur];
+        $('sc-wo').innerHTML=c.wo;
+        var box=$('sc-checks'); box.innerHTML='';
+        CHECKS.forEach(function(k){
+          var b=document.createElement('button'); b.type='button';
+          b.setAttribute('aria-pressed', used.indexOf(k.id)>=0?'true':'false');
+          b.innerHTML=k.t+'<small>about '+k.m+' min</small>';
+          b.addEventListener('click',function(){ if(used.indexOf(k.id)<0){used.push(k.id); log();} render(); });
+          box.appendChild(b);
+        });
+        var mins=used.reduce(function(s,id){return s+CHECKS.filter(function(k){return k.id===id;})[0].m;},0);
+        $('sc-n').textContent=used.length; $('sc-t').textContent=mins+' min';
+      }
+      function log(){
+        var c=CASES[cur], ol=$('sc-log'); ol.innerHTML='';
+        used.forEach(function(id){
+          var k=CHECKS.filter(function(x){return x.id===id;})[0];
+          var li=document.createElement('li'); li.innerHTML='<b>'+k.t+'</b>'+c.r[id]; ol.appendChild(li);
+        });
+      }
+      function dx(){
+        var d=$('sc-dx'); d.innerHTML='';
+        DX.forEach(function(o){
+          var l=document.createElement('label');
+          l.innerHTML='<input type="radio" name="sc-d" value="'+o.id+'"> '+o.t; d.appendChild(l);
+        });
+      }
+      function reset(){ used=[]; $('sc-log').innerHTML=''; $('sc-result').innerHTML=''; dx(); render(); }
+      $('sc-case').addEventListener('change',function(){ cur=+this.value; reset(); });
+      $('sc-reset').addEventListener('click',reset);
+      $('sc-go').addEventListener('click',function(){
+        var c=CASES[cur], pick=document.querySelector('input[name="sc-d"]:checked'), out=$('sc-result');
+        if(!pick){ out.innerHTML='<p>Choose a cause first.</p>'; return; }
+        if(used.length===0){ out.innerHTML='<p>Make at least one check before you decide: a diagnosis needs evidence.</p>'; return; }
+        if(pick.value!==c.ans){
+          out.innerHTML='<p><b>Not yet.</b> Which reading would prove that cause? Look for a check that answers the next question in the chain (is the room really hot, does the BMS know, is it asking for cooling, is the cooling arriving), then try again.</p>';
+          return;
+        }
+        var n=used.length, msg=n<=c.best?'You needed '+n+' checks: as few as this call needs.':'You needed '+n+' checks; this call can be solved in '+c.best+'. Which of yours did not change your thinking?';
+        out.innerHTML='<p><b>Correct.</b> '+msg+'</p><p><b>Why:</b> '+c.why+'</p><p><b>What to do:</b> '+c.fix+'</p>';
+      });
+      dx(); render();
+    })();
+    </script>
+    <p>Work all four. Then notice the pattern: the reference reading and the screen together answered the first two questions in under ten minutes, and the ceiling was only worth opening when the screen pointed at the box.</p>
+
+    <h2 id="report">Write the service report</h2>
+    <p>The report is what the customer pays for and what the next technician reads. Write it before you leave site, while the numbers are in front of you. Every claim has a measurement behind it.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Field</th><th scope="col">Example: WO 24903, office 4.06</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Work order, site, area, equipment</th><td>WO 24903 · Level 4, office 4.06 · VAV-4-03</td></tr>
+        <tr><th scope="row">Arrived, left</th><td>13:20, 14:35</td></tr>
+        <tr><th scope="row">Complaint as reported</th><td>Office hot every afternoon since about last Tuesday.</td></tr>
+        <tr><th scope="row">Found</th><td>Room 27.1 °C (reference), BMS 27.0 °C, setpoint 23.0 °C. Damper command 100%, airflow 45 L/s against a setpoint of 320 L/s. Actuator showed open; damper shaft nearly closed; shaft clamp loose.</td></tr>
+        <tr><th scope="row">Cause</th><td>Actuator clamp slipped on the damper shaft, likely disturbed during nearby ceiling work.</td></tr>
+        <tr><th scope="row">Action</th><td>Damper set closed, clamp re-tightened to the actuator's rated torque, stroked 0% and 100%: shaft follows.</td></tr>
+        <tr><th scope="row">Proof</th><td>Airflow 318 L/s at 100% command. Room 24.2 °C at 14:30 and falling. Trend left running on room temperature and airflow.</td></tr>
+        <tr><th scope="row">Follow-up</th><td>Check the trend tomorrow afternoon. Ask other contractors to keep clear of VAV actuators.</td></tr>
+        <tr><th scope="row">Customer sign-off</th><td>Name, signature, time</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout tip"><span class="label">Tip</span><p>Write the complaint in the customer's words and the findings in numbers. "Room hot" is the complaint; "27.1 °C against a setpoint of 23.0 °C, airflow 45 of 320 L/s" is the finding.</p></div>
+
+    <h2 id="bench">Bench practice: the first two questions</h2>
+    <p>The first two questions need nothing but a <a href="p192-meet-the-parts-and-tools.html#part-thermistor" data-part="thermistor">thermistor</a>, a thermometer and a <a href="p192-meet-the-parts-and-tools.html#part-multimeter" data-part="multimeter">multimeter</a>, the same as in <a href="p193-field-signal-types.html#resistance">the five field signals</a>.</p>
+    <ol class="steps">
+      <li><p>Put the thermistor and the thermometer side by side for ten minutes. Write down the temperature and the resistance.</p></li>
+      <li><p>Convert the resistance to a temperature with the B-value equation (<a href="../theory/t18-sensor-physics.html">sensor physics</a>) or the seller's table. That is what a controller does.</p></li>
+      <li><p>Pass if the two temperatures agree within 1 °C. Then move only the thermistor next to a window or a laptop vent for ten minutes and repeat: a sensor can be accurate and still measure the wrong place, as in WO 24817.</p></li>
+    </ol>
+
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=UTv-Hdxe83k">VAV box troubleshooting · Control Field Pro</a><br>A controls technician goes through common faults found in VAV boxes. Watch for the checks that match the cases above: is the damper really moving with its actuator, and does the measured airflow follow its setpoint? For how a box measures airflow in the first place, see <a href="https://www.youtube.com/watch?v=0qh37n1ADXM">How VAV box flow sensors work · NSW HVAC Academy</a>.</p>
+
+    <h2 id="final-check">Final check</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Task</th><th scope="col">Pass if</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">All four work orders</th><td>Correct cause for each, in no more than six checks</td></tr>
+        <tr><th scope="row">Whose job</th><td>For each case you can say whether you fix it, the facility manager decides it, or a contractor repairs it</td></tr>
+        <tr><th scope="row">Service report</th><td>One full report for WO 24817 in the format above, with every finding as a measurement</td></tr>
+        <tr><th scope="row">Bench</th><td>Thermistor and thermometer agree within 1 °C</td></tr>
+      </tbody>
+    </table></div>
+    <p>Keep the WO 24817 report: it is portfolio evidence for a BMS service interview (<a href="../career/c22-first-bms-job.html#evidence-to-bring">evidence to bring</a>).</p>
+
+    <h2 id="check-yourself">Check yourself</h2>
+    <details class="quiz"><summary>The BMS shows a room at 22 °C, but your reference thermometer reads 26 °C. What do you check next, and why not the VAV box?</summary><div class="answer"><p>The room sensor: is it accurate, and is it in this room? The controller can only cool what it can see. If it believes the room is 22 °C, it is correctly holding the box at minimum, so the box is not the problem yet.</p></div></details>
+    <details class="quiz"><summary>The damper command is 100% and the actuator shows fully open, but the airflow is far below its setpoint. Name two causes.</summary><div class="answer"><p>The actuator has slipped on the damper shaft, so the damper stays shut; or the airflow measurement is wrong (blocked or loose pickup tubes). Look at the shaft mark and the tubes at the box. The supply side is also worth a glance: low duct pressure from the air handler starves every box, not just one.</p></div></details>
+    <details class="quiz"><summary>The whole floor is hot, the boxes are delivering full airflow, and the supply air is 19 °C instead of 13 °C. Whose job is the repair?</summary><div class="answer"><p>The cooling plant's: the refrigeration or mechanical contractor. Your job is to find it quickly, record the evidence (fault time, temperatures, trend) and tell the facility manager.</p></div></details>
+    <details class="quiz"><summary>A manager asks you to extend a room's schedule to 9 pm every night. What do you check before you do it?</summary><div class="answer"><p>That the person asking has the authority (usually the facility manager), in writing; and what else the change runs. If the air handler or chiller must also run, the energy cost is larger than one room. Then make the change and check the next evening's trend.</p></div></details>
+  </main>
+</div>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-books"></script>
+</body>
+</html>

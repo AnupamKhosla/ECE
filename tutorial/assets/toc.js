@@ -220,7 +220,7 @@ window.TOC = {
           { n: "P111", file: "practice/p111-ahu-sequence-trends-and-commissioning.html", title: "Commission one complete air-handler sequence", d: "Run a browser-based air-handler simulation, then prove a schedule, a fan, an alarm and a command priority using a timed functional test." },
           { n: "P115", file: "practice/p115-building-plant-hydronics-and-trend-diagnosis.html", title: "Diagnose a heating-water loop from command, proof and trend", d: "Use flow, differential pressure and supply/return temperatures to distinguish a closed valve, a pump problem and a scaling fault." },
           { n: "C17", file: "career/c17-bms-fieldwork.html", title: "BMS fieldwork: diagnose and commission a damper", d: "Trace a BMS command to a real actuator, check why the shaft stays closed, and reproduce the fault on a 5 V bench." },
-          { n: "P194", file: "practice/p194-bms-service-call.html", title: "Run a BMS service call from work order to handover", d: "Turn a hot-room complaint into checks at the screen, the controller and the plant, then write the service report.", planned: true }
+          { n: "P194", file: "practice/p194-bms-service-call.html", title: "Run a BMS service call from work order to handover", d: "Turn a hot-room complaint into checks at the screen, the controller and the plant, then write the service report." }
         ]}
       ]
     },
