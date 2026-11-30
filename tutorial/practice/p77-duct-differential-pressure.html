@@ -16,13 +16,19 @@
     <span class="eyebrow">BMS · P77</span>
     <h1>Find a fault in a duct pressure measurement</h1>
     <p class="lede">Trace the two air tubes, make a water manometer, and separate a bad pressure reading from a dirty filter.</p>
-    <div class="meta"><span><b>Time</b> 35–50 minutes</span><span><b>Before this</b> <a href="p03-multimeter-mastery.html">P03 meter</a> · <a href="p37-current-loop-calibration.html">P37 current loop</a></span></div>
+    <div class="meta"><span><b>Time</b> 35–50 minutes</span><span><b>Status</b> Calculated, not yet bench-tested for this page</span><span><b>Before this</b> <a href="p03-multimeter-mastery.html">P03 meter</a> · <a href="p37-current-loop-calibration.html">P37 current loop</a></span></div>
     <nav class="otp" aria-label="On this page" data-auto></nav>
 
     <p>For a terminal box that uses differential pressure to estimate its airflow, <a href="p88-vav-airflow-commissioning.html">P88 compares the VAV reading with an independent reference at two setpoints</a>.</p>
 
     <h2>Find the filter, the two taps and the signal</h2>
     <p>In an air handler, find the filter on the drawing before following its tubes. One tap measures upstream static pressure and the other measures downstream static pressure. For a filter with flow in the intended direction, the upstream side is usually higher. A differential-pressure gauge shows the difference locally. A transmitter sends a number to the controller. A pressure switch provides an on/off proof or alarm at a set difference. Identify the range, units, fittings and output type before comparing them. <a href="../theory/t45-commercial-hvac-device-signals.html">T45 · Pressure, range and proof</a>.</p>
+    <figure>
+      <svg viewBox="0 0 660 245" role="img" aria-label="A filter in a duct with air flowing left to right. A local gauge is connected to taps on top of the duct either side of the filter. Below, the HIGH tube from the upstream tap and the LOW tube from the downstream tap go to a 0 to 250 pascal transmitter. Its 4 to 20 milliamp loop, 10.4 milliamps at 100 pascals, goes to the controller's analog input, which reads 2.60 volts across a 250 ohm shunt and is scaled 0 to 250 pascals. The screen shows Filter DP 100 Pa.">
+        <path class="s-line" d="M10 60 H340 M10 130 H340" style="stroke-width:2"/><path class="s-line" fill="none" d="M175 60 L185 67 L165 74 L185 81 L165 88 L185 95 L165 102 L185 109 L165 116 L185 123 L165 130" style="stroke-width:2"/><text class="t t-small t-bold" x="196" y="100">filter</text><path class="s-accent" d="M24 95 H70" style="stroke-width:2"/><path class="f-accent-soft s-accent" d="M76 95 l-9 -5 v10 z"/><text class="t t-small t-accent" x="24" y="86">air</text><path class="s-red" fill="none" d="M120 60 V28 H153" style="stroke-width:2"/><path class="s-blue" fill="none" d="M230 60 V28 H197" style="stroke-width:2"/><circle class="f-panel s-line" cx="175" cy="28" r="22" style="stroke-width:2"/><path class="s-line" d="M175 28 L186 18" style="stroke-width:2"/><text class="t t-small" x="175" y="44" text-anchor="middle">Pa</text><text class="t t-small t-bold" x="244" y="24">local gauge</text><text class="t t-small" x="244" y="40">on the same taps</text><path class="s-red" fill="none" d="M110 130 V200 H230" style="stroke-width:2"/><text class="t t-small t-red t-bold" x="116" y="156">HIGH, upstream</text><path class="s-blue" fill="none" d="M290 130 V175" style="stroke-width:2"/><text class="t t-small t-blue t-bold" x="296" y="156">LOW, downstream</text><rect class="f-panel s-line" x="230" y="175" width="136" height="55" rx="6"/><text class="t t-small t-bold" x="240" y="196">Transmitter</text><text class="t t-small" x="240" y="214">0–250 Pa → 4–20 mA</text><path class="s-line" d="M366 190 H450 M366 215 H450" style="stroke-width:2"/><text class="t t-small t-accent t-bold" x="370" y="182">10.4 mA</text><rect class="f-panel s-line" x="450" y="165" width="200" height="70" rx="6"/><text class="t t-small t-bold" x="460" y="185">Controller AI</text><text class="t t-small" x="460" y="203">250 Ω shunt: 2.60 V</text><text class="t t-small" x="460" y="221">scaled 0–250 Pa</text><path class="s-line" fill="none" d="M550 165 V118" style="stroke-width:2;stroke-dasharray:5 4"/><rect class="f-wash s-line" x="450" y="66" width="200" height="52" rx="6"/><text class="t t-small t-bold" x="460" y="86">Screen</text><text class="t t-small" x="460" y="106">Filter DP 100 Pa</text>
+      </svg>
+      <figcaption>Figure 1. One pressure, four places to read it: the gauge, the transmitter's loop current, the voltage at the controller input and the screen. The numbers show a 100 Pa filter drop. Drawn for explanation.</figcaption>
+    </figure>
     <div class="photo-pair">
       <figure class="course-photo">
         <img src="../assets/bms/air-handler.jpg" alt="Commercial air handler in a plant room with connected ductwork and access doors" width="1109" height="738" loading="lazy" decoding="async">
@@ -58,7 +64,75 @@
         <tr><th scope="row">Display stays near zero while airflow changes</th><td>Look for a disconnected, kinked or obstructed pressure tube. Check the actual taps and the sensor zero through the approved procedure.</td><td>Find the first point where the change stops. A blocked tap can trap a pressure and give a stale reading.</td></tr>
       </tbody>
     </table></div>
+    <h2 id="chain">Follow one pressure through the chain</h2>
+    <p>Set the filter's loading and the airflow, then add a fault. The readings run in the order you would measure them; the first one that disagrees with the one before it shows where to look.</p>
+    <div class="widget" id="p77-w">
+      <span class="label">Interactive · Filter DP from tap to screen</span>
+      <label>Filter drop at design airflow <span class="out" id="p77-lo">–</span><input type="range" id="p77-l" min="60" max="300" step="5" value="100"></label>
+      <label>Airflow, % of design <span class="out" id="p77-ao">–</span><input type="range" id="p77-a" min="40" max="110" step="5" value="100"></label>
+      <label>Fault <select id="p77-f" style="max-width:360px"><option value="none" selected>none</option><option value="rev">HIGH and LOW tubes swapped</option><option value="off">HIGH tube off the transmitter</option><option value="trap">tube kinked, old pressure trapped</option><option value="scale">controller scaled 0–500 Pa</option></select></label>
+      <div class="readings">
+        <div><small>Across the filter</small><span class="out" id="p77-p">–</span></div>
+        <div><small>Water column</small><span class="out" id="p77-mm">–</span></div>
+        <div><small>Transmitter sees</small><span class="out" id="p77-ts">–</span></div>
+        <div><small>Loop current</small><span class="out" id="p77-i">–</span></div>
+        <div><small>Across 250 Ω</small><span class="out" id="p77-v">–</span></div>
+        <div><small>Screen</small><span class="out" id="p77-sc">–</span></div>
+      </div>
+      <p id="p77-t"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function draw() {
+        var base = +g('p77-l').value, q = +g('p77-a').value / 100, f = g('p77-f').value;
+        var p = base * Math.pow(q, 1.5), seen = f === 'rev' ? -p : f === 'off' ? -15 : f === 'trap' ? 100 : p;
+        var ma = Math.max(4, Math.min(20, 4 + 16 * seen / 250)), span = f === 'scale' ? 500 : 250, screen = (ma - 4) / 16 * span;
+        g('p77-lo').textContent = base + ' Pa'; g('p77-ao').textContent = Math.round(q * 100) + '%';
+        g('p77-p').textContent = Math.round(p) + ' Pa'; g('p77-mm').textContent = (p / 9.81).toFixed(1) + ' mm';
+        g('p77-ts').textContent = Math.round(seen) + ' Pa'; g('p77-i').textContent = ma.toFixed(2) + ' mA'; g('p77-v').textContent = (ma * 0.25).toFixed(2) + ' V'; g('p77-sc').textContent = Math.round(screen) + ' Pa';
+        var t;
+        if (f === 'rev') t = 'The transmitter sees a negative difference and sits at 4 mA, its bottom. Trace both tubes against the HIGH and LOW labels.';
+        else if (f === 'off') t = 'With HIGH open to the plant room, the transmitter compares room air with the downstream side and pins at 4 mA. Find the loose tube at the first reading that stops following the gauge.';
+        else if (f === 'trap') t = 'The screen stays at 100 Pa whatever the filter or airflow does. Move the airflow slider: a reading that does not follow is a blocked or kinked tube.';
+        else if (f === 'scale') t = 'Gauge, transmitter and loop current agree; only the screen is doubled. The fault is the controller input\u2019s scaling, not the sensor.';
+        else if (p > 250) t = 'Above the transmitter\u2019s 250 Pa range: the loop stops at 20 mA. Check against the documented changeout pressure.';
+        else t = 'Every reading agrees. A higher reading can mean a loaded filter or more airflow: compare at the same airflow as the clean baseline.';
+        g('p77-t').textContent = t;
+      }
+      ['p77-l', 'p77-a'].forEach(function (id) { g(id).addEventListener('input', draw); }); g('p77-f').addEventListener('change', draw); draw();
+    })();
+    </script>
+    <p>The widget scales the filter's drop with airflow to the power 1.5. Real filters fall between 1 (clean fibrous media) and 2 (coarse, turbulent flow), so compare readings only at the same airflow. 1 mm of water is about 9.81 Pa.</p>
+
     <div class="callout good"><span class="label">Keep this evidence</span><p>Save a photo of your 10–20 mm reading, the calculated pressure, the transmitter scale calculation and a sketch showing which tap goes to HIGH. Use the <a href="p79-fan-run-proof.html">fan proof lesson</a> to distinguish airflow from a motor command.</p></div>
+
+    <h2>Record your readings</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Check</th><th scope="col">Expected</th><th scope="col">Accept</th><th scope="col">Yours</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Manometer zero, both legs open</th><td>0 mm</td><td>within 1 mm</td><td>______</td></tr>
+        <tr><th scope="row">Your height difference and its pressure</th><td>10–20 mm → 98–196 Pa</td><td>height × 9.81 Pa/mm</td><td>______</td></tr>
+        <tr><th scope="row">Zero again after venting</th><td>0 mm</td><td>within 1 mm</td><td>______</td></tr>
+        <tr><th scope="row">0–250 Pa transmitter at 100 Pa</th><td>10.4 mA</td><td>10.24 to 10.56 mA (±1% of span)</td><td>______</td></tr>
+        <tr><th scope="row">Across a 250 Ω shunt at 100 Pa</th><td>2.60 V</td><td>2.56 to 2.64 V</td><td>______</td></tr>
+        <tr><th scope="row">Which tap goes to HIGH</th><td>upstream of the filter</td><td>sketch matches labels</td><td>______</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>Your manometer legs differ by 15 mm. What pressure is that?</summary><div class="answer"><p>15 × 9.81 ≈ <strong>147 Pa</strong>. Measure the difference between the two surfaces, not how far one moved.</p></div></details>
+    <details class="quiz"><summary>A 0–250 Pa, 4–20 mA transmitter outputs 12.0 mA. What pressure is that?</summary><div class="answer"><p>(12.0 − 4) ÷ 16 × 250 = <strong>125 Pa</strong>.</p></div></details>
+    <details class="quiz"><summary>The gauge reads 100 Pa, the loop 10.4 mA and the screen 200 Pa. Which part is wrong?</summary><div class="answer"><p>The <strong>controller's input scaling</strong>: it is set for 0–500 Pa while the transmitter is 0–250 Pa. The sensor and loop agree with the gauge.</p></div></details>
+    <details class="quiz"><summary>The filter DP has risen since last month. Is the filter dirty?</summary><div class="answer"><p><strong>Not necessarily.</strong> More airflow also raises the drop. Compare at the same airflow as the clean baseline and against the documented changeout pressure.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I found the filter, both taps and which one goes to HIGH.</span></li>
+      <li><input type="checkbox"><span>I made a water manometer and turned its reading into pascals.</span></li>
+      <li><input type="checkbox"><span>I can convert between pressure, loop current and shunt voltage for a 0–250 Pa transmitter.</span></li>
+      <li><input type="checkbox"><span>I can name the first point where a reading stops following the gauge.</span></li>
+    </ul>
   </main>
 </div>
 <script src="../assets/toc.js?v=20261201-books"></script>
