@@ -15,8 +15,8 @@
     <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Theory Book › Part 11 · Commercial field equipment</div>
     <span class="eyebrow">Theory · T45</span>
     <h1>Commercial HVAC devices, signals and independent proof</h1>
-    <p class="lede">Read the mechanical, electrical and software states separately when a commercial air or water system seems to disagree with the screen.</p>
-    <div class="meta"><span><b>Before this</b> <a href="t18-sensor-physics.html">T18 sensor physics</a> · <a href="t34-industrial-control-signals.html">T34 control signals</a></span></div>
+    <p class="lede">The field devices a BMS technician meets every day: pressure switches and transmitters, VAV boxes and their airflow pickups, damper and valve actuators and their three kinds of signal, fan proof, and room air-quality sensors. For each, read the mechanical, electrical and software states separately when the plant seems to disagree with the screen.</p>
+    <div class="meta"><span><b>Reading</b> 35 min</span><span><b>Before this</b> <a href="t18-sensor-physics.html">T18 sensor physics</a> · <a href="t34-industrial-control-signals.html">T34 control signals</a></span></div>
     <nav class="otp" aria-label="On this page" data-auto></nav>
 
     <h2>Use a device sheet to identify what each reading means</h2>
@@ -50,15 +50,113 @@
     <p class="course-video"><b>Watch.</b> Locate the hood at the diffuser. Compare what it measures with the pressure at the terminal’s pickup. <a href="https://www.youtube.com/watch?v=kB4jixLIgBU">TSI’s Alnor capture hood demonstration</a>.</p>
     <p>A two-port instrument reads <b>Δp = p<sub>high</sub> − p<sub>low</sub></b>. Both sides may be below atmospheric pressure. If upstream is −60 Pa and downstream is −160 Pa relative to the room, the filter difference is +100 Pa. A water column balances the pressure force against a difference in liquid weight. With density ρ, gravitational acceleration g and difference in levels h, <b>Δp = ρgh</b>. At 20 °C, 1 mm of water is about 9.8 Pa.</p>
     <p>A filter's pressure drop depends on airflow as well as the filter. For a velocity pressure pickup in a VAV box, airflow is often calculated using a box-specific coefficient and a square-root relationship to differential pressure. Controller units, sign, zero and the pickup geometry all matter. Use the documented coefficient and test procedure for the box. Compare a local pressure observation with the controller input before adjusting. <a href="../practice/p77-duct-differential-pressure.html">P77 pressure lab</a> · <a href="https://assets.dwyeromega.com/spec/605.pdf">Dwyer Series 605 example</a> · <a href="https://docs.johnsoncontrols.com/ductedsystems/r/Johnson-Controls/en-US/Johnson-Controls-Application-Guide-Variable-Air-Volume-for-Rooftop-Units/2024-05-24/VAV-systems/VAV-terminal-unit">Johnson Controls VAV pickup gain</a>.</p>
+    <figure>
+      <svg viewBox="0 0 660 210" role="img" aria-label="A VAV box: supply air enters through a cross-shaped velocity pressure pickup, passes a damper turned by an actuator, then a reheat coil, and leaves to the room diffusers. Two tubes from the pickup go to a differential pressure sensor in the box controller.">
+        <defs><marker id="t45-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="f-ink" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+        <path class="s-line" d="M20 90 H70 M20 140 H70 M70 75 V155 M70 75 H560 M70 155 H560 M560 75 V155"/>
+        <path class="s-line" d="M560 100 H640 M560 130 H640"/>
+        <path class="s-line" d="M24 115 H62" marker-end="url(#t45-arr)"/><text class="t t-small t-bold" x="14" y="192">supply air in</text>
+        <path class="s-line" d="M598 115 H636" marker-end="url(#t45-arr)"/><text class="t t-small t-bold" x="572" y="94">to the room</text>
+        <path class="s-line" d="M110 85 V145 M95 115 H125" style="stroke-width:3"/><text class="t t-small t-bold" x="86" y="172">① flow pickup</text>
+        <path class="s-line" d="M230 92 L270 138" style="stroke-width:4"/><circle class="f-ink" cx="250" cy="115" r="4"/>
+        <text class="t t-small t-bold" x="214" y="172">② damper</text>
+        <rect class="f-panel s-line" x="226" y="22" width="48" height="30" rx="3"/><text class="t t-small t-bold" x="233" y="42">ACT</text><path class="s-line" d="M250 52 V75"/>
+        <text class="t t-small" x="280" y="34">③ actuator, floating or 2–10 V</text>
+        <rect class="f-red s-line" x="400" y="80" width="40" height="70" rx="2" style="fill-opacity:.35"/><text class="t t-small t-bold" x="378" y="172">④ reheat coil</text>
+        <rect class="f-accent-soft s-line" x="100" y="22" width="100" height="40" rx="4"/><text class="t t-small t-bold" x="108" y="38">⑤ controller</text><text class="t t-small" x="108" y="54">with Δp sensor</text>
+        <path class="s-blue" d="M104 85 V62 M116 85 V62"/><text class="t t-small t-blue" x="34" y="66">two tubes</text>
+        <text class="t t-small" x="200" y="200">Airflow is worked out from the pickup's pressure difference: Q = k × √Δp</text>
+      </svg>
+      <figcaption>Figure 1. A pressure-independent VAV box. The controller measures airflow at ① and moves the damper ② through the actuator ③ until the airflow matches what the room needs; ④ adds heat when the room is cold at minimum airflow. Drawn for explanation.</figcaption>
+    </figure>
+    <p>Because airflow is proportional to the <b>square root</b> of the pressure difference, doubling the airflow needs four times the Δp. For a box with a flow coefficient of 30 L/s per √Pa, 64 Pa means 30 × 8 = 240 L/s, and 16 Pa means 120 L/s. The square root also makes a small zero error matter a lot at low flow, which is exactly where a VAV box spends most of its time. Try it:</p>
+    <div class="widget" id="t45-w">
+      <span class="label">Interactive · VAV airflow from velocity pressure</span>
+      <label>True pressure difference at the pickup <span class="out" id="t45-po">–</span><input type="range" id="t45-p" min="1" max="250" step="1" value="16"></label>
+      <label>Flow coefficient k (from the box maker) <span class="out" id="t45-ko">–</span><input type="range" id="t45-k" min="10" max="60" step="1" value="30"></label>
+      <label>Sensor zero error <span class="out" id="t45-zo">–</span><input type="range" id="t45-z" min="-10" max="10" step="0.5" value="4"></label>
+      <div class="readings">
+        <div><small>True airflow</small><span class="out" id="t45-q">–</span></div>
+        <div><small>Airflow the controller calculates</small><span class="out" id="t45-qc">–</span></div>
+        <div><small>Error</small><span class="out" id="t45-e">–</span></div>
+      </div>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function draw() {
+        var p = +g('t45-p').value, k = +g('t45-k').value, z = +g('t45-z').value;
+        g('t45-po').textContent = p + ' Pa'; g('t45-ko').textContent = k + ' L/s per √Pa'; g('t45-zo').textContent = (z > 0 ? '+' : '') + z + ' Pa';
+        var q = k * Math.sqrt(p), pm = Math.max(0, p + z), qc = k * Math.sqrt(pm);
+        g('t45-q').textContent = q.toFixed(0) + ' L/s'; g('t45-qc').textContent = qc.toFixed(0) + ' L/s';
+        var e = (qc - q) / q * 100;
+        g('t45-e').textContent = (e >= 0 ? '+' : '') + e.toFixed(1) + '%';
+      }
+      ['t45-p', 't45-k', 't45-z'].forEach(function (id) { g(id).addEventListener('input', draw); });
+      draw();
+    })();
+    </script>
+    <p>A 4 Pa zero error makes a 16 Pa reading 12% high, but a 200 Pa reading only 1% high. That is why commissioning zeroes the transducer (many controllers do it automatically by closing the damper or opening a bypass) before checking minimum airflow, and why a pinched or swapped tube shows up first at low flow.</p>
 
     <h2>Separate actuator command, position and result</h2>
+    <figure>
+      <svg viewBox="0 0 660 230" role="img" aria-label="Three ways to drive a 24 volt AC actuator. Two-position: common and switched 24 volts. Floating: common plus an open wire and a close wire, each energised while the controller wants movement. Modulating: common, 24 volts, a 2 to 10 volt signal on wire 3 and a 2 to 10 volt position feedback on wire 5.">
+        <text class="t t-small t-bold" x="14" y="20">Two-position (on/off)</text>
+        <text class="t t-small t-bold" x="230" y="20">Floating (three-point)</text>
+        <text class="t t-small t-bold" x="446" y="20">Modulating 2–10 V</text>
+        <rect class="f-panel s-line" x="14" y="130" width="170" height="70" rx="4"/><text class="t t-small t-bold" x="24" y="152">actuator</text><text class="t t-small" x="24" y="170">open or closed</text>
+        <path class="s-line" d="M40 60 V130 M110 60 V130"/><text class="t t-small" x="40" y="50" text-anchor="middle">1 common</text><text class="t t-small" x="110" y="50" text-anchor="middle">2 24 V AC</text>
+        <text class="t t-small" x="118" y="100">switched by</text><text class="t t-small" x="118" y="114">a relay</text>
+        <rect class="f-panel s-line" x="230" y="130" width="190" height="70" rx="4"/><text class="t t-small t-bold" x="240" y="152">actuator</text><text class="t t-small" x="240" y="170">moves while a wire is on,</text><text class="t t-small" x="240" y="186">holds when both are off</text>
+        <path class="s-line" d="M250 60 V130 M320 60 V130 M390 60 V130"/><text class="t t-small" x="250" y="50" text-anchor="middle">common</text><text class="t t-small" x="320" y="50" text-anchor="middle">open</text><text class="t t-small" x="390" y="50" text-anchor="middle">close</text>
+        <rect class="f-accent-soft s-line" x="446" y="130" width="200" height="70" rx="4"/><text class="t t-small t-bold" x="456" y="152">actuator</text><text class="t t-small" x="456" y="170">position follows wire 3,</text><text class="t t-small" x="456" y="186">reports it on wire 5</text>
+        <path class="s-line" d="M466 60 V130 M516 60 V130 M566 60 V130 M616 60 V130"/>
+        <text class="t t-small" x="466" y="50" text-anchor="middle">1 ⊥</text><text class="t t-small" x="516" y="50" text-anchor="middle">2 ~</text><text class="t t-small" x="566" y="50" text-anchor="middle">3 Y</text><text class="t t-small" x="616" y="50" text-anchor="middle">5 U</text>
+        <text class="t t-small" x="14" y="222">Wire numbers as one major maker uses them (1 common, 2 supply, 3 signal, 5 feedback); check the label.</text>
+      </svg>
+      <figcaption>Figure 2. Three ways to command a damper or valve actuator. Drawn for explanation.</figcaption>
+    </figure>
+    <div class="formula">position = (V<sub>signal</sub> − 2 V) ÷ 8 V × 100%
+      <small>For 2–10 V: 2 V is 0%, 6 V is 50%, 10 V is 100%. For 0–10 V: position = V ÷ 10 V × 100%. A reverse-acting setting swaps the ends.</small></div>
+    <p><b>Floating control keeps time, not position.</b> If a valve actuator takes 150 s for full travel, driving "open" for 15 s moves it about 10%. The controller's idea of the position drifts with every stop, power cut or manual move, so it usually drives fully closed now and then to resynchronise. <b>Share the common correctly:</b> most 24 V AC actuators use the supply common as the reference for their signal, so the signal common and the 24 V common must be the same conductor, with every device on a shared transformer wired the same way round. A swapped pair can give wrong positions or damage the controller output.</p>
     <p>With two-position control, the signal selects one of two states. A three-point or <em>floating</em> controller sends open or close while it wants movement and stops driving when it wants the actuator to hold. A controller that estimates position from elapsed travel can be wrong after a power failure or manual movement. A modulating actuator uses a voltage, current or digital setpoint. For 2–10 V direct-acting demand, 50% corresponds to 6 V. Check the model for signal common, direction and whether 0 V has a defined behaviour.</p>
     <p>Three different observations answer three different questions. A 6 V reading at the actuator measures demand. The travel indication or feedback reports movement at that device. An independently observed blade, stem, airflow or water response establishes what the mechanism actually achieved. Even full valve travel gives no useful flow when the pump is off or the isolation valve is closed. Loss of signal and loss of supply can cause different responses. Find both in the model sheet and sequence. <a href="../practice/p78-hydronic-valve-stroke.html">P78 valve stroke</a> · <a href="../practice/p79-fan-run-proof.html">P79 fan proof</a> · <a href="https://www.belimo.com/us/shop/en_US/p?code=NFB24-SR">Belimo modulating spring-return example</a>.</p>
 
+    <h2>Fan proof: what each method actually proves</h2>
+    <p>Several signals can say "the fan is running". Each proves a different link in the chain, which matters when a belt breaks or a damper stays shut:</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Proof signal</th><th scope="col">What it proves</th><th scope="col">Broken belt?</th><th scope="col">Closed fire damper?</th></tr></thead>
+      <tbody>
+        <tr><td>Contactor auxiliary contact</td><td>The contactor pulled in</td><td>Not detected</td><td>Not detected</td></tr>
+        <tr><td>Drive (VSD) run status</td><td>The drive is outputting</td><td>Not detected</td><td>Not detected</td></tr>
+        <tr><td>Current switch on one motor conductor</td><td>The motor draws current above the switch's threshold</td><td>Detected only if the threshold is set above the motor's no-load current</td><td>Usually not: current falls but stays above most thresholds</td></tr>
+        <tr><td>Differential pressure switch across the fan</td><td>The fan is moving air against pressure</td><td>Detected</td><td>Depends on where the damper is; pressure can rise across the fan with no flow</td></tr>
+        <tr><td>Airflow measurement in the duct</td><td>Air is flowing in that duct</td><td>Detected</td><td>Detected</td></tr>
+      </tbody>
+    </table></div>
+    <p>A current switch is easy to fit inside a switchboard, but set its trip point between the motor's no-load and normal running current, or it will keep reporting "running" with a broken belt. Test proof by making the failure happen, under an approved procedure: stop the fan with its command still on and confirm the alarm within the proof delay (<a href="t56-building-controls-commands-quality-and-sequences.html#a-start-up-and-shutdown-sequence-step-by-step">T56</a>).</p>
+
     <h2>Know what a room sensor can tell you</h2>
     <p>CO₂ concentration in ppm is a fraction by volume. A true CO₂ instrument uses a measurement sensitive to CO₂ absorption. Relative humidity gives water vapour relative to saturation at the measured temperature. A VOC channel and particle sensor measure different quantities. Poor placement, self-heating and incorrect scaling can introduce bias. Polling intervals and data quality determine whether a displayed number is recent enough to use. Agree on an appropriate comparison and calibration procedure before changing any offset. <a href="../practice/p80-room-air-quality-sensor.html">P80 room sensor lab</a> · <a href="https://sensirion.com/products/catalog/SCD30">SCD30 optical CO₂ device example</a>.</p>
+    <p><b>CO₂ sensors drift, and their self-correction can be wrong.</b> Many NDIR sensors use automatic baseline correction: they assume the lowest reading over a week or so is outdoor air, about 420 ppm, and shift their zero to match. That works in an office that empties at night. In a hospital ward, a data centre or anywhere occupied around the clock, the lowest reading is never outdoor air, the sensor slowly pulls its zero down, and it under-reads, so the ventilation under-supplies. Check the sensor's setting and compare it with a calibrated reference in fresh air before changing offsets.</p>
 
-    <div class="callout try"><span class="label">Check yourself</span><p>A screen requests 75% open. The actuator sees 8 V on its 2–10 V input. Its feedback also reads 8 V, but the valve stem stays in the same position. Which part of the chain did each observation prove? What would you inspect during approved isolation?</p></div>
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>A screen requests 75% open. The actuator sees 8 V on its 2–10 V input. Its feedback also reads 8 V, but the valve stem stays in the same position. Which part of the chain did each observation prove?</summary><div class="answer"><p>8 V at the input proves the <strong>demand</strong> arrived ((8 − 2) ÷ 8 = 75%). 8 V feedback shows the <strong>actuator believes</strong> it moved. The still stem shows the <strong>mechanism did not</strong>: a slipped clamp, a stripped coupling or a seized valve. Inspect the coupling and valve under approved isolation.</p></div></details>
+    <details class="quiz"><summary>A VAV box with k = 25 L/s per √Pa reads 36 Pa. What is the airflow, and what Δp gives twice that airflow?</summary><div class="answer"><p>25 × √36 = <strong>150 L/s</strong>. Twice the airflow needs four times the pressure: <strong>144 Pa</strong>.</p></div></details>
+    <details class="quiz"><summary>A VAV box controls well at high airflow but its minimum airflow reads 60 L/s while a capture hood at the diffusers reads 40 L/s. What do you check first?</summary><div class="answer"><p>The <strong>transducer zero</strong> and the pickup tubes (pinched, cracked or swapped). A small pressure offset makes a large error at low flow and a small one at high flow.</p></div></details>
+    <details class="quiz"><summary>On a 2–10 V actuator, what voltage commands 25%?</summary><div class="answer"><p>2 + 0.25 × 8 = <strong>4 V</strong>.</p></div></details>
+    <details class="quiz"><summary>An air handler's belt snapped, but the BMS showed the fan running all night. Its proof is a current switch. Why was the failure missed?</summary><div class="answer"><p>The motor kept running unloaded, still drawing <strong>no-load current above the switch's trip point</strong>. Raise the threshold between no-load and running current, or prove airflow with a pressure switch.</p></div></details>
+    <details class="quiz"><summary>A CO₂ sensor in a 24-hour control room reads 380 ppm on a busy shift. Why might that be wrong?</summary><div class="answer"><p>Below outdoor air (about 420 ppm) is not possible indoors. The sensor's <strong>automatic baseline correction</strong> has probably dragged its zero down because the room is never empty. Disable it if the maker allows, and calibrate against a reference.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can explain what a differential-pressure switch and transmitter measure, including when both sides are below room pressure.</span></li>
+      <li><input type="checkbox"><span>I can calculate VAV airflow from velocity pressure and explain why zero errors matter most at low flow.</span></li>
+      <li><input type="checkbox"><span>I can wire and test two-position, floating and 2–10 V actuators, and convert a signal to a position.</span></li>
+      <li><input type="checkbox"><span>I can separate demand, actuator feedback and the mechanical result.</span></li>
+      <li><input type="checkbox"><span>I can choose and test a fan proof that catches the failures that matter.</span></li>
+      <li><input type="checkbox"><span>I can judge whether a CO₂ or humidity reading is plausible before adjusting it.</span></li>
+    </ul>
   </main>
 </div>
 <script src="../assets/toc.js?v=20261201-books"></script>

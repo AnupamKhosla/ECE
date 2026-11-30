@@ -139,7 +139,7 @@ window.TOC = {
           { n: "T41", file: "theory/t41-embedded-boot-and-debug.html", title: "Microcontroller boot, symbols and debug interfaces", d: "Distinguish ROM boot, firmware startup, USB, UART and SWD faults using observable boundaries." }
         ]},
         { title: "Part 11 · Commercial field equipment", blurb: "Pressure, airflow, actuator commands, energy measurement and industrial device data.", chapters: [
-          { n: "T45", file: "theory/t45-commercial-hvac-device-signals.html", title: "Commercial HVAC devices, signals and independent proof", d: "Differential pressure, VAV pickup, actuator signals, fan proof and CO₂ sensor readings." },
+          { n: "T45", file: "theory/t45-commercial-hvac-device-signals.html", title: "Commercial HVAC devices, signals and independent proof", d: "Differential pressure, VAV airflow from velocity pressure, two-position, floating and 2–10 V actuators, fan proof methods and CO₂ drift." },
           { n: "T46", file: "theory/t46-commercial-power-and-device-data.html", title: "Commercial power measurement, 24 V distribution and smart sensor data", d: "CT scaling, energy metering, selective branch protection and IO-Link process data, identities and validity." }
         ]},
         { title: "Part 12 · Device service and failure analysis", blurb: "How audio, haptics, liquid exposure, memory, storage and LCD construction shape diagnostic tests.", chapters: [
