@@ -16,7 +16,7 @@
     <span class="eyebrow">BMS · P80</span>
     <h1>Check a room CO₂ sensor against a second meter</h1>
     <p class="lede">Log a room's behaviour and separate placement, drift and point mapping before adjusting calibration.</p>
-    <div class="meta"><span><b>Time</b> 45–60 minutes</span><span><b>Before this</b> <a href="p12-sensors-adc.html">P12 sensors</a> · <a href="p54-install-a-room-sensor.html">P54 room sensors</a></span></div>
+    <div class="meta"><span><b>Time</b> 45–60 minutes</span><span><b>Status</b> Calculated, not yet bench-tested for this page</span><span><b>Before this</b> <a href="p12-sensors-adc.html">P12 sensors</a> · <a href="p54-install-a-room-sensor.html">P54 room sensors</a></span></div>
     <nav class="otp" aria-label="On this page" data-auto></nav>
 
     <h2>Identify what the device measures</h2>
@@ -61,8 +61,81 @@
         <tr><th scope="row">Local display and reference follow the room while the BMS point stays fixed</th><td>Check update time, comms quality, object identity or the analogue input signal. A stale value can still look plausible.</td></tr>
       </tbody>
     </table></div>
+    <h2 id="trend">Compare three traces of the same room</h2>
+    <p>A room fills at 09:00 and its CO₂ rises toward about 1100 ppm. The reference meter and the wall sensor sit side by side; the BMS point comes from the wall sensor. Pick a fault and move the time to see which pair stops agreeing.</p>
+    <div class="widget" id="p80-w">
+      <span class="label">Interactive · Reference, wall sensor and BMS point</span>
+      <svg viewBox="0 0 620 220" id="p80-g" role="img" aria-label="Trend from 09:00 to 10:00 of the reference meter, the wall sensor's own display and the BMS point, in ppm, with a cursor at the chosen time." style="width:100%;height:auto;margin:6px 0"></svg>
+      <label>Time <span class="out" id="p80-to">–</span><input type="range" id="p80-t" min="0" max="60" step="5" value="20"></label>
+      <label>Fault <select id="p80-f" style="max-width:360px"><option value="none" selected>none</option><option value="grille">wall sensor in the supply air stream</option><option value="drift">wall sensor drifted +150 ppm</option><option value="scale">controller scaled 0–5000 ppm</option><option value="stale">BMS point stopped updating at 09:00</option></select></label>
+      <div class="readings">
+        <div><small>Reference meter</small><span class="out" id="p80-r">–</span></div>
+        <div><small>Wall sensor display</small><span class="out" id="p80-w2">–</span></div>
+        <div><small>Wall sensor output</small><span class="out" id="p80-v">–</span></div>
+        <div><small>BMS point</small><span class="out" id="p80-b">–</span></div>
+      </div>
+      <p id="p80-x"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function room(t) { return 1100 - 480 * Math.exp(-t / 25); }
+      function wall(t, f) { var c = room(t); return f === 'grille' ? 0.6 * c + 0.4 * 480 : f === 'drift' ? c + 150 : c; }
+      function bms(t, f) { var w = wall(f === 'stale' ? 0 : t, f); return f === 'scale' ? w * 2.5 : w; }
+      function draw() {
+        var t = +g('p80-t').value, f = g('p80-f').value;
+        var X = function (m) { return 50 + m / 60 * 550; }, Y = function (p) { return 190 - (Math.min(p, 2000) - 400) / 1600 * 170; };
+        var h = '';
+        [400, 800, 1200, 1600, 2000].forEach(function (p) { h += '<path class="s-line" d="M50 ' + Y(p) + ' H600" style="stroke-width:.5;opacity:.4"/><text class="t t-small" x="44" y="' + (Y(p) + 4) + '" text-anchor="end">' + p + '</text>'; });
+        [0, 15, 30, 45, 60].forEach(function (m) { h += '<text class="t t-small" x="' + X(m) + '" y="210" text-anchor="middle">' + (m === 60 ? '10:00' : '09:' + (m < 10 ? '0' : '') + m) + '</text>'; });
+        var line = function (fn, cls, dash) { var d = ''; for (var m = 0; m <= 60; m += 1) d += (m ? ' L' : 'M') + X(m).toFixed(1) + ' ' + Y(fn(m)).toFixed(1); return '<path class="' + cls + '" fill="none" d="' + d + '" style="stroke-width:2.5' + (dash ? ';stroke-dasharray:6 4' : '') + '"/>'; };
+        h += line(room, 's-line') + line(function (m) { return wall(m, f); }, 's-blue') + line(function (m) { return bms(m, f); }, 's-red', true);
+        h += '<path class="s-accent" d="M' + X(t) + ' 20 V190" style="stroke-width:1.5"/>';
+        h += '<text class="t t-small t-bold" x="60" y="16">— reference</text><text class="t t-small t-blue t-bold" x="170" y="16">— wall sensor</text><text class="t t-small t-red t-bold" x="290" y="16">- - BMS point</text>';
+        g('p80-g').innerHTML = h;
+        var r = room(t), w = wall(t, f), b = bms(t, f), v = w / 200;
+        var mm = 9 * 60 + t; g('p80-to').textContent = (mm < 600 ? '09:' : '10:') + ('0' + (mm % 60)).slice(-2);
+        g('p80-r').textContent = Math.round(r) + ' ppm'; g('p80-w2').textContent = Math.round(w) + ' ppm'; g('p80-v').textContent = v.toFixed(2) + ' V'; g('p80-b').textContent = Math.round(b) + ' ppm' + (f === 'stale' ? ' (09:00)' : '');
+        var dw = w - r, db = b - w, x;
+        if (Math.abs(dw) > 100) x = 'Wall sensor and reference differ by ' + Math.round(Math.abs(dw)) + ' ppm, more than the 100 ppm two ±50 ppm meters allow. ' + (f === 'grille' ? 'Move both to a common position: if they then agree, the problem is placement, not calibration.' : 'If they still differ side by side at a common position, the sensor needs inspection or calibration.');
+        else if (Math.abs(db) > 20) x = 'The sensor agrees with the reference but the BMS differs: the fault is between the sensor output and the screen. ' + (f === 'stale' ? 'Check the point\u2019s update time and communications.' : 'Check the input type and scaling: 0–10 V should mean 0–2000 ppm.');
+        else x = 'All three agree within tolerance at this moment.' + (f !== 'none' ? ' Move the time: some faults only show when the room changes.' : '');
+        g('p80-x').textContent = x;
+      }
+      g('p80-t').addEventListener('input', draw); g('p80-f').addEventListener('change', draw); draw();
+    })();
+    </script>
+    <p>The room follows a simple well-mixed curve with a 25-minute time constant, and the wall sensor's output is 0–10 V for 0–2000 ppm. The 100 ppm limit adds the two meters' ±50 ppm; use your own meters' stated accuracy.</p>
     <p>CO₂ can help assess ventilation under documented conditions. It does not measure airborne particles or all contaminants. A model's automatic baseline correction may assume regular exposure to a known low-CO₂ baseline. Read its procedure before changing any calibration setting or using outdoor air as a reference. <a href="https://www.cdc.gov/niosh/ventilation/faq/">NIOSH ventilation and CO₂ guidance</a> · <a href="https://sensirion.com/media/documents/33C09C07/620638B8/Sensirion_SCD30_Field_Calibration.pdf">Sensirion SCD30 field calibration</a>.</p>
     <div class="callout good"><span class="label">Keep this evidence</span><p>Save the model, comparison placement, timestamps and one annotated trend. Write which readings agree within the expected tolerance and which comparison would justify the next action.</p></div>
+
+    <h2>Log sheet</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Time</th><th scope="col">Meter A, ppm</th><th scope="col">Meter B, ppm</th><th scope="col">BMS, ppm and update time</th><th scope="col">People, windows, ventilation</th><th scope="col">A − B within tolerance?</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">+0 min</th><td>______</td><td>______</td><td>______</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row">+5 min</th><td>______</td><td>______</td><td>______</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row">+10 min</th><td>______</td><td>______</td><td>______</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row">+15 min</th><td>______</td><td>______</td><td>______</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row">+20 min</th><td>______</td><td>______</td><td>______</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row">+25 min</th><td>______</td><td>______</td><td>______</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row">+30 min</th><td>______</td><td>______</td><td>______</td><td>______</td><td>______</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>A 0–2000 ppm, 0–10 V sensor outputs 4.5 V. What does it read?</summary><div class="answer"><p>4.5 ÷ 10 × 2000 = <strong>900 ppm</strong>.</p></div></details>
+    <details class="quiz"><summary>Two meters rated ±50 ppm read 875 and 905 ppm side by side. Do they agree?</summary><div class="answer"><p><strong>Yes.</strong> They can differ by up to 100 ppm and still both be within their rating; 30 ppm is well inside.</p></div></details>
+    <details class="quiz"><summary>The local display reads 800 ppm and the BMS 2000 ppm. What is the likely cause?</summary><div class="answer"><p>The controller input is scaled <strong>0–5000 ppm</strong> instead of 0–2000: 4 V becomes 2000 ppm instead of 800. Fix the scaling, not the sensor.</p></div></details>
+    <details class="quiz"><summary>At 09:20 the BMS shows 625 ppm with an update time of 09:00 while both meters read near 890. Which value do you trust?</summary><div class="answer"><p>The <strong>two live meters</strong>. The BMS value is stale; check the point's communications and update time before anything else.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I identified what the room device measures and how it reports each value.</span></li>
+      <li><input type="checkbox"><span>I logged two meters side by side for 30 minutes with the room conditions.</span></li>
+      <li><input type="checkbox"><span>I judged agreement against both meters' stated accuracy.</span></li>
+      <li><input type="checkbox"><span>I can tell placement, drift, scaling and a stale point apart from a trend.</span></li>
+    </ul>
   </main>
 </div>
 <script src="../assets/toc.js?v=20261201-books"></script>
