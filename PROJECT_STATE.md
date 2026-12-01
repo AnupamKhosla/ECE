@@ -41,7 +41,7 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
 - Foundation P201 (1 Dec), after P188: a general board-repair method that the laptop, welding and power-tool
   lessons build on.
 - Welding Part E (1 Dec): W13 designs W09's 120 A inverter set stage by stage with numbers (calculated, not built);
-  W14 turns it into a small production line (planning example). Part F (1 Dec): W15 repairs MIG and TIG sets, W16 repairs and designs 50 Hz transformer sets, W17 repairs plasma cutters. Part G (1 Dec): W18, the control board and firmware for your own sets (designed and calculated, not built). The Welding book now has W00–W18.
+  W14 turns it into a small production line (planning example). Part F (1 Dec): W15 repairs MIG and TIG sets, W16 repairs and designs 50 Hz transformer sets, W17 repairs plasma cutters. Part G (1 Dec): W18, the control board and firmware for your own sets (designed and calculated, not built). Part H (1 Dec): W19, spot welders, repairing a transformer machine and designing a battery-tab welder (designed and calculated, not built). The Welding book now has W00–W19.
 - BMS P202 (1 Dec), after P115: a chilled-water plant's start order and flow proof, staging, plant load from flow and
   ΔT, low ΔT, condenser approach and four faults from the trend (example data, not tested on a plant).
 - BMS P203 (1 Dec), after P202: wiring and commissioning a fan or pump drive on the BMS, from text sources (NIH, ACHR

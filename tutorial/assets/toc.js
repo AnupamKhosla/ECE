@@ -503,6 +503,9 @@ window.TOC = {
         ]},
         { title: "Part G · Your own control board", blurb: "The microcontroller that runs the arc, calibrates each set, keeps custom variants as parameters and tests itself on the line.", chapters: [
           { n: "W18", file: "welding/w18-control-board-and-firmware.html", title: "The control board and firmware for your own welding set", d: "Hardware loop and microcontroller, current and voltage scaling, a 1 ms arc state machine, two-point calibration, variant parameters, error codes and a test mode." }
+        ]},
+        { title: "Part H · Spot welders", blurb: "Resistance welding without an arc: repair the shop transformer machine, then design a battery-tab welder for pack assembly.", chapters: [
+          { n: "W19", file: "welding/w19-spot-welders.html", title: "Resistance spot welders: repair a shop machine and design a battery-tab welder", d: "Where the heat goes, tips, the secondary loop and the supply, SCR faults; then a DC tab welder's current, MOSFETs, turn-off energy, parameters and tests." }
         ]}
       ]
     },

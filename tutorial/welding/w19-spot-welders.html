@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W19 · Resistance spot welders: repair a shop machine and design a battery-tab welder</title>
+<meta name="description" content="How a spot weld is made and where the heat goes; repair a transformer spot welder from its tips, secondary loop, SCRs and supply; then design a battery-tab welder for pack assembly with numbers for current, MOSFETs, turn-off energy and tests.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-orange">
+</head>
+<body class="book-welding">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Welding Equipment › Part H · Spot welders</div>
+    <span class="eyebrow">Welding · W19</span>
+    <h1>Resistance spot welders: repair a shop machine and design a battery-tab welder</h1>
+    <p class="lede">A spot welder has no arc and no filler. It squeezes two sheets between copper electrodes and passes thousands of amps for a fraction of a second, and the metal's own resistance melts a small nugget where the sheets touch. The first half of this lesson repairs the transformer spot welders found in sheet-metal and body shops. The second half designs a battery-tab welder, the low-voltage DC version that every battery-pack assembler needs, as a product you could build and sell.</p>
+    <div class="meta"><span><b>Time</b> 3 hours</span><span><b>Kit</b> multimeter with a mV range, a low-resistance ohmmeter or a 10 A bench supply for four-wire readings, tip dresser or fine file, vernier caliper, oscilloscope; for the tab welder, the parts list below</span><span><b>Before this</b> <a href="w16-transformer-welders.html">W16 · transformer welders</a>, <a href="w18-control-board-and-firmware.html">W18 · the control board</a>, <a href="../practice/p204-verify-a-circuit-before-switch-on.html">P204 · verification tests</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <div class="callout warn"><p><b>Before you work on one.</b> A spot welder's secondary is only a few volts, but its magnetic field during a weld is strong enough to upset a pacemaker or an implanted defibrillator: anyone with one stays away. The electrodes close with a force of about two kilonewtons, enough to crush a finger. Molten metal can be thrown from the joint, so wear eye protection. The mains side of a transformer spot welder carries over 70 A during each weld and is repaired with the supply isolated and locked off. A battery-tab welder can pass well over a thousand amps from a 12 V battery: remove rings and watches, and keep metal tools off its terminals.</p></div>
+
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Spot_welder_%28Miller_12%2C000_amp_model%29.jpg/960px-Spot_welder_%28Miller_12%2C000_amp_model%29.jpg" width="960" height="585" loading="lazy" decoding="async" alt="A Miller portable spot welder with long tongs and a transformer body">
+        <figcaption>A portable transformer spot welder. Its maker rates it at 12,000 A with these 45 cm tongs; longer tongs mean a larger loop and less current, as the numbers below show.<br><small>Photo by Triddle. <a href="https://commons.wikimedia.org/wiki/File:Spot_welder_(Miller_12,000_amp_model).jpg">Original photo</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/PARENTNashik_Spot_welding_electrode_tip.jpg/960px-PARENTNashik_Spot_welding_electrode_tip.jpg" width="960" height="1280" loading="lazy" decoding="async" alt="A copper chromium zirconium spot welding electrode tip made in Nashik">
+        <figcaption>A spot-welding electrode made in India from copper chromium zirconium (RWMA class 2): it conducts almost like copper but stays hard when hot. Its face diameter sets the weld.<br><small>Photo by PARENTNashik. <a href="https://commons.wikimedia.org/wiki/File:PARENTNashik_Spot_welding_electrode_tip.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</small></figcaption>
+      </figure>
+    </div>
+    <p><b>Built or calculated?</b> Designed and calculated on 1 December 2026, not yet built. No spot welder was repaired or built for this lesson. The weld schedule is an example starting point to tune by peel test, and the resistances are example values to replace with your own measurements.</p>
+
+    <h2 id="how">How a spot weld is made</h2>
+    <p>Current flows from one electrode, through both sheets, to the other. The heat at any point is I²R, so it is greatest where the resistance is greatest: the contact between the two sheets (<a href="../theory/t03-power-energy-heat.html#power-energy-per-second">power and heat</a>). The electrode-to-sheet contacts also have resistance, but the water-cooled copper takes their heat away. A weld has four steps: squeeze until the force is reached, weld for a set number of mains cycles, hold the force while the nugget freezes, then open.</p>
+    <figure>
+      <svg viewBox="0 0 900 300" role="img" aria-label="Left: cross-section of two 1 millimetre sheets squeezed between two tapered copper electrodes, with a lens-shaped nugget where the sheets touch. The electrode-to-sheet contact is cooled; the sheet-to-sheet contact makes the most heat. Right: a timing chart. Force rises during squeeze and stays through weld and hold, then falls. Current flows only during weld, seven AC cycles at 50 hertz, 0.14 seconds.">
+        <defs><marker id="w19-arrow1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="f-ink" d="M0,0 L8,4 L0,8z"/></marker></defs><path class="f-panel s-line" d="M170 30 H230 V90 L215 118 H185 L170 90 Z"/><rect class="f-panel s-line" x="40" y="118" width="260" height="22"/><rect class="f-panel s-line" x="40" y="140" width="260" height="22"/><path class="f-panel s-line" d="M185 162 H215 L230 190 V250 H170 V190 Z"/><ellipse class="f-accent-soft s-accent" cx="200" cy="140" rx="26" ry="11"/><text class="t t-small t-bold" x="200" y="144" text-anchor="middle">nugget</text><path class="s-line" d="M200 2 V26" marker-end="url(#w19-arrow1)"/><text class="t t-small" x="210" y="16" text-anchor="start">force</text><path class="s-line" d="M200 298 V254" marker-end="url(#w19-arrow1)"/><text class="t t-small" x="210" y="288" text-anchor="start">force</text><text class="t t-small" x="240" y="56" text-anchor="start">copper alloy electrode,</text><text class="t t-small" x="240" y="72" text-anchor="start">water-cooled inside</text><text class="t t-small" x="310" y="124" text-anchor="start">electrode to sheet: cooled</text><text class="t t-small" x="310" y="152" text-anchor="start">sheet to sheet: most heat</text><text class="t t-small" x="40" y="112" text-anchor="start">1.0 mm sheet</text><text class="t t-small" x="40" y="178" text-anchor="start">1.0 mm sheet</text><path class="s-dash" d="M580 36 V250"/><path class="s-dash" d="M700 36 V250"/><path class="s-dash" d="M790 36 V250"/><text class="t t-small t-bold" x="535" y="28" text-anchor="middle">squeeze</text><text class="t t-small t-bold" x="640" y="28" text-anchor="middle">weld</text><text class="t t-small t-bold" x="745" y="28" text-anchor="middle">hold</text><text class="t t-small t-bold" x="835" y="28" text-anchor="middle">off</text><path class="s-line" d="M490 110 H500 L530 55 H790 L810 110 H880"/><text class="t t-small" x="484" y="64" text-anchor="end">force</text><path class="s-accent" d="M490 200 H580 L580 200.0 L581 189.2 L582 179.9 L583 173.3 L584 170.2 L585 171.0 L586 175.7 L587 183.7 L588 193.8 L589 204.7 L590 215.0 L591 223.3 L592 228.5 L593 230.0 L594 227.4 L595 221.2 L596 212.2 L597 201.6 L598 190.7 L599 181.1 L600 174.0 L601 170.4 L602 170.7 L603 174.8 L604 182.4 L605 192.2 L606 203.1 L607 213.6 L608 222.3 L609 228.0 L610 230.0 L611 228.0 L612 222.3 L613 213.6 L614 203.1 L615 192.2 L616 182.4 L617 174.8 L618 170.7 L619 170.4 L620 174.0 L621 181.1 L622 190.7 L623 201.6 L624 212.2 L625 221.2 L626 227.4 L627 230.0 L628 228.5 L629 223.3 L630 215.0 L631 204.7 L632 193.8 L633 183.7 L634 175.7 L635 171.0 L636 170.2 L637 173.3 L638 179.9 L639 189.2 L640 200.0 L641 210.8 L642 220.1 L643 226.7 L644 229.8 L645 229.0 L646 224.3 L647 216.3 L648 206.2 L649 195.3 L650 185.0 L651 176.7 L652 171.5 L653 170.0 L654 172.6 L655 178.8 L656 187.8 L657 198.4 L658 209.3 L659 218.9 L660 226.0 L661 229.6 L662 229.3 L663 225.2 L664 217.6 L665 207.8 L666 196.9 L667 186.4 L668 177.7 L669 172.0 L670 170.0 L671 172.0 L672 177.7 L673 186.4 L674 196.9 L675 207.8 L676 217.6 L677 225.2 L678 229.3 L679 229.6 L680 226.0 L681 218.9 L682 209.3 L683 198.4 L684 187.8 L685 178.8 L686 172.6 L687 170.0 L688 171.5 L689 176.7 L690 185.0 L691 195.3 L692 206.2 L693 216.3 L694 224.3 L695 229.0 L696 229.8 L697 226.7 L698 220.1 L699 210.8 L700 200.0 H880"/><text class="t t-small" x="484" y="204" text-anchor="end">current</text><text class="t t-small" x="640" y="252" text-anchor="middle">7 cycles at 50 Hz = 0.14 s</text><text class="t t-small" x="880" y="280" text-anchor="end">time →</text>
+      </svg>
+      <figcaption>Figure 1. Where the heat is made, and the weld sequence. A drawing for this lesson, not to scale.</figcaption>
+    </figure>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Example starting schedule: 1.0 mm + 1.0 mm low-carbon steel, clean</th><th scope="col">Value</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Electrode face diameter (rule of thumb 5√t, t in mm)</th><td>5 mm</td></tr>
+        <tr><th scope="row">Electrode force</th><td>about 1.8 kN</td></tr>
+        <tr><th scope="row">Weld time</th><td>7 cycles at 50 Hz (0.14 s)</td></tr>
+        <tr><th scope="row">Weld current</th><td>about 8.8 kA</td></tr>
+        <tr><th scope="row">Hold time</th><td>5 cycles or more</td></tr>
+        <tr><th scope="row">Smallest acceptable button in a peel test (common rule 4√t)</th><td>4 mm</td></tr>
+      </tbody>
+    </table></div>
+    <p>These are rounded from published schedules for mild steel. Galvanised and coated sheet needs more current, and the customer's own specification overrides them. Tune on coupons of the same sheet with the peel test: twist the two strips apart; a good weld tears out a round button of metal from one sheet.</p>
+
+    <h2 id="heat">Where the heat goes</h2>
+    <p>With an example effective resistance of 100 µΩ, one weld puts (8.8 kA)² × 100 µΩ × 0.14 s = <b>1084 J</b> into the joint. The nugget itself (5 mm across, about 1.2 mm thick, 0.185 g of steel) needs about 1238 J/g to heat it to 1510 °C and melt it: <b>229 J</b>, about 21% of the total. The rest flows into the surrounding sheet and the cooled electrodes. That is why spot welds use high current for a short time: a lower current for longer lets the heat spread out before the nugget forms.</p>
+    <p>The same arithmetic explains the commonest fault. As tips wear they flatten and grow. At 8.8 kA a 5 mm face carries 448 A/mm²; grown to 7 mm it carries 229 A/mm², 51% as much, and the heat per square millimetre falls to about 26%. The welds go weak with nothing wrong in the electronics. Measure the face with a caliper and dress it back to size.</p>
+
+    <h2 id="machine">Inside a transformer spot welder</h2>
+    <figure>
+      <svg viewBox="0 0 900 230" role="img" aria-label="Block diagram. The supply, 230 or 415 volts through a breaker, feeds two SCRs connected back to back, which feed the transformer primary. The transformer, about 115 to 1, feeds a one-turn secondary loop of arms and electrodes: about 78 amps in, about 8.9 kiloamps out. A foot switch or force switch starts the timer, which sends gate pulses to the SCRs and sets squeeze, weld, hold and heat percent. Cooling water flows through the electrodes, arms and transformer.">
+        <defs><marker id="w19-arrow2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="f-ink" d="M0,0 L8,4 L0,8z"/></marker></defs><rect class="f-panel s-line" x="20" y="40" width="160" height="64" rx="3"/><text class="t t-small t-bold" x="100.0" y="68" text-anchor="middle">Supply</text><text class="t t-small" x="100.0" y="84" text-anchor="middle">230 or 415 V, breaker</text><rect class="f-panel s-line" x="220" y="40" width="160" height="64" rx="3"/><text class="t t-small t-bold" x="300.0" y="68" text-anchor="middle">Two SCRs</text><text class="t t-small" x="300.0" y="84" text-anchor="middle">back to back</text><rect class="f-panel s-line" x="420" y="40" width="160" height="64" rx="3"/><text class="t t-small t-bold" x="500.0" y="68" text-anchor="middle">Transformer</text><text class="t t-small" x="500.0" y="84" text-anchor="middle">about 115 : 1 turns</text><rect class="f-panel s-line" x="640" y="40" width="160" height="64" rx="3"/><text class="t t-small t-bold" x="720.0" y="68" text-anchor="middle">Arms and electrodes</text><text class="t t-small" x="720.0" y="84" text-anchor="middle">one-turn secondary loop</text><path class="s-line" d="M180 72 H216" marker-end="url(#w19-arrow2)"/><path class="s-line" d="M380 72 H416" marker-end="url(#w19-arrow2)"/><path class="s-line" d="M580 72 H636" marker-end="url(#w19-arrow2)"/><text class="t t-small" x="500" y="124" text-anchor="middle">about 78 A in, about 8.9 kA out</text><rect class="f-panel s-line" x="20" y="160" width="160" height="56" rx="3"/><text class="t t-small t-bold" x="100.0" y="184" text-anchor="middle">Foot switch</text><text class="t t-small" x="100.0" y="200" text-anchor="middle">or force switch</text><rect class="f-panel s-line" x="220" y="160" width="160" height="56" rx="3"/><text class="t t-small t-bold" x="300.0" y="184" text-anchor="middle">Timer</text><text class="t t-small" x="300.0" y="200" text-anchor="middle">weld steps, heat %</text><rect class="f-panel s-line" x="640" y="160" width="160" height="56" rx="3"/><text class="t t-small t-bold" x="720.0" y="184" text-anchor="middle">Cooling water</text><text class="t t-small" x="720.0" y="200" text-anchor="middle">tips, arms, transformer</text><path class="s-line" d="M180 188 H216" marker-end="url(#w19-arrow2)"/><path class="s-line" d="M300 160 V108" marker-end="url(#w19-arrow2)"/><text class="t t-small" x="308" y="140" text-anchor="start">gate pulses</text><path class="s-line" d="M720 160 V108" marker-end="url(#w19-arrow2)"/>
+      </svg>
+      <figcaption>Figure 2. The parts of a transformer spot welder, with this page's example numbers. A block drawing, not a particular model.</figcaption>
+    </figure>
+    <ul>
+      <li><b>Transformer.</b> Many primary turns, one secondary turn of heavy copper (<a href="../theory/t08-transformers.html#turns-ratio-current-ratio-and-power-conservation">turns and current ratio</a>). For an example 2.0 V secondary from 230 V, the ratio is 115 : 1, and the core needs about 60 cm² of iron at 1.5 T (V per turn = 4.44 f B A, as in <a href="w16-transformer-welders.html#design">W16</a>).</li>
+      <li><b>Two SCRs back to back</b> switch the primary, one for each half-cycle. The timer delays their firing within each half-cycle to set the "heat %". A good timer starts each weld at the right point of the wave and alternates the first half-cycle's polarity, because a transformer that always starts on the same polarity is pushed towards saturation.</li>
+      <li><b>Secondary loop.</b> Arms, flexible shunts, holders and electrodes, all copper, all water-cooled on a large machine. Its resistance and its inductance limit the current.</li>
+      <li><b>Timer and switches.</b> A foot switch, or on air-operated machines a pressure switch that confirms the force, starts the sequence.</li>
+    </ul>
+
+    <h2 id="loop">The secondary loop decides the current</h2>
+    <p>The secondary is a single turn at about 2 V, so a few tens of microohms matter. With the example loop (60 µΩ of copper and joints, plus 100 µΩ in the work) and 0.5 µH of loop inductance, the reactance at 50 Hz is 2π × 50 × 0.5 µH = 157 µΩ, and</p>
+    <div class="formula">I = V₂ ÷ √(R² + X²) = 2.0 ÷ √(160² + 157²) µΩ = 8920 A<small>Example values; measure your machine's open-circuit secondary voltage and the loop's resistance</small></div>
+    <ul>
+      <li><b>Longer arms.</b> Doubling the loop's inductance to 1.0 µH cuts the current to 5673 A. That is why the maker rates the machine in the photo by the length of its tongs.</li>
+      <li><b>One bad joint.</b> A loose or oxidised shunt adding 50 µΩ drops the current to 7626 A, and the heat in the work to 73%. Meanwhile the joint itself dissipates 2.9 kW during each weld, so it gets hotter and worse. Find it by measuring the millivolt drop across each joint during a weld, or with a low-resistance ohmmeter with the machine isolated.</li>
+      <li><b>The supply.</b> On the primary the weld draws 8920 ÷ 115 = 77.6 A, 17.8 kVA. At one 0.14 s weld every 2 s the heating effect is only 20.5 A, so a 32 A circuit carries it; but a supply impedance of 0.4 Ω drops 31 V during each weld, and the heat falls to about 75%. Weak welds on a long extension lead are a supply problem, not a welder problem. Larger machines run from 415 V, which halves the current.</li>
+    </ul>
+
+    <div class="widget" id="w19-w">
+      <span class="label">Try it: the secondary loop of a transformer spot welder</span>
+      <label>Secondary open-circuit voltage <input type="number" id="w19-v2" min="0.5" max="10" step="0.1" value="2.0" style="width:5.5em"> V</label>
+      <label>Loop resistance (copper and joints) <input type="number" id="w19-rl" min="5" max="500" step="1" value="60" style="width:5.5em"> µΩ</label>
+      <label>Work resistance <input type="number" id="w19-rw" min="10" max="500" step="1" value="100" style="width:5.5em"> µΩ</label>
+      <label>Loop inductance <input type="number" id="w19-l" min="0.1" max="5" step="0.1" value="0.5" style="width:5.5em"> µH</label>
+      <label>Extra bad joint <input type="number" id="w19-rj" min="0" max="500" step="5" value="0" style="width:5.5em"> µΩ</label>
+      <label>Weld time <input type="number" id="w19-ms" min="20" max="1000" step="10" value="140" style="width:5.5em"> ms</label>
+      <div class="readings">
+        <div><small>Weld current</small><span class="out" id="w19-i">–</span></div>
+        <div><small>Heat per weld</small><span class="out" id="w19-q">–</span></div>
+        <div><small>Bad joint</small><span class="out" id="w19-j">–</span></div>
+      </div>
+      <p class="note">Calculated at 50 Hz with this page's example values. The heat into the work uses the work resistance alone.</p>
+    </div>
+
+    <h2 id="faults">Faults and what they tell you</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Symptom</th><th scope="col">Likely cause</th><th scope="col">Check</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Welds slowly got weaker over weeks</th><td>Tips grown and flattened</td><td>Face diameter with a caliper against 5√t; dress the tips</td></tr>
+        <tr><th scope="row">Weak welds and a hot shunt or holder</th><td>Loose or oxidised secondary joint, frayed flexible shunt</td><td>mV drop across each joint during a weld; clean, re-torque or replace</td></tr>
+        <tr><th scope="row">Weak welds only on site</th><td>Supply drop: long lead, small cable, weak supply</td><td>Supply voltage during a weld; compare at the board</td></tr>
+        <tr><th scope="row">Breaker trips at the start of a weld, loud hum</th><td>One SCR shorted, so DC flows in the transformer and saturates it (<a href="../theory/t08-transformers.html#why-dc-does-not-work-through-a-transformer">why DC saturates a core</a>); or the timer fires at the wrong point</td><td>With the supply isolated and the SCRs disconnected, anode to cathode must read open in both directions; a short there is the fault (meter method as in <a href="w02-rectifier-bench-lab.html">W02</a>). Then check the gate pulses</td></tr>
+        <tr><th scope="row">Timer runs, no current</th><td>SCR open or not firing, broken gate lead, transformer thermal switch open, primary connection</td><td>Gate pulses on an oscilloscope, continuity of the primary path with the supply isolated</td></tr>
+        <tr><th scope="row">Sparks and holes</th><td>Too much current for the force, dirty or painted sheet, tips misaligned</td><td>Force, heat setting, surface, tip alignment</td></tr>
+        <tr><th scope="row">Tips stick or overheat</th><td>Cooling water blocked or off, coated sheet, too much heat</td><td>Water flow at the outlet, hose kinks, tip seats</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="tab">Design a battery-tab welder</h2>
+    <figure class="course-photo">
+      <img src="../assets/photos/battery.jpg" width="716" height="1150" loading="lazy" decoding="async" alt="18650 rechargeable lithium-ion cell beside an AA cell for scale" style="max-width:260px">
+      <figcaption>An 18650 cell. Packs join cells with thin nickel strip spot-welded to each end, because soldering puts too much heat into the cell.<br><small>Photo by Lead holder. <a href="https://commons.wikimedia.org/wiki/File:Liion-18650-AA-battery.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>.</small></figcaption>
+    </figure>
+    <p>Battery packs for e-bikes, e-rickshaws, tools and storage are built from cells joined with nickel strip about 0.1–0.2 mm thick (<a href="../practice/p198-inside-a-cordless-power-tool.html#pack">what is in a pack</a>). The strip is spot-welded with two probes side by side: the current goes down one probe, through the strip and the cell's end cap, and back up the other. It needs one to two thousand amps for a few milliseconds, and the source is DC: a battery or a supercapacitor bank, switched by MOSFETs.</p>
+    <figure>
+      <svg viewBox="0 0 900 250" role="img" aria-label="Block diagram. A 12 volt battery or supercapacitor bank feeds a 0.6 metre lead of 16 square millimetres to the probes on the nickel strip and cell, then a lead to 8 MOSFETs in parallel with TVS diodes across drain and source, then back to the source. A foot switch or contact sensing tells the microcontroller, which times the pulse and drives a gate driver on its own supply, which switches the MOSFETs.">
+        <defs><marker id="w19-arrow3" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="f-ink" d="M0,0 L8,4 L0,8z"/></marker></defs><rect class="f-panel s-line" x="20" y="40" width="150" height="70" rx="3"/><text class="t t-small t-bold" x="95.0" y="63" text-anchor="middle">Pulse source</text><text class="t t-small" x="95.0" y="79" text-anchor="middle">12 V battery or</text><text class="t t-small" x="95.0" y="95" text-anchor="middle">supercapacitor bank</text><rect class="f-panel s-line" x="420" y="40" width="170" height="70" rx="3"/><text class="t t-small t-bold" x="505.0" y="63" text-anchor="middle">Probes on the strip</text><text class="t t-small" x="505.0" y="79" text-anchor="middle">nickel strip</text><text class="t t-small" x="505.0" y="95" text-anchor="middle">on the cell</text><rect class="f-panel s-line" x="680" y="40" width="180" height="70" rx="3"/><text class="t t-small t-bold" x="770.0" y="63" text-anchor="middle">8 MOSFETs in parallel</text><text class="t t-small" x="770.0" y="79" text-anchor="middle">TVS diodes across</text><text class="t t-small" x="770.0" y="95" text-anchor="middle">drain and source</text><path class="s-line" d="M170 75 H416" marker-end="url(#w19-arrow3)"/><text class="t t-small" x="293" y="67" text-anchor="middle">lead: 0.6 m of 16 mm²</text><path class="s-line" d="M590 75 H676" marker-end="url(#w19-arrow3)"/><text class="t t-small" x="633" y="67" text-anchor="middle">lead</text><path class="s-line" d="M840 40 V20 H95 V36" marker-end="url(#w19-arrow3)"/><text class="t t-small" x="430" y="14" text-anchor="middle">return lead to the source</text><rect class="f-panel s-line" x="220" y="180" width="150" height="52" rx="3"/><text class="t t-small t-bold" x="295.0" y="202" text-anchor="middle">Foot switch</text><text class="t t-small" x="295.0" y="218" text-anchor="middle">or contact sensing</text><rect class="f-panel s-line" x="420" y="180" width="170" height="52" rx="3"/><text class="t t-small t-bold" x="505.0" y="202" text-anchor="middle">Microcontroller</text><text class="t t-small" x="505.0" y="218" text-anchor="middle">pulse timing (W18)</text><rect class="f-panel s-line" x="680" y="180" width="180" height="52" rx="3"/><text class="t t-small t-bold" x="770.0" y="202" text-anchor="middle">Gate driver</text><text class="t t-small" x="770.0" y="218" text-anchor="middle">on its own supply</text><path class="s-line" d="M370 206 H416" marker-end="url(#w19-arrow3)"/><path class="s-line" d="M590 206 H676" marker-end="url(#w19-arrow3)"/><path class="s-line" d="M740 180 V114" marker-end="url(#w19-arrow3)"/>
+      </svg>
+      <figcaption>Figure 3. A battery-tab welder. A block drawing of this lesson's design, not built.</figcaption>
+    </figure>
+    <h3 id="tab-numbers">The numbers, with a 12.6 V battery</h3>
+    <ul>
+      <li><b>Loop resistance.</b> Battery 5.0 mΩ (an example; measure yours under load), eight MOSFETs of 1.2 mΩ in parallel 0.15 mΩ, 1.2 m of 16 mm² lead 1.29 mΩ, clamps 0.5 mΩ, probes and strip 0.6 mΩ: total 7.54 mΩ, so <b>1671 A</b>.</li>
+      <li><b>Energy.</b> A 10 ms pulse puts 16.8 J into the probes and strip, but 140 J into the battery's own resistance. The battery is the main limit, and its terminals sag to 4.24 V during the pulse. So the gate driver and microcontroller run from <b>their own supply</b>: on the sagging battery they would reset or switch the MOSFETs half-on.</li>
+      <li><b>Supercapacitors instead.</b> Two 3000 F, 2.7 V cells in series (1500 F, 5.4 V, about 0.58 mΩ together, with a balancing board) give 1731 A through the same loop, losing only 17.4 J inside, and store 21.9 kJ, hundreds of welds per charge. They need a current-limited charger that stops at 5.4 V.</li>
+      <li><b>MOSFETs.</b> Each carries 209 A and drops 0.25 V, 0.52 J per pulse: easy, if they are fully on. The danger is the switching edges. Give them a strong driver: eight gates of about 180 nC each (an example; read the datasheet) is 1.44 µC, switched in about 0.24 µs by a 6 A driver (<a href="../theory/t13-mosfet-physics.html#gate-charge-and-gate-resistors">gate charge</a>). Check each part's pulsed current rating and safe operating area for a 10 ms pulse, and mount them on a common copper bar so they share.</li>
+      <li><b>Turn-off.</b> The loop's inductance, about 1.2 µH for these leads, stores ½ L I² = <b>1.68 J</b> at 1671 A (<a href="../theory/t06-magnetism-inductors.html#energy-stored-in-the-magnetic-field">energy in an inductor</a>). When the MOSFETs open, that energy drives their drain voltage up until something absorbs it. TVS diodes across the bank, with a standoff above the source voltage and a clamp below 80% of the MOSFETs' voltage rating, take it every weld. Keep the two leads together to cut the inductance.</li>
+      <li><b>Measure the current with the lead.</b> One 0.6 m lead is 0.645 mΩ, so at 1671 A it drops 1.08 V. An oscilloscope across one lead shows the pulse's shape and length; copper's resistance rises about 0.4% per °C, so read it cold.</li>
+    </ul>
+
+    <div class="widget" id="w19-b">
+      <span class="label">Try it: a battery-tab welder's pulse</span>
+      <label>Source voltage <input type="number" id="w19-vs" min="2" max="30" step="0.1" value="12.6" style="width:5.5em"> V</label>
+      <label>Source internal resistance <input type="number" id="w19-rs" min="0.1" max="50" step="0.1" value="5.0" style="width:5.5em"> mΩ</label>
+      <label>MOSFETs in parallel <input type="number" id="w19-n" min="1" max="20" step="1" value="8" style="width:5.5em"> </label>
+      <label>Each MOSFET hot <input type="number" id="w19-rds" min="0.3" max="10" step="0.1" value="1.2" style="width:5.5em"> mΩ</label>
+      <label>Each lead length <input type="number" id="w19-len" min="0.1" max="3" step="0.1" value="0.6" style="width:5.5em"> m</label>
+      <label>Lead size <input type="number" id="w19-mm" min="2.5" max="50" step="0.5" value="16" style="width:5.5em"> mm²</label>
+      <label>Probes and strip <input type="number" id="w19-rt" min="0.1" max="5" step="0.1" value="0.6" style="width:5.5em"> mΩ</label>
+      <label>Pulse <input type="number" id="w19-tp" min="1" max="50" step="1" value="10" style="width:5.5em"> ms</label>
+      <div class="readings">
+        <div><small>Pulse current</small><span class="out" id="w19-it">–</span></div>
+        <div><small>Weld energy</small><span class="out" id="w19-et">–</span></div>
+        <div><small>Source</small><span class="out" id="w19-es">–</span></div>
+        <div><small>Turn-off</small><span class="out" id="w19-el">–</span></div>
+      </div>
+      <p class="note">Calculated with 0.5 mΩ of clamps and connections added, copper at 20 °C, and the probe and strip resistance taken as where the weld heat is made.</p>
+    </div>
+    
+<script>
+(() => {
+  const g = id => document.getElementById(id);
+  function ac() {
+    const v2 = +g('w19-v2').value, rl = +g('w19-rl').value, rw = +g('w19-rw').value, l = +g('w19-l').value, rj = +g('w19-rj').value, ms = +g('w19-ms').value;
+    const x = 2 * Math.PI * 50 * l, z = Math.hypot(rl + rw + rj, x), i = v2 / z * 1e6;
+    g('w19-i').textContent = (i / 1000).toFixed(2) + ' kA';
+    g('w19-q').textContent = (i * i * rw * 1e-6 * ms / 1000).toFixed(0) + ' J into the work';
+    g('w19-j').textContent = rj > 0 ? (i * i * rj * 1e-6 / 1000).toFixed(2) + ' kW in the bad joint while welding' : 'no bad joint';
+  }
+  function dc() {
+    const v = +g('w19-vs').value, rs = +g('w19-rs').value, n = +g('w19-n').value, rds = +g('w19-rds').value, len = +g('w19-len').value, mm = +g('w19-mm').value, rt = +g('w19-rt').value, ms = +g('w19-tp').value;
+    const rlead = 0.0172 * 2 * len / mm;
+    const r = rs + rds / n + rlead + 0.5 + rt, i = v / r * 1000;
+    g('w19-it').textContent = i.toFixed(0) + ' A (' + (i / n).toFixed(0) + ' A per MOSFET)';
+    g('w19-et').textContent = (i * i * rt * 1e-3 * ms / 1000).toFixed(1) + ' J at the probes and strip';
+    g('w19-es').textContent = (i * i * rs * 1e-3 * ms / 1000).toFixed(1) + ' J lost in the source; terminals sag to ' + (v - i * rs / 1000).toFixed(2) + ' V';
+    g('w19-el').textContent = (0.5 * 1.2e-6 * i * i).toFixed(2) + ' J for the TVS at turn-off (1.2 µH loop)';
+  }
+  document.querySelectorAll('#w19-w input').forEach(e => e.addEventListener('input', ac));
+  document.querySelectorAll('#w19-b input').forEach(e => e.addEventListener('input', dc));
+  ac(); dc();
+})();
+</script>
+
+
+    <h3 id="tab-firmware">The pulse and the product</h3>
+    <p>The control board is a small version of <a href="w18-control-board-and-firmware.html">W18's</a>: a microcontroller times the pulse to a fraction of a millisecond. A common pattern is a short first pulse (for example 2 ms) that seats the strip, a pause, then the main pulse (for example 8 ms). Trigger it with a foot switch, or by sensing that both probes have touched the strip for half a second. Keep a parameter set for each strip: 0.1 mm, 0.15 mm, 0.2 mm nickel, and nickel-plated steel, each tuned by peel test. Show the setting, count the welds, and warn when the source is low.</p>
+    <p>Welding onto a lithium cell is welding onto stored energy: keep pulses short, weld each spot once, never touch both probes across a cell's terminals, and read <a href="../theory/t28-lithium-batteries.html#swelling-heat-and-safe-handling">heat and safe handling</a> before you build packs.</p>
+
+    <h3 id="bom">Parts list for one tab welder (procurement specification)</h3>
+    <ul class="kit">
+      <li><b>Pulse source, 1 of</b><small>12 V lead-acid battery, at least 500 A cold-cranking (an existing car battery will do for a prototype); or 2 × 2.7 V 3000 F supercapacitors with a 2-cell balancing board and a 5.4 V current-limited charger.</small></li>
+      <li><b>MOSFETs, 8</b><small>N-channel, V<sub>DS</sub> 30–40 V, R<sub>DS(on)</sub> under 1.5 mΩ at 10 V gate, avalanche-rated, pulsed current at least 4 times its share (over 850 A), with a safe operating area that covers a 10 ms pulse.</small></li>
+      <li><b>Gate driver, 1</b><small>A 6 A low-side driver (for example TC4420 class) with 2.2 Ω gate resistors to each MOSFET, on its own 12 V supply.</small></li>
+      <li><b>TVS diodes</b><small>Across the bank, standoff above the source voltage, clamp under 80% of V<sub>DS</sub>; enough of them in parallel to absorb about 1.7 J per weld with margin.</small></li>
+      <li><b>Copper and leads</b><small>2 × 0.6 m of 16 mm² welding cable, crimped lugs, a copper bar for the MOSFET drains, probes of copper or CuCrZr rod 4–6 mm, replaceable tips.</small></li>
+      <li><b>Control</b><small>Microcontroller board, 4-digit display, two buttons, a foot switch, a fuse and a main switch rated for the source.</small></li>
+    </ul>
+    <p>Semiconductors from authorised distributors in India such as <a href="https://www.mouser.in/">Mouser India</a> or <a href="https://in.element14.com/">element14 India</a>; modules and supercapacitors from hobby suppliers such as <a href="https://robu.in/">Robu</a>, checked against the maker's datasheet.</p>
+
+    <h2 id="video">Watch</h2>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=AwL1CAg43PU">Resistance Spot Welding - How It Works · Pro Spot International</a><br>Watch the squeeze, weld and hold steps on a real machine, and how the weld is tested by tearing it apart. Note what the video says about three-phase and inverter machines: they are the next step up from the single-phase transformer machine on this page.</p>
+
+    <h2 id="final-check">Final checks</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Transformer spot welder, after repair</th><th scope="col">Pass if (example limits)</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Electrical safety</th><td>Earth bond and insulation as in <a href="../practice/p204-verify-a-circuit-before-switch-on.html">P204</a>: primary to frame at least 1 MΩ at 500 V</td></tr>
+        <tr><th scope="row">Secondary open-circuit voltage</th><td>Within ±5% of the nameplate on each tap</td></tr>
+        <tr><th scope="row">Tips</th><td>Face within 1 mm of 5√t, aligned face to face</td></tr>
+        <tr><th scope="row">Cooling</th><td>Water flows from every outlet</td></tr>
+        <tr><th scope="row">Welds</th><td>Peel test buttons of at least 4√t on 5 of 5 coupons</td></tr>
+      </tbody>
+    </table></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Battery-tab welder, before it is sold</th><th scope="col">Pass if (example limits)</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Pulse</th><td>Length within ±0.2 ms of the setting, current within ±10% of predicted, read across a lead</td></tr>
+        <tr><th scope="row">Turn-off</th><td>MOSFET drain spike below 80% of its V<sub>DS</sub> rating</td></tr>
+        <tr><th scope="row">Welds</th><td>The strip tears around the weld, leaving a hole, on 10 of 10 coupons for each parameter set</td></tr>
+        <tr><th scope="row">Cell heating</th><td>Cell end rises less than 5 °C after 4 welds, measured with a thermocouple</td></tr>
+        <tr><th scope="row">Endurance</th><td>200 welds at one every 3 s with the MOSFET bar below 70 °C</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="check-yourself">Check yourself</h2>
+    <details class="quiz"><summary>What electrode face and what peel-test button suit 0.8 mm sheet, by the rules of thumb on this page?</summary><div class="answer"><p>Face 5√0.8 = <strong>4.5 mm</strong>; smallest button 4√0.8 = <strong>3.6 mm</strong>.</p></div></details>
+    <details class="quiz"><summary>The tips have grown from 5 mm to 7 mm. Roughly how much heat per square millimetre is left?</summary><div class="answer"><p>Current density falls to (5 ÷ 7)² = 51%, and heat goes as its square: <strong>about 26%</strong>. Dress the tips.</p></div></details>
+    <details class="quiz"><summary>A spot welder trips its breaker with a loud hum at the start of every weld. What do you suspect first?</summary><div class="answer"><p><strong>A shorted SCR.</strong> The transformer then sees half-wave DC and saturates, and its primary current jumps. Isolate the supply and test the SCRs.</p></div></details>
+    <details class="quiz"><summary>Why do the tab welder's microcontroller and gate driver need their own supply?</summary><div class="answer"><p>The battery's terminals <strong>sag to about 4.2 V</strong> during the pulse. On that supply the controller could reset mid-pulse and the driver could leave the MOSFETs half-on, where they would fail.</p></div></details>
+    <details class="quiz"><summary>What absorbs the energy in the leads when the MOSFETs turn off, and how much is it here?</summary><div class="answer"><p>½ × 1.2 µH × 1671² = <strong>1.68 J</strong> each weld, absorbed by the <strong>TVS diodes</strong> across the MOSFETs; keeping the leads together reduces it.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can explain where a spot weld's heat is made and where most of it goes.</span></li>
+      <li><input type="checkbox"><span>I can find weak welds caused by tips, a bad secondary joint or the supply, with measurements.</span></li>
+      <li><input type="checkbox"><span>I can test a spot welder's SCRs and explain why a shorted one trips the breaker.</span></li>
+      <li><input type="checkbox"><span>I can size a battery-tab welder's loop, MOSFETs and TVS diodes from numbers.</span></li>
+      <li><input type="checkbox"><span>I can set and prove a tab welder's parameter sets by peel test.</span></li>
+    </ul>
+    <a class="crosslink" href="w16-transformer-welders.html">W16 · Transformer welders: the same transformer arithmetic for an arc set</a>
+    <a class="crosslink" href="w18-control-board-and-firmware.html">W18 · The control board: parameters, calibration and a test mode</a>
+  </main>
+</div>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-draw"></script>
+</body>
+</html>

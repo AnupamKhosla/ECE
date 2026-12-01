@@ -493,3 +493,8 @@
   microcontroller jobs, Hall and divider scaling for a 3.3 V converter, the arc state machine on a 1 ms tick (hot start,
   arc force, anti-stick, 140 A cap under the 144 A hardware limit) with code, two-point calibration, variant parameters,
   error codes, a test mode and a build order (designed and calculated, not built). W00, W13, W14 and T30 link to it.
+- Done 1 Dec: W19 (new Part H) "Resistance spot welders": where a spot weld's heat goes, tip growth, the one-turn
+  secondary loop (resistance, inductance, a bad joint, the supply), SCRs and faults of a transformer spot welder; then a
+  battery-tab welder for pack assembly as a product (loop current, battery against supercapacitors, MOSFETs, gate drive,
+  turn-off energy and TVS, parameter sets, BOM spec, final checks). Designed and calculated, not built. W00, W16, W18
+  and P198 link to it.
