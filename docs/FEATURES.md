@@ -452,6 +452,11 @@
   backup time (3.6 h on a 150 Ah battery, 6.5 h with BLDC fans), why a 10 mΩ terminal melts (7 W), why MOSFETs fail
   in groups (78% more heat when one of four opens), battery checks, a fault table, two Hindi repair videos and final
   checks. Calculated with labelled example values; example product Luminous Zelio M 1200. P199 and P208 link to it.
+- Done 1 Dec: P211 "Find why an RCD or a breaker keeps tripping" (Part L, after P209): short or overload from the
+  trip timing, the unplug-and-add-back method, standing leakage adding up (6.75 mA of example appliances, 12.75 mA once
+  a damp geyser element leaks 8 mA, against the 15 mA lowest trip of a 30 mA RCD), a neutral-to-earth fault (2 A of a
+  5 A load through earth) and a borrowed neutral, and which causes are the electrician's. Calculated; no installation
+  tested. P199, P205 and T09 link to it.
 
 ## More HVAC that helps in a BMS job (owner, 2026-12-01) — Asked: 1×
 - Owner, 1 Dec: "things about hvac which may help me in bms job".
