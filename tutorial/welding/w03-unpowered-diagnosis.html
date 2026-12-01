@@ -46,6 +46,47 @@
 <h2>Write useful measurements</h2>
 <div class="table-wrap"><table><thead><tr><th scope="col">Poor note</th><th scope="col">Useful note</th></tr></thead><tbody><tr><td>“Bridge bad”</td><td>BR1 removed from circuit; red A, black +: 0.006 V; reverse: 0.007 V. Other three junctions each forward 0.56–0.60 V and reverse OL. Meter diode mode.</td></tr><tr><td>“IGBT okay”</td><td>Q1 gate held off, isolated: no hard C–E short; G–E and G–C show no meter-detectable low-resistance path. Dynamic switching and blocking not verified.</td></tr><tr><td>“Capacitor okay”</td><td>C7 disconnected and discharged: capacitance recorded at meter’s test frequency; ESR compared with the correct series/specification. Rated-voltage leakage not tested.</td></tr><tr><td>“Earth fine”</td><td>Visual earth-bond inspection performed only. Protective-conductor test pending with specified instrument and procedure; continuity beep alone is insufficient.</td></tr></tbody></table></div>
 
+<div class="widget" id="w03-w">
+  <span class="label">Interactive · What does this cold reading establish?</span>
+  <p>Each record is a training example built from this page’s tests. Decide what it establishes before you write it in the job sheet. Some records are real faults that are still only leads.</p>
+  <p id="w03-n" style="margin-bottom:.2em"></p>
+  <p id="w03-c" style="min-height:3.2em"></p>
+  <div class="lab-controls" id="w03-a" style="flex-wrap:wrap"></div>
+  <p id="w03-v" role="status"></p>
+  <div class="lab-controls"><button type="button" id="w03-next">Next record</button> <span id="w03-s"></span></div>
+</div>
+<script>
+(function () {
+  var g = function (id) { return document.getElementById(id); };
+  var D = {"A": ["Confirms a fault", "A lead to investigate", "Expected, not a fault", "Needs a different test"], "C": [["BR1 has been removed from the board. Its A-to-+ junction reads 0.006 V in diode mode in both directions. The other three junctions read 0.56–0.60 V forward and OL in reverse.", 0, "Isolated from every parallel path, one junction conducts both ways, so that junction is shorted. It says nothing yet about why it failed."], ["BR1 is still soldered in. Its A-to-+ pair reads near zero in both directions.", 1, "Something across those terminals conducts, but in circuit it may be another branch. Remove the bridge: if the reading follows it, the bridge is implicated."], ["Across the DC bus nodes the reading starts low and climbs over several seconds, in both polarities.", 2, "The meter is charging the bus capacitors, so a rising reading is expected. A low value that stays low would be the lead."], ["Across the DC bus nodes the reading settles at a low value and stays there, in both polarities.", 1, "A persistent low value is a lead, not a verdict, and there is no universal threshold. Separate the bridge, capacitor bank and switches to find which branch holds it down."], ["The input fuse reads open on continuity.", 1, "The open fuse is real, but it is a symptom. Find what drew the current, and never fit a higher rating or bridge it."], ["The transformer primary reads a small fraction of an ohm.", 2, "Low winding resistance is normal for a transformer winding. The reading also cannot rule out shorted turns, so do not write “transformer good” from it."], ["Q1, isolated with its gate held off, shows no hard C–E short and no low-resistance path from the gate.", 3, "The meter found no static short. Blocking hundreds of volts and switching correctly are not tested at meter voltages, so write “dynamic switching and blocking not verified”."], ["C7, disconnected and discharged, shows its rated capacitance and an ESR within specification at the meter’s test frequency.", 3, "Capacitance and ESR were checked. Leakage at rated voltage was not, so record that limit."], ["The continuity beeper sounds between the plug’s earth pin and the chassis.", 3, "A beep shows some connection, not that the protective conductor can carry fault current. That needs the protective-conductor test with the specified instrument and procedure."], ["An earlier repair has soldered a wire across the inrush resistor.", 1, "That is evidence of a plausible stress mechanism for a failed bridge, not proof of cause. Restore the specified circuit and find out why it was bypassed."]]}, A = D.A, C = D.C, i = 0, done = false, right = 0, tried = 0;
+  function show() {
+    done = false;
+    g('w03-n').innerHTML = '<b>Record ' + (i + 1) + ' of ' + C.length + '</b>';
+    g('w03-c').textContent = C[i][0];
+    g('w03-v').textContent = '';
+    var box = g('w03-a'); while (box.firstChild) box.removeChild(box.firstChild);
+    A.forEach(function (t, k) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = t;
+      b.addEventListener('click', function () { answer(k, b); });
+      box.appendChild(b);
+    });
+  }
+  function answer(k, b) {
+    if (done) return;
+    done = true; tried++;
+    var ok = k === C[i][1];
+    if (ok) right++;
+    b.style.outline = '2px solid ' + (ok ? 'var(--green)' : 'var(--red)');
+    g('w03-v').innerHTML = '';
+    var s = document.createElement('strong'); s.style.color = ok ? 'var(--green)' : 'var(--red)';
+    s.textContent = ok ? 'Yes. ' : 'Not quite: this one is “' + A[C[i][1]] + '”. ';
+    g('w03-v').appendChild(s); g('w03-v').appendChild(document.createTextNode(C[i][2]));
+    g('w03-s').textContent = right + ' of ' + tried + ' right';
+  }
+  g('w03-next').addEventListener('click', function () { i = (i + 1) % C.length; show(); });
+  show();
+})();
+</script>
 <h2>Worked example: an input bridge failure</h2>
   <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=QaiTObCl378">How to Test Bridge Rectifier · Haseeb Electronics</a><br>Watch the meter mode, probe polarity and terminal selection on a loose bridge. Reproduce the reading sequence on your low-voltage trainer.</p>
 

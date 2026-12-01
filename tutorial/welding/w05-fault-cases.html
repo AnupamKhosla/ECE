@@ -51,6 +51,41 @@
 <details class="quiz"><summary>Does this prove an internal rectifier fault?</summary><div class="answer"><p>No. The measured external path accounts for significant loss and heating. Repair the damaged connector/lead to the specified standard, inspect its mating socket, then repeat a controlled load test. If output is still weak, continue with measured supply, regulation and thermal evidence instead of assuming the lead was the only fault.</p></div></details>
 <p><b>Close the record:</b> before/after voltage drop at the same current, connector condition and load performance. <b>Physics:</b> <a href="../theory/t03-power-energy-heat.html">T03 · I²R heating</a>.</p>
 
+<div class="widget" id="w05-d">
+  <span class="label">Interactive · Turn a loaded voltage drop into milliohms and heat</span>
+  <p>Enter the drop measured across one part of the welding path at a known current, as in Case 4. Add the drop after the repair, at the same current, to compare. The 1.2 V at 100 A is Case 4’s invented example; the 0.25 V after repair is an invented figure for comparison.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.3em 1em;align-items:end">
+    <label>Drop before repair, V <input type="number" id="w05-dv" value="1.2" min="0" step="0.05" style="display:block;max-width:none;width:100%"></label>
+    <label>Current, A <input type="number" id="w05-di" value="100" min="0" step="5" style="display:block;max-width:none;width:100%"></label>
+    <label>Drop after repair, V <input type="number" id="w05-da" value="0.25" min="0" step="0.05" style="display:block;max-width:none;width:100%"></label>
+  </div>
+  <div class="readings" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
+    <div><small>Resistance before</small><span class="out" id="w05-d1">–</span></div>
+    <div><small>Heat before</small><span class="out" id="w05-d2">–</span></div>
+    <div><small>Resistance after</small><span class="out" id="w05-d3">–</span></div>
+    <div><small>Heat after</small><span class="out" id="w05-d4">–</span></div>
+  </div>
+  <p id="w05-dm" role="status"></p>
+</div>
+<script>
+(function () {
+  var g = function (id) { return document.getElementById(id); };
+  function fm(x, d) { var r = +x.toFixed(d); if (r === 0) r = 0; return r.toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d }).replace('-', '−'); }
+  var v = function (id) { var x = parseFloat(g(id).value); return isFinite(x) && x >= 0 ? x : 0; };
+  function calc() {
+    var V = v('w05-dv'), I = v('w05-di'), Va = v('w05-da');
+    var R = I > 0 ? V / I : 0, Ra = I > 0 ? Va / I : 0;
+    g('w05-d1').textContent = fm(R * 1000, 1) + ' mΩ';
+    g('w05-d2').textContent = fm(V * I, 0) + ' W';
+    g('w05-d3').textContent = fm(Ra * 1000, 1) + ' mΩ';
+    g('w05-d4').textContent = fm(Va * I, 0) + ' W';
+    g('w05-dm').textContent = 'A meter that resolves 0.1 Ω would show ' + fm(R, 1) + ' Ω for this joint, yet at ' + fm(I, 0) + ' A it turns ' + fm(V * I, 0) + ' W into heat in one small part. '
+      + (I > 0 ? 'At double the current the heat rises four times, to ' + fm(4 * V * I, 0) + ' W, because P = I²R.' : '');
+  }
+  ['w05-dv', 'w05-di', 'w05-da'].forEach(function (id) { g(id).addEventListener('input', calc); });
+  calc();
+})();
+</script>
 <h2>Case 5 · Works cold, then trips thermally</h2>
 <p><b>Complaint:</b> output stops after a few minutes and returns after cooling. <b>Evidence:</b> the customer’s use exceeds the nameplate duty-cycle table. Fins are also clogged, so this is not automatically “normal protection”. A technician confirms whether the indicated trip is actually thermal and checks fan and sensor behaviour.</p>
 <p><b>Competing explanations:</b> exceeded duty cycle, poor airflow, damaged thermal interface, excessive semiconductor loss, wrong thermal sensor or a control fault. Fan-on-demand may be intentional; compare with the model’s operating description.</p>
@@ -58,6 +93,48 @@
 <p><b>Duty-cycle example:</b> if a manual specifies a ten-minute basis and 60% at a stated current/ambient, that means a rated six minutes welding and four minutes cooling in that cycle under its test conditions. It does not authorise uninterrupted use whenever the case feels cool. Use the actual machine’s table.</p>
 <p><b>Close the record:</b> cooling repairs, correct sensor operation, measured behaviour within the rated cycle and customer operating advice. <b>Physics:</b> <a href="../theory/t23-capacitor-thermal-failure.html">T23 · thermal resistance and ageing</a>.</p>
 
+<div class="widget" id="w05-t">
+  <span class="label">Interactive · Compare the customer’s use with the duty-cycle rating</span>
+  <p>Enter the rating from the machine’s own table and how the customer actually welds. The 60% on a ten-minute basis is this page’s example; the customer’s eight minutes is an invented case.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.3em 1em;align-items:end">
+    <label>Rating basis, minutes <input type="number" id="w05-tb" value="10" min="0" step="1" style="display:block;max-width:none;width:100%"></label>
+    <label>Rated duty at that current, % <input type="number" id="w05-tp" value="60" min="0" step="5" style="display:block;max-width:none;width:100%"></label>
+    <label>Customer welds, minutes per basis <input type="number" id="w05-tu" value="8" min="0" step="0.5" style="display:block;max-width:none;width:100%"></label>
+  </div>
+  <svg id="w05-tg" viewBox="0 0 560 130" role="img" aria-label="Two timelines over the rating basis: the rated welding and cooling time, and the customer's welding time" style="margin-top:.6em"></svg>
+  <p id="w05-tm" role="status"></p>
+</div>
+<script>
+(function () {
+  var g = function (id) { return document.getElementById(id); };
+  function fm(x, d) { var r = +x.toFixed(d); if (r === 0) r = 0; return r.toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d }).replace('-', '−'); }
+  var NS = 'http://www.w3.org/2000/svg'; function el(n, a, t) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (t !== undefined) e.textContent = t; return e; }
+  var v = function (id) { var x = parseFloat(g(id).value); return isFinite(x) && x >= 0 ? x : 0; };
+  function calc() {
+    var B = Math.max(v('w05-tb'), 1), weld = B * Math.min(v('w05-tp'), 100) / 100, use = Math.min(v('w05-tu'), B);
+    var svg = g('w05-tg'); while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var add = function (n, a, t) { svg.appendChild(el(n, a, t)); };
+    var X0 = 110, X1 = 540, X = function (m) { return X0 + m / B * (X1 - X0); };
+    function row(y, label, w, cls) {
+      add('text', { x: X0 - 8, y: y + 18, 'class': 't-small t-bold', 'text-anchor': 'end' }, label);
+      add('rect', { x: X0, y: y, width: X(w) - X0, height: 26, 'class': cls + ' s-line' });
+      add('rect', { x: X(w), y: y, width: X1 - X(w), height: 26, 'class': 'f-panel s-line' });
+      if (X(w) - X0 > 60) add('text', { x: (X0 + X(w)) / 2, y: y + 18, 'class': 't-small t-bold f-panel', 'text-anchor': 'middle' }, 'weld ' + fm(w, 1) + ' min');
+      if (X1 - X(w) > 60) add('text', { x: (X(w) + X1) / 2, y: y + 18, 'class': 't-small', 'text-anchor': 'middle' }, 'cool ' + fm(B - w, 1) + ' min');
+    }
+    row(10, 'Rated', weld, 'f-green');
+    row(50, 'Customer', use, use > weld ? 'f-red' : 'f-green');
+    add('path', { d: 'M' + X0 + ' 90H' + X1, 'class': 's-line' });
+    for (var m = 0; m <= B; m += (B > 12 ? 5 : 1)) add('text', { x: X(m), y: 106, 'class': 't-small', 'text-anchor': 'middle' }, String(m));
+    add('text', { x: (X0 + X1) / 2, y: 124, 'class': 't-small', 'text-anchor': 'middle' }, 'minutes in one rating period');
+    g('w05-tm').textContent = use > weld
+      ? 'The customer welds ' + fm(use - weld, 1) + ' minutes more than the rating allows and leaves ' + fm(B - use, 1) + ' minutes to cool instead of ' + fm(B - weld, 1) + '. The thermal trip is doing its job; also clean the fins and check the fan and sensor, as in Case 5.'
+      : 'This use is within the rated cycle. A trip here points to airflow, thermal mounting, the sensor or extra loss in the power stage, not the customer’s duty.';
+  }
+  ['w05-tb', 'w05-tp', 'w05-tu'].forEach(function (id) { g(id).addEventListener('input', calc); });
+  calc();
+})();
+</script>
 <h2>Separate a MIG feed complaint from an output complaint</h2>
 <p>Ask the user what happened when the trigger was pressed. No feed with normal indicators, feed with no arc, and feed that stutters into a bend are different intake reports. The machine manual separates the trigger and feed path from the external work return. Start with accessories and the specified setup. Save actual weld trials for a trained operator following the shop process. <a href="https://www.millerwelds.com/files/owners-manuals/o1325a_mil.pdf">Miller manual · Wire drive and gun troubleshooting</a>.</p>
 <details class="quiz"><summary>Practise an external cable fault on a battery trainer</summary><div class="answer"><p>Use the 5 V bench connection exercise in P03. Label the two ends of its simulated bad joint “work lead” and “clamp”. An unloaded reading near 5 V looks healthy, but about 0.90 V across the joint under the 41 mA training load puts the fault on that joint. Replace the simulated bad link and repeat. This model teaches where to measure losses. Real weld-current tests use approved equipment and procedures.</p></div></details>
