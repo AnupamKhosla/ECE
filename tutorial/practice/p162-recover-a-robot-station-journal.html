@@ -27,7 +27,13 @@
 
     <h2>Read the station’s input contract</h2>
     <p>Download <a href="../assets/labs/station-journal/station-events.csv" download>the synthetic station transcript</a> and <a href="../assets/labs/station-journal/journal.py" download>the Python replay</a> into one writable folder. Use Python 3 with SQLite from its standard library. The files describe an offline exercise. The transcript is in receiver order and the timestamps come from different source clocks.</p>
-    <p>A PLC registration declares the job key, part serial and recipe. For a good part the journal needs matching camera inspection, independent placement proof and a good robot result in the current evidence generation. The source labels are assigned in the exercise. A deployment would verify those origins at its interface.</p>
+    <p>A PLC registration declares the <a href="../theory/t66-robot-station-identity-and-durable-completion.html#keep-four-identities-available">job key, part serial and recipe</a>. For a good part the journal needs matching camera inspection, independent placement proof and a good robot result in the current evidence generation. The source labels are assigned in the exercise. A deployment would verify those origins at its interface.</p>
+    <figure>
+      <svg viewBox="0 0 780 304" role="img" aria-label="Left: each job record. A PLC registration gives the job key, part serial and recipe at generation 1. Each evidence event must come from its own source, name the same part serial and recipe, and carry the job's current generation. Three slots, camera inspection_good, fixture placement_proved and robot result_good, must all be filled to commit one good part, unless that serial is already counted, when the job is held as a duplicate. link_lost empties the slots and holds the job; a review reopens it at generation plus 1, needing new proof. Right: one event, one transaction. Begin; if the event ID is already stored with the same data, return its decision; otherwise insert the event, advance the job and store the decision; commit; reply. An exit before commit loses all of it. An exit after commit keeps it but sends no reply. The same ID with different data is an error that stops the run.">
+        <text class="t t-bold" x="20" y="18">Each job record</text><rect class="f-wash s-line" x="20" y="28" width="430" height="38" rx="6" style="stroke-width:1.3"/><text class="t t-small t-bold" x="235" y="44" text-anchor="middle">PLC registration</text><text class="t t-small" x="235" y="59" text-anchor="middle">job key, part serial, recipe; generation 1</text><text class="t t-small" x="20" y="86">1 · each kind from its own source: camera, fixture, robot</text><text class="t t-small" x="20" y="101">2 · the same part serial and recipe as the registration</text><text class="t t-small" x="20" y="116">3 · the job’s current generation</text><rect class="f-panel s-line" x="20" y="128" width="136" height="42" rx="6" style="stroke-width:1.3"/><text class="t t-small t-bold" x="88" y="145" text-anchor="middle">camera</text><text class="t t-small" x="88" y="161" text-anchor="middle">inspection_good</text><path class="s-line" d="M88 170 V191" style="stroke-width:1.3"/><path class="f-ink" d="M88 198 l-4 -8 h8 Z"/><rect class="f-panel s-line" x="167" y="128" width="136" height="42" rx="6" style="stroke-width:1.3"/><text class="t t-small t-bold" x="235" y="145" text-anchor="middle">fixture</text><text class="t t-small" x="235" y="161" text-anchor="middle">placement_proved</text><path class="s-line" d="M235 170 V191" style="stroke-width:1.3"/><path class="f-ink" d="M235 198 l-4 -8 h8 Z"/><rect class="f-panel s-line" x="314" y="128" width="136" height="42" rx="6" style="stroke-width:1.3"/><text class="t t-small t-bold" x="382" y="145" text-anchor="middle">robot</text><text class="t t-small" x="382" y="161" text-anchor="middle">result_good</text><path class="s-line" d="M382 170 V191" style="stroke-width:1.3"/><path class="f-ink" d="M382 198 l-4 -8 h8 Z"/><rect class="f-green s-line" x="20" y="198" width="430" height="42" rx="6" style="stroke-width:1.3;fill-opacity:.25"/><text class="t t-small t-bold" x="235" y="215" text-anchor="middle">All three slots filled: commit one good part,</text><text class="t t-small" x="235" y="231" text-anchor="middle">unless that serial is already counted: hold as a duplicate.</text><text class="t t-small t-red" x="20" y="262">link_lost empties the slots and holds the job;</text><text class="t t-small t-red" x="20" y="277">a review reopens it at generation + 1, needing new proof.</text><path class="s-line" d="M482 10 V296" style="stroke-width:1;stroke-dasharray:2 4"/><text class="t t-bold" x="505" y="18">One event, one transaction</text><rect class="f-panel s-line" x="505" y="28" width="255" height="30" rx="6" style="stroke-width:1.3"/><text class="t t-small t-bold" x="632" y="47" text-anchor="middle">BEGIN IMMEDIATE</text><rect class="f-panel s-line" x="505" y="70" width="255" height="42" rx="6" style="stroke-width:1.3"/><text class="t t-small" x="632" y="87" text-anchor="middle">Event ID already stored?</text><text class="t t-small" x="632" y="103" text-anchor="middle">same data: return its decision</text><rect class="f-panel s-line" x="505" y="124" width="255" height="42" rx="6" style="stroke-width:1.3"/><text class="t t-small" x="632" y="141" text-anchor="middle">Insert the event, advance the job,</text><text class="t t-small" x="632" y="157" text-anchor="middle">store the decision</text><rect class="f-wash s-line" x="505" y="192" width="255" height="30" rx="6" style="stroke-width:1.3"/><text class="t t-small t-bold" x="632" y="211" text-anchor="middle">COMMIT</text><rect class="f-panel s-line" x="505" y="250" width="255" height="30" rx="6" style="stroke-width:1.3"/><text class="t t-small t-bold" x="632" y="269" text-anchor="middle">Reply with the decision</text><path class="s-line" d="M520 58 V63" style="stroke-width:1.3"/><path class="f-ink" d="M520 70 l-4 -8 h8 Z"/><path class="s-line" d="M520 112 V117" style="stroke-width:1.3"/><path class="f-ink" d="M520 124 l-4 -8 h8 Z"/><path class="s-line" d="M520 166 V185" style="stroke-width:1.3"/><path class="f-ink" d="M520 192 l-4 -8 h8 Z"/><path class="s-line" d="M520 222 V243" style="stroke-width:1.3"/><path class="f-ink" d="M520 250 l-4 -8 h8 Z"/><text class="t t-small t-red" x="530" y="184">✕ exit before commit: all of this is lost</text><text class="t t-small t-red" x="530" y="242">✕ exit after commit: kept, no reply sent</text><text class="t t-small t-red" x="505" y="296">Same ID, different data: error, stop.</text>
+      </svg>
+      <figcaption>Figure 1. The rules in the downloaded <code>journal.py</code>: what fills a job’s evidence slots, when a good part is committed, and where each injected exit falls in one event’s transaction. Drawn from the replay for explanation.</figcaption>
+    </figure>
     <div class="table-wrap"><table>
       <thead><tr><th scope="col">Record to inspect</th><th scope="col">Work out the expected result</th></tr></thead>
       <tbody>
@@ -39,7 +45,7 @@
     </table></div>
 
     <h2>Establish the baseline and replay it</h2>
-    <p>Use a new database filename for each experimental run. The report shows exactly which evidence IDs were committed for each serial. Running <code>apply</code> twice against the same file reproduces the station’s event replies from retained history.</p>
+    <p>Use a new database filename for each experimental run. The report shows exactly which evidence IDs were committed for each serial. Running <code>apply</code> twice against the same file reproduces the station’s event replies from <a href="../theory/t66-robot-station-identity-and-durable-completion.html#journal">retained history</a>.</p>
     <pre><code>python3 journal.py apply baseline.sqlite station-events.csv
 python3 journal.py report baseline.sqlite
 python3 journal.py apply baseline.sqlite station-events.csv
@@ -47,7 +53,7 @@ python3 journal.py report baseline.sqlite</code></pre>
     <p>Record the final good count, the held job and the three source events proving each counted part. Find a repeated delivery that received the same stored decision. Compare its ID and payload before and after replay.</p>
 
     <h2>Exit the process just before and just after commit</h2>
-    <p>Both cases stop the Python process on <code>fixture-302</code>, the last piece of evidence needed for the first good part. The before-commit case exits after the writes have been staged. The after-commit case exits after the transaction finishes but before a reply appears. Look up the retained count before replaying each transcript, then compare the final reports.</p>
+    <p>Both cases stop the Python process on <code>fixture-302</code>, the last piece of evidence needed for the first good part. The before-commit case exits after the writes have been staged. The after-commit case exits after the <a href="../theory/t66-robot-station-identity-and-durable-completion.html#commit-once-and-keep-the-evidence-together">transaction</a> finishes but before a reply appears. Look up the retained count before replaying each transcript, then compare the final reports.</p>
     <pre><code>python3 journal.py apply before.sqlite station-events.csv \
   --crash-event fixture-302 --crash-stage before-commit
 python3 journal.py report before.sqlite
@@ -60,9 +66,116 @@ python3 journal.py apply after.sqlite station-events.csv
 python3 journal.py report after.sqlite</code></pre>
     <p>The injected exits intentionally return nonzero. Run the commands as separate steps so you can inspect the database after each exit. This experiment exercises process failure on a local store. Installed power-loss behavior depends on the chosen persistence design and needs its own validation. <a href="https://www.sqlite.org/pragma.html#pragma_synchronous">SQLite · Synchronization and durability</a>.</p>
     <details class="quiz"><summary>Check the two interruption results</summary><div class="answer"><p>The baseline records PART-042 with <code>fixture-302</code> and PART-043 with <code>robot-204</code>. Job CELL4:8:42 has a new job key but repeats PART-042, so it remains held as a duplicate part. Before commit the report has zero good parts. After commit it has one. Replaying the whole transcript brings both to two. In the after case, the original first-good reply is returned as a replay from the stored event.</p></div></details>
+    <div class="widget" id="p162-w">
+      <span class="label">Interactive · Replay the journal with an injected exit</span>
+      <p style="margin:.2em 0 .5em">The same rules as <code>journal.py</code>, run in the page on the downloaded transcript. Use it to check your terminal results.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.3em 1em">
+        <label>First run <select id="p162-m" style="display:block;margin-top:4px;width:100%;max-width:none"><option value="full">Apply the whole transcript</option><option value="before">Exit before commit on the event</option><option value="after" selected>Exit after commit on the event</option></select></label>
+        <label>Event <select id="p162-x" style="display:block;margin-top:4px;width:100%;max-width:none"><option value="plc-001">plc-001</option><option value="camera-101">camera-101</option><option value="robot-201">robot-201</option><option value="fixture-301">fixture-301</option><option value="fixture-302" selected>fixture-302</option><option value="plc-002">plc-002</option><option value="camera-102">camera-102</option><option value="plc-003">plc-003</option><option value="robot-202">robot-202</option><option value="operator-001">operator-001</option><option value="fixture-303">fixture-303</option><option value="camera-103">camera-103</option><option value="fixture-304">fixture-304</option><option value="robot-203">robot-203</option><option value="robot-204">robot-204</option><option value="plc-004">plc-004</option><option value="camera-104">camera-104</option><option value="fixture-305">fixture-305</option><option value="robot-205">robot-205</option></select></label>
+        <label>Second run on the same database <select id="p162-r" style="display:block;margin-top:4px;width:100%;max-width:none"><option value="none">None</option><option value="same" selected>Apply the same transcript again</option><option value="tamper">Apply it with the event’s timestamp changed by 1 ms</option></select></label>
+      </div>
+      <div class="readings">
+        <div><small>Good count after the first run</small><span class="out" id="p162-c1">–</span></div>
+        <div><small>Good count after the second run</small><span class="out" id="p162-c2">–</span></div>
+        <div><small>First run ended</small><span class="out" id="p162-e">–</span></div>
+      </div>
+      <p id="p162-v"></p>
+      <div class="table-wrap"><table id="p162-t"><thead><tr><th scope="col">Event</th><th scope="col">Job · part · recipe · generation</th><th scope="col">First run</th><th scope="col">Second run</th></tr></thead><tbody></tbody></table></div>
+      <p id="p162-rp" style="margin-top:.6em"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var EV = [{"event_id": "plc-001", "source": "plc", "kind": "register", "job": "CELL4:7:42", "part": "PART-042", "recipe": "R-C", "generation": 1, "source_ms": 995}, {"event_id": "camera-101", "source": "camera", "kind": "inspection_good", "job": "CELL4:7:42", "part": "PART-042", "recipe": "R-C", "generation": 1, "source_ms": 4939}, {"event_id": "robot-201", "source": "robot", "kind": "result_good", "job": "CELL4:7:42", "part": "PART-042", "recipe": "R-C", "generation": 1, "source_ms": 1150}, {"event_id": "fixture-301", "source": "fixture", "kind": "placement_proved", "job": "CELL4:7:42", "part": "PART-041", "recipe": "R-C", "generation": 1, "source_ms": 65257}, {"event_id": "fixture-302", "source": "fixture", "kind": "placement_proved", "job": "CELL4:7:42", "part": "PART-042", "recipe": "R-C", "generation": 1, "source_ms": 65320}, {"event_id": "robot-201", "source": "robot", "kind": "result_good", "job": "CELL4:7:42", "part": "PART-042", "recipe": "R-C", "generation": 1, "source_ms": 1150}, {"event_id": "plc-002", "source": "plc", "kind": "register", "job": "CELL4:7:43", "part": "PART-043", "recipe": "R-C", "generation": 1, "source_ms": 2500}, {"event_id": "camera-102", "source": "camera", "kind": "inspection_good", "job": "CELL4:7:43", "part": "PART-043", "recipe": "R-C", "generation": 1, "source_ms": 6801}, {"event_id": "plc-003", "source": "plc", "kind": "link_lost", "job": "CELL4:7:43", "part": "PART-043", "recipe": "R-C", "generation": 1, "source_ms": 2720}, {"event_id": "robot-202", "source": "robot", "kind": "result_good", "job": "CELL4:7:43", "part": "PART-043", "recipe": "R-C", "generation": 1, "source_ms": 2930}, {"event_id": "operator-001", "source": "operator", "kind": "reviewed", "job": "CELL4:7:43", "part": "PART-043", "recipe": "R-C", "generation": 1, "source_ms": 99000}, {"event_id": "fixture-303", "source": "fixture", "kind": "placement_proved", "job": "CELL4:7:43", "part": "PART-043", "recipe": "R-C", "generation": 1, "source_ms": 66078}, {"event_id": "camera-103", "source": "camera", "kind": "inspection_good", "job": "CELL4:7:43", "part": "PART-043", "recipe": "R-C", "generation": 2, "source_ms": 8037}, {"event_id": "fixture-304", "source": "fixture", "kind": "placement_proved", "job": "CELL4:7:43", "part": "PART-043", "recipe": "R-C", "generation": 2, "source_ms": 67408}, {"event_id": "robot-203", "source": "robot", "kind": "result_good", "job": "CELL4:7:43", "part": "PART-043", "recipe": "R-B", "generation": 2, "source_ms": 3910}, {"event_id": "robot-204", "source": "robot", "kind": "result_good", "job": "CELL4:7:43", "part": "PART-043", "recipe": "R-C", "generation": 2, "source_ms": 3960}, {"event_id": "fixture-304", "source": "fixture", "kind": "placement_proved", "job": "CELL4:7:43", "part": "PART-043", "recipe": "R-C", "generation": 2, "source_ms": 67408}, {"event_id": "plc-004", "source": "plc", "kind": "register", "job": "CELL4:8:42", "part": "PART-042", "recipe": "R-C", "generation": 1, "source_ms": 120}, {"event_id": "camera-104", "source": "camera", "kind": "inspection_good", "job": "CELL4:8:42", "part": "PART-042", "recipe": "R-C", "generation": 1, "source_ms": 8400}, {"event_id": "fixture-305", "source": "fixture", "kind": "placement_proved", "job": "CELL4:8:42", "part": "PART-042", "recipe": "R-C", "generation": 1, "source_ms": 70104}, {"event_id": "robot-205", "source": "robot", "kind": "result_good", "job": "CELL4:8:42", "part": "PART-042", "recipe": "R-C", "generation": 1, "source_ms": 980}];
+      var SRC = { register: 'plc', inspection_good: 'camera', placement_proved: 'fixture', result_good: 'robot', link_lost: 'plc', reviewed: 'operator' };
+      var COL = { inspection_good: 'ins', placement_proved: 'pla', result_good: 'res' };
+      function pay(e) { return JSON.stringify(Object.keys(e).sort().map(function (k) { return [k, e[k]]; })); }
+      function advance(db, e) {
+        if (SRC[e.kind] !== e.source) return 'reject_source';
+        var c = db.jobs[e.job];
+        if (c && (e.part !== c.part || e.recipe !== c.recipe)) return 'reject_identity';
+        if (e.kind === 'register') { if (c) return 'already_registered'; if (e.generation !== 1) return 'reject_generation'; db.jobs[e.job] = { part: e.part, recipe: e.recipe, gen: 1, phase: 'open', ins: null, pla: null, res: null }; return 'registered'; }
+        if (!c) return 'reject_unknown_job';
+        if (e.generation !== c.gen) return 'reject_generation';
+        if (c.phase === 'complete' || c.phase === 'duplicate_part') return 'already_final';
+        if (e.kind === 'link_lost') { c.phase = 'hold'; c.ins = c.pla = c.res = null; return 'hold_for_review'; }
+        if (e.kind === 'reviewed') { if (c.phase !== 'hold') return 'review_not_required'; c.phase = 'open'; c.gen += 1; return 'reviewed_require_new_evidence'; }
+        if (c.phase === 'hold') return 'held_for_review';
+        var k = COL[e.kind]; if (c[k] === null) c[k] = e.event_id;
+        if (!(c.ins && c.pla && c.res)) return 'evidence_saved';
+        if (db.good[e.part]) { c.phase = 'duplicate_part'; return 'hold_part_already_counted'; }
+        db.good[e.part] = { job: e.job, ins: c.ins, pla: c.pla, res: c.res }; c.phase = 'complete'; return 'committed_good_part';
+      }
+      function applyEv(db, e, crash) {
+        var p = pay(e), prev = db.events[e.event_id];
+        if (prev) { if (prev.p !== p) throw new Error('Event ID ' + e.event_id + ' was reused with different data'); return { d: prev.d, rep: true }; }
+        var snap = crash === 'before' ? JSON.stringify(db) : null;
+        db.events[e.event_id] = { p: p, d: 'pending' };
+        var d = advance(db, e); db.events[e.event_id].d = d;
+        if (crash === 'before') { var o = JSON.parse(snap); db.events = o.events; db.jobs = o.jobs; db.good = o.good; }
+        return { d: d, crash: crash };
+      }
+      function run(db, crash, cid, tid) {
+        var out = [];
+        for (var i = 0; i < EV.length; i++) {
+          var e = EV[i]; if (tid && e.event_id === tid) { e = JSON.parse(JSON.stringify(e)); e.source_ms += 1; }
+          try { var r = applyEv(db, e, e.event_id === cid ? crash : null); } catch (err) { out.push({ err: err.message }); break; }
+          out.push(r); if (r.crash) break;
+        }
+        return out;
+      }
+      function cell(r) {
+        if (!r) return '<td>not reached</td>';
+        if (r.err) return '<td style="color:var(--red);font-weight:600">error: ' + r.err + '; run stops</td>';
+        var col = r.d === 'committed_good_part' ? 'var(--green)' : (/^(reject|hold|held)/.test(r.d) ? 'var(--red)' : '');
+        var t = r.d + (r.rep ? ' (replayed)' : '');
+        if (r.crash === 'before') return '<td style="color:var(--red);font-weight:600">would be ' + r.d + '; exit before commit: rolled back, no reply</td>';
+        if (r.crash === 'after') return '<td style="font-weight:600;color:' + (col || 'inherit') + '">' + r.d + ', committed, then exit: no reply</td>';
+        return '<td style="' + (col ? 'color:' + col + ';' : '') + (r.d === 'committed_good_part' ? 'font-weight:600' : '') + '">' + t + '</td>';
+      }
+      function count(db) { return Object.keys(db.good).length; }
+      function upd() {
+        var m = g('p162-m').value, x = g('p162-x').value, rr = g('p162-r').value, db = { events: {}, jobs: {}, good: {} };
+        g('p162-x').disabled = m === 'full' && rr !== 'tamper';
+        var a = run(db, m === 'full' ? null : m, x, null), c1 = count(db), b = [];
+        if (rr !== 'none') b = run(db, null, null, rr === 'tamper' ? x : null);
+        var last = a[a.length - 1];
+        g('p162-c1').textContent = c1;
+        g('p162-c2').textContent = rr === 'none' ? '–' : count(db);
+        g('p162-e').textContent = last.crash ? 'exit on ' + x : 'end of transcript';
+        g('p162-t').tBodies[0].innerHTML = EV.map(function (e, i) { return '<tr><th scope="row">' + e.event_id + '<br><small>' + e.kind + '</small></th><td style="white-space:nowrap">' + e.job + '<br><small>' + e.part + ' · ' + e.recipe + ' · g' + e.generation + '</small></td>' + cell(a[i]) + (rr === 'none' ? '<td>–</td>' : cell(b[i])) + '</tr>'; }).join('');
+        var gp = Object.keys(db.good).sort().map(function (p) { var q = db.good[p]; return p + ' in ' + q.job + ' (' + q.ins + ', ' + q.pla + ', ' + q.res + ')'; });
+        var jb = Object.keys(db.jobs).sort().map(function (j) { var q = db.jobs[j]; return j + ' ' + q.phase + ', generation ' + q.gen; });
+        g('p162-rp').innerHTML = '<strong>Final report.</strong> Good parts: ' + (gp.length ? gp.join('; ') : 'none') + '. Jobs: ' + (jb.length ? jb.join('; ') : 'none') + '.';
+        var v = '';
+        if (m === 'before') v = 'The exit on ' + x + ' came before commit, so its writes were rolled back: ' + c1 + ' good part' + (c1 === 1 ? '' : 's') + ' retained. ';
+        else if (m === 'after') v = 'The exit on ' + x + ' came after commit: its decision is kept although the station never got a reply. ' + c1 + ' good part' + (c1 === 1 ? '' : 's') + ' retained. ';
+        if (rr === 'same') v += 'The second run returns stored decisions for events already committed and applies the rest: ' + count(db) + ' good parts. A repeated delivery never adds a part.';
+        if (rr === 'tamper') v += 'The second run stops at ' + x + ': the same ID arrived with different data. Investigate the source rather than overwrite the record.';
+        g('p162-v').textContent = v || 'One run over the whole transcript.';
+      }
+      ['p162-m', 'p162-x', 'p162-r'].forEach(function (id) { g(id).addEventListener('change', upd); }); upd();
+    })();
+    </script>
 
     <h2>Turn the replay into a handover test</h2>
     <p>Copy the transcript and change the timestamp under an existing event ID while keeping its job and part. Reapply against an existing training database and compare the error and count. Then write four acceptance checks covering a late result, loss before reply, resumed evidence and duplicate physical serial. Include the first human verification of fixture state and who can release that hold. Keep the report JSON as part of the evidence record.</p>
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>The fixture reports PART-041 under the job registered for PART-042. What does the journal do?</summary><div class="answer"><p>It records the event as <strong>reject_identity</strong> and leaves the placement slot empty.</p></div></details>
+    <details class="quiz"><summary>Why does a camera inspection from before a link loss not count after the review?</summary><div class="answer"><p>The link loss <strong>empties the slots</strong> and the review raises the <strong>generation</strong>. Older evidence no longer matches.</p></div></details>
+    <details class="quiz"><summary>The process exits just before committing the last evidence. What does the report show, and what does replay do?</summary><div class="answer"><p>That part is <strong>not counted</strong>. Replay applies the event as new and commits it once.</p></div></details>
+    <details class="quiz"><summary>The process exits just after commit, before replying. What happens when the station resends?</summary><div class="answer"><p>The journal returns the <strong>stored decision</strong>, marked as a replay. The count does not change.</p></div></details>
+    <details class="quiz"><summary>A new job key arrives with a serial that is already counted. Counted again?</summary><div class="answer"><p><strong>No.</strong> The job is held as a <strong>duplicate part</strong> for a person to resolve.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I check source, identity and generation before saving evidence.</span></li>
+      <li><input type="checkbox"><span>I name the three events that prove each counted part.</span></li>
+      <li><input type="checkbox"><span>I predict the count after an exit before and after commit.</span></li>
+      <li><input type="checkbox"><span>I treat a reused event ID with different data as an error.</span></li>
+      <li><input type="checkbox"><span>I keep the report JSON with the evidence record.</span></li>
+    </ul>
+
     <a class="crosslink" href="p177-wait-for-a-durable-station-receipt.html">P177 · Join the journal to a compiled PLC receipt gate</a>
     <a class="crosslink" href="p171-rehearse-a-robot-cell-restore.html">P171 · Restore a checked backup and reconcile newer events</a>
   </main>
