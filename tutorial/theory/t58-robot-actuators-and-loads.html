@@ -21,8 +21,87 @@
 
     <h2>Translate a task into force and speed</h2>
     <p>For a wheeled robot moving uphill, required longitudinal force is approximately F = ma + mg sin(α) + C<sub>rr</sub>mg cos(α). The terms describe acceleration, gravity along the slope and rolling resistance. A passive caster, surface transitions and load distribution can add effects worth measuring. With two equally loaded driven wheels, each supplies half the force in this example. Wheel torque is force per wheel × wheel radius. Wheel angular speed is linear speed divided by radius. Check available traction as well as motor torque. A slipping wheel can show high RPM with very little chassis progress.</p>
+    <figure>
+      <svg viewBox="0 0 700 224" role="img" aria-label="A two-wheeled robot on a slope at angle alpha. The wheels push it up the slope with force F. Against it act the weight component m g sin alpha down the slope and rolling resistance C r r m g cos alpha at the wheels; the weight m g acts straight down. To the right: F equals m a plus m g sin alpha plus C r r m g cos alpha; each of two driven wheels supplies F over 2; wheel torque is F over 2 times the radius; wheel speed is v over r; traction requires F over 2 to stay below mu times the load on that wheel.">
+        <path class="f-wash s-line" d="M30 200 L40 190 L420 90 L420 200 Z" style="stroke-width:1.5"/><path class="s-line" d="M40 190 H150" style="stroke-width:1;stroke-dasharray:4 3"/><path class="s-line" fill="none" d="M110 190 A70 70 0 0 0 107.7 172.3" style="stroke-width:1.2"/><text class="t t-small t-bold" x="116" y="184">α</text><polygon class="f-panel s-line" points="174.3 105.0 261.3 82.1 267.4 105.3 180.4 128.2" style="stroke-width:1.5"/><circle class="f-grey s-line" cx="202.8" cy="134.8" r="12" style="stroke-width:1.5"/><circle class="f-grey s-line" cx="251.1" cy="122.0" r="12" style="stroke-width:1.5"/><path class="s-blue" d="M271.1 92.0 L338.8 74.1" style="stroke-width:2.2"/><path class="f-blue" d="M338.8 74.1 L329.0 72.1 L331.3 80.8 z"/><path class="s-red" d="M170.6 118.4 L112.5 133.7" style="stroke-width:2.2"/><path class="f-red" d="M112.5 133.7 L122.4 135.7 L120.1 127.0 z"/><path class="s-red" d="M199.7 158.3 L161.0 168.5" style="stroke-width:2.2"/><path class="f-red" d="M161.0 168.5 L170.8 170.6 L168.5 161.9 z"/><path class="s-line" d="M220.8 105.2 V163.2" style="stroke-width:2"/><path class="f-ink" d="M220.8 171.2 l-4.5 -9 h9 z"/><text class="t t-small t-bold" x="226.8" y="163.2">m g</text><text class="t t-small t-bold t-blue" x="338.8" y="62.1" text-anchor="end">F from the wheels</text><text class="t t-small t-bold t-red" x="108.5" y="127.7" text-anchor="end">m g sin α</text><text class="t t-small t-red" x="205" y="180">C<tspan dy="3" style="font-size:.8em">rr</tspan><tspan dy="-3"> m g cos α</tspan></text><text class="t t-small t-bold" x="450" y="40">Up the slope, at acceleration a:</text><text class="t t-small" x="450" y="62">F = m a + m g sin α + C<tspan dy="3" style="font-size:.8em">rr</tspan><tspan dy="-3"> m g cos α</tspan></text><text class="t t-small" x="450" y="90">Two driven wheels: F ÷ 2 each</text><text class="t t-small" x="450" y="112">Wheel torque = (F ÷ 2) × r</text><text class="t t-small" x="450" y="134">Wheel speed = v ÷ r</text><text class="t t-small t-red" x="450" y="162">Traction: F ÷ 2 must stay below</text><text class="t t-small t-red" x="450" y="178">μ × the load on that wheel</text><text class="t t-small" x="30" y="216">Slope drawn steeper than a real ramp so the angle is easy to see.</text>
+      </svg>
+      <figcaption>Figure 1. The forces the drive must beat, with the steps from force to wheel torque and speed. Drawn for explanation.</figcaption>
+    </figure>
     <div class="formula">ω<sub>motor</sub> = Gω<sub>wheel</sub> &nbsp; · &nbsp; τ<sub>motor</sub> ≈ τ<sub>wheel</sub> / (Gη)</div>
     <p>G is motor revolutions per wheel revolution. With 0.18 N·m at the wheel, 30:1 gearing and 75% assumed efficiency, the motor needs 0.008 N·m at the shaft. A 50 mm radius wheel at 0.50 m/s turns at 10 rad/s, so the same motor must supply that torque near 2,865 rpm. Check the speed and torque together on the motor’s curve and confirm the gearbox’s own output limit. Larger wheels trade force for speed at a given shaft torque and rpm.</p>
+
+    <h2 id="sizing">Size a two-wheel drive</h2>
+    <p>Start from the task and work back to the motor. The defaults reproduce the example above: 0.18 N·m at each wheel, 0.008 N·m at the motor near 2,865 rpm. The motor is modelled as a straight torque–speed line from its stall torque to its no-load speed, as for a simple brushed DC motor at a fixed voltage. Use the curve and ratings from the real datasheet before choosing.</p>
+    <div class="widget" id="t58-w">
+      <span class="label">Interactive · From slope and speed to motor torque</span>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.4em 1em">
+        <label>Mass, kg <input type="number" id="t58-m" value="5" min="0.1" step="0.5"></label>
+        <label>Slope, ° <input type="number" id="t58-al" value="5" min="0" max="30" step="1"></label>
+        <label>Rolling resistance C<sub>rr</sub> <input type="number" id="t58-crr" value="0.03" min="0" step="0.005"></label>
+        <label>Acceleration, m/s² <input type="number" id="t58-a" value="0.3" min="0" step="0.1"></label>
+        <label>Speed, m/s <input type="number" id="t58-v" value="0.5" min="0.01" step="0.05"></label>
+        <label>Wheel radius, mm <input type="number" id="t58-r" value="50" min="5" step="5"></label>
+        <label>Grip μ <input type="number" id="t58-mu" value="0.6" min="0.05" step="0.05"></label>
+        <label>Weight on driven wheels, % <input type="number" id="t58-sh" value="80" min="10" max="100" step="5"></label>
+        <label>Gear ratio G <input type="number" id="t58-g" value="30" min="1" step="1"></label>
+        <label>Gear efficiency, % <input type="number" id="t58-eta" value="75" min="10" max="100" step="5"></label>
+        <label>Motor no-load speed, rpm <input type="number" id="t58-n0" value="4500" min="100" step="100"></label>
+        <label>Motor stall torque, N·m <input type="number" id="t58-ts" value="0.03" min="0.001" step="0.005"></label>
+        <label>Rated continuous torque, N·m <input type="number" id="t58-tc" value="0.01" min="0.001" step="0.001"></label>
+        <label>Torque constant k<sub>t</sub>, N·m/A <input type="number" id="t58-kt" value="0.01" min="0.001" step="0.001"></label>
+      </div>
+      <svg viewBox="0 0 600 176" id="t58-gr" role="img" aria-label="The motor's torque-speed line from stall torque to no-load speed, its rated continuous torque, and the operating point the task demands." style="width:100%;height:auto;margin:6px 0"></svg>
+      <div class="readings">
+        <div><small>Total force</small><span class="out" id="t58-F">–</span></div>
+        <div><small>Torque per wheel</small><span class="out" id="t58-tw">–</span></div>
+        <div><small>Motor speed</small><span class="out" id="t58-nm">–</span></div>
+        <div><small>Motor torque</small><span class="out" id="t58-tm">–</span></div>
+        <div><small>Motor current, approx.</small><span class="out" id="t58-I">–</span></div>
+        <div><small>Grip limit per wheel</small><span class="out" id="t58-tr">–</span></div>
+      </div>
+      <p id="t58-vv"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var ids = ['m', 'al', 'crr', 'a', 'v', 'r', 'mu', 'sh', 'g', 'eta', 'n0', 'ts', 'tc', 'kt'];
+      function upd() {
+        var p = {}; for (var i = 0; i < ids.length; i++) { p[ids[i]] = parseFloat(g('t58-' + ids[i]).value); if (isNaN(p[ids[i]])) { g('t58-vv').textContent = 'Fill in every field with a number.'; return; } }
+        if (p.m <= 0 || p.r <= 0 || p.v <= 0 || p.g <= 0 || p.eta <= 0 || p.n0 <= 0 || p.ts <= 0 || p.kt <= 0) { g('t58-vv').textContent = 'Mass, radius, speed, gearing and motor figures must be above zero.'; return; }
+        var G = 9.81, al = p.al * Math.PI / 180, r = p.r / 1000;
+        var F = p.m * (p.a + G * Math.sin(al) + p.crr * G * Math.cos(al)), Fw = F / 2, tw = Fw * r;
+        var ww = p.v / r, wm = ww * p.g, nm = wm * 60 / (2 * Math.PI), tm = tw / (p.g * p.eta / 100), I = tm / p.kt;
+        var grip = p.mu * (p.sh / 100) * p.m * G * Math.cos(al) / 2;
+        var avail = p.ts * (1 - nm / p.n0);
+        g('t58-F').textContent = F.toFixed(2) + ' N'; g('t58-tw').textContent = tw.toFixed(3) + ' N\u00b7m';
+        g('t58-nm').textContent = Math.round(nm) + ' rpm'; g('t58-tm').textContent = tm.toFixed(4) + ' N\u00b7m';
+        g('t58-I').textContent = I.toFixed(2) + ' A'; g('t58-tr').textContent = grip.toFixed(1) + ' N';
+        var nMax = Math.max(p.n0, nm) * 1.1, tMax = Math.max(p.ts, tm, p.tc) * 1.15;
+        var X = function (n) { return 60 + n / nMax * 520; }, Y = function (t) { return 140 - t / tMax * 124; };
+        var h = '<path class="s-line" d="M60 12 V140 H585" style="stroke-width:1"/>';
+        h += '<path class="s-blue" d="M' + X(0) + ' ' + Y(p.ts).toFixed(1) + ' L' + X(p.n0).toFixed(1) + ' ' + Y(0) + '" style="stroke-width:2.5"/>';
+        h += '<path class="s-accent" d="M60 ' + Y(p.tc).toFixed(1) + ' H585" style="stroke-width:1.5;stroke-dasharray:6 4"/>';
+        h += '<text class="t t-small" x="580" y="' + (Y(p.tc) - 5).toFixed(1) + '" text-anchor="end">rated continuous ' + p.tc + ' N\u00b7m</text>';
+        h += '<text class="t t-small t-blue" x="' + (X(0) + 6) + '" y="' + (Y(p.ts) - 6).toFixed(1) + '">stall ' + p.ts + ' N\u00b7m</text>';
+        h += '<text class="t t-small t-blue" x="' + X(p.n0).toFixed(1) + '" y="154" text-anchor="middle">no load ' + p.n0 + ' rpm</text>';
+        h += '<circle class="f-red s-red" cx="' + X(nm).toFixed(1) + '" cy="' + Y(tm).toFixed(1) + '" r="5"/><text class="t t-small t-red t-bold" x="' + (X(nm) - 8).toFixed(1) + '" y="' + (Y(tm) + 16).toFixed(1) + '" text-anchor="end">task</text>';
+        h += '<text class="t t-small" x="54" y="144" text-anchor="end">0</text><text class="t t-small" x="300" y="168" text-anchor="middle">motor speed, rpm</text>';
+        h += '<text class="t t-small" x="14" y="80" transform="rotate(-90 14 80)" text-anchor="middle">torque</text>';
+        g('t58-gr').innerHTML = h;
+        var v = 'F = ' + p.m + ' \u00d7 (' + p.a + ' + 9.81 sin ' + p.al + '\u00b0 + ' + p.crr + ' \u00d7 9.81 cos ' + p.al + '\u00b0) \u2248 ' + F.toFixed(2) + ' N. Each wheel: ' + Fw.toFixed(2) + ' N \u00d7 ' + r + ' m = ' + tw.toFixed(3) + ' N\u00b7m at ' + ww.toFixed(1) + ' rad/s. Through ' + p.g + ':1 at ' + p.eta + ' %: ' + tm.toFixed(4) + ' N\u00b7m at ' + Math.round(nm) + ' rpm. ';
+        var bad = [];
+        if (nm >= p.n0) bad.push('the motor cannot reach ' + Math.round(nm) + ' rpm at this voltage: reduce the ratio or the speed');
+        else if (tm > avail) bad.push('at ' + Math.round(nm) + ' rpm the motor line gives only ' + avail.toFixed(4) + ' N\u00b7m, less than the ' + tm.toFixed(4) + ' needed');
+        if (Fw > grip) bad.push('each wheel must push ' + Fw.toFixed(2) + ' N but grip allows only ' + grip.toFixed(1) + ' N, so the wheels will slip');
+        if (tm > p.tc) bad.push('the task torque is above the rated continuous torque, so it can be held only briefly; check the duty and heating');
+        if (bad.length) v += 'Problems: ' + bad.join('; ') + '.';
+        else v += 'The point sits under the motor line with ' + ((avail - tm) / tm * 100).toFixed(0) + ' % torque margin, below the continuous rating, and grip is ' + (grip / Fw).toFixed(1) + ' \u00d7 the push needed. Check the gearbox\u2019s own output limit, both motors starting together and the driver\u2019s current limit.';
+        g('t58-vv').textContent = v;
+      }
+      ids.forEach(function (id) { g('t58-' + id).addEventListener('input', upd); }); upd();
+    })();
+    </script>
+
     <figure class="course-photo">
       <img src="../assets/photos/servo.jpg" width="960" height="640" loading="lazy" decoding="async" alt="Disassembled hobby servo showing motor and reduction gears">
       <figcaption>The small motor turns quickly. The gear train lowers shaft speed and raises torque within its mechanical rating.<br><small>Photo by oomlout, resized. <a href="https://commons.wikimedia.org/wiki/File:Exploded_Servo.jpg">Original</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>.</small></figcaption>
@@ -46,6 +125,29 @@
       </tbody>
     </table></div>
     <p>For a manipulator, add tool, adapter and part mass. Estimate gravity torque about the joint from the perpendicular moment arm. A 3 kg load at 0.30 m gives about 8.8 N·m from gravity alone when the lever is horizontal. Starting and stopping adds inertia-dependent torque, and the arm’s own mass adds load. Review the manufacturer’s payload, centre-of-gravity and inertia limits for the exact model and configuration. <a href="https://www.universal-robots.com/manuals/EN/HTML/SW10_7/Content/prod-usr-man/complianceUR10e/H_g5_sections/mechanical_interface_g5/maximum_payload_en_10e.htm">UR10e example payload chart</a>.</p>
+    <figure>
+      <svg viewBox="0 0 700 228" role="img" aria-label="Left: an arm held horizontal with a 3 kilogram load 0.30 metres from the joint; the whole 0.30 metres is the lever, so the gravity torque is 3 times 9.81 times 0.30, about 8.8 newton-metres. Right: the same arm raised 60 degrees; the horizontal distance from the joint to the load is 0.30 times cos 60, 0.15 metres, so the torque halves to about 4.4 newton-metres.">
+        <circle class="f-panel s-line" cx="70" cy="110" r="12" style="stroke-width:2"/><path class="s-line" d="M82 110 H250" style="stroke-width:8;stroke-linecap:round;stroke-opacity:.55"/><rect class="f-amber s-line" x="236" y="96" width="28" height="28" rx="3" style="stroke-width:1.5"/><text class="t t-small t-bold" x="250" y="114" text-anchor="middle">3 kg</text><path class="s-line" d="M250 126 V170" style="stroke-width:2"/><path class="f-ink" d="M250 178 l-4.5 -9 h9 z"/><text class="t t-small t-bold" x="258" y="168">m g</text><path class="s-blue" d="M70 80 H250" style="stroke-width:1.2"/><path class="s-blue" d="M70 74 V86 M250 74 V86" style="stroke-width:1.2"/><text class="t t-small t-blue t-bold" x="160.0" y="72" text-anchor="middle">d = 0.30 m</text><text class="t t-small t-bold" x="20" y="24">Horizontal: the whole length is the lever</text><text class="t t-small" x="20" y="200">τ = m g d = 3 × 9.81 × 0.30 ≈ 8.8 N·m</text><circle class="f-panel s-line" cx="400" cy="200" r="12" style="stroke-width:2"/><path class="s-line" d="M406.0 189.6 L490.0 44.1" style="stroke-width:8;stroke-linecap:round;stroke-opacity:.55"/><rect class="f-amber s-line" x="476.0" y="30.1" width="28" height="28" rx="3" style="stroke-width:1.5"/><text class="t t-small t-bold" x="490.0" y="48.1" text-anchor="middle">3 kg</text><path class="s-line" d="M490.0 60.1 V96.1" style="stroke-width:2"/><path class="f-ink" d="M490.0 104.1 l-4.5 -9 h9 z"/><text class="t t-small t-bold" x="498.0" y="94.1">m g</text><path class="s-blue" d="M490.0 106.1 V214 M400 214 H490.0" style="stroke-width:1.2;stroke-dasharray:4 3"/><text class="t t-small t-blue t-bold" x="498.0" y="218">d cos 60° = 0.15 m</text><path class="s-line" fill="none" d="M440 200 A40 40 0 0 0 420 165.4" style="stroke-width:1.2"/><text class="t t-small" x="444" y="188">60°</text><text class="t t-small t-bold" x="560" y="24" text-anchor="middle">Raised 60°: half the lever</text><text class="t t-small" x="560" y="140">τ ≈ 4.4 N·m</text>
+      </svg>
+      <figcaption>Figure 2. Gravity torque depends on the horizontal distance to the load, so it is largest with the arm horizontal. Acceleration and the arm’s own mass add to it. Drawn for explanation.</figcaption>
+    </figure>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>A 5 kg robot rolls at constant speed on a flat floor with C<sub>rr</sub> = 0.03. What force must the wheels supply?</summary><div class="answer"><p>5 × 9.81 × 0.03 ≈ <strong>1.5 N</strong>. On the flat, at constant speed, only rolling resistance is left.</p></div></details>
+    <details class="quiz"><summary>Each wheel needs 0.36 N·m through 30:1 gearing at 75 % efficiency. What torque must the motor supply?</summary><div class="answer"><p>0.36 ÷ (30 × 0.75) = <strong>0.016 N·m</strong>.</p></div></details>
+    <details class="quiz"><summary>The encoder shows high wheel rpm, but the robot barely moves on a ramp. What is happening?</summary><div class="answer"><p>The wheels are <strong>slipping</strong>: the push needed is above the grip available. A stronger motor will not help; more load on the driven wheels or better grip may.</p></div></details>
+    <details class="quiz"><summary>The arm from Figure 2 is raised to 60°. What gravity torque does the 3 kg load now give?</summary><div class="answer"><p>8.8 × cos 60° ≈ <strong>4.4 N·m</strong>. The horizontal distance halves.</p></div></details>
+    <details class="quiz"><summary>A robot brakes hard from speed and its driver trips on overvoltage. Why?</summary><div class="answer"><p>The motors act as <strong>generators</strong> and push energy back into the bus. If the supply cannot take it, the bus capacitor charges up. A brake resistor or a clamp has to absorb that energy.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can turn mass, slope, rolling resistance and acceleration into a drive force.</span></li>
+      <li><input type="checkbox"><span>I can carry that force through the wheel radius and gearing to motor torque and speed.</span></li>
+      <li><input type="checkbox"><span>I check the operating point against the motor’s curve, its continuous rating and the gearbox limit.</span></li>
+      <li><input type="checkbox"><span>I check grip as well as torque.</span></li>
+      <li><input type="checkbox"><span>I plan for regenerated energy and for a vertical load that can move when power is lost.</span></li>
+    </ul>
+
 
     <a class="crosslink" href="../practice/p138-robot-drive-sizing.html">P138 · Apply force, speed and current to a two-wheel robot</a>
     <a class="crosslink" href="t61-servo-dynamics-and-axis-sizing.html">T61 · Calculate reflected inertia and repeated servo torque</a>
