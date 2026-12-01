@@ -29,7 +29,72 @@
 
     <h2>Simulate two missions and a lost link</h2>
     <p>Draw two waiting bays, one at either end of aisle X. Only one vehicle can be authorised to enter X at once in this teaching model. Each traverse uses X for 80 s and each completed job needs two traverses. Robots A and B request at the same time. Assign A first and keep B’s request queued. At t = 35 s A goes offline and its last state is inside X. An authorised supervisor confirms it clear at t = 120 s. Record dispatch actions at 0, 35, 80 and 120 s.</p>
+    <div class="widget" id="p145-dw">
+      <span class="label">Interactive · Choose the dispatch action</span>
+      <label style="display:block;margin:.35em 0"><b>0 s · A and B request aisle X together</b><select id="p145-d0" style="display:block;margin-top:4px;max-width:100%"><option value="">Choose…</option><option value="0">Reserve X to A and keep B’s request queued</option><option value="1">Reserve X to both; they start from opposite ends</option><option value="2">Reserve X to neither until one request is older</option></select></label><label style="display:block;margin:.35em 0"><b>35 s · A goes offline; its last state is inside X</b><select id="p145-d1" style="display:block;margin-top:4px;max-width:100%"><option value="">Choose…</option><option value="1">Release X: A is offline and cannot move</option><option value="2">Send B in slowly so it can stop short of A</option><option value="0">Hold the reservation and keep A’s last-known position in X</option></select></label><label style="display:block;margin:.35em 0"><b>80 s · A’s 80 s traverse would have ended</b><select id="p145-d2" style="display:block;margin-top:4px;max-width:100%"><option value="">Choose…</option><option value="2">Release X if A’s last speed was normal</option><option value="0">Keep holding: the estimated clear time means little after a lost link</option><option value="1">Release X: the traverse time has passed</option></select></label><label style="display:block;margin:.35em 0"><b>120 s · a supervisor confirms X clear</b><select id="p145-d3" style="display:block;margin-top:4px;max-width:100%"><option value="">Choose…</option><option value="0">Release X and dispatch B if its request is still valid</option><option value="1">Keep X reserved until A reconnects</option><option value="2">Dispatch B on its original request without rechecking</option></select></label>
+      <p><button type="button" id="p145-dc">Check my actions</button></p>
+      <p id="p145-dv"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var WHY = ['A is first; one vehicle at a time.', 'Offline does not mean clear: its last state is inside X.', 'After a lost link the timetable is not evidence.', 'Verified clearance releases X; B’s request may have gone stale.'];
+      g('p145-dc').addEventListener('click', function () {
+        var right = 0, notes = [];
+        for (var i = 0; i < 4; i++) { var v = g('p145-d' + i).value; if (v === '0') right++; else notes.push(v === '' ? 'Row ' + (i + 1) + ': choose an action.' : 'Row ' + (i + 1) + ': ' + WHY[i]); }
+        g('p145-dv').textContent = right + ' of 4 right. ' + (notes.length ? notes.join(' ') : 'Compare your timeline with the answer below.');
+      });
+    })();
+    </script>
     <details class="quiz"><summary>Check the reservation and capacity conclusion</summary><div class="answer"><p>At 0 s reserve X to A. At 35 s hold the reservation and retain last-known occupancy. At 80 s the estimated clear time means little after the lost link. At 120 s release X after verified clearance and dispatch B if its request is still valid. Two 80 s traversals give an ideal aisle ceiling of 22.5 completed trips per hour. The estimated 24 trips per hour for two robots cannot exceed this ceiling, and recurring losses or queueing can put the actual rate below 18.</p></div></details>
+    <figure>
+      <svg viewBox="0 0 720 246" role="img" aria-label="Aisle X between bay A and bay B; one vehicle is authorised at a time and each traverse takes 80 seconds. Timeline: at 0 seconds X is reserved to A and B is queued. At 35 seconds A goes offline with its last state inside X, so X stays held. At 80 seconds the estimated clear time means little after the lost link. At 120 seconds a supervisor confirms X clear, X is released and B is dispatched, traversing until 200 seconds. The aisle ceiling is 3600 seconds divided by two traverses of 80 seconds, 22.5 jobs an hour, below the two-robot estimate of 24.">
+        <rect class="f-panel s-line" x="20" y="20" width="64" height="40" rx="6" style="stroke-width:1.3"/><text class="t t-small t-bold" x="52" y="44" text-anchor="middle">Bay A</text><rect class="f-amber s-line" x="90" y="20" width="500" height="40" style="stroke-width:1.3;fill-opacity:.3"/><text class="t t-small" x="340" y="44" text-anchor="middle">aisle X: one vehicle authorised at a time · 80 s per traverse</text><rect class="f-panel s-line" x="596" y="20" width="64" height="40" rx="6" style="stroke-width:1.3"/><text class="t t-small t-bold" x="628" y="44" text-anchor="middle">Bay B</text><circle class="f-blue s-line" cx="118" cy="40" r="9" style="stroke-width:1.2;fill-opacity:.6"/><text class="t t-small t-bold" x="118" y="44" text-anchor="middle">A</text><text class="t t-small t-red" x="118" y="74" text-anchor="middle">last seen here</text><path class="s-line" d="M100 98 V158" style="stroke-width:1;stroke-dasharray:3 3"/><text class="t t-small" x="104" y="94">0 s: reserve X to A; B queued</text><path class="s-line" d="M191 114 V158" style="stroke-width:1;stroke-dasharray:3 3"/><text class="t t-small t-red" x="195" y="110">35 s: A offline, last state inside X: hold X</text><path class="s-line" d="M308 130 V158" style="stroke-width:1;stroke-dasharray:3 3"/><text class="t t-small" x="312" y="126">80 s: estimated clear time; means little now</text><path class="s-line" d="M412 146 V158" style="stroke-width:1;stroke-dasharray:3 3"/><text class="t t-small t-green" x="416" y="142">120 s: confirmed clear: release, dispatch B</text><rect class="f-blue s-line" x="100.0" y="158" width="91" height="22" style="stroke-width:1;fill-opacity:.45"/><rect class="f-red s-line" x="191" y="158" width="221" height="22" style="stroke-width:1;fill-opacity:.3"/><rect class="f-green s-line" x="412" y="158" width="208" height="22" style="stroke-width:1;fill-opacity:.4"/><text class="t t-small t-bold" x="146" y="173" text-anchor="middle">A</text><text class="t t-small" x="302" y="173" text-anchor="middle">held for A: offline, not cleared</text><text class="t t-small" x="516" y="173" text-anchor="middle">B traverses X</text><text class="t t-small t-bold" x="20" y="173">X held by</text><path class="s-line" d="M100.0 192 H620.0" style="stroke-width:1.2"/><path class="s-line" d="M100 188 V196" style="stroke-width:1.2"/><text class="t t-small" x="100" y="210" text-anchor="middle">0 s</text><path class="s-line" d="M191 188 V196" style="stroke-width:1.2"/><text class="t t-small" x="191" y="210" text-anchor="middle">35 s</text><path class="s-line" d="M308 188 V196" style="stroke-width:1.2"/><text class="t t-small" x="308" y="210" text-anchor="middle">80 s</text><path class="s-line" d="M412 188 V196" style="stroke-width:1.2"/><text class="t t-small" x="412" y="210" text-anchor="middle">120 s</text><path class="s-line" d="M620 188 V196" style="stroke-width:1.2"/><text class="t t-small" x="620" y="210" text-anchor="middle">200 s</text><text class="t t-small t-bold" x="20" y="236">Aisle ceiling: 3600 s ÷ (2 traverses × 80 s) = 22.5 jobs an hour, below the two-robot estimate of 24. The aisle limits.</text>
+      </svg>
+      <figcaption>Figure 1. The answer as a timeline. The red span is time the aisle earns nothing: every lost link inside a shared zone lowers the ceiling as well as the robot’s own count. Drawn for explanation.</figcaption>
+    </figure>
+    <div class="widget" id="p145-cw">
+      <span class="label">Interactive · Fleet estimate against the aisle ceiling</span>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.3em 1em"><label>Pickup dwell, s <input type="number" id="p145-pk" value="35" min="0" step="1"></label><label>Loaded travel, s <input type="number" id="p145-ld" value="85" min="0" step="1"></label><label>Drop-off dwell, s <input type="number" id="p145-dr" value="40" min="0" step="1"></label><label>Return travel, s <input type="number" id="p145-rt" value="80" min="0" step="1"></label><label>Usable share of the hour, % <input type="number" id="p145-us" value="80" min="0" step="1"></label><label>Robots <input type="number" id="p145-rb" value="2" min="0" step="1"></label><label>Transfers needed per hour <input type="number" id="p145-dm" value="18" min="0" step="1"></label><label>Aisle traverse, s <input type="number" id="p145-tv" value="80" min="0" step="1"></label><label>Traverses per job <input type="number" id="p145-nt" value="2" min="0" step="1"></label><label>Aisle held by lost links, s per hour <input type="number" id="p145-hd" value="0" min="0" step="5"></label></div>
+      <svg viewBox="0 0 600 120" id="p145-bar" role="img" aria-label="Bars comparing transfers needed, the fleet estimate and the aisle ceiling, in jobs per hour." style="width:100%;height:auto;margin-top:6px"></svg>
+      <div class="readings">
+        <div><small>Cycle and ideal trips</small><span class="out" id="p145-cy">–</span></div>
+        <div><small>Planned per robot-hour</small><span class="out" id="p145-pr">–</span></div>
+        <div><small>Limit and margin</small><span class="out" id="p145-lm">–</span></div>
+      </div>
+      <p id="p145-cv"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var K = ["pk", "ld", "dr", "rt", "us", "rb", "dm", "tv", "nt", "hd"];
+      function n(k) { return parseFloat(g('p145-' + k).value); }
+      function f1(x) { return (Math.round(x * 10) / 10).toFixed(1); }
+      function upd() {
+        var v = {}; K.forEach(function (k) { v[k] = n(k); });
+        if (K.some(function (k) { return isNaN(v[k]) || v[k] < 0; })) { g('p145-cv').textContent = 'Enter every value.'; return; }
+        var cyc = v.pk + v.ld + v.dr + v.rt, ideal = cyc > 0 ? 3600 / cyc : 0, plan = ideal * v.us / 100, fleet = plan * v.rb;
+        var per = v.tv * v.nt, ceil = per > 0 ? Math.max(0, 3600 - v.hd) / per : Infinity, lim = Math.min(fleet, ceil), by = fleet <= ceil ? 'fleet' : 'aisle';
+        g('p145-cy').textContent = cyc + ' s · ' + f1(ideal) + '/h';
+        g('p145-pr').textContent = f1(plan) + '/h';
+        g('p145-lm').textContent = f1(lim) + '/h · ' + (lim >= v.dm ? '+' : '−') + f1(Math.abs(lim - v.dm));
+        var top = Math.max(v.dm, fleet, isFinite(ceil) ? ceil : 0, 1) * 1.1, h = '';
+        [['needed', v.dm, 'f-grey'], ['fleet estimate', fleet, 'f-blue'], ['aisle ceiling', ceil, 'f-amber']].forEach(function (b, i) {
+          var y = 8 + i * 36, w = isFinite(b[1]) ? b[1] / top * 400 : 400;
+          h += '<text class="t t-small" x="130" y="' + (y + 16) + '" text-anchor="end">' + b[0] + '</text><rect class="' + b[2] + ' s-line" x="140" y="' + y + '" width="' + w.toFixed(1) + '" height="24" style="stroke-width:1;fill-opacity:.5"/><text class="t t-small t-bold" x="' + (146 + w).toFixed(1) + '" y="' + (y + 16) + '">' + (isFinite(b[1]) ? f1(b[1]) : 'no aisle') + '</text>';
+        });
+        g('p145-bar').innerHTML = h;
+        var msg;
+        if (lim < v.dm) msg = 'Short by ' + f1(v.dm - lim) + ' transfers an hour. ' + (by === 'aisle' ? 'The aisle limits: another robot will not help. Shorten the traverse, add a passing place or a second route, or cut time held after lost links.' : 'The fleet limits: cut dwell times or add a robot, then check the aisle again.');
+        else {
+          msg = 'The ' + by + ' limits at ' + f1(lim) + ' an hour, ' + f1(lim - v.dm) + ' above the ' + v.dm + ' needed.';
+          msg += (lim - v.dm) / v.dm < 0.3 ? ' That margin is thin: recurring losses and queueing can put the actual rate below ' + v.dm + '. Measure dwell times, routes and the charge profile.' : ' Confirm with measured dwell times, loaded routes and the charge profile.';
+        }
+        g('p145-cv').textContent = msg;
+      }
+      K.forEach(function (k) { g('p145-' + k).addEventListener('input', upd); }); upd();
+    })();
+    </script>
     <p>Try two aisles with conflicting requests. Make each robot reserve only the zone it can enter and provide a waiting location outside contested areas. Decide which vehicle yields if both are waiting for the next zone. Check whether a very large payload or a blocked holding bay invalidates your routing rule. These are scheduling policies for a paper exercise. Installed traffic and personnel protection require site assessment and qualified validation.</p>
     <p>For a timed crossing with two real software trajectories, run <a href="p170-check-a-fleet-crossing-with-open-rmf.html">P170 · Check a fleet crossing with Open-RMF</a>. Compare the same waypoints with a load change, delayed arrival and a stopped robot after link loss.</p>
 
@@ -42,6 +107,22 @@
     </table></div>
     <p>Fleet interfaces carry orders and status between systems. Match versions and tested capabilities if vehicles and fleet control come from different vendors. Check mission identity across reconnect, measured docking repeatability with the actual load, interventions per shift and the 95th-percentile delivery time. <a href="https://www.vda.de/en/press/press-releases/2026/260421_PM_VDA_5050_EN">VDA 5050 · Fleet interface scope</a> · <a href="https://www.iso.org/standard/83545.html">ISO · Driverless industrial trucks scope</a>.</p>
     <p>Trace a commercial integration through the warehouse, vehicle and plant systems. In MiR’s Borg Automotive case, robots use a custom roller module to carry several containers and are integrated with the plant’s manufacturing execution system. One mission can therefore represent several container transfers. Write the counting rule before comparing your capacity figure with its result. <a href="https://mobile-industrial-robots.com/cases/borg-automotive">MiR · BORG Automotive logistics case</a>.</p>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>A trip takes 35 + 85 + 40 + 80 s. How many ideal trips per robot-hour?</summary><div class="answer"><p>3600 ÷ 240 = <strong>15</strong>. With 80 % of the hour usable, plan about 12.</p></div></details>
+    <details class="quiz"><summary>Two robots give about 24 an hour, but every job crosses one shared aisle twice at 80 s. What limits?</summary><div class="answer"><p>The <strong>aisle</strong>, at 22.5 jobs an hour. A third robot does not raise that ceiling.</p></div></details>
+    <details class="quiz"><summary>A robot goes offline inside a reserved zone. When may the zone be released?</summary><div class="answer"><p>Only after <strong>verified clearance</strong> by an authorised person, not when its expected traverse time has passed.</p></div></details>
+    <details class="quiz"><summary>The robot arrived at the station but the transfer failed. What state is the mission in?</summary><div class="answer"><p><strong>Open</strong>, with the payload location uncertain until docking, load ID and station and vehicle sensors agree.</p></div></details>
+    <details class="quiz"><summary>One MiR mission carries several containers. What do you write before comparing capacity?</summary><div class="answer"><p>The <strong>counting rule</strong>: whether you count missions or container transfers.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I build the cycle from measured dwell and travel times.</span></li>
+      <li><input type="checkbox"><span>I compare the fleet estimate with each shared zone’s ceiling and use the lower.</span></li>
+      <li><input type="checkbox"><span>I hold a reservation through a lost link until clearance is verified.</span></li>
+      <li><input type="checkbox"><span>I keep a mission open until the payload’s location is proved.</span></li>
+      <li><input type="checkbox"><span>I record interventions per shift and the 95th-percentile delivery time.</span></li>
+    </ul>
 
     <a class="crosslink" href="p146-robot-cell-acceptance.html">P146 · Turn trial evidence into acceptance criteria</a>
   </main>
