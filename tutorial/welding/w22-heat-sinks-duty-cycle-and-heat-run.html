@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W22 · Heat sinks, the duty cycle and the heat run</title>
+<meta name="description">What a welding set's duty cycle means thermally, a heatsink's thermal resistance, mass and time constant, sizing a heatsink for 35% rather than continuous use, why the square-root rule can overstate the 100% current, placing the thermal cut-out, and the heat-run test that proves the rating plate, with numbers for W13's 120 A set.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-orange">
+</head>
+<body class="book-welding">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Welding Equipment › Part E · Design your own sets and make them in a batch</div>
+    <span class="eyebrow">Welding · W22</span>
+    <h1>Heat sinks, the duty cycle and the heat run</h1>
+    <p class="lede">A rating plate that says "120 A at 35%" is a promise about heat. This lesson shows what decides it: how much heat each part makes, how fast its heatsink warms and cools, and where the thermal cut-out sits. It sizes the output-diode heatsink of <a href="w13-design-an-inverter-stick-welding-set.html#losses">W13's 120 A set</a> for 35% instead of continuous use, and ends with the heat-run test that proves the plate before you sell a design or a batch.</p>
+    <div class="meta"><span><b>Time</b> 3 hours</span><span><b>Kit</b> calculator, a thermocouple meter with four or more channels (K-type beads), a resistive load bank, a milliohm meter or a 4-wire setup, a room or box you can hold at 40 °C</span><span><b>Before this</b> <a href="w13-design-an-inverter-stick-welding-set.html">W13 · design an inverter set</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <div class="callout warn"><p><b>Before you start.</b> A heat run puts full current through the set for an hour or more: the load bank, the leads and the set's case get hot enough to burn. Keep the load bank on a non-flammable stand with clear air above it, route thermocouple wires away from live parts and fit them only with the set unplugged and its capacitors discharged (<a href="w03-unpowered-diagnosis.html">W03</a>). A set with a bypassed thermal cut-out is never left running unattended.</p></div>
+
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <img src="../assets/photos/igbt.jpg" width="960" height="458" loading="lazy" decoding="async" alt="Infineon power IGBT module showing multiple terminals">
+        <figcaption>A power module with a flat copper base. Its heat crosses the base, a thin layer of thermal paste and the heatsink before reaching the air; each layer is one thermal resistance in this lesson. Smaller sets use discrete parts in TO-247 cases on a shared heatsink.<br><small>Photo by Leonrosenbaum. <a href="https://commons.wikimedia.org/wiki/File:Infineon_IGBT-Modul.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <img src="../assets/photos/ntc.jpg" width="581" height="524" loading="lazy" decoding="async" alt="Bead thermistor with two insulated wires">
+        <figcaption>A bead thermistor (NTC). Clamped to the hottest heatsink, it lets the control board stop the output before a part overheats; many sets use a bimetal switch there instead.<br><small>Photo by Ansgar Hellwig. <a href="https://commons.wikimedia.org/wiki/File:NTC_bead.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/de/deed.en">CC BY-SA 2.0 de</a>.</small></figcaption>
+      </figure>
+    </div>
+    <p><b>Built or calculated?</b> Calculated and simulated with labelled example values (W13's losses, example heatsink masses and resistances); no heatsink or set was built or tested for this page.</p>
+
+    <h2 id="duty">What the duty cycle promises</h2>
+    <p>The duty cycle is the share of a 10-minute period the set can weld at a given current: 35% means 3.5 minutes of arc and 6.5 minutes of rest, over and over, without a thermal trip. Many makers follow IEC 60974-1 and rate at 40 °C room temperature; the test brings the set to 40 °C, welds at the rated current and conventional load voltage, and the duty cycle is reached when the hottest parts reach the maker's maximum (<a href="https://www.thefabricator.com/article/cuttingweldprep/understanding-plasma-cutting-duty-cycle">The Fabricator, "Understanding plasma cutting duty cycle"</a>). A rating made at 20 or 25 °C looks better and is not comparable: read the room temperature next to the percentage.</p>
+    <p>The conventional load voltage for a stick set is U = 20 + 0.04 × I, so at 120 A the test load is 24.8 V, a 0.207 Ω load bank (<a href="w13-design-an-inverter-stick-welding-set.html#spec">W13</a>).</p>
+
+    <h2 id="model">Thermal resistance, mass and the time constant</h2>
+    <p>A heatsink behaves like a resistor and a capacitor. Its thermal resistance R (K/W) sets how hot it ends up for a steady loss: ΔT = P × R. Its mass sets how fast it gets there: the heat capacity C = mass × 900 J/(kg·K) for aluminium, and the time constant τ = R × C. A part whose τ is much shorter than the 3.5-minute weld reaches its full temperature in every weld, so the duty cycle cannot help it; a part whose τ is much longer than 10 minutes only sees the average loss.</p>
+    <div class="formula">Peak rise in steady repeated cycles = P × R × (1 − e<sup>−t<sub>on</sub>/τ</sup>) ÷ (1 − e<sup>−600 s/τ</sup>)</div>
+    <p>For W13's output diodes, the heatsink's loss is 154 W at 120 A (1.2 V × 120 A plus 10 W of snubbers). W13 sized their heatsink for continuous use: 0.26 K/W keeps it at 85 °C in 45 °C case air. With an example mass of 1.2 kg, τ = 0.26 × 1080 = 281 s, and in 35% cycles it peaks at only 68.9 °C. It is bigger than a 35% set needs.</p>
+
+    <figure>
+      <svg viewBox="0 0 820 320" role="img" aria-label="Simulated heatsink temperature over three 10-minute cycles of 3.5 minutes welding at 120 amps, from cold in 45 degree case air. Heatsink A, 0.26 kelvin per watt and 1.2 kilograms, peaks at about 69 degrees. Heatsink B, 0.45 kelvin per watt and 0.8 kilograms, peaks at about 84 degrees, just under the 85 degree limit.">
+        <rect class="f-panel s-thin" x="90" y="30" width="700" height="240"/><rect class="f-accent-soft" x="90" y="30" width="82" height="240" opacity="0.5"/><text class="t t-small" x="131" y="44" text-anchor="middle">welding 3.5 min</text><rect class="f-accent-soft" x="323" y="30" width="82" height="240" opacity="0.5"/><text class="t t-small" x="364" y="44" text-anchor="middle">welding 3.5 min</text><rect class="f-accent-soft" x="557" y="30" width="82" height="240" opacity="0.5"/><text class="t t-small" x="598" y="44" text-anchor="middle">welding 3.5 min</text><path class="s-thin s-dash" d="M90 270 H790"/><text class="t t-small" x="82" y="274" text-anchor="end">40 °C</text><path class="s-thin s-dash" d="M90 210 H790"/><text class="t t-small" x="82" y="214" text-anchor="end">55 °C</text><path class="s-thin s-dash" d="M90 150 H790"/><text class="t t-small" x="82" y="154" text-anchor="end">70 °C</text><path class="s-thin s-dash" d="M90 90 H790"/><text class="t t-small" x="82" y="94" text-anchor="end">85 °C</text><path class="s-thin s-dash" d="M90 30 H790"/><text class="t t-small" x="82" y="34" text-anchor="end">100 °C</text><text class="t t-small" x="90" y="288" text-anchor="middle">0</text><text class="t t-small" x="207" y="288" text-anchor="middle">5</text><text class="t t-small" x="323" y="288" text-anchor="middle">10</text><text class="t t-small" x="440" y="288" text-anchor="middle">15</text><text class="t t-small" x="557" y="288" text-anchor="middle">20</text><text class="t t-small" x="673" y="288" text-anchor="middle">25</text><text class="t t-small" x="790" y="288" text-anchor="middle">30</text><text class="t t-small" x="440" y="306" text-anchor="middle">minutes</text><path class="s-line" d="M90 90 H790"/><text class="t t-small t-bold" x="786" y="84" text-anchor="end">heatsink limit 85 °C</text><path class="s-line" fill="none" stroke-width="2.5" d="M90.0 248.9 L93.9 243.3 L97.8 237.9 L101.7 232.7 L105.6 227.7 L109.4 222.8 L113.3 218.2 L117.2 213.7 L121.1 209.3 L125.0 205.1 L128.9 201.1 L132.8 197.2 L136.7 193.4 L140.6 189.8 L144.4 186.3 L148.3 182.9 L152.2 179.6 L156.1 176.5 L160.0 173.4 L163.9 170.5 L167.8 167.6 L171.7 166.1 L175.6 169.0 L179.4 171.8 L183.3 174.6 L187.2 177.2 L191.1 179.8 L195.0 182.3 L198.9 184.6 L202.8 186.9 L206.7 189.1 L210.6 191.3 L214.4 193.3 L218.3 195.3 L222.2 197.3 L226.1 199.1 L230.0 200.9 L233.9 202.6 L237.8 204.3 L241.7 205.9 L245.6 207.4 L249.4 208.9 L253.3 210.4 L257.2 211.8 L261.1 213.1 L265.0 214.4 L268.9 215.6 L272.8 216.9 L276.7 218.0 L280.6 219.1 L284.4 220.2 L288.3 221.3 L292.2 222.3 L296.1 223.3 L300.0 224.2 L303.9 225.1 L307.8 226.0 L311.7 226.8 L315.6 227.6 L319.4 228.4 L323.3 228.0 L327.2 223.2 L331.1 218.5 L335.0 214.0 L338.9 209.6 L342.8 205.4 L346.7 201.4 L350.6 197.4 L354.4 193.7 L358.3 190.0 L362.2 186.5 L366.1 183.1 L370.0 179.8 L373.9 176.7 L377.8 173.6 L381.7 170.7 L385.6 167.8 L389.4 165.1 L393.3 162.5 L397.2 159.9 L401.1 157.5 L405.0 156.2 L408.9 159.5 L412.8 162.7 L416.7 165.8 L420.6 168.7 L424.4 171.6 L428.3 174.3 L432.2 177.0 L436.1 179.5 L440.0 182.0 L443.9 184.4 L447.8 186.7 L451.7 188.9 L455.6 191.1 L459.4 193.1 L463.3 195.1 L467.2 197.1 L471.1 198.9 L475.0 200.7 L478.9 202.4 L482.8 204.1 L486.7 205.7 L490.6 207.3 L494.4 208.8 L498.3 210.2 L502.2 211.6 L506.1 213.0 L510.0 214.3 L513.9 215.5 L517.8 216.7 L521.7 217.9 L525.6 219.0 L529.4 220.1 L533.3 221.2 L537.2 222.2 L541.1 223.2 L545.0 224.1 L548.9 225.0 L552.8 225.9 L556.7 225.6 L560.6 220.8 L564.4 216.2 L568.3 211.8 L572.2 207.5 L576.1 203.4 L580.0 199.4 L583.9 195.5 L587.8 191.8 L591.7 188.3 L595.6 184.8 L599.4 181.5 L603.3 178.2 L607.2 175.1 L611.1 172.1 L615.0 169.3 L618.9 166.5 L622.8 163.8 L626.7 161.2 L630.6 158.7 L634.4 156.3 L638.3 155.1 L642.2 158.4 L646.1 161.6 L650.0 164.7 L653.9 167.7 L657.8 170.6 L661.7 173.4 L665.6 176.1 L669.4 178.7 L673.3 181.2 L677.2 183.6 L681.1 185.9 L685.0 188.2 L688.9 190.3 L692.8 192.4 L696.7 194.5 L700.6 196.4 L704.4 198.3 L708.3 200.1 L712.2 201.9 L716.1 203.6 L720.0 205.2 L723.9 206.8 L727.8 208.3 L731.7 209.7 L735.6 211.2 L739.4 212.5 L743.3 213.8 L747.2 215.1 L751.1 216.3 L755.0 217.5 L758.9 218.7 L762.8 219.8 L766.7 220.8 L770.6 221.8 L774.4 222.8 L778.3 223.8 L782.2 224.7 L786.1 225.6 L790.0 225.3"/><path class="s-line s-accent" fill="none" stroke-width="2.5" d="M90.0 248.3 L93.9 239.9 L97.8 231.7 L101.7 223.9 L105.6 216.2 L109.4 208.8 L113.3 201.6 L117.2 194.6 L121.1 187.8 L125.0 181.3 L128.9 174.9 L132.8 168.8 L136.7 162.8 L140.6 157.0 L144.4 151.4 L148.3 145.9 L152.2 140.7 L156.1 135.6 L160.0 130.6 L163.9 125.8 L167.8 121.1 L171.7 118.3 L175.6 122.3 L179.4 126.2 L183.3 130.0 L187.2 133.6 L191.1 137.2 L195.0 140.6 L198.9 144.0 L202.8 147.2 L206.7 150.3 L210.6 153.4 L214.4 156.3 L218.3 159.2 L222.2 161.9 L226.1 164.6 L230.0 167.2 L233.9 169.8 L237.8 172.2 L241.7 174.6 L245.6 176.9 L249.4 179.1 L253.3 181.3 L257.2 183.4 L261.1 185.4 L265.0 187.4 L268.9 189.3 L272.8 191.1 L276.7 192.9 L280.6 194.7 L284.4 196.3 L288.3 198.0 L292.2 199.6 L296.1 201.1 L300.0 202.6 L303.9 204.0 L307.8 205.4 L311.7 206.8 L315.6 208.1 L319.4 209.4 L323.3 208.9 L327.2 201.7 L331.1 194.7 L335.0 188.0 L338.9 181.4 L342.8 175.1 L346.7 168.9 L350.6 162.9 L354.4 157.1 L358.3 151.5 L362.2 146.0 L366.1 140.8 L370.0 135.6 L373.9 130.7 L377.8 125.9 L381.7 121.2 L385.6 116.7 L389.4 112.3 L393.3 108.0 L397.2 103.9 L401.1 99.9 L405.0 97.8 L408.9 102.4 L412.8 106.9 L416.7 111.3 L420.6 115.5 L424.4 119.6 L428.3 123.6 L432.2 127.4 L436.1 131.2 L440.0 134.8 L443.9 138.3 L447.8 141.7 L451.7 145.0 L455.6 148.2 L459.4 151.3 L463.3 154.3 L467.2 157.2 L471.1 160.1 L475.0 162.8 L478.9 165.5 L482.8 168.0 L486.7 170.5 L490.6 173.0 L494.4 175.3 L498.3 177.6 L502.2 179.8 L506.1 181.9 L510.0 184.0 L513.9 186.0 L517.8 188.0 L521.7 189.9 L525.6 191.7 L529.4 193.5 L533.3 195.2 L537.2 196.9 L541.1 198.5 L545.0 200.1 L548.9 201.6 L552.8 203.1 L556.7 202.8 L560.6 195.8 L564.4 189.0 L568.3 182.4 L572.2 176.0 L576.1 169.8 L580.0 163.8 L583.9 158.0 L587.8 152.3 L591.7 146.8 L595.6 141.5 L599.4 136.4 L603.3 131.4 L607.2 126.6 L611.1 121.9 L615.0 117.3 L618.9 112.9 L622.8 108.7 L626.7 104.5 L630.6 100.5 L634.4 96.6 L638.3 94.5 L642.2 99.3 L646.1 103.9 L650.0 108.3 L653.9 112.7 L657.8 116.8 L661.7 120.9 L665.6 124.8 L669.4 128.7 L673.3 132.4 L677.2 135.9 L681.1 139.4 L685.0 142.8 L688.9 146.1 L692.8 149.2 L696.7 152.3 L700.6 155.3 L704.4 158.2 L708.3 161.0 L712.2 163.7 L716.1 166.3 L720.0 168.9 L723.9 171.3 L727.8 173.7 L731.7 176.1 L735.6 178.3 L739.4 180.5 L743.3 182.6 L747.2 184.7 L751.1 186.7 L755.0 188.6 L758.9 190.5 L762.8 192.3 L766.7 194.0 L770.6 195.7 L774.4 197.4 L778.3 199.0 L782.2 200.6 L786.1 202.1 L790.0 201.8"/><text class="t t-small" x="187" y="248" text-anchor="start">A (black): 0.26 K/W, 1.2 kg (W13), peak 69 °C</text><text class="t t-small t-bold" x="187" y="70" text-anchor="start">B (coloured): 0.45 K/W, 0.8 kg, peak 84 °C</text>
+      </svg>
+      <figcaption>Figure 1. The output-diode heatsink's temperature over three 35% cycles at 120 A, simulated with one thermal mass and one thermal resistance per heatsink, in 45 °C case air. A is W13's continuous-use heatsink; B is the smaller one sized for 35%. A drawing from a calculation for this lesson, not a measurement.</figcaption>
+    </figure>
+
+    <h2 id="size">Size the heatsink for 35%, then check the junctions</h2>
+    <p>Heatsink B, an example 0.45 K/W and 0.8 kg, has τ = 324 s. In repeated 35% cycles it peaks at 84.2 °C, just inside the 85 °C limit, with a third less aluminium than A. What you give up shows elsewhere on the plate:</p>
+    <ul>
+      <li><b>Non-stop welding at 120 A</b> would take B to 114 °C; from cold it reaches 85 °C after 4.6 minutes, so the cut-out must work.</li>
+      <li><b>The 100% current</b> is what B can carry for ever: (85 − 45) ÷ 0.45 = 89 W, which is 65.7 A. Many rating plates fill this in with the square-root rule, 120 × √0.35 = 71 A. The rule assumes losses grow with current squared (copper, MOSFETs); diode and IGBT losses grow roughly in proportion to current, so for this heatsink the rule overstates the 100% figure. Test both points on the plate.</li>
+      <li><b>The junctions.</b> Diodes and switches have τ of seconds, so they ride on top of the heatsink's peak: an example 72 W per diode through 0.5 K/W (junction to case plus the paste) adds 36 K, so the junction peaks at about 121 °C. Keep it below the datasheet maximum (often 150 or 175 °C) with margin.</li>
+    </ul>
+    <p>The fan, the case air and the transformer each need the same check. The transformer's copper is heavy and slow; a small wound choke can be the fastest part to overheat.</p>
+
+    <h2 id="cutout">Place the thermal cut-out</h2>
+    <ol class="steps">
+      <li><p><b>On the hottest heatsink, near its hottest part,</b> found from the calculation and then from the heat run. A sensor on a cooler heatsink lets the hot one cook.</p></li>
+      <li><p><b>Set the trip from the heat run,</b> a few kelvin above the highest heatsink temperature seen in a passing 35% run, and below the temperature at which any junction or winding reaches its limit.</p></li>
+      <li><p><b>Give it a reset gap.</b> A bimetal switch has one built in; with an NTC the firmware stops the output at the trip temperature and resumes about 10 K lower, keeping the fan running (<a href="w18-control-board-and-firmware.html#errors">W18's error handling</a>).</p></li>
+      <li><p><b>Prove it.</b> Weld non-stop at full current: the set must stop near the calculated time (4.6 minutes for heatsink B from cold) and show its over-temperature light.</p></li>
+    </ol>
+
+    <div class="widget" id="w22-w">
+      <span class="label">Try it: size a heatsink for a duty cycle</span>
+      <label>Current <input type="number" id="w22-i" min="20" max="400" step="5" value="120.0" style="width:5.5em"> A</label>
+      <label>Duty cycle <input type="number" id="w22-x" min="10" max="100" step="5" value="35" style="width:5.5em"> %</label>
+      <label>Loss per amp (diode drop) <input type="number" id="w22-vf" min="0.5" max="3" step="0.1" value="1.2" style="width:5.5em"> W/A</label>
+      <label>Heatsink thermal resistance <input type="number" id="w22-r" min="0.05" max="3" step="0.01" value="0.45" style="width:5.5em"> K/W</label>
+      <label>Heatsink mass (aluminium) <input type="number" id="w22-m" min="0.1" max="10" step="0.1" value="0.8" style="width:5.5em"> kg</label>
+      <label>Case air <input type="number" id="w22-ta" min="20" max="60" step="1" value="45.0" style="width:5.5em"> °C</label>
+      <label>Heatsink limit <input type="number" id="w22-tl" min="60" max="120" step="1" value="85.0" style="width:5.5em"> °C</label>
+      <div class="readings">
+        <div><small>Loss and time constant</small><span class="out" id="w22-p">–</span></div>
+        <div><small>Peak in repeated cycles</small><span class="out" id="w22-pk">–</span></div>
+        <div><small>100% current</small><span class="out" id="w22-100">–</span></div>
+        <div><small>Non-stop welding</small><span class="out" id="w22-t">–</span></div>
+      </div>
+      <p class="note">Calculated with one thermal mass and one resistance, loss = drop × current + 10 W of snubbers, as in W13. Real heatsinks spread heat unevenly and their resistance depends on the airflow, so the heat run has the last word.</p>
+    </div>
+    
+<script>
+(() => {
+  const g = id => document.getElementById(id);
+  function run() {
+    const i = +g('w22-i').value, x = +g('w22-x').value / 100, vf = +g('w22-vf').value, r = +g('w22-r').value, m = +g('w22-m').value;
+    const ta = +g('w22-ta').value, tl = +g('w22-tl').value;
+    const p = vf * i + 10, c = m * 900, tau = r * c, ss = p * r, ton = 600 * x;
+    const peak = ta + ss * (1 - Math.exp(-ton / tau)) / (1 - Math.exp(-600 / tau));
+    g('w22-p').textContent = p.toFixed(0) + ' W on, time constant ' + (tau / 60).toFixed(1) + ' min';
+    g('w22-pk').textContent = peak.toFixed(1) + ' °C at the end of each weld ' + (peak <= tl ? '(within the limit)' : '(over the limit: bigger heatsink or more air)');
+    const i100 = ((tl - ta) / r - 10) / vf;
+    g('w22-100').textContent = Math.max(0, i100).toFixed(0) + ' A from this heatsink; the square-root rule says ' + (i * Math.sqrt(x)).toFixed(0) + ' A';
+    g('w22-t').textContent = ss > tl - ta ? (-tau * Math.log(1 - (tl - ta) / ss) / 60).toFixed(1) + ' min of non-stop welding from cold before the cut-out' : 'never reaches the limit: rated 100% at this current';
+  }
+  document.querySelectorAll('#w22-w input').forEach(e => e.addEventListener('input', run));
+  run();
+})();
+</script>
+
+
+    <h2 id="heat-run">The heat run: prove the plate</h2>
+    <ol class="steps">
+      <li><p><b>Fit thermocouples</b> with the set unplugged: on each heatsink next to its hottest part, on the main transformer and the output choke windings (on the surface, and by resistance below), the case air near the outlet, the output terminals, and the room. Note the cold resistance of the transformer's secondary with a 4-wire meter, for example 25.0 mΩ at 25 °C.</p></li>
+      <li><p><b>Hold the room at 40 °C</b>, or say on the plate the temperature you tested at. Connect the 0.207 Ω load bank so the set delivers 120 A at 24.8 V.</p></li>
+      <li><p><b>Run the cycles:</b> 3.5 minutes on, 6.5 minutes off, logging every thermocouple each minute. Keep going until the peak temperatures repeat from one cycle to the next within about 1 K (our acceptance rule; often an hour or more).</p></li>
+      <li><p><b>Measure the winding by resistance</b> straight after the last weld: for copper, T2 = (R2 ÷ R1) × (234.5 + T1) − 234.5. Example: 31.2 mΩ hot gives T2 = 89.4 °C. Compare with the insulation class of the wire and materials, with margin.</p></li>
+      <li><p><b>Pass</b> if no thermal trip happened, every part stayed below its limit, and the output held 120 A. Then repeat at the 100% current on the plate, and prove the cut-out by welding non-stop.</p></li>
+      <li><p><b>In production</b> (<a href="w14-from-one-set-to-a-production-line.html#burn-in">W14's burn-in</a>), repeat the full heat run on the first sets of each batch and after any change to the heatsink, fan, vents, transformer or firmware, and keep the logs in the product file.</p></li>
+    </ol>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Heat-run result</th><th scope="col">Likely cause</th><th scope="col">What to change</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Trips in the third or fourth cycle</th><td>Heatsink too small or too little air for 35%</td><td>Measure the airflow; a larger fan or heatsink, or rate at a lower percentage</td></tr>
+        <tr><th scope="row">Trips in the first weld</th><td>Cut-out on the wrong heatsink or set too low, or a part with no heatsink contact</td><td>Check the paste and clamp; move or reset the sensor</td></tr>
+        <tr><th scope="row">Heatsink cool, winding hot</th><td>The transformer or choke limits, not the semiconductors</td><td>Thicker copper or foil, more air across the winding</td></tr>
+        <tr><th scope="row">Temperatures still climbing after an hour</th><td>Case air heating up: blocked or short-circuited airflow</td><td>Separate the inlet from the outlet; duct the air through the heatsink fins</td></tr>
+        <tr><th scope="row">Output current falls as it warms</th><td>Current sensing drifts with temperature</td><td>Check the shunt or Hall sensor and recalibrate (W18)</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="video">Watch</h2>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=NHWzp_Vt_Pw">Duty Cycle and Thermal Overload - Welding 101 · Metalmangeartv</a><br>A welder explains the duty cycle from the user's side. Watch what happens when the thermal overload trips and why the fan keeps running afterwards.</p>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=Xd5wlWNMbEI">Miller Welder Feature - Thermal Overload Protection · Miller Welders</a><br>A maker's short demonstration of a commercial set's over-temperature protection. The difference that matters: it shows the feature, not the test behind the rating; this lesson's heat run is how you set and prove your own.</p>
+
+    <h2 id="final-check">Final checks before you print the plate</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Check</th><th scope="col">Pass if (example limits; your parts' datasheets win)</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Heat run at the rated current and duty cycle, 40 °C room</th><td>No trip; peaks repeat within 1 K; output held</td></tr>
+        <tr><th scope="row">Heatsinks</th><td>At or below 85 °C at their peak</td></tr>
+        <tr><th scope="row">Junctions (calculated from the heatsink peak)</th><td>At least 25 K below the datasheet maximum</td></tr>
+        <tr><th scope="row">Windings by resistance</th><td>Below the insulation class with margin</td></tr>
+        <tr><th scope="row">100% current</th><td>Tested, not taken from the square-root rule</td></tr>
+        <tr><th scope="row">Thermal cut-out</th><td>Stops the output in non-stop welding near the calculated time and resumes after cooling, with the fan running</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="check-yourself">Check yourself</h2>
+    <details class="quiz"><summary>A plate says 160 A at 60%. What does the square-root rule give for 100%?</summary><div class="answer"><p>160 × √0.6 ≈ <strong>124 A</strong>; prove it by test if the losses are mostly in diodes and switches.</p></div></details>
+    <details class="quiz"><summary>A heatsink has 0.3 K/W and weighs 1 kg. What is its time constant?</summary><div class="answer"><p>C = 1 × 900 = 900 J/K; τ = 0.3 × 900 = <strong>270 s</strong>, 4.5 minutes.</p></div></details>
+    <details class="quiz"><summary>Why can a TO-247 diode not use the duty cycle to stay cool?</summary><div class="answer"><p>Its own time constant is <strong>seconds</strong>, so its junction reaches heatsink temperature plus P × R within every weld.</p></div></details>
+    <details class="quiz"><summary>The winding read 25.0 mΩ at 25 °C and 30.0 mΩ hot. How hot is it?</summary><div class="answer"><p>(30.0 ÷ 25.0) × 259.5 − 234.5 = <strong>76.9 °C</strong>.</p></div></details>
+    <details class="quiz"><summary>A rival rates "180 A at 60%" at 25 °C; you rate 160 A at 60% at 40 °C. Which is the better set?</summary><div class="answer"><p>You <strong>cannot tell</strong> from the plates: test both at the same room temperature.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can explain a duty cycle in terms of loss, thermal resistance and time constant.</span></li>
+      <li><input type="checkbox"><span>I can size a heatsink for a duty cycle and check the junctions on top of it.</span></li>
+      <li><input type="checkbox"><span>I can place and set a thermal cut-out and prove it.</span></li>
+      <li><input type="checkbox"><span>I can run a heat run and read a winding's temperature from its resistance.</span></li>
+    </ul>
+    <a class="crosslink" href="w14-from-one-set-to-a-production-line.html#burn-in">W14 · Burn-in and test stations on the production line</a>
+    <a class="crosslink" href="w18-control-board-and-firmware.html#errors">W18 · The firmware's over-temperature handling</a>
+  </main>
+</div>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-draw"></script>
+</body>
+</html>

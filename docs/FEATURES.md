@@ -544,3 +544,8 @@
   a boost PFC stage (15.2 A, a 260 µH choke for a 180 V low line, 450 V capacitors), generator sizing (5.6 kVA drawn,
   7.3 kVA with Jäckle's 30%, matching Unimig's 8 kVA up to 140 A), input-side faults and final checks. W13, W14 and
   W18 link to it.
+- Done 1 Dec: W22 (Part E, after W21) "Heat sinks, the duty cycle and the heat run": thermal resistance, mass and
+  time constant, a simulation of W13's output-diode heatsink in 35% cycles (W13's 0.26 K/W, 1.2 kg heatsink peaks at
+  69 °C; a 0.45 K/W, 0.8 kg one at 84 °C, inside 85 °C), why the square-root rule (71 A) overstates that heatsink's
+  100% current (66 A), junctions on top of the heatsink, placing the thermal cut-out, and the heat run at 40 °C with
+  the winding temperature by resistance. Calculated and simulated; nothing built. W13, W14 and W21 link to it.
