@@ -88,6 +88,14 @@
   Firebase; both create credentials. Until then GitHub Pages stays the main address. Also still to do from the 27 Nov
   plan: the "this is a mirror of <main>" line and canonical links on the copies, once a main is chosen.
 
+## The course's free addresses on the owner's GitHub profile (owner, 2026-12-01) — Asked: 1×
+- Owner, 1 Dec ~20:15 IST, after ecelab.* went live: "have this mentioned in my git profile too". The profile README
+  (repo AnupamKhosla/AnupamKhosla) lists each product as "main (mirrors: …): one line about it".
+- Done 1 Dec ~20:20 IST (profile commit 1d0a07e, checked on github.com/AnupamKhosla): "🔌 ecelab.pages.dev (mirrors:
+  ecelab.web.app, ecelab.firebaseapp.com, ecelab-site.web.app, anupamkhosla.github.io/ECE): ECE Workbench, a hands-on
+  electronics course from first breadboard circuits to building controls and equipment repair". Led by the easy name
+  as asked on 26–27 Nov; note it shows the course as of the last deploy-mirrors.py run until copies update on push.
+
 ## Course opens at https://anupamkhosla.github.io/ECE/ (owner, 2026-11-28) — Asked: 1×
 - Owner: "https://anupamkhosla.github.io/ECE/tutorial/ should work at https://anupamkhosla.github.io/ECE/".
 - Before: Pages served the repo root (branch main, /); root index.html only meta-refreshed to tutorial/.
