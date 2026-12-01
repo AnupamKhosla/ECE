@@ -81,6 +81,9 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
 - Automation Part 4 "Process control loops" (1 Dec): P227 a free PID tuning lab. The simulator is
   `tutorial/assets/labs/tank-pid/tank_pid.py` (standard library only, served for download); its figures come from
   real runs via `tmp/tank_figs.py`, and the page is built by `tmp/build_p227.py` from `tmp/p227_body.html`.
+- P230 PLC analogue-input block (1 Dec, Automation Part 2): model `tutorial/assets/labs/analog-plc/analog_scan.py`
+  (standard library, served for download), page built by `tmp/build_p230.py` from `tmp/p230_body.html` (the trend is
+  drawn from real runs). The Structured Text block was not compiled on a PLC; the page says so.
 - T77 hazardous areas and gas detection (1 Dec): theory only, hand-written HTML (no build script); photos are
   comparable equipment from the library, labelled as such.
 - P229 cascade and feedforward (1 Dec): simulator `tutorial/assets/labs/tank-pid/tank_cascade.py` (P227's tank plus a

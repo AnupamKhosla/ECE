@@ -289,11 +289,12 @@ window.TOC = {
           { n: "C10", file: "career/c10-plc-instrumentation.html", title: "PLCs and industrial instrumentation", d: "Ladder logic, 4–20 mA transmitters, HART, and the control panel you will wire." },
           { n: "C25", file: "career/c25-automation-and-instrumentation-technician.html", title: "Automation and instrumentation technician: the work and the way in", d: "PLC, SCADA and instrument work in plants: what adverts ask, the competition, and the entry routes." }
         ]},
-        { title: "Part 2 · PLCs, drives and SCADA", blurb: "A start–stop sequence, trends, drive trips and a loop check.", chapters: [
+        { title: "Part 2 · PLCs, drives and SCADA", blurb: "A start–stop sequence, trends, drive trips, a loop check and an analogue-input block.", chapters: [
           { n: "P39", file: "practice/p39-plc-ladder-simulation.html", title: "Build and test a start–stop PLC sequence", d: "Trace I/O, simulate a seal-in rung and prove stop, proof feedback, a timeout and restart behavior." },
           { n: "P40", file: "practice/p40-scada-trend-handover.html", title: "Read a SCADA trend and write a fault handover", d: "Use a worked time series to separate a fan proof alarm, a stale value and a front-end mapping fault." },
           { n: "P41", file: "practice/p41-drive-and-condition-checks.html", title: "Diagnose a drive trip and trend motor condition", d: "Read a simulated drive trip, separate load from electrical causes and build a repeatable vibration record." },
-          { n: "P196", file: "practice/p196-instrument-loop-check.html", title: "Loop-check an instrument from the field to the PLC", d: "Prove a 4–20 mA transmitter, its cable, the input card and the scaled value with a loop calibrator and a check sheet." }
+          { n: "P196", file: "practice/p196-instrument-loop-check.html", title: "Loop-check an instrument from the field to the PLC", d: "Prove a 4–20 mA transmitter, its cable, the input card and the scaled value with a loop calibrator and a check sheet." },
+          { n: "P230", file: "practice/p230-plc-analogue-input-block.html", title: "Program a PLC analogue input: scaling, filter, alarm delay and wire-break detection", d: "Write the analogue-input block in Structured Text and run a free model of it against noise and a broken cable." }
         ]},
         { title: "Part 3 · Instruments and sensors", blurb: "Load cells, IO-Link, photoelectric sensors, pneumatic actuators, and DP flow and level transmitters.", chapters: [
           { n: "P51", file: "practice/p51-load-cell-data-acquisition.html", title: "Calibrate a load cell and test for drift", d: "Wire a bridge amplifier, fit a two-point scale, and check accuracy with a reference weight you did not fit." },

@@ -60,7 +60,8 @@ P11–P13, P189–P191); UEEIC0014 SCADA programs (P40 reads trends; no program 
 pneumatic-hydraulic operations (T42, P56; no hydraulics); UEEIC0003 assist in commissioning process and
 instrumentation control systems (P196, P124, P227); UEECD0011 scheduled and preventative maintenance (C01 mentions).
 
-Gaps: UEEIC0015 word and analogue PLC programs (scaling an analogue input and a PID block in a PLC); UEEIC0037 set up
+Gaps: UEEIC0015 word and analogue PLC programs (partly closed 1 Dec by P230: the analogue-input block in Structured
+Text with a Python model; not compiled on a PLC, and a PID block in a PLC is still to do); UEEIC0037 set up
 weighing instruments (P51 load cell is close); the hazardous-area units UEEHA0025, UEEHA0020, UEEHA0022, UEEHA0004,
 UEEHA0038 and UEEIC0044 (explosion protection: theory only is possible; the work itself needs the units and
 supervision); UEECD0050 portable gas detection (bump test and calibration of a gas detector).
@@ -71,7 +72,9 @@ course), BSBOPS203, ICTICT214, UEECO0002, UEECO0015, UEECD0035, UEECO0017, UEECO
 ## Next, by value to an instrument-technician job
 
 1. Done 1 Dec: flow and level measurement (UEEIC0039, UEEIC0038), T76 theory and P228 DP checks with dp_check.py.
-2. Analogue PLC programming (UEEIC0015): scale a 4–20 mA input and run a PID block in a free PLC runtime (OpenPLC).
+2. Partly done 1 Dec: P230 analogue-input block (UEEIC0015): scaling, filter, alarm deadband and delay, NE 43
+   wire-break check, written in Structured Text and modelled in analog_scan.py. Not compiled on a PLC here. Still to
+   do: compile it and a PID block in a free runtime (OpenPLC or the CODESYS soft PLC) once one can run on this Mac.
 3. Done 1 Dec: advanced loops (UEEIC0030), P229 cascade and feedforward on tank_cascade.py, plus a T31 section.
 4. Done 1 Dec: T77 hazardous areas and gas detection (theory only): zones, Ex markings, IS entity check, detectors.
 5. Instrument tubing and compression fittings (UEEIC0023): a cheap bench exercise.

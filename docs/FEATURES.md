@@ -694,6 +694,11 @@
     instrument tubing.
   - Done 1 Dec night: T77 hazardous areas and gas detection (Theory Part 11, labelled theory only): zones, Ex
     markings with a suitability checker, intrinsic-safety entity check with cable length, detector types and tests.
+  - Done 1 Dec night: P230 PLC analogue-input block (Automation Part 2): Structured Text FB_AnalogIn (scaling from
+    card counts, first-order filter, high alarm with deadband and on-delay, NAMUR NE 43 wire-break check holding the
+    PV) and analog_scan.py, a standard-library model run against noise, a cable break and two classic mistakes. Not
+    compiled on a PLC: no PLC runtime was installed. Still to do: compile it and a PID block in OpenPLC or the
+    CODESYS soft PLC, then instrument tubing.
 
 ## Do BMS jobs take people without an electrical or HVAC licence? (owner, question, 2026-12-01) — Asked: 2×
 - Owner, 1 Dec: "It just makes be worried that are you sure BMS allow non electric or non hvac license people".
