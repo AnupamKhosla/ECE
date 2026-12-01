@@ -10,6 +10,9 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
   redirect pages so old `/ECE/tutorial/...` addresses still work. GitHub Pages is free for a public repo.
 - Check a deploy with `gh run list --repo AnupamKhosla/ECE --limit 5`. On 1 Dec one run failed at deploy-pages with
   "No artifacts named github-pages" (a GitHub-side hiccup); the next push deployed everything. Re-run or push again.
+- Each run (1 Dec) warns that actions/checkout@v4, configure-pages@v5, upload-pages-artifact@v3 and deploy-pages@v4
+  target the deprecated Node.js 20 and are forced onto Node.js 24. Deploys still succeed; move the workflow to the
+  actions' Node 24 releases when convenient and watch the next run.
 - Local preview: `python3 -m http.server 8765 --bind 127.0.0.1 --directory tutorial`. On localhost the page script
   checks for file changes every 8 s and reloads.
 
@@ -28,8 +31,9 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
 - Bench circuits not yet built for the course say so on the page ("Built or calculated?"), with what was calculated.
 - Each page hard-codes its book label: `<body class="book-<id>">`, the breadcrumb line and the eyebrow. After moving
   chapters, run `node scripts/sync-chapter-labels.mjs`; the catalogue test fails if a page's label drifts.
-- Shared files carry a cache version in every page: `style.css` and `app.js` `?v=20261201-phone` (1 Dec, drawings
-  scroll sideways on phones), `image-preview.js` and `image-preview.css` `?v=20261201-zoom` (1 Dec, photo enlargement). Change it on
+- Shared files carry a cache version in every page: `style.css` `?v=20261201-phone` (1 Dec, drawings scroll sideways
+  on phones); `app.js`, `image-preview.js` and `image-preview.css` `?v=20261201-draw` (1 Dec, drawing enlargement;
+  app.js also writes this version when it loads the preview files itself). Change it on
   all pages when toc.js, app.js or style.css change in a way readers must get at once. GitHub Pages lets browsers
   cache files for 10 minutes, so an unchanged version string only delays an update by that long.
 
@@ -44,9 +48,11 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
 - `image-preview.js/.css`: same-page photo enlargement in one dialog. Links with `data-image-preview` open their
   image with a note and a source link. Since 1 Dec every photo in a `<figure>` that is not already a link can also be
   clicked (or focused and Enter) to open wide, with its caption and the caption's credit link. app.js loads the
-  script on any page with figure photos that does not include it. Before this, 505 of 626 inline photos on 285 pages
-  could not be enlarged. Not covered: inline `<svg>` drawings, and the standalone `theory/pn-junction-deep-dive.html`,
-  which does not load app.js.
+  script on any page with figure photos or drawings that does not include it. Before this, 505 of 626 inline photos
+  on 285 pages could not be enlarged. Inline `<svg>` drawings in figures open the same way on screens wider than
+  600 px (a copy with ids removed, so marker references still resolve to the original). Skipped: widget drawings,
+  photo annotations and drawings a page script updates (found by their ids in the page's scripts: P16, P17, P20).
+  Not covered: the standalone `theory/pn-junction-deep-dive.html`, which does not load app.js.
 - Colours: `theme.css` tokens, one accent per book family (`--found` Foundation, `--theory`, `--job` for the five
   job books, `--practice`, `--career`, `--tip` welding, `--ref`). `tests/theme.test.mjs` checks their contrast.
 - Widgets (checked 1 Dec 11:10 IST): every published chapter has an inline drawing or an interactive widget except

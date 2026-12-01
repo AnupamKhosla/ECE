@@ -28,7 +28,11 @@ a higher priority.
   the same page". 505 of 626 inline photos, on 285 pages, sat in a `<figure>` with no preview link, and most pages
   did not load `image-preview.js`.
 - Fixed and live on 1 Dec (7c4b66f): any figure photo that is not already a link opens wide in the same dialog, with
-  its caption and credit link; app.js loads the script where a page does not. Inline `<svg>` drawings are not covered.
+  its caption and credit link; app.js loads the script where a page does not.
+- Inline `<svg>` drawings in figures had the same gap. Fixed on 1 Dec at 11:35 IST: on screens wider than 600 px a
+  click (or focus and Enter) opens a copy of the drawing wide in the same dialog with its caption. Excluded: widget
+  drawings, photo annotations, and drawings a page script updates (P16, P17, P20). On phones the drawings scroll
+  sideways instead (entry below).
 
 ## Widget drawings are too small to read on a phone (found while checking W04 and W10, 2026-12-01) — fixed
 - Not reported by the owner; found on 1 Dec at 11:10 IST by loading W10 and W04 in a 390 px wide frame. The widget
