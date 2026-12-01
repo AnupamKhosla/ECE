@@ -286,6 +286,9 @@
   Done 1 Dec: every Foundation lesson (P00 to P191, 31 pages) links the first teaching mention of each part to its
   card (`tmp/link-parts.py`, which skips headings, links, captions, code and meta lines); a catalogue test checks that
   every such link has a card. Next: read the early lessons as a beginner and fill any step that assumes knowledge.
+  P01 read 1 Dec: its first step now says which jacks, which dial setting and what reading to expect (matching P03's
+  first reading), its budget refers to Foundation's numbered parts instead of the old "Part B/C", and the CAT link
+  points up to the right section. Next: P02 and P03.
 
 ## Does the course cover buck converters? Check for missing core topics (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov: "Do we have buck converter topic in our books? If you missed this meaning you would have missed many
