@@ -476,6 +476,7 @@ window.TOC = {
       parts: [
         { title: "Part 1 · The market", blurb: "Start with the evidence from real Australian job adverts.", chapters: [
           { n: "C00", file: "career/c00-what-job-ads-ask-for.html", title: "What Australian job ads actually ask for", d: "2,764 SEEK ads from your research: competition, tickets, tools and pay for each technician family." },
+          { n: "C26", file: "career/c26-australian-courses-to-jobs.html", title: "From an Australian course to a job: what each electrotechnology qualification leads to", d: "Trade certificates to degrees with their national codes, the jobs each leads to with numbers and median pay, where BMS fits, the textbooks and training gear, and how to show the same skills." },
           { n: "C18", file: "career/c18-controls-robotics-and-service-careers.html", title: "Choose a path into controls, electronics test or automation", d: "Compare Australian entry routes, actual employer tasks and portfolio evidence for hands-on technician roles." },
           { n: "C20", file: "career/c20-ludhiana-melbourne-technician-jobs.html", title: "Find hands-on technician work in Melbourne", d: "Compare local ads, entry requirements and training pathways for repair, instrumentation, controls and HVAC site work." }
         ]},

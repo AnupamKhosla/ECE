@@ -41,3 +41,21 @@ bought or downloaded. Check each code on training.gov.au before quoting it to a 
 ## Already in the course
 P112 Niagara Workbench, P114 Schneider/Metasys/Honeywell/WebCTRL, P38 and P125 BACnet, P14 Modbus, P18 ESP32 and
 MQTT, P210 split and VRF air conditioners, C11 licences and pathways.
+
+## Jobs after each course: Jobs and Skills Australia occupation profiles (searched 1 Dec 2026)
+ANZSCO-basis profiles on jobsandskills.gov.au; JSA says ANZSCO is superseded and no longer updated, with OSCA-based
+profiles to follow in mid-2026. Earnings are median full-time weekly earnings (ABS Survey of Employee Earnings and
+Hours, May 2025, unless noted); all occupations: $1,852. Search snippets only, pages not opened.
+- 3411 Electricians: 197,300 employed, $2,191, median age 33, female 2%.
+- 3421 Airconditioning and Refrigeration Mechanics: 29,700 employed, $2,100, median age 31, female about 1%.
+- 3423 Electronics Trades Workers: 31,600 employed, $1,882, median age 38, female 6%.
+- 3123 Electrical Engineering Draftspersons and Technicians: 10,500 employed, $2,854, median age 41.
+- 3124 Electronic Engineering Draftspersons and Technicians: 7,900 employed, $2,142, median age 42.
+- 2333 Electrical Engineers: 33,100 employed, $2,553, median age 35 (earnings source given as the 2025 Labour Force
+  Survey in the snippet).
+- 2334 Electronics Engineers: 6,300 employed, $2,762, median age 46.
+- Diplomas: UEE50520 Diploma of Electronics and Communications Engineering; UEE60220 Advanced Diploma of Electronics
+  and Communications Engineering (Release 3, July 2025); UEE50420 Diploma of Electrical Engineering.
+- Engineers Australia: three occupational categories mapped to accords: Washington Accord = Professional Engineer,
+  Sydney Accord = Engineering Technologist, Dublin Accord = Engineering Associate; migration skills assessment by an
+  accord pathway or, for other qualifications, a Competency Demonstration Report (older EA booklets; check current).

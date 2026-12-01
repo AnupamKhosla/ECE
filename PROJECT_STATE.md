@@ -34,6 +34,10 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
   Each job book opens with a "the work and the way in" chapter built from docs/career-target-analysis.md: C22 BMS,
   C23 fire and security, C24 field service, C25 automation (1 Dec). Written on 1 Dec: P193 (five field signal types),
   P194 (BMS service call), P195 (fire detector zone), P196 (instrument loop check). No chapter is planned now.
+- C26 (1 Dec, Job Market and Careers Part 1 after C00): Australian electrotechnology courses by national code, the
+  occupations they lead to with Jobs and Skills Australia's numbers employed and median pay (ANZSCO basis, no longer
+  updated), where BMS fits and the licence line, textbooks and training gear, and evidence to show employers. Sources:
+  docs/australian-tafe-research.md.
 - Practice Library Part L, "Power tools, household wiring and motor starters" (1 Dec afternoon): P197 corded tools,
   P198 cordless tools and packs, P199 household wiring, P200 contactors and a DOL starter, P204 (1 Dec) the
   electrician's verification tests before switch-on (bench part on a cable drum), P205 (1 Dec) test and tag under
