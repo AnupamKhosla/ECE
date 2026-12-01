@@ -21,6 +21,12 @@
 
     <h2>From reset to user code</h2>
     <p>A processor starts at a hardware-defined address or a ROM stage. It may check a boot pin or image, initialise external flash, then hand over to application startup code. Startup generally sets up needed memory and runtime state before calling <code>main</code>. A watchdog, supply dip or fault handler may restart the program before you see its first status message.</p>
+    <figure>
+      <svg viewBox="0 0 700 208" role="img" aria-label="The boot chain as six stages: power and reset, boot ROM, flash initialisation, startup code, main and the first log message. A watchdog, brownout or fault handler can send it back to reset, often before any message. Below, what each tool can see: a scope on the supply sees every stage, an SWD probe can halt from reset onwards unless debug is locked, and the UART log only appears once the firmware has set it up.">
+        <rect class="f-panel s-line" x="10" y="70" width="100" height="50" rx="5" style="stroke-width:1.5"/><text class="t t-small t-bold" x="60" y="90" text-anchor="middle">power, reset</text><text class="t t-small" x="60" y="108" text-anchor="middle">supply rises</text><path class="s-line" d="M110 95 H118" style="stroke-width:1.5"/><path class="f-ink" d="M124 95 l-7 -4 v8 z"/><rect class="f-panel s-line" x="124" y="70" width="100" height="50" rx="5" style="stroke-width:1.5"/><text class="t t-small t-bold" x="174" y="90" text-anchor="middle">boot ROM</text><text class="t t-small" x="174" y="108" text-anchor="middle">boot pin, image</text><path class="s-line" d="M224 95 H232" style="stroke-width:1.5"/><path class="f-ink" d="M238 95 l-7 -4 v8 z"/><rect class="f-panel s-line" x="238" y="70" width="100" height="50" rx="5" style="stroke-width:1.5"/><text class="t t-small t-bold" x="288" y="90" text-anchor="middle">flash init</text><text class="t t-small" x="288" y="108" text-anchor="middle">external flash</text><path class="s-line" d="M338 95 H346" style="stroke-width:1.5"/><path class="f-ink" d="M352 95 l-7 -4 v8 z"/><rect class="f-panel s-line" x="352" y="70" width="100" height="50" rx="5" style="stroke-width:1.5"/><text class="t t-small t-bold" x="402" y="90" text-anchor="middle">startup code</text><text class="t t-small" x="402" y="108" text-anchor="middle">memory, clocks</text><path class="s-line" d="M452 95 H460" style="stroke-width:1.5"/><path class="f-ink" d="M466 95 l-7 -4 v8 z"/><rect class="f-panel s-line" x="466" y="70" width="100" height="50" rx="5" style="stroke-width:1.5"/><text class="t t-small t-bold" x="516" y="90" text-anchor="middle">main()</text><text class="t t-small" x="516" y="108" text-anchor="middle">your init</text><path class="s-line" d="M566 95 H574" style="stroke-width:1.5"/><path class="f-ink" d="M580 95 l-7 -4 v8 z"/><rect class="f-panel s-line" x="580" y="70" width="100" height="50" rx="5" style="stroke-width:1.5"/><text class="t t-small t-bold" x="630" y="90" text-anchor="middle">first log</text><text class="t t-small" x="630" y="108" text-anchor="middle">UART ready</text><path class="s-red" fill="none" d="M516 70 C516 22 60 22 60 62" style="stroke-width:1.8"/><path class="f-red" d="M60 70 l-5 -9 h10 z"/><text class="t t-small t-red t-bold" x="300" y="30" text-anchor="middle">watchdog, brownout or fault handler: back to reset, often before any message</text><path class="s-line" d="M10 150 H680" style="stroke-width:3"/><text class="t t-small" x="14" y="144">scope on the supply: sees every stage</text><path class="s-blue" d="M124 174 H680" style="stroke-width:3"/><text class="t t-small t-blue" x="128" y="168">SWD probe: can halt from reset onwards, unless debug is locked</text><path class="s-line" d="M580 198 H680" style="stroke-width:3;stroke-dasharray:6 3"/><text class="t t-small" x="572" y="202" text-anchor="end">UART log: only once the firmware has set it up</text>
+      </svg>
+      <figcaption>Figure 1. A silent UART only says the chain did not reach its last stage. The probe and the supply tell you where it stopped. Stage names vary between chips; check your part’s boot documentation. Drawn for explanation.</figcaption>
+    </figure>
     <div class="photo-pair">
       <figure class="course-photo">
         <span class="photo-annotation" style="display:block">
@@ -58,6 +64,92 @@
 
     <h2>Interpret effects the debugger introduces</h2>
     <p>Halting changes timing with peripheral, watchdog and interface effects that depend on the device. A bug that happens only on normal power-up can disappear during a single-step session. After locating it, verify startup again with the probe detached and record one repeatable fault and recovery. <a href="https://www.raspberrypi.com/documentation/microcontrollers/debug-probe.html">Raspberry Pi debug probe reference</a>.</p>
+
+    <h2 id="trainer">Find where start-up stops</h2>
+    <p>A board stays silent after power-up or keeps restarting. The trainer picks one of five hidden faults. Use the tools one at a time, as you would at the bench; each reveals one observation. Diagnose with as few as you can, then check.</p>
+    <div class="widget" id="t41-w">
+      <span class="label">Interactive · Start-up fault trainer</span>
+      <div class="lab-controls">
+        <button type="button" id="t41-uart">Watch the UART log</button>
+        <button type="button" id="t41-usb">Watch the USB connection</button>
+        <button type="button" id="t41-swd">Halt with the SWD probe</button>
+        <button type="button" id="t41-vdd">Scope the supply at power-up</button>
+        <button type="button" id="t41-rst">Read the reset-reason register</button>
+      </div>
+      <ol id="t41-log" style="margin:.6em 0 .6em 1.2em"></ol>
+      <label>Diagnosis <select id="t41-d">
+        <option value="">choose…</option>
+        <option value="rom">Held in the boot ROM: boot pin held or no valid image</option>
+        <option value="hard">Hard fault in startup code</option>
+        <option value="wdt">Watchdog expires before the first message</option>
+        <option value="bod">Brownout when a load switches on</option>
+        <option value="baud">Firmware runs; the UART settings do not match</option>
+      </select></label>
+      <div class="lab-controls"><button type="button" id="t41-chk">Check</button> <button type="button" id="t41-new">New fault</button></div>
+      <div class="readings"><div><small>Observations used</small><span class="out" id="t41-n">0</span></div><div><small>Score</small><span class="out" id="t41-sc">0 of 0</span></div></div>
+      <p id="t41-v"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var OBS = {
+        rom: { uart: 'Nothing at all.', usb: 'A device appears, but it is the chip vendor\u2019s ROM bootloader, not your application.', swd: 'Halts. The PC is inside the boot ROM region, not at any symbol from your ELF.', vdd: 'Rises cleanly and stays steady.', rst: 'Power-on reset only.' },
+        hard: { uart: 'Nothing at all.', usb: 'Nothing enumerates.', swd: 'Halts. The PC is in HardFault_Handler; the stacked return address points into the startup code.', vdd: 'Rises cleanly and stays steady.', rst: 'Power-on reset only; the core sits in the fault handler.' },
+        wdt: { uart: 'Nothing, or the same first few characters again every second or so.', usb: 'Connects briefly, then drops, again and again.', swd: 'Halts at a different place in startup or main each time; after resuming, the target resets again.', vdd: 'Rises cleanly and stays steady.', rst: 'Watchdog reset.' },
+        bod: { uart: 'The first boot line, repeated each time the board restarts.', usb: 'Connects briefly, then drops, again and again.', swd: 'The connection drops as the target resets. Halted before the output stage switches on, the code looks normal.', vdd: 'Dips well below normal at the moment the output stage switches on.', rst: 'Brownout reset.' },
+        baud: { uart: 'Random-looking characters at a steady rate.', usb: 'Enumerates normally and stays connected.', swd: 'Halts in the main loop; variables update normally.', vdd: 'Rises cleanly and stays steady.', rst: 'Power-on reset only.' }
+      };
+      var WHY = {
+        rom: 'The PC sits in ROM and the USB device is the vendor bootloader, so the chip never left its boot ROM. Check the boot pin and that a valid image is in flash.',
+        hard: 'The probe stops in HardFault_Handler with a return address in startup code. Read the fault status registers and the stacked PC to find the instruction that failed.',
+        wdt: 'The reset reason is the watchdog and the target restarts from different places. Something before the first message takes longer than the watchdog period, or the watchdog starts before anything services it.',
+        bod: 'The supply dips when the output stage switches on and the reset reason is brownout. Fix the supply or its decoupling, or start the load only after the rail is proven.',
+        baud: 'The core is in the main loop and the line carries characters at a steady rate. Check the baud rate, frame format and the serial adapter\u2019s voltage level.'
+      };
+      var TOOL = { uart: 'UART', usb: 'USB', swd: 'SWD probe', vdd: 'Supply', rst: 'Reset reason' };
+      var keys = Object.keys(OBS), fault, used, right = 0, tries = 0, done;
+      function fresh() {
+        fault = keys[Math.floor(Math.random() * keys.length)]; used = {}; done = false;
+        g('t41-log').innerHTML = ''; g('t41-n').textContent = '0'; g('t41-d').value = '';
+        g('t41-v').textContent = 'A new board is on the bench. Pick a tool.';
+      }
+      Object.keys(TOOL).forEach(function (k) {
+        g('t41-' + k).addEventListener('click', function () {
+          if (used[k]) return; used[k] = 1;
+          var li = document.createElement('li'); li.innerHTML = '<b>' + TOOL[k] + ':</b> ' + OBS[fault][k];
+          g('t41-log').appendChild(li); g('t41-n').textContent = Object.keys(used).length;
+        });
+      });
+      g('t41-chk').addEventListener('click', function () {
+        var d = g('t41-d').value;
+        if (!d) { g('t41-v').textContent = 'Choose a diagnosis first.'; return; }
+        if (done) { g('t41-v').textContent = 'Already solved. Press New fault for another board.'; return; }
+        tries++;
+        if (d === fault) { right++; done = true; g('t41-v').textContent = 'Right. ' + WHY[fault] + ' You used ' + Object.keys(used).length + ' observation' + (Object.keys(used).length === 1 ? '' : 's') + '.'; }
+        else g('t41-v').textContent = 'Not this one. Which observation would your choice predict differently? Use another tool, or compare the log with your choice.';
+        g('t41-sc').textContent = right + ' of ' + tries;
+      });
+      g('t41-new').addEventListener('click', fresh);
+      fresh();
+    })();
+    </script>
+
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>The UART is silent after power-up. Does that prove the chip is not running?</summary><div class="answer"><p><strong>No.</strong> It only shows the firmware never reached the point where it prints. Halt with the probe to see where the core is.</p></div></details>
+    <details class="quiz"><summary>Why load the ELF file into the debugger rather than the UF2 or binary you flashed?</summary><div class="answer"><p>The ELF carries the <strong>symbols and source-line mapping</strong>. The flashing image holds only the bytes. Both must come from the same build.</p></div></details>
+    <details class="quiz"><summary>A fault happens on every normal power-up but never while single-stepping. What is likely, and how do you confirm the fix?</summary><div class="answer"><p>The fault depends on <strong>timing</strong>, which halting changes. After fixing it, power-cycle with the probe detached and record a repeatable start.</p></div></details>
+    <details class="quiz"><summary>The reset-reason register shows brownout every time a relay pulls in. What next?</summary><div class="answer"><p>Scope the <strong>supply at the microcontroller</strong> while the relay switches. Then compare the dip with the brownout threshold, and check the supply rating and the decoupling.</p></div></details>
+    <details class="quiz"><summary>The debugger shows a variable as “optimized out”. What can you do?</summary><div class="answer"><p>Debug a <strong>build with lower optimisation</strong> but the same configuration, or read the register or memory that holds it. Then confirm the behaviour on the release build.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can name the stages from reset to the first log message on my chip.</span></li>
+      <li><input type="checkbox"><span>I pick the tool that can see the stage I suspect: supply scope, SWD probe, USB or UART.</span></li>
+      <li><input type="checkbox"><span>I read the reset reason before guessing why a board restarts.</span></li>
+      <li><input type="checkbox"><span>I debug with the ELF from the same build as the running image.</span></li>
+      <li><input type="checkbox"><span>I confirm a start-up fix with the probe detached.</span></li>
+    </ul>
 
     <h2>Related lessons</h2>
     <ul>
