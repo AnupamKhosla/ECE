@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P200 · Relays, contactors and a motor starter: build a DOL starter on 24 V</title>
+<meta name="description" content="From a relay to a contactor: read a contactor's terminals and ratings, set a thermal overload relay from a motor nameplate, understand the start-stop hold-in circuit, no-volt release and reversing interlocks, find starter faults, and build a direct-on-line starter with a 24 V control circuit.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-orange">
+</head>
+<body class="book-practice">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Practice Library › Part L · Power tools, household wiring and motor starters</div>
+    <span class="eyebrow">Practice · P200</span>
+    <h1>Relays, contactors and a motor starter: build a DOL starter on 24 V</h1>
+    <p class="lede">Every pump, fan, compressor and conveyor you will meet in a plant room or a workshop is started by the same few parts: a contactor, an overload relay and a start-stop circuit. Learn how each works, how to read and set them, why the circuit is drawn the way it is, and how it fails. Then build a working starter with a safe 24 V control circuit.</p>
+    <div class="meta"><span><b>Time</b> 2 hours, plus 2 hours for the build</span><span><b>Kit</b> your 24 V panel from P23, one 24 V DC contactor and its overload relay, start and stop buttons, a 24 V DC fan as the "motor"</span><span><b>Before this</b> <a href="p23-din-rail-panel-build.html">the 24 V panel and its self-hold relay (P23)</a>, <a href="p109-inductive-load-switch-and-flyback.html">relay coils and flyback (P109)</a>, <a href="../theory/t19-motors-vsds.html">motors and drives</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <div class="callout warn"><span class="label">Scope</span><p>The motor circuit of a real machine runs at 230 V or 400 V. Wiring, changing or testing it is an electrician's work (<a href="../theory/t09-mains-earthing-safety.html#as-nzs-3000-elv-and-lv-and-the-law">who may do what</a>). Your bench build runs entirely on 24 V DC, both the control circuit and the "motor", so you can wire it, break it and fault-find it safely. On a site you will meet the 24 V control side of these starters on BMS and PLC panels: reading it and testing it is the skill this page builds.</p></div>
+
+    <h2 id="you-will">What you will be able to do</h2>
+    <ul>
+      <li>tell a relay from a contactor and read a contactor's terminal numbers, coil voltage and ratings;</li>
+      <li>set a thermal overload relay from a motor's nameplate;</li>
+      <li>explain the start-stop hold-in circuit, no-volt release, several control stations and reversing interlocks;</li>
+      <li>find the common starter faults with a meter, the circuit drawing and the symptoms;</li>
+      <li>build and prove a direct-on-line (DOL) starter on 24 V.</li>
+    </ul>
+
+    <h2 id="relay-to-contactor">From a relay to a contactor</h2>
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <img src="../assets/photos/relaymechanism.jpg" width="960" height="605" loading="lazy" decoding="async" alt="An opened electromechanical relay showing the coil and switched contacts">
+        <figcaption>An opened relay: a coil pulls an iron armature, which moves the contact arm. A contactor is the same idea, made bigger and stronger to switch motor currents.<br><small>Photo by David Boettcher, resized. <a href="https://commons.wikimedia.org/wiki/File:Relay_Parts.jpg">Original photo</a> · Public domain.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Contactor_DIN_IEK.jpg/960px-Contactor_DIN_IEK.jpg" width="960" height="1138" loading="lazy" decoding="async" alt="A three-pole contactor on a DIN rail, with numbered terminals top and bottom and the coil terminals A1 and A2">
+        <figcaption>A small three-pole contactor on a DIN rail. The supply goes to the top terminals (1, 3, 5), the motor to the bottom ones (2, 4, 6); the coil terminals are marked A1 and A2.<br><small>Photo by Kae. <a href="https://commons.wikimedia.org/wiki/File:Contactor_DIN_IEK.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</small></figcaption>
+      </figure>
+    </div>
+    <p>A relay and a contactor both use a coil to close contacts (<a href="p08-transistor-switches.html">P08</a> drives one; <a href="p109-inductive-load-switch-and-flyback.html">P109</a> catches its turn-off spike). A <b>contactor</b> is the heavy-duty version built for motors: three main poles, each with two breaks so the arc is split, arc chutes to cool it, and contacts that can make a motor's starting current (six to eight times its running current) thousands of times a day. It usually also carries small <b>auxiliary contacts</b> for the control circuit.</p>
+    <figure class="course-photo">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/Despiece_contactor.jpg/960px-Despiece_contactor.jpg" width="960" height="571" loading="lazy" decoding="async" alt="A contactor taken apart, each part labelled in Spanish: housing, coil, fixed core, moving armature, return spring, moving and fixed contacts and terminals">
+      <figcaption>A contactor taken apart, labelled in Spanish. From left: the auxiliary contact block (<i>carcasa del contactor auxiliar</i>) and its contacts, the moving contact carrier (<i>contactos móviles</i>), the fixed iron core (<i>culata</i>), the coil (<i>bobina</i>), the housing (<i>carcasa</i>); below, the return spring (<i>muelle de retorno</i>), the terminal screws (<i>bornes</i>), the moving armature (<i>armadura móvil</i>) and the main fixed contacts (<i>contactos principales</i>).<br><small>Photo by Saguzar1. <a href="https://commons.wikimedia.org/wiki/File:Despiece_contactor.jpg">Original photo</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>.</small></figcaption>
+    </figure>
+
+    <h2 id="read-a-contactor">Read a contactor</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Marking</th><th scope="col">Meaning</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">1/L1, 3/L2, 5/L3</th><td>Main pole inputs, from the supply</td></tr>
+        <tr><th scope="row">2/T1, 4/T2, 6/T3</th><td>Main pole outputs, to the overload relay and the motor</td></tr>
+        <tr><th scope="row">A1, A2</th><td>The coil. Its voltage is part of the order code: a contactor with a 230 V AC coil will not pull in on 24 V, and a 24 V coil on 230 V burns out at once.</td></tr>
+        <tr><th scope="row">13–14</th><td>Auxiliary normally open contact (numbers ending 3–4 are NO)</td></tr>
+        <tr><th scope="row">21–22</th><td>Auxiliary normally closed contact (numbers ending 1–2 are NC)</td></tr>
+        <tr><th scope="row">AC-3 rating</th><td>The current, or kW at a stated voltage, it can switch for a squirrel-cage motor: starting it and switching it off while running. AC-1 is a higher rating for resistive loads such as heaters.</td></tr>
+      </tbody>
+    </table></div>
+    <p>For example the Schneider <a href="https://www.se.com/in/en/product/LC1D09BD/tesys-d-contactor-3p3-no-ac3-440-v-9-a-24-v-dc-coil">LC1D09BD</a> is a three-pole TeSys D contactor rated 9 A in AC-3 at up to 440 V, with a 24 V DC coil (the "BD" in the code) and one NO and one NC auxiliary contact built in. That is enough for a motor of about 4 kW on 400 V three-phase.</p>
+
+    <h2 id="overload">The overload relay: protect the motor</h2>
+    <p>The circuit breaker upstream protects the cable against a short circuit. A motor that is jammed, overworked or has lost one phase draws more than its rated current but nowhere near a short-circuit current, so the breaker does not trip and the winding cooks. The <b>thermal overload relay</b> catches that. It sits under the contactor with the motor current passing through three small heaters, each bending a bimetal strip. Too much current for too long, or one phase much lower than the others, and the strips trip a contact: <b>95–96 opens</b>, which drops out the contactor, and <b>97–98 closes</b>, which can light a "tripped" lamp or tell the BMS.</p>
+    <ul>
+      <li><b>Set it to the motor's full-load current</b> from its nameplate, not the contactor's rating and not the breaker's. A 0.37 kW, 400 V three-phase motor with a power factor of 0.75 and an efficiency of 70% draws I = P ÷ (√3 × V × PF × η) = 370 ÷ (1.732 × 400 × 0.75 × 0.70) = <b>1.02 A</b>; the nameplate value is the one to use. An <a href="https://www.se.com/in/en/product/LRD06/tesys-lrd-thermal-overload-relays-1-1-6-a-class-10a/">LRD06</a> overload relay covers 1 to 1.6 A, so its dial goes to the nameplate current.</li>
+      <li><b>Trip class.</b> Class 10A means that, from cold, it trips within 2 to 10 seconds at 7.2 times its setting, roughly a locked-rotor current. At small overloads it takes minutes; at its setting it never trips.</li>
+      <li><b>Reset.</b> Most have a manual or automatic reset selector. Manual is the normal choice: after a trip, someone has to look at the machine before it can run again. A TEST control trips it by hand, which is how you check the wiring of 95–96 and 97–98.</li>
+    </ul>
+
+    <h2 id="dol">The start-stop circuit</h2>
+    <p>A <b>direct-on-line</b> (DOL) starter connects the motor straight to the supply through the contactor. The control circuit is one rung of ladder logic, the same <a href="p23-din-rail-panel-build.html">self-hold</a> you built in P23 and the rung a PLC copies in <a href="p39-plc-ladder-simulation.html">P39</a>:</p>
+    <ul>
+      <li><b>Stop</b> is a normally closed button: pressing it breaks the rung.</li>
+      <li><b>Start</b> is a normally open button. Pressing it energises the coil of K1.</li>
+      <li><b>K1's own 13–14 contact</b> is wired across the start button. Once K1 pulls in, this <b>hold-in</b> (seal-in) contact keeps the coil fed after Start is released.</li>
+      <li><b>The overload's 95–96</b> is in series, so a trip drops K1 out like pressing Stop.</li>
+    </ul>
+    <div class="widget" id="p200-w">
+      <span class="label">Try it: run the starter, then break it</span>
+      <div><button type="button" id="p200-start" style="font:600 14px var(--sans);padding:7px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;margin:4px 6px 4px 0;touch-action:none;user-select:none">Start (hold)</button><button type="button" id="p200-stop" style="font:600 14px var(--sans);padding:7px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;margin:4px 6px 4px 0;touch-action:none;user-select:none">Stop (hold)</button><button type="button" id="p200-test" style="font:600 14px var(--sans);padding:7px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;margin:4px 6px 4px 0;touch-action:none;user-select:none">Overload TEST</button><button type="button" id="p200-reset" style="font:600 14px var(--sans);padding:7px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;margin:4px 6px 4px 0;touch-action:none;user-select:none">Reset overload</button><button type="button" id="p200-power" style="font:600 14px var(--sans);padding:7px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;margin:4px 6px 4px 0;touch-action:none;user-select:none">Power cut</button></div>
+      <label>Wiring fault to try <select id="p200-fault"><option value="none">None: wired correctly</option><option value="hold">Hold-in wire to 13–14 broken</option><option value="stopno">Stop wired to its NO terminals</option><option value="olno">Overload wired to 97–98 instead of 95–96</option></select></label>
+      <svg viewBox="0 0 760 320" role="img" aria-label="Ladder diagram. Rung one: stop, then start with K1 13-14 in parallel, then overload 95-96, then the K1 coil. Rung two: K1 main contact, overload heaters and the motor. Rung three: overload 97-98 and a tripped lamp. Closed contacts and energised parts are highlighted."><path class="s-line" d="M40 30 V300 M720 30 V300"/><text class="t t-small t-bold" x="40" y="22" text-anchor="middle">+24 V</text><text class="t t-small t-bold" x="720" y="22" text-anchor="middle">0 V</text><path class="s-line" d="M40 80 H90 M110 80 H170 H190 M210 80 H250 M170 80 V140 H190 M210 140 H250 V80 M250 80 H330 M350 80 H622 M658 80 H720"/><path class="s-line" d="M90 68 V92 M110 68 V92"/><path class="s-thin" d="M88 94 L112 66"/><path id="p200-c-stop" class="s-line" d="M90 80 H110"/><text class="t t-small" x="100" y="62" text-anchor="middle">Stop</text><path class="s-line" d="M190 68 V92 M210 68 V92"/><path id="p200-c-start" class="s-line" d="M190 80 H210"/><text class="t t-small" x="200" y="62" text-anchor="middle">Start</text><path class="s-line" d="M190 128 V152 M210 128 V152"/><path id="p200-c-hold" class="s-line" d="M190 140 H210"/><text class="t t-small" x="200" y="168" text-anchor="middle">K1 13–14</text><path class="s-line" d="M330 68 V92 M350 68 V92"/><path class="s-thin" d="M328 94 L352 66"/><path id="p200-c-ol" class="s-line" d="M330 80 H350"/><text class="t t-small" x="340" y="62" text-anchor="middle">OL 95–96</text><circle id="p200-coil" class="s-line f-panel" cx="640" cy="80" r="18"/><text class="t t-small t-bold" x="640" y="85" text-anchor="middle">K1</text><text class="t t-small" x="640" y="118" text-anchor="middle">coil A1–A2</text><path class="s-line" d="M40 220 H90 M110 220 H330 M370 220 H622 M658 220 H720"/><path class="s-line" d="M90 208 V232 M110 208 V232"/><path id="p200-c-main" class="s-line" d="M90 220 H110"/><text class="t t-small" x="100" y="202" text-anchor="middle">K1 main</text><rect class="f-panel s-line" x="330" y="208" width="40" height="24" rx="3"/><path class="s-thin" d="M334 226 q6 -14 12 0 q6 -14 12 0 q6 -14 8 -4"/><text class="t t-small" x="350" y="200" text-anchor="middle">OL heaters</text><circle id="p200-motor" class="s-line f-panel" cx="640" cy="220" r="18"/><text class="t t-small t-bold" x="640" y="225" text-anchor="middle">M</text><path class="s-line" d="M40 280 H330 M350 280 H626 M654 280 H720"/><path class="s-line" d="M330 268 V292 M350 268 V292"/><path id="p200-c-olno" class="s-line" d="M330 280 H350"/><text class="t t-small" x="340" y="262" text-anchor="middle">OL 97–98</text><circle id="p200-trip" class="s-line f-panel" cx="640" cy="280" r="14"/><path class="s-thin" d="M630 270 L650 290 M650 270 L630 290"/><text class="t t-small" x="640" y="312" text-anchor="middle">tripped</text></svg>
+      <div class="readings">
+        <div><small>K1 coil</small><span class="out" id="p200-k">–</span></div>
+        <div><small>Motor</small><span class="out" id="p200-m">–</span></div>
+        <div><small>Overload</small><span class="out" id="p200-o">–</span></div>
+      </div>
+      <p class="note" id="p200-msg" aria-live="polite">–</p>
+      <p class="note">Highlighted contacts are closed. Hold Start or Stop down with the mouse or a finger. On the bench all three rungs run on 24 V; on a real machine rung 2 is the 400 V three-phase power circuit.</p>
+    </div>
+    <script>
+    (() => {
+      const g = id => document.getElementById(id);
+      const s = { start: false, stop: false, ol: false, k: false, power: true };
+      const hl = (id, on) => g(id).setAttribute('class', on ? 's-line s-accent' : 's-line s-dash');
+      function solve() {
+        const f = g('p200-fault').value;
+        const stopC = f === 'stopno' ? s.stop : !s.stop;
+        const olC = f === 'olno' ? s.ol : !s.ol;
+        const holdC = s.k && f !== 'hold';
+        s.k = s.power && stopC && olC && (s.start || holdC);
+        const hold2 = s.k && f !== 'hold';
+        hl('p200-c-stop', stopC); hl('p200-c-start', s.start); hl('p200-c-hold', hold2); hl('p200-c-ol', olC);
+        hl('p200-c-main', s.k); hl('p200-c-olno', s.ol);
+        g('p200-coil').setAttribute('class', s.k ? 's-line f-accent' : 's-line f-panel');
+        g('p200-motor').setAttribute('class', s.k ? 's-line f-accent' : 's-line f-panel');
+        g('p200-trip').setAttribute('class', s.ol ? 's-line f-red' : 's-line f-panel');
+        g('p200-k').textContent = s.k ? 'energised' : 'off';
+        g('p200-m').textContent = s.k ? 'running' : 'stopped';
+        g('p200-o').textContent = s.ol ? 'tripped' : 'healthy';
+        let m;
+        if (!s.power) m = 'Power off. When it returns, K1 stays off: the hold-in contact opened when the coil lost power. This is no-volt release, and it stops the machine restarting by itself.';
+        else if (f === 'stopno' && !s.k) m = 'Fault: the stop button\'s NO contact is open until you press Stop, so the rung is broken and Start does nothing. Hold Stop and press Start to see.';
+        else if (f === 'olno' && !s.ol) m = 'Fault: 97–98 is open while the overload is healthy, so the motor cannot start. A meter across the overload\'s control contact shows 24 V on one side only.';
+        else if (f === 'olno' && s.ol) m = 'Fault: now the motor runs only while the overload is TRIPPED: the protection is backwards.';
+        else if (f === 'hold' && s.k) m = 'Fault: the motor runs only while Start is held. The hold-in contact is not in circuit.';
+        else if (s.ol) m = 'Tripped: 95–96 is open and K1 has dropped out; 97–98 lights the lamp. Reset the overload, then press Start: it does not restart on its own.';
+        else if (s.k && s.start) m = 'K1 pulled in, and its own 13–14 contact has closed across the Start button.';
+        else if (s.k) m = 'Running on the hold-in contact: Start is released, and K1 keeps itself energised.';
+        else if (s.stop) m = 'Stop is pressed: the rung is open, so nothing can energise K1.';
+        else m = 'Ready. Press and release Start.';
+        g('p200-msg').textContent = m;
+      }
+      function hold(id, key) {
+        const b = g(id);
+        const on = e => { e.preventDefault(); s[key] = true; solve(); }, off = () => { if (s[key]) { s[key] = false; solve(); } };
+        b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off);
+        b.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) on(e); });
+        b.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') off(); });
+      }
+      hold('p200-start', 'start'); hold('p200-stop', 'stop');
+      g('p200-test').addEventListener('click', () => { s.ol = true; solve(); });
+      g('p200-reset').addEventListener('click', () => { s.ol = false; solve(); });
+      g('p200-power').addEventListener('click', () => { s.power = !s.power; g('p200-power').textContent = s.power ? 'Power cut' : 'Restore power'; solve(); });
+      g('p200-fault').addEventListener('change', () => { s.k = false; solve(); });
+      solve();
+    })();
+    </script>
+    <p>Three properties come free with this circuit, and they are why it is used instead of a plain switch:</p>
+    <ul>
+      <li><b>No-volt release.</b> After a power cut the hold-in contact has opened, so the machine does not restart by itself when power returns. Someone must press Start.</li>
+      <li><b>Any number of control stations.</b> Extra stop buttons go in series with Stop; extra start buttons go in parallel with Start. A machine can be stopped from anywhere.</li>
+      <li><b>Remote and automatic control.</b> A BMS or PLC output contact can sit in parallel with Start (or replace the pair, with the hold-in done in software), and an auxiliary contact or a current switch tells the BMS the motor is really running (<a href="p79-fan-run-proof.html">P79</a>).</li>
+    </ul>
+
+    <h2 id="reversing">Reversing, and why interlocks matter</h2>
+    <p>A three-phase motor reverses when any two of its three supply lines are swapped (<a href="../theory/t19-motors-vsds.html#the-three-phase-induction-motor">the induction motor</a>). A reversing starter uses two contactors: K1 connects L1, L2, L3 straight through; K2 connects them with L1 and L3 swapped. If both close together, L1 and L3 are shorted directly through the contacts, a phase-to-phase short circuit. Two interlocks prevent that:</p>
+    <figure>
+      <svg viewBox="0 0 760 245" role="img" aria-label="Ladder for a reversing starter. The overload contact and stop button are shared. Rung one: forward start with K1 hold-in in parallel, then K2's normally closed contact, then the K1 coil. Rung two: reverse start with K2 hold-in in parallel, then K1's normally closed contact, then the K2 coil.">
+        <path class="s-line" d="M40 30 V230 M720 30 V230"/>
+        <text class="t t-small t-bold" x="40" y="22" text-anchor="middle">+24 V</text><text class="t t-small t-bold" x="720" y="22" text-anchor="middle">0 V</text>
+        <path class="s-line" d="M40 70 H80 M100 70 H130 M150 70 H190 M210 70 H240 M180 70 V110 H190 M210 110 H240 V70 M240 70 H420 M440 70 H622 M658 70 H720"/>
+        <path class="s-line" d="M160 70 V170 H270 M290 170 H330 M250 170 V205 H270 M290 205 H330 V170 M330 170 H420 M440 170 H622 M658 170 H720"/>
+        <circle class="f-ink" cx="160" cy="70" r="3"/><circle class="f-ink" cx="180" cy="70" r="3"/><circle class="f-ink" cx="240" cy="70" r="3"/><circle class="f-ink" cx="250" cy="170" r="3"/><circle class="f-ink" cx="330" cy="170" r="3"/>
+        <path class="s-line" d="M80 58 V82 M100 58 V82 M80 70 H100"/><path class="s-thin" d="M78 84 L102 56"/><text class="t t-small" x="90" y="46" text-anchor="middle">OL 95–96</text>
+        <path class="s-line" d="M130 58 V82 M150 58 V82 M130 70 H150"/><path class="s-thin" d="M128 84 L152 56"/><text class="t t-small" x="140" y="46" text-anchor="middle">Stop</text>
+        <path class="s-line" d="M190 58 V82 M210 58 V82"/><text class="t t-small" x="200" y="46" text-anchor="middle">Fwd</text>
+        <path class="s-line" d="M190 98 V122 M210 98 V122"/><text class="t t-small" x="200" y="140" text-anchor="middle">K1 13–14</text>
+        <path class="s-line" d="M420 58 V82 M440 58 V82 M420 70 H440"/><path class="s-thin" d="M418 84 L442 56"/><text class="t t-small t-red" x="430" y="46" text-anchor="middle">K2 21–22</text>
+        <circle class="s-line f-panel" cx="640" cy="70" r="18"/><text class="t t-small t-bold" x="640" y="75" text-anchor="middle">K1</text><text class="t t-small" x="640" y="106" text-anchor="middle">forward</text>
+        <path class="s-line" d="M270 158 V182 M290 158 V182"/><text class="t t-small" x="280" y="150" text-anchor="middle">Rev</text>
+        <path class="s-line" d="M270 193 V217 M290 193 V217"/><text class="t t-small" x="280" y="236" text-anchor="middle">K2 13–14</text>
+        <path class="s-line" d="M420 158 V182 M440 158 V182 M420 170 H440"/><path class="s-thin" d="M418 184 L442 156"/><text class="t t-small t-red" x="430" y="150" text-anchor="middle">K1 21–22</text>
+        <circle class="s-line f-panel" cx="640" cy="170" r="18"/><text class="t t-small t-bold" x="640" y="175" text-anchor="middle">K2</text><text class="t t-small" x="640" y="206" text-anchor="middle">reverse</text>
+      </svg>
+      <figcaption>Figure 2. The control circuit of a reversing starter, simplified. The overload contact and Stop are shared. Each contactor's normally closed auxiliary contact (red labels) is in the other's coil circuit, so one cannot pull in while the other is energised. Drawing, not a particular machine's diagram.</figcaption>
+    </figure>
+    <ul>
+      <li><b>Electrical interlock.</b> K2's NC contact 21–22 is in series with K1's coil, and K1's NC contact is in series with K2's. While one is energised, the other's rung is open.</li>
+      <li><b>Mechanical interlock.</b> A bar clipped between the two contactors physically stops both armatures closing together, even if a contact welds or someone pushes one in by hand. Reversing pairs are sold with it.</li>
+    </ul>
+    <p>Large motors are not started direct-on-line because the starting current dips the supply. They use <b>star-delta</b> starters (three contactors and a timer), soft starters or variable-speed drives (<a href="../theory/t19-motors-vsds.html#starting-a-motor-dol-star-delta-soft-starter-and-vsd">starting a motor</a>). The control ideas on this page carry straight over: hold-in, stops in series, interlocks and a feedback contact.</p>
+
+    <h2 id="faults">Starter faults</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Symptom</th><th scope="col">Likely cause</th><th scope="col">Check (control circuit, 24 V)</th></tr></thead>
+      <tbody>
+        <tr><td>Nothing happens when Start is pressed</td><td>Control fuse blown, overload tripped, Stop or a remote stop open, coil open</td><td>Follow the rung from +24 V with the meter's black lead on 0 V: the voltage disappears after the open part</td></tr>
+        <tr><td>Runs only while Start is held</td><td>Hold-in contact or its wire open</td><td>Voltage across 13–14 while running: 24 V means the contact is not closing</td></tr>
+        <tr><td>Contactor chatters or hums loudly</td><td>Low coil voltage, a weak supply, dirt on the pole faces; on AC coils a broken shading ring</td><td>Coil voltage at A1–A2 while pulling in; it should stay within the coil's rated range</td></tr>
+        <tr><td>Will not stop; keeps running after Stop</td><td>Main contacts welded, or a wire bypassing Stop</td><td>Isolate the motor supply (electrician); check whether K1's coil is still energised</td></tr>
+        <tr><td>Trips the overload after a few minutes</td><td>Overload set too low, a mechanical fault (bearing, belt, jammed pump), one phase missing</td><td>Compare the dial with the nameplate; electrician measures the three phase currents</td></tr>
+        <tr><td>Contactor drops out when another load starts</td><td>The 24 V control supply is too small or its wiring too thin</td><td>Watch the 24 V at the coil while the other load starts (<a href="p83-24v-branch-protection.html">P83</a>)</td></tr>
+      </tbody>
+    </table></div>
+    <p>With the supply off, a meter also tests the parts: the coil's resistance against the datasheet or an identical coil (open is infinite, a shorted coil reads far lower), each main pole open and then closed by pushing the armature in by hand (under 0.5 Ω closed, meter leads included), and the auxiliary contacts in both states.</p>
+
+    <h2 id="video">Watch it</h2>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=mcXxhUaUb94">3-phase direct-on-line starter: DOL wiring diagram connections explained · GSH Electrical</a><br>A real starter wired on the bench: the supply into the contactor's top terminals, the overload underneath, the coil on A1–A2 and the start and stop buttons with the hold-in contact. Watch where the overload's 95–96 goes in the coil circuit and how the dial is set. For the control rung alone, see <a href="https://www.youtube.com/watch?v=lsnWvNJ0YEU">Contactor control wiring: DOL starter holding system · Basic Industrial Instrumentation</a>.</p>
+
+    <h2 id="build">Build a DOL starter on 24 V</h2>
+    <p>Mount the starter on the <a href="p23-din-rail-panel-build.html">P23 panel</a>. The "motor" is a 24 V DC fan wired through the contactor's main poles and the overload relay's heaters, so the whole build stays at 24 V. A fan of about 0.2 A is far below the overload's 1 A minimum, so the overload will not trip thermally: you trip it with its TEST control, which proves the wiring.</p>
+    <h3 id="bom">Bill of materials</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Qty</th><th scope="col">Part</th><th scope="col">Specification</th><th scope="col">Approx. price</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Contactor K1</td><td>Schneider <a href="https://www.se.com/in/en/product/LC1D09BD/tesys-d-contactor-3p3-no-ac3-440-v-9-a-24-v-dc-coil">LC1D09BD</a>: 3 poles, 9 A AC-3, 24 V DC coil, 1 NO + 1 NC auxiliary. Bought as an assembly. Any 24 V DC coil contactor with one NO auxiliary will do.</td><td>A$100–160 · ₹2,500–4,000</td></tr>
+        <tr><td>1</td><td>Overload relay F2</td><td>Schneider <a href="https://www.se.com/in/en/product/LRD06/tesys-lrd-thermal-overload-relays-1-1-6-a-class-10a/">LRD06</a>: 1–1.6 A, class 10A, plugs directly into the LC1D09's bottom terminals. Bought as an assembly.</td><td>A$90–150 · ₹2,000–3,500</td></tr>
+        <tr><td>1</td><td>Start button S2</td><td>22 mm, green, momentary, 1 NO contact block</td><td>A$8–15</td></tr>
+        <tr><td>1</td><td>Stop button S1</td><td>22 mm, red, momentary, 1 NC contact block (the NC button from P23 will do)</td><td>A$8–15</td></tr>
+        <tr><td>1</td><td>Fan M1</td><td>24 V DC, about 0.1–0.3 A, 80–120 mm, with a finger guard</td><td>A$10–20</td></tr>
+        <tr><td>1</td><td>Trip lamp H2</td><td>24 V LED indicator (the second one from P23)</td><td>from P23</td></tr>
+        <tr><td>1</td><td>Button box</td><td>2-hole 22 mm plastic push-button enclosure, with a 4-core flexible cable 0.75 mm², 1 m, and a cable gland</td><td>A$15–30</td></tr>
+        <tr><td>—</td><td>From P23</td><td>24 V DC supply, fused terminal (fit a 1 A fuse), terminal blocks, ferrules, wire, labels</td><td>—</td></tr>
+      </tbody>
+    </table></div>
+    <p>Buy the contactor and overload from an electrical wholesaler or an automation supplier (in Australia: element14, RS Components, Middy's; in India: the maker's distributors or RS Components India). The control wiring is made in the shop; everything else is bought as an assembly. Tools: your P23 tools, plus a 3 mm slotted screwdriver for the overload's dial.</p>
+    <figure>
+      <svg viewBox="0 0 760 250" role="img" aria-label="Panel layout. On the top DIN rail from left: fused terminal, contactor K1 with the overload F2 below it, its width W taken from the datasheet, then terminals X1 numbered 1 to 8. Push-button box separate, with Stop and Start 40 millimetres apart, connected by a 4-core cable.">
+        <path class="s-thin" d="M30 60 H403 M30 70 H403"/><text class="t t-small" x="200" y="20">35 mm DIN rail, 300 mm long</text>
+        <rect class="f-panel s-line" x="50" y="40" width="20" height="60" rx="2"/><text class="t t-small" x="60" y="118" text-anchor="middle">F1</text><text class="t t-small" x="60" y="132" text-anchor="middle">1 A</text>
+        <rect class="f-accent-soft s-line" x="100" y="30" width="56" height="84" rx="4"/><text class="t t-small t-bold" x="128" y="70" text-anchor="middle">K1</text>
+        <rect class="f-panel s-line" x="100" y="118" width="56" height="54" rx="4"/><text class="t t-small t-bold" x="128" y="148" text-anchor="middle">F2</text>
+        <path class="s-thin" d="M100 186 H156 M100 182 V190 M156 182 V190"/><text class="t t-small" x="128" y="204" text-anchor="middle">W: datasheet</text>
+        <g><rect class="f-panel s-line" x="200" y="40" width="12" height="60" rx="1"/><text class="t t-small" x="206" y="118" text-anchor="middle">1</text><rect class="f-panel s-line" x="214" y="40" width="12" height="60" rx="1"/><text class="t t-small" x="220" y="118" text-anchor="middle">2</text><rect class="f-panel s-line" x="228" y="40" width="12" height="60" rx="1"/><text class="t t-small" x="234" y="118" text-anchor="middle">3</text><rect class="f-panel s-line" x="242" y="40" width="12" height="60" rx="1"/><text class="t t-small" x="248" y="118" text-anchor="middle">4</text><rect class="f-panel s-line" x="256" y="40" width="12" height="60" rx="1"/><text class="t t-small" x="262" y="118" text-anchor="middle">5</text><rect class="f-panel s-line" x="270" y="40" width="12" height="60" rx="1"/><text class="t t-small" x="276" y="118" text-anchor="middle">6</text><rect class="f-panel s-line" x="284" y="40" width="12" height="60" rx="1"/><text class="t t-small" x="290" y="118" text-anchor="middle">7</text><rect class="f-panel s-line" x="298" y="40" width="12" height="60" rx="1"/><text class="t t-small" x="304" y="118" text-anchor="middle">8</text></g>
+        <text class="t t-small" x="256" y="140" text-anchor="middle">terminals X1</text>
+        <rect class="f-panel s-line" x="560" y="40" width="150" height="90" rx="8"/><circle class="s-line f-red" cx="600" cy="85" r="15"/><circle class="s-line f-accent" cx="670" cy="85" r="15"/>
+        <text class="t t-small" x="600" y="152" text-anchor="middle">S1 Stop</text><text class="t t-small" x="670" y="152" text-anchor="middle">S2 Start</text>
+        <path class="s-thin" d="M600 116 V124 M670 116 V124 M600 120 H670"/><text class="t t-small" x="635" y="114" text-anchor="middle">40 mm</text>
+        <path class="s-line s-dash" d="M560 100 H316"/><text class="t t-small" x="440" y="92" text-anchor="middle">4-core cable</text>
+        <text class="t t-small" x="30" y="236">X1: 1 +24 V · 2 0 V · 3 to S1 · 4 S1→S2 · 5 S2 out · 6 fan + · 7 fan − · 8 lamp</text>
+      </svg>
+      <figcaption>Figure 3. Bench layout, not to scale, with the key dimensions marked. Take the contactor and overload widths from their datasheets before you cut the rail; the rail length and the 40 mm button spacing are this build's choices. The terminal numbers are a suggestion; use your own, but write them on the drawing.</figcaption>
+    </figure>
+    <h3 id="order">Order of operations</h3>
+    <ol>
+      <li><b>Draw</b> the three rungs of the widget on paper with your terminal and wire numbers. Every wire gets a number at both ends.</li>
+      <li><b>Mount</b> the fused terminal, K1 and the terminals on the rail. Plug F2 into K1's bottom terminals and tighten them.</li>
+      <li><b>Set F2.</b> Turn its dial to 1 A (the lowest), and the reset selector to manual (H).</li>
+      <li><b>Wire the control rung</b>, supply off: +24 V → F1 → S1 (NC) → S2 (NO), with K1 13–14 across S2 → F2 95–96 → K1 A1; K1 A2 → 0 V.</li>
+      <li><b>Wire the motor rung</b> through all three poles in series: +24 V → K1 1/L1; F2 2/T1 → K1 3/L2; F2 4/T2 → K1 5/L3; F2 6/T3 → fan +; fan − → 0 V. Inside, each pole feeds its own overload heater. Looping through all three keeps F2's phase-loss detection from tripping on a one-phase or DC load.</li>
+      <li><b>Wire the trip lamp:</b> +24 V → F2 97–98 → lamp → 0 V.</li>
+      <li><b>Test before power</b> (meter on ohms, supply unplugged): the resistance from +24 V to 0 V must not be near zero in any button position; the coil reads its datasheet resistance between A1 and A2.</li>
+      <li><b>Power up</b> and work through the final check below.</li>
+    </ol>
+
+    <h2 id="final-check">Final check</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Check</th><th scope="col">Pass if</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Coil voltage</th><td>21.6–26.4 V (24 V ± 10%) at A1–A2 while K1 is energised</td></tr>
+        <tr><th scope="row">Start, then release</th><td>K1 pulls in and stays in; the fan runs</td></tr>
+        <tr><th scope="row">Stop</th><td>K1 drops out at once; it stays out when Stop is released</td></tr>
+        <tr><th scope="row">Overload TEST</th><td>K1 drops out, the trip lamp lights, Start does nothing until F2 is reset; after reset the fan stays off until Start</td></tr>
+        <tr><th scope="row">Power cut</th><td>Unplug the 24 V supply while running and plug it back: the fan stays off</td></tr>
+        <tr><th scope="row">Main poles</th><td>Under 0.5 Ω across each closed pole, supply off, armature pushed in; open when released</td></tr>
+        <tr><th scope="row">Fault-find</th><td>Someone breaks one wire of the hold-in or moves the overload wire to 97–98; you find it from the symptom and voltage readings in under 10 minutes</td></tr>
+      </tbody>
+    </table></div>
+    <p>Built or calculated? The widget and the motor-current example are calculated; this 24 V build has not been built for the course yet. The part numbers and ratings were checked on the maker's product pages on 1 December 2026.</p>
+
+    <h2 id="check-yourself">Check yourself</h2>
+    <details class="quiz"><summary>A pump starts when Start is pressed but stops as soon as it is released. What is wrong?</summary><div class="answer"><p>The <strong>hold-in circuit</strong>: K1's 13–14 contact, or a wire to it, is not closing across the Start button. Measure across 13–14 while Start is held: 24 V there means it is open.</p></div></details>
+    <details class="quiz"><summary>A motor's nameplate says 400 V, 1.4 A. The contactor is rated 9 A and the breaker is 6 A. What do you set the overload relay to?</summary><div class="answer"><p><strong>1.4 A</strong>, the motor's full-load current from the nameplate. The contactor and breaker ratings protect other things.</p></div></details>
+    <details class="quiz"><summary>After a power cut, the plant room's fans all stay off until someone presses Start. Fault or feature?</summary><div class="answer"><p>A <strong>feature</strong>: no-volt release. The hold-in contacts opened when the coils lost power. Where a fan must restart by itself, the BMS or a maintained run contact does it, by design.</p></div></details>
+    <details class="quiz"><summary>Why does a reversing starter need K2's NC contact in K1's coil circuit, when the buttons are separate?</summary><div class="answer"><p>If both contactors closed together, two phases would be <strong>shorted through their contacts</strong>. The NC interlock contact opens K1's rung whenever K2 is energised (and the other way round), and a mechanical interlock backs it up.</p></div></details>
+    <details class="quiz"><summary>Where do extra stop buttons go, and where do extra start buttons go?</summary><div class="answer"><p>Stops in <strong>series</strong> with the existing Stop, so any one of them breaks the rung. Starts in <strong>parallel</strong> with the existing Start, so any one of them can energise the coil.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can read a contactor's terminals, coil code and AC-3 rating.</span></li>
+      <li><input type="checkbox"><span>I can set an overload relay from a motor's nameplate.</span></li>
+      <li><input type="checkbox"><span>I can explain hold-in, no-volt release, extra control stations and reversing interlocks.</span></li>
+      <li><input type="checkbox"><span>I can find a starter fault by following the voltage along the control rung.</span></li>
+      <li><input type="checkbox"><span>I have built and proved a DOL starter on 24 V.</span></li>
+    </ul>
+  </main>
+</div>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-draw"></script>
+</body>
+</html>

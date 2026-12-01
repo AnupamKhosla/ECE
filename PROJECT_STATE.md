@@ -12,7 +12,7 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
   deploy-pages with "No artifacts named github-pages" although the upload step had passed (a GitHub-side hiccup). The
   fix each time: `gh run rerun <run id> --repo AnupamKhosla/ECE` (or the next push).
 - Live check: `python3 tmp/live-sweep.py` (gitignored) fetches every page and every local image, script and stylesheet
-  they use from the live site and lists anything not 200. Last run 1 Dec 12:57 IST: 319 pages, 322 assets, 0 problems. A single
+  they use from the live site and lists anything not 200. Last run 1 Dec 14:40 IST: 321 pages, 322 assets, 0 problems. A single
   503 right after a deploy is GitHub Pages settling: fetch that page again, then rerun the sweep.
 - Since 1 Dec 12:20 IST the workflow uses checkout@v7, configure-pages@v6, upload-pages-artifact@v5 and
   deploy-pages@v5, all on Node.js 24 (read from each release's action.yml); before that, every run warned about
@@ -33,6 +33,9 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
   Each job book opens with a "the work and the way in" chapter built from docs/career-target-analysis.md: C22 BMS,
   C23 fire and security, C24 field service, C25 automation (1 Dec). Written on 1 Dec: P193 (five field signal types),
   P194 (BMS service call), P195 (fire detector zone), P196 (instrument loop check). No chapter is planned now.
+- Practice Library Part L, "Power tools, household wiring and motor starters" (1 Dec afternoon): P197 corded tools,
+  P198 cordless tools and packs, P199 household wiring, P200 contactors and a DOL starter. Their builds run on 24 V
+  from the P23 panel; theory pages T09, T19, T28, T34 and T74 link back to them.
 - Bench circuits not yet built for the course say so on the page ("Built or calculated?"), with what was calculated.
 - Foundation is read in catalogue order, so a lesson's "Before this" may only name earlier Foundation lessons (Theory
   links are fine). `tests/catalogue.test.mjs` fails otherwise (1 Dec). On 1 Dec P109 and P110, which need the scope,

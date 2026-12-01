@@ -410,8 +410,13 @@
 - Owner, 1 Dec: "house hold electricity, relays, stuff used in practical basic electrician".
 - Found 1 Dec: theory in T09 (Australia) and T74 (India); relays in P08, P13, P109 and T34. No practical chapter on
   household circuits, and none on contactors or motor starters.
-- Status: planned for 1 Dec afternoon. Fixed wiring is licensed work, so the chapter teaches how it works and safe
-  testing; a 24 V trainer covers relays and contactors.
+- Done 1 Dec: Practice Library Part L. P199 "Household wiring: from the meter to the socket and the light switch"
+  (single-line view of a house board for Australia and India, MCB against RCD, a circuit-load widget using the IEC
+  60898 1.13/1.45 × rating limits, lighting and socket circuits, a live one-way/two-way/intermediate switching
+  widget, what trips and what a householder may do, a 24 V switching build). P200 "Relays, contactors and a motor
+  starter" (contactor terminals and AC-3 rating, overload set from a nameplate, a DOL ladder widget with three
+  wiring faults to try, no-volt release, reversing interlocks, starter faults, a 24 V build with LC1D09BD and LRD06
+  checked on Schneider's pages). Fixed wiring stays the electrician's; both builds are 24 V only.
 
 ## More HVAC that helps in a BMS job (owner, 2026-12-01) — Asked: 1×
 - Owner, 1 Dec: "things about hvac which may help me in bms job".

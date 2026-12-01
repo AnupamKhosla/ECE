@@ -436,7 +436,9 @@ window.TOC = {
         ]},
         { title: "Part L · Power tools, household wiring and motor starters", blurb: "What is inside corded and cordless tools, how a house is wired, and the relays and contactors an electrician uses.", chapters: [
           { n: "P197", file: "practice/p197-inside-a-corded-power-tool.html", title: "Inside a corded power tool: trigger switch, universal motor and brushes", d: "The variable-speed trigger and its triac, the reversing switch, brushes and armature; test each part with the plug out and match symptoms to parts." },
-          { n: "P198", file: "practice/p198-inside-a-cordless-power-tool.html", title: "Inside a cordless power tool: battery pack, trigger and brushless motor", d: "Read a pack's numbers, see how PWM, brake and reverse work, compare brushed and brushless motors, and split a fault between pack, trigger and motor." }
+          { n: "P198", file: "practice/p198-inside-a-cordless-power-tool.html", title: "Inside a cordless power tool: battery pack, trigger and brushless motor", d: "Read a pack's numbers, see how PWM, brake and reverse work, compare brushed and brushless motors, and split a fault between pack, trigger and motor." },
+          { n: "P199", file: "practice/p199-household-wiring-meter-to-socket.html", title: "Household wiring: from the meter to the socket and the light switch", d: "Trace a house's supply through the switchboard, breakers and RCDs, check a circuit's load, and build one-way, two-way and intermediate switching on 24 V." },
+          { n: "P200", file: "practice/p200-relays-contactors-and-a-dol-starter.html", title: "Relays, contactors and a motor starter: build a DOL starter on 24 V", d: "Read a contactor, set an overload relay from a nameplate, understand hold-in, no-volt release and reversing interlocks, then build and fault-find a starter." }
         ]}
       ]
     },
