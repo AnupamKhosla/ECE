@@ -108,7 +108,7 @@
       var g = function (id) { return document.getElementById(id); }, K = 'ece-c32-apps', L;
       try { L = JSON.parse(localStorage.getItem(K)) || []; } catch (e) { L = []; }
       var save = function () { try { localStorage.setItem(K, JSON.stringify(L)); } catch (e) {} };
-      var day = function (d) { return d.toISOString().slice(0, 10); };
+      var day = function (d) { return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
       var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); };
       var ST = ['Waiting', 'Followed up', 'Interview', 'Trial', 'Offer', 'No'];
       function draw() {
@@ -120,7 +120,7 @@
         }).join('');
         var by = {}; L.forEach(function (a) { by[a.ch] = by[a.ch] || [0, 0]; by[a.ch][0]++; if (/Interview|Trial|Offer/.test(a.s)) by[a.ch][1]++; });
         var parts = Object.keys(by).map(function (k) { return k + ' ' + by[k][1] + ' of ' + by[k][0]; });
-        g('c32-v').textContent = L.length ? L.length + ' applications; ' + due + ' follow-up' + (due === 1 ? '' : 's') + ' due. Replies leading to an interview or trial, by channel: ' + parts.join(', ') + '.' : 'No applications yet. Add the first; the follow-up date is set two weeks ahead.';
+        g('c32-v').textContent = L.length ? L.length + (L.length === 1 ? ' application; ' : ' applications; ') + due + ' follow-up' + (due === 1 ? '' : 's') + ' due. Replies leading to an interview or trial, by channel: ' + parts.join(', ') + '.' : 'No applications yet. Add the first; the follow-up date is set two weeks ahead.';
       }
       g('c32-add').addEventListener('click', function () {
         var c = g('c32-co').value.trim(); if (!c) { g('c32-co').focus(); return; }
