@@ -37,7 +37,75 @@
         <tr><th scope="row">6–7</th><td>Source sample tick, 1 ms per count modulo 65,536</td><td>When a prior sample exists, advance 1–32,767 ticks to accept. A repeated tick can indicate that publication continued while acquisition froze.</td></tr>
       </tbody>
     </table></div>
+    <figure>
+      <svg viewBox="0 0 700 184" role="img" aria-label="The eight payload bytes 11 00 00 01 DD FF B8 00. Bytes 0 and 1 are the generation, 0x0011, 17. Byte 2 is the counter, 0, following 255. Byte 3 is the quality, 1, usable. Bytes 4 and 5 are the speed, 0xFFDD, minus 35 counts, minus 3.5 rpm. Bytes 6 and 7 are the sample tick, 0x00B8, 184 milliseconds. Read as unsigned, FFDD would be 65,501 counts or 6550.1 rpm.">
+        <text class="t t-small t-bold" x="10" y="16">Payload 11000001DDFFB800 on ID 0x421, the third sample in the replay. Multi-byte fields are little-endian.</text><text class="t t-small" x="78.0" y="38" text-anchor="middle">byte 0</text><text class="t t-small" x="154.0" y="38" text-anchor="middle">byte 1</text><text class="t t-small" x="230.0" y="38" text-anchor="middle">byte 2</text><text class="t t-small" x="306.0" y="38" text-anchor="middle">byte 3</text><text class="t t-small" x="382.0" y="38" text-anchor="middle">byte 4</text><text class="t t-small" x="458.0" y="38" text-anchor="middle">byte 5</text><text class="t t-small" x="534.0" y="38" text-anchor="middle">byte 6</text><text class="t t-small" x="610.0" y="38" text-anchor="middle">byte 7</text><rect class="f-blue s-line" x="40" y="44" width="152" height="34" style="stroke-width:1.5;fill-opacity:.22"/><text class="t t-bold" x="116.0" y="66" text-anchor="middle">11 00</text><rect class="f-amber s-line" x="192" y="44" width="76" height="34" style="stroke-width:1.5;fill-opacity:.22"/><text class="t t-bold" x="230.0" y="66" text-anchor="middle">00</text><rect class="f-green s-line" x="268" y="44" width="76" height="34" style="stroke-width:1.5;fill-opacity:.22"/><text class="t t-bold" x="306.0" y="66" text-anchor="middle">01</text><rect class="f-red s-line" x="344" y="44" width="152" height="34" style="stroke-width:1.5;fill-opacity:.22"/><text class="t t-bold" x="420.0" y="66" text-anchor="middle">DD FF</text><rect class="f-grey s-line" x="496" y="44" width="152" height="34" style="stroke-width:1.5;fill-opacity:.22"/><text class="t t-bold" x="572.0" y="66" text-anchor="middle">B8 00</text><path class="s-line" d="M116.0 78 V88" style="stroke-width:1;stroke-dasharray:3 2"/><text class="t t-small t-bold" x="116.0" y="100" text-anchor="middle">generation</text><text class="t t-small" x="116.0" y="115" text-anchor="middle">0x0011 = 17</text><path class="s-line" d="M230.0 78 V124" style="stroke-width:1;stroke-dasharray:3 2"/><text class="t t-small t-bold" x="230.0" y="136" text-anchor="middle">counter</text><text class="t t-small" x="230.0" y="151" text-anchor="middle">0 (after 255)</text><path class="s-line" d="M306.0 78 V88" style="stroke-width:1;stroke-dasharray:3 2"/><text class="t t-small t-bold" x="306.0" y="100" text-anchor="middle">quality</text><text class="t t-small" x="306.0" y="115" text-anchor="middle">1 = usable</text><path class="s-line" d="M420.0 78 V124" style="stroke-width:1;stroke-dasharray:3 2"/><text class="t t-small t-bold" x="420.0" y="136" text-anchor="middle">speed</text><text class="t t-small" x="420.0" y="151" text-anchor="middle">0xFFDD = −35 → −3.5 rpm</text><path class="s-line" d="M572.0 78 V88" style="stroke-width:1;stroke-dasharray:3 2"/><text class="t t-small t-bold" x="572.0" y="100" text-anchor="middle">sample tick</text><text class="t t-small" x="572.0" y="115" text-anchor="middle">0x00B8 = 184 ms</text><text class="t t-small t-red t-bold" x="10" y="176">Decode the sign before scaling: FFDD read as unsigned would be 65,501 counts, or 6550.1 rpm.</text>
+      </svg>
+      <figcaption>Figure 1. One training frame field by field. Drawn for explanation.</figcaption>
+    </figure>
     <p>Relative modular ordering assumes the unseen advance is smaller than half the field range. A long and ambiguous interruption needs an explicit resynchronization policy. Use the source tick to check progression within one generation. Subtracting it from the receiver’s clock would mix different clock origins, and freshly received queued data can still be old. For a source-to-use age requirement, measure or bound acquisition, queueing, link and scheduling delay as well.</p>
+    <p>Test the rules on single frames before you run the script. This checker applies the same tests in the same order as <code>Monitor.observe</code> in <code>can_freshness.py</code>. The default frame is the one at 520 ms in the replay: its counter advances but its sample tick does not.</p>
+    <div class="widget" id="p169-w">
+      <span class="label">Interactive · Would this frame refresh the timer?</span>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.4em 1em">
+        <label>CAN ID (hex) <input type="text" id="p169-id" value="421" spellcheck="false" autocomplete="off"></label>
+        <label>Payload (hex) <input type="text" id="p169-p" value="11000101C201B800" spellcheck="false" autocomplete="off"></label>
+        <label>Armed generation <input type="number" id="p169-gen" value="17" min="0" max="65535" step="1"></label>
+        <label>Earlier accepted sample <select id="p169-has"><option value="1" selected>yes</option><option value="0">none yet</option></select></label>
+        <label>Its counter <input type="number" id="p169-lc" value="0" min="0" max="255" step="1"></label>
+        <label>Its sample tick <input type="number" id="p169-lt" value="184" min="0" max="65535" step="1"></label>
+      </div>
+      <div class="readings">
+        <div><small>Generation</small><span class="out" id="p169-rg">–</span></div>
+        <div><small>Counter step</small><span class="out" id="p169-cs">–</span></div>
+        <div><small>Quality</small><span class="out" id="p169-q">–</span></div>
+        <div><small>Speed</small><span class="out" id="p169-sp">–</span></div>
+        <div><small>Tick step</small><span class="out" id="p169-ts">–</span></div>
+        <div><small>Decision</small><span class="out" id="p169-d">–</span></div>
+      </div>
+      <p id="p169-v"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var WHY = {
+        other_id: 'Another ID: traffic on the bus, but not this signal. The timer is untouched.',
+        wrong_length: 'The right ID with the wrong length: malformed, so nothing in it is trusted.',
+        wrong_generation: 'A frame from a generation the supervisor has not armed. Old evidence never restores a value.',
+        bad_quality: 'The source says this measurement is not usable, so it cannot refresh freshness.',
+        duplicate_counter: 'The same counter again: a repeat of the last sample, not a new one.',
+        older_or_ambiguous_counter: 'A counter step of 128 or more is either an old sample or too far ahead to order safely.',
+        sample_tick_not_advancing: 'The counter moved but the source sample tick did not: publication continued while acquisition may have frozen.',
+        first_valid_sample: 'The first valid sample for this generation. The 350 ms deadline starts now.',
+        accepted: 'A new, valid sample. The 350 ms deadline restarts from its arrival.'
+      };
+      function rd(b, i) { return b[i] | (b[i + 1] << 8); }
+      function upd() {
+        var id = parseInt(g('p169-id').value.trim(), 16), ph = g('p169-p').value.replace(/\s+/g, ''), gen = parseInt(g('p169-gen').value, 10), has = g('p169-has').value === '1', lc = parseInt(g('p169-lc').value, 10), lt = parseInt(g('p169-lt').value, 10);
+        ['p169-rg', 'p169-cs', 'p169-q', 'p169-sp', 'p169-ts', 'p169-d'].forEach(function (k) { g(k).textContent = '\u2013'; });
+        g('p169-lc').disabled = g('p169-lt').disabled = !has;
+        function done(ev, extra) { g('p169-d').textContent = ev.replace(/_/g, ' '); g('p169-v').textContent = (WHY[ev] || extra) + (extra && WHY[ev] ? ' ' + extra : ''); }
+        if (isNaN(id) || !/^[0-9A-Fa-f]*$/.test(ph) || ph.length % 2) { g('p169-v').textContent = 'Enter a hex ID and a payload of whole hex bytes, for example 421 and 11000101C201B800.'; return; }
+        if (id !== 0x421) { done('other_id'); return; }
+        var b = (ph.match(/../g) || []).map(function (x) { return parseInt(x, 16); });
+        if (b.length !== 8) { done('wrong_length', 'This one has ' + b.length + ' byte' + (b.length === 1 ? '' : 's') + '; the format needs 8.'); return; }
+        var fg = rd(b, 0), c = b[2], q = b[3], spr = rd(b, 4), sp = spr > 32767 ? spr - 65536 : spr, tk = rd(b, 6);
+        g('p169-rg').textContent = fg; g('p169-q').textContent = q; g('p169-sp').textContent = (sp < 0 ? '\u2212' : '') + Math.abs(sp / 10).toFixed(1) + ' rpm';
+        if (isNaN(gen) || fg !== gen) { done('wrong_generation'); return; }
+        if (q !== 1) { done('bad_quality'); return; }
+        if (!has) { done('first_valid_sample'); return; }
+        if ([lc, lt].some(isNaN)) { g('p169-v').textContent = 'Enter the earlier counter and tick.'; return; }
+        var cs = ((c - lc) % 256 + 256) % 256, ts = ((tk - lt) % 65536 + 65536) % 65536;
+        g('p169-cs').textContent = lc + ' \u2192 ' + c + ': ' + cs; g('p169-ts').textContent = lt + ' \u2192 ' + tk + ': ' + ts;
+        if (cs === 0) { done('duplicate_counter'); return; }
+        if (cs >= 128) { done('older_or_ambiguous_counter'); return; }
+        if (ts === 0 || ts >= 32768) { done('sample_tick_not_advancing'); return; }
+        if (cs > 1) { g('p169-d').textContent = 'accepted, ' + (cs - 1) + ' missing'; g('p169-v').textContent = WHY.accepted + ' The counter jumped by ' + cs + ', so ' + (cs - 1) + ' sample' + (cs > 2 ? 's were' : ' was') + ' lost on the way.'; return; }
+        done('accepted');
+      }
+      ['p169-id', 'p169-p', 'p169-gen', 'p169-lc', 'p169-lt'].forEach(function (k) { g(k).addEventListener('input', upd); }); g('p169-has').addEventListener('change', upd); upd();
+    })();
+    </script>
 
     <h2>Run the same replay through two paths</h2>
     <p>Download <a href="../assets/labs/can-freshness/can_freshness.py" download>can_freshness.py</a>. The deterministic replay uses Python 3.10 or newer and needs no CAN interface. It exercises exact programmed times and shows how the receiver’s decoding and freshness logic work.</p>
@@ -63,6 +131,12 @@ sudo ip link set vcan0 up</code></pre>
         <tr><th scope="row">1475.0 ms</th><td>Link quiet after the last valid frame near 1124.4 ms.</td><td>Stale again without a new frame to trigger the check.</td></tr>
       </tbody>
     </table></div>
+    <figure>
+      <svg viewBox="0 0 700 248" role="img" aria-label="Timeline of the deterministic replay from 0 to 1500 milliseconds. Frames 1 to 3 refresh the timer. Frames 4 to 8 keep traffic on the bus but are rejected: a duplicate counter, another ID, a two-byte payload, quality 0, and a counter that moved while the sample tick stayed frozen. The state turns stale at 570 milliseconds, 350 milliseconds after frame 3. Frame 9, an old counter 255, is rejected; frame 10 restores freshness and frame 11 is accepted with one sample missing. Arming generation 18 at 900 milliseconds returns the state to awaiting; frame 12 from generation 17 is rejected; frames 13 and 14 from generation 18 are accepted, and the state goes stale again at 1470 milliseconds.">
+        <text class="t t-small t-bold" x="10" y="16">Deterministic replay of can_freshness.py: every frame in time order, and the freshness state it leaves.</text><path class="s-line" d="M48.4 53 V92" style="stroke-width:.8;opacity:.5"/><circle class="f-green" cx="48.4" cy="44" r="9" style="fill-opacity:.85"/><text class="t t-small t-bold" x="48.4" y="48" text-anchor="middle" style="fill:#fff">1</text><path class="s-line" d="M90.4 53 V92" style="stroke-width:.8;opacity:.5"/><circle class="f-green" cx="90.4" cy="44" r="9" style="fill-opacity:.85"/><text class="t t-small t-bold" x="90.4" y="48" text-anchor="middle" style="fill:#fff">2</text><path class="s-line" d="M132.4 53 V92" style="stroke-width:.8;opacity:.5"/><circle class="f-green" cx="132.4" cy="44" r="9" style="fill-opacity:.85"/><text class="t t-small t-bold" x="132.4" y="48" text-anchor="middle" style="fill:#fff">3</text><path class="s-line" d="M174.4 53 V92" style="stroke-width:.8;opacity:.5"/><circle class="f-red" cx="174.4" cy="44" r="9" style="fill-opacity:.8"/><text class="t t-small t-bold" x="174.4" y="48" text-anchor="middle" style="fill:#fff">4</text><path class="s-line" d="M195.4 53 V92" style="stroke-width:.8;opacity:.5"/><circle class="f-red" cx="195.4" cy="44" r="9" style="fill-opacity:.8"/><text class="t t-small t-bold" x="195.4" y="48" text-anchor="middle" style="fill:#fff">5</text><path class="s-line" d="M205.9 79 V92" style="stroke-width:.8;opacity:.5"/><circle class="f-red" cx="205.9" cy="70" r="9" style="fill-opacity:.8"/><text class="t t-small t-bold" x="205.9" y="74" text-anchor="middle" style="fill:#fff">6</text><path class="s-line" d="M216.4 53 V92" style="stroke-width:.8;opacity:.5"/><circle class="f-red" cx="216.4" cy="44" r="9" style="fill-opacity:.8"/><text class="t t-small t-bold" x="216.4" y="48" text-anchor="middle" style="fill:#fff">7</text><path class="s-line" d="M258.4 53 V92" style="stroke-width:.8;opacity:.5"/><circle class="f-red" cx="258.4" cy="44" r="9" style="fill-opacity:.8"/><text class="t t-small t-bold" x="258.4" y="48" text-anchor="middle" style="fill:#fff">8</text><path class="s-line" d="M300.4 53 V92" style="stroke-width:.8;opacity:.5"/><circle class="f-red" cx="300.4" cy="44" r="9" style="fill-opacity:.8"/><text class="t t-small t-bold" x="300.4" y="48" text-anchor="middle" style="fill:#fff">9</text><path class="s-line" d="M342.4 53 V92" style="stroke-width:.8;opacity:.5"/><circle class="f-green" cx="342.4" cy="44" r="9" style="fill-opacity:.85"/><text class="t t-small t-bold" x="342.4" y="48" text-anchor="middle" style="fill:#fff">10</text><path class="s-line" d="M384.4 53 V92" style="stroke-width:.8;opacity:.5"/><circle class="f-green" cx="384.4" cy="44" r="9" style="fill-opacity:.85"/><text class="t t-small t-bold" x="384.4" y="48" text-anchor="middle" style="fill:#fff">11</text><path class="s-line" d="M426.4 53 V92" style="stroke-width:.8;opacity:.5"/><circle class="f-red" cx="426.4" cy="44" r="9" style="fill-opacity:.8"/><text class="t t-small t-bold" x="426.4" y="48" text-anchor="middle" style="fill:#fff">12</text><path class="s-line" d="M468.4 53 V92" style="stroke-width:.8;opacity:.5"/><circle class="f-green" cx="468.4" cy="44" r="9" style="fill-opacity:.85"/><text class="t t-small t-bold" x="468.4" y="48" text-anchor="middle" style="fill:#fff">13</text><path class="s-line" d="M510.4 53 V92" style="stroke-width:.8;opacity:.5"/><circle class="f-green" cx="510.4" cy="44" r="9" style="fill-opacity:.85"/><text class="t t-small t-bold" x="510.4" y="48" text-anchor="middle" style="fill:#fff">14</text><rect class="f-grey" x="40.0" y="92" width="8.4" height="18" style="fill-opacity:.35"/><rect class="f-green" x="48.4" y="92" width="231.0" height="18" style="fill-opacity:.35"/><text class="t t-small t-bold" x="163.9" y="105" text-anchor="middle">fresh</text><rect class="f-red" x="279.4" y="92" width="63.0" height="18" style="fill-opacity:.35"/><text class="t t-small t-bold" x="310.9" y="105" text-anchor="middle">stale</text><rect class="f-green" x="342.4" y="92" width="75.6" height="18" style="fill-opacity:.35"/><text class="t t-small t-bold" x="380.2" y="105" text-anchor="middle">fresh</text><rect class="f-grey" x="418.0" y="92" width="50.4" height="18" style="fill-opacity:.35"/><rect class="f-green" x="468.4" y="92" width="189.0" height="18" style="fill-opacity:.35"/><text class="t t-small t-bold" x="562.9" y="105" text-anchor="middle">fresh</text><rect class="f-red" x="657.4" y="92" width="12.6" height="18" style="fill-opacity:.35"/><rect class="s-line" x="40" y="92" width="630" height="18" fill="none" style="stroke-width:1"/><path class="s-line" d="M132.4 126 H273.4" style="stroke-width:1.2"/><path class="f-ink" d="M279.4 126 l-7 -4 v8 z"/><path class="s-line" d="M132.4 120 V132 M279.4 112 V132" style="stroke-width:1"/><text class="t t-small" x="205.9" y="142" text-anchor="middle">350 ms, no accepted sample</text><path class="s-line" d="M510.4 126 H651.4" style="stroke-width:1.2"/><path class="f-ink" d="M657.4 126 l-7 -4 v8 z"/><path class="s-line" d="M510.4 120 V132 M657.4 112 V132" style="stroke-width:1"/><text class="t t-small" x="583.9" y="142" text-anchor="middle">350 ms, no accepted sample</text><path class="s-blue" d="M418.0 88 V128" style="stroke-width:2"/><text class="t t-small t-blue t-bold" x="413.0" y="126" text-anchor="end">arm 18: awaiting</text><path class="s-line" d="M40.0 150 v5" style="stroke-width:1"/><text class="t t-small" x="40.0" y="168" text-anchor="middle">0</text><path class="s-line" d="M145.0 150 v5" style="stroke-width:1"/><text class="t t-small" x="145.0" y="168" text-anchor="middle">250</text><path class="s-line" d="M250.0 150 v5" style="stroke-width:1"/><text class="t t-small" x="250.0" y="168" text-anchor="middle">500</text><path class="s-line" d="M355.0 150 v5" style="stroke-width:1"/><text class="t t-small" x="355.0" y="168" text-anchor="middle">750</text><path class="s-line" d="M460.0 150 v5" style="stroke-width:1"/><text class="t t-small" x="460.0" y="168" text-anchor="middle">1000</text><path class="s-line" d="M565.0 150 v5" style="stroke-width:1"/><text class="t t-small" x="565.0" y="168" text-anchor="middle">1250</text><path class="s-line" d="M670.0 150 v5" style="stroke-width:1"/><text class="t t-small" x="670.0" y="168" text-anchor="middle">1500</text><text class="t t-small" x="670" y="182" text-anchor="end">ms from start</text><circle class="f-green" cx="16" cy="200" r="6"/><text class="t t-small t-bold" x="28" y="204">refreshed the timer</text><circle class="f-red" cx="176" cy="200" r="6"/><text class="t t-small t-bold" x="188" y="204">rejected: traffic, but no refresh</text><text class="t t-small" x="10" y="224">4 duplicate counter · 5 other ID 0x422 · 6 two-byte payload · 7 quality 0</text><text class="t t-small" x="10" y="240">8 counter moved, tick frozen · 9 old counter 255 · 12 generation 17 after arming 18</text>
+      </svg>
+      <figcaption>Figure 2. Drawn from the output of <code>python3 can_freshness.py replay</code>. The host run’s times differ by a few milliseconds.</figcaption>
+    </figure>
     <p>Try identifying the timeout from the raw dump before opening the decision log. Explain why a sample can be displayed as stale even when a raw-frame count is increasing, and which two clocks the files describe. <a href="../assets/labs/can-freshness/observed-candump.txt" download>Observed candump</a> · <a href="../assets/labs/can-freshness/observed-decisions.csv" download>Observed receiver decisions</a>.</p>
 
     <h2>Make the edge cases observable</h2>
@@ -72,6 +146,22 @@ sudo ip link set vcan0 up</code></pre>
       <li>For a production monitoring plan, specify the receiver’s maximum check interval, a clock and queue-latency budget and how a known session is exchanged. Decide how a display handles stale readings and what a separate controller is allowed to do when evidence expires.</li>
     </ol>
     <p>The generation, counter and timer are application checks in a software monitor. Freshness recovery reports data health. Motion authorization and independent stop functions have their own interfaces and acceptance tests.</p>
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>The last accepted counter is 255 and a new frame carries counter 0. Accept or reject?</summary><div class="answer"><p>(0 − 255) mod 256 = 1, so <strong>accept</strong> if the tick also advances. The counter wrapped, as in the replay at 220 ms.</p></div></details>
+    <details class="quiz"><summary>The last accepted counter is 0 and a new frame carries 255. Accept or reject?</summary><div class="answer"><p>The step is 255, which is 128 or more, so <strong>reject</strong> it as old or ambiguous. That is the 620 ms frame.</p></div></details>
+    <details class="quiz"><summary>Frames keep arriving every 50–100 ms between 320 and 520 ms. Why does the signal still go stale at 570 ms?</summary><div class="answer"><p>None of them is <strong>accepted</strong>, so the deadline stays at 220 + 350 = 570 ms. Only a valid new sample moves it.</p></div></details>
+    <details class="quiz"><summary>A frame has a new counter but the same sample tick as the last accepted one. What might be happening at the source?</summary><div class="answer"><p><strong>Publication continued while acquisition froze</strong>: the sender keeps incrementing the counter and resending an old measurement.</p></div></details>
+    <details class="quiz"><summary>The host run reports stale at 575.3 ms, not 570 ms. Is the monitor wrong?</summary><div class="answer"><p><strong>No.</strong> Expiry is noticed only when the receiver checks its timer, so the host run sees it a few milliseconds late. Specify a maximum check interval for production.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can decode generation, counter, quality, signed speed and sample tick from a payload.</span></li>
+      <li><input type="checkbox"><span>I apply modular counter and tick steps and know why the limit is half the range.</span></li>
+      <li><input type="checkbox"><span>I can explain why bus traffic is not freshness.</span></li>
+      <li><input type="checkbox"><span>I keep the receiver’s clock and the source tick apart.</span></li>
+      <li><input type="checkbox"><span>I reset the evidence on an explicit generation change and never from a received frame.</span></li>
+    </ul>
+
     <a class="crosslink" href="p154-encoder-signal-integrity.html">Practice P154 · Check the encoder signal at its electrical input</a>
   </main>
 </div>
