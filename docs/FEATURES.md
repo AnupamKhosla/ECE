@@ -363,8 +363,10 @@
   curves computed from the authority formula, the smallest controllable flow Kvs ÷ R as the cause of low-load
   hunting, PICVs, a sizing widget, a question); T31's row now gives that cause and links to it, and so does C03's
   tuning paragraph. Humidity: T18 already teaches RH, dew point and condensation; T45 now works out why a sensor 3 °C
-  warm reads 42% instead of 50% RH. Still not covered: duct static pressure reset, heat exchangers, the psychrometric
-  chart itself.
+  warm reads 42% instead of 50% RH. No page taught setpoint reset either. Done 1 Dec: T56 "Setpoint reset: give the
+  zones only what they need" (outdoor-air reset with a worked schedule and its sensor faults, trim and respond with a
+  computed six-step duct static example, the rogue zone, two questions). Still not covered: heat exchangers, the
+  psychrometric chart itself.
 
 ## T01 is wordy; get to the point, and separate the maths from its uses (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov, on T01 (charge, current, voltage): "here you have water analogy a lot of word way of explaining

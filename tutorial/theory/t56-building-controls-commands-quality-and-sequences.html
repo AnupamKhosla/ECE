@@ -205,6 +205,26 @@
     <h2>Trends: record enough to answer the question</h2>
     <p>A trend records a point either at a fixed interval or on change of value (COV, when the value moves by more than a set increment, such as 0.2 K). Choose the resolution for the question: proving fan start timing needs one-second samples; a room temperature is fine every 1 to 5 minutes. Trend the command, the proof, the controller output, the measurement and the setpoint together, so cause and effect sit on one time axis. Controllers keep a short buffer and pass records to the supervisor; a network outage can leave a gap, which is itself evidence. Practise on <a href="../practice/p111-ahu-sequence-trends-and-commissioning.html">P111 · Commission one complete air-handler sequence</a>, then the vendor paths in <a href="../practice/p112-niagara-four-workbench-integration.html">P112 · Niagara 4</a>, <a href="../practice/p113-siemens-desigo-pxc-and-desigo-cc.html">P113 · Siemens Desigo</a> and <a href="../practice/p114-schneider-metasys-honeywell-webctrl.html">P114 · four BMS ecosystems</a>.</p>
 
+    <h2 id="setpoint-reset">Setpoint reset: give the zones only what they need</h2>
+    <p>Plant is sized for the hottest and coldest days, which come a few times a year. A fixed design setpoint wastes energy the rest of the time and makes valves and dampers work near closed. A <b>reset</b> moves a plant setpoint with the load. Two kinds are in almost every sequence of operations.</p>
+    <p><b>Outdoor-air reset</b> (weather compensation) sets the heating water temperature from the outdoor temperature along a straight line between two points, held flat beyond them:</p>
+    <div class="formula">SP = SP<sub>cold</sub> + (T<sub>out</sub> − T<sub>cold</sub>) × (SP<sub>warm</sub> − SP<sub>cold</sub>) ÷ (T<sub>warm</sub> − T<sub>cold</sub>)<small>Example schedule: 80 °C water at −5 °C outside, 45 °C water at 15 °C outside. At 5 °C outside: 80 + 10 × (−35 ÷ 20) = 62.5 °C.</small></div>
+    <p>The outdoor sensor now drives the whole heating plant, so its faults show up as plant faults. An open-circuit thermistor reads extremely cold, which pins the water at 80 °C all summer. A sensor in the morning sun reads warm, so the water is too cool and the building is cold until midday. Check the outdoor reading against a reference in the shade before touching the schedule.</p>
+    <p><b>Trim and respond</b> resets a setpoint from the zones' own requests. Every few minutes the controller lowers the setpoint a little (trim). A VAV box whose damper is nearly fully open and still short of its airflow sends a <em>request</em> for more pressure. If the requests exceed a number it ignores, the controller raises the setpoint (respond), up to a limit per step. ASHRAE Guideline 36 publishes standard sequences built this way; on site, use the values in the project's sequence of operations. With the example settings below (start 250 Pa, limits 75 to 375 Pa, trim −10 Pa every 2 minutes, ignore 2 requests, respond +15 Pa per extra request, at most +40 Pa a step):</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Minute</th><th scope="col">Requests</th><th scope="col">Rule</th><th scope="col">Change</th><th scope="col">Duct static setpoint</th></tr></thead>
+      <tbody>
+        <tr><td>2</td><td>0</td><td>0 requests, at most 2 ignored: trim</td><td>−10 Pa</td><td>240 Pa</td></tr>
+        <tr><td>4</td><td>1</td><td>1 request, at most 2 ignored: trim</td><td>−10 Pa</td><td>230 Pa</td></tr>
+        <tr><td>6</td><td>3</td><td>3 − 2 = 1 extra × 15 Pa</td><td>+15 Pa</td><td>245 Pa</td></tr>
+        <tr><td>8</td><td>5</td><td>5 − 2 = 3 extra × 15 Pa = 45 Pa, capped at 40 Pa</td><td>+40 Pa</td><td>285 Pa</td></tr>
+        <tr><td>10</td><td>2</td><td>2 requests, at most 2 ignored: trim</td><td>−10 Pa</td><td>275 Pa</td></tr>
+        <tr><td>12</td><td>0</td><td>0 requests, at most 2 ignored: trim</td><td>−10 Pa</td><td>265 Pa</td></tr>
+      </tbody>
+    </table></div>
+    <p>At the same airflow, fan power is airflow × pressure ÷ efficiency, so every pascal the reset takes off saves fan energy.</p>
+    <p><b>The rogue zone.</b> One box that always requests, because its damper is stuck, its airflow sensor tube is pinched, or it is simply too small for its room, holds the request count up. The trend then shows the setpoint pinned at its maximum day and night, and the fan running harder than it needs to. Find the box (most BMSs list each zone's requests), fix it, and record any zone you set to ignore temporarily, so it is not forgotten. Trend the setpoint, the request count and the fan speed together (<a href="#trends-record-enough-to-answer-the-question">trends, above</a>); the VAV box itself is in <a href="t45-commercial-hvac-device-signals.html#what-differential-pressure-measures">T45</a> and <a href="../practice/p88-vav-airflow-commissioning.html">P88</a>.</p>
+
     <h2>Check yourself</h2>
     <details class="quiz"><summary>A fan's priority array holds OFF at 8 and ON at 16; every other slot is NULL. What does the fan do?</summary><div class="answer"><p><strong>OFF.</strong> Priority 8 is higher than 16.</p></div></details>
     <details class="quiz"><summary>The operator then relinquishes 8, and the program that wrote at 16 has already released its command. The Relinquish_Default is OFF. What now?</summary><div class="answer"><p>Every slot is NULL, so the fan takes the <strong>Relinquish_Default: OFF</strong>.</p></div></details>
@@ -212,6 +232,8 @@
     <details class="quiz"><summary>A supply-air temperature has read exactly 21.2 °C for six hours while the outside temperature changed by 10 K. What do you suspect?</summary><div class="answer"><p>A <strong>stale or forced value</strong>: check its timestamp, status flags and reliability, whether it is out of service, and whether its controller is communicating.</p></div></details>
     <details class="quiz"><summary>Fan proof now arrives 55 s after start, with a 60 s proof delay. It used to take 15 s. Why act now?</summary><div class="answer"><p>It is drifting toward a <strong>nuisance trip</strong>. Check the belt, the pressure switch and its sensing tubes, and the filter before the unit starts failing to start.</p></div></details>
     <details class="quiz"><summary>Why are the frost thermostat and the fire trip wired directly into the fan circuit instead of acting only through the BMS program?</summary><div class="answer"><p>They must work <strong>even if the controller, its program or the network fails</strong>. The BMS monitors them and adds its own responses.</p></div></details>
+    <details class="quiz"><summary>The duct static setpoint has sat at its 375 Pa maximum for a week, and the request count never drops below 3 with 2 ignored. What do you look for first?</summary><div class="answer"><p>A <strong>rogue zone</strong>: one box requesting all the time because of a stuck damper, a pinched airflow tube or an undersized box. Use the zone request list to find it and check its damper and airflow reading. Raising the ignore count hides the fault and every other zone's real requests with it.</p></div></details>
+    <details class="quiz"><summary>On a summer afternoon the heating water setpoint is 80 °C. The schedule gives 80 °C at −5 °C outside and 45 °C at 15 °C. What is the likely cause?</summary><div class="answer"><p>The schedule is at its cold end, so the controller believes it is <strong>−5 °C or colder outside</strong>. An open-circuit outdoor thermistor reads extremely cold. Check the outdoor reading and its point quality before changing the schedule.</p></div></details>
 
     <h2>Skills checklist</h2>
     <ul class="checklist">
@@ -221,6 +243,7 @@
       <li><input type="checkbox"><span>I can tell a live reading from a stale, out-of-service, overridden or faulty one.</span></li>
       <li><input type="checkbox"><span>I can design an alarm condition with a delay, a deadband and an inhibit.</span></li>
       <li><input type="checkbox"><span>I can choose trend intervals or COV increments to answer a specific question.</span></li>
+      <li><input type="checkbox"><span>I can work out an outdoor-air reset setpoint, follow a trim-and-respond sequence, and find a rogue zone from the trend.</span></li>
     </ul>
 
     <h2>Related lessons and sources</h2>
