@@ -435,6 +435,10 @@
 - Done 1 Dec: P202, run and diagnose a chilled-water plant: what the BMS sends and reads (checked against the University
   of Missouri S&T plant standard's points list), start order with flow proof, staging, plant load from flow and ΔT,
   low ΔT, condenser approach and lift, four faults from the trend, and a widget. C03 and P115 link to it.
+- Done 1 Dec: P203, wire and commission a VSD on the BMS: the five hard-wired points (run, speed, running, fault closed
+  when healthy, frequency feedback) and the run permissive, speed scaling and the minimum-speed trap (60% = 30 or 38 Hz),
+  parameters that must match, network points, a five-point speed test with limits and a drive fault table. T19 and P202
+  link to it.
 
 ## IP basics for the job (owner, question, 2026-12-01) — Asked: 1×
 - Owner, 1 Dec: "do you have basics of ip stuff covered for my job prospectus?"

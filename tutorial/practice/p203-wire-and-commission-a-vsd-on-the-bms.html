@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P203 · Wire and commission a VSD on the BMS</title>
+<meta name="description" content="The five hard-wired points between a BMS controller and a fan or pump drive, the parameters that must match, speed scaling and the minimum-speed trap, network points, a terminal-by-terminal commissioning test with limits, and the drive faults a BMS technician meets.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-orange">
+</head>
+<body class="book-bms">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › BMS Technician › Part 4 · Platforms and service</div>
+    <span class="eyebrow">BMS · P203</span>
+    <h1>Wire and commission a VSD on the BMS</h1>
+    <p class="lede">Almost every air-handler fan and many pumps in a commercial building run on a variable speed drive, and the BMS starts, speeds and watches it. Most "the BMS won't run the fan" calls end at the drive: it is in Hand, its scaling does not match, its run permissive is open, or its fault relay is wired the wrong way round. This lesson wires the five points, sets what must match, and tests each one with a number.</p>
+    <div class="meta"><span><b>Time</b> 2 hours</span><span><b>Kit</b> multimeter, a drive trainer or a real air-handler drive with a supervisor, a BMS controller or a 0–10 V source</span><span><b>Before this</b> <a href="../theory/t19-motors-vsds.html">T19 · motors and VSDs</a>, <a href="p111-ahu-sequence-trends-and-commissioning.html">P111 · air-handler sequence</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <div class="callout warn"><p><b>A drive stays live after it is switched off.</b> Its DC bus is charged to about √2 × 400 = 566 V and holds it for minutes after isolation; the drive's label gives the wait time. Power terminals are licensed electrical work in Australia: unless you hold the licence, the electrician isolates, locks off and proves dead, and you work on the extra-low-voltage control terminals. Even there, the drive's relay outputs may have been used to switch 230 V: confirm what each one carries before you touch it (<a href="../theory/t19-motors-vsds.html#how-a-bms-controls-a-vsd">T19</a>). Never insulation-test a motor through a drive; the electrician disconnects the motor leads first.</p></div>
+
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <img src="../assets/photos/vfd.jpg" width="960" height="1280" loading="lazy" decoding="async" alt="Siemens variable-frequency drive keypad and display">
+        <figcaption>A drive's keypad. It shows whether the drive is in Hand (local) or Auto (remote), its frequency, current and the last fault: read it before you blame the BMS.<br><small>Photo by Sarah Adrita, resized. <a href="https://commons.wikimedia.org/wiki/File:Siemens_VFD.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Variable_Frequency_Drive_%28VFD%29_-_2.jpeg/960px-Variable_Frequency_Drive_%28VFD%29_-_2.jpeg" width="960" height="540" loading="lazy" decoding="async" alt="A variable frequency drive with its electrical connections">
+        <figcaption>A drive's wiring. Before connecting BMS points, find its control terminal block and the manual page that names each terminal; terminal numbers differ between makers.<br><small>Photo by Suyash.dwivedi. <a href="https://commons.wikimedia.org/wiki/File:Variable_Frequency_Drive_(VFD)_-_2.jpeg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>.</small></figcaption>
+      </figure>
+    </div>
+
+    <h2 id="points">The five hard-wired points</h2>
+    <p>A <a href="../theory/t19-motors-vsds.html#why-vsds-exist-and-what-is-inside-one">VSD</a> rectifies the supply to a DC bus and switches it into a variable frequency for the motor; <a href="../theory/t19-motors-vsds.html#how-a-bms-controls-a-vsd">T19 explains how the BMS controls one</a>. On the wiring side, the BMS needs at least a run command, a speed command and a status, the minimum the US National Institutes of Health asks for its lab fans (<a href="https://orf.od.nih.gov/TechnicalResources/Documents/Technical%20Bulletins/25TB/VFD%20Control%20of%20Fans%20for%20Labs%20and%20ARFs%20-%20January%202025%20TB_508.pdf">NIH technical bulletin, January 2025</a>). A good job adds the fault and the real speed:</p>
+    <figure>
+      <svg viewBox="0 0 900 392" role="img" aria-label="Wiring between a BMS controller and a drive. The controller's DO1 runs the drive's DI1 with a dry contact, and its AO1 sends 0 to 10 volts to the drive's AI1. The drive's RO1 running relay returns to DI1, its RO2 fault relay, closed when healthy, to DI2, and its AO1 frequency feedback to AI1. A differential pressure switch across the fan goes to the controller's DI3. 400 volts comes into the drive, which feeds the motor through U, V and W. A run permissive from the fire panel, the isolator auxiliary and safe torque off goes into the drive's DI2.">
+        <defs><marker id="p203-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="f-ink" d="M0,0 L8,4 L0,8z"/></marker></defs><rect class="f-panel s-line" x="30" y="40" width="220" height="300" rx="4"/><text class="t t-bold" x="42" y="62">BMS controller</text><rect class="f-accent-soft s-line" x="560" y="40" width="220" height="250" rx="4"/><text class="t t-bold" x="770" y="62" text-anchor="end">Variable speed drive</text><text class="t t-small t-bold" x="240" y="84" text-anchor="end">DO1</text><text class="t t-small t-bold" x="570" y="84">DI1 run</text><path class="s-line" d="M252 80 L556 80" marker-end="url(#p203-arrow)"/><text class="t t-small" x="404" y="73" text-anchor="middle">run: dry contact, drive's own 24 V</text><text class="t t-small t-bold" x="240" y="129" text-anchor="end">AO1</text><text class="t t-small t-bold" x="570" y="129">AI1 speed</text><path class="s-line" d="M252 125 L556 125" marker-end="url(#p203-arrow)"/><text class="t t-small" x="404" y="118" text-anchor="middle">speed 0–10 V, screened cable</text><text class="t t-small t-bold" x="240" y="174" text-anchor="end">DI1</text><text class="t t-small t-bold" x="570" y="174">RO1 running</text><path class="s-line" d="M558 170 L254 170" marker-end="url(#p203-arrow)"/><text class="t t-small" x="404" y="163" text-anchor="middle">running relay (not airflow)</text><text class="t t-small t-bold" x="240" y="219" text-anchor="end">DI2</text><text class="t t-small t-bold" x="570" y="219">RO2 fault</text><path class="s-line" d="M558 215 L254 215" marker-end="url(#p203-arrow)"/><text class="t t-small" x="404" y="208" text-anchor="middle">fault relay, closed = healthy</text><text class="t t-small t-bold" x="240" y="264" text-anchor="end">AI1</text><text class="t t-small t-bold" x="570" y="264">AO1 Hz</text><path class="s-line" d="M558 260 L254 260" marker-end="url(#p203-arrow)"/><text class="t t-small" x="404" y="253" text-anchor="middle">feedback 0–10 V = 0–50 Hz</text><text class="t t-small t-bold" x="240" y="309" text-anchor="end">DI3</text><rect class="f-panel s-line" x="330" y="290" width="200" height="34" rx="3"/><text class="t t-small" x="430" y="311" text-anchor="middle">DP switch across the fan</text><path class="s-line" d="M328 305 L254 305" marker-end="url(#p203-arrow)"/><path class="s-line" d="M880 80 L784 80" marker-end="url(#p203-arrow)"/><text class="t t-small" x="836" y="72" text-anchor="middle">400 V in</text><circle class="f-panel s-line" cx="846" cy="220" r="26"/><text class="t t-bold" x="846" y="226" text-anchor="middle">M</text><path class="s-line" d="M782 220 L818 220" marker-end="url(#p203-arrow)"/><text class="t t-small" x="800" y="208" text-anchor="middle">U V W</text><rect class="f-panel s-line" x="560" y="330" width="320" height="52" rx="3"/><text class="t t-small t-bold" x="720" y="352" text-anchor="middle">Run permissive (drive DI2)</text><text class="t t-small" x="720" y="370" text-anchor="middle">fire panel trip, isolator auxiliary, STO</text><path class="s-line" d="M670 330 L670 294" marker-end="url(#p203-arrow)"/>
+      </svg>
+      <figcaption>Figure 1. A typical hard-wired drive interface. Terminal names are examples; every maker numbers them differently. A drawing, not a particular model.</figcaption>
+    </figure>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">BMS point</th><th scope="col">Signal</th><th scope="col">What it proves</th><th scope="col">Wire it so that</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Run command (DO)</th><td><a href="p193-field-signal-types.html#dry-contact">Dry contact</a> into the drive's run input and its own 24 V</td><td>The BMS asked for run</td><td>Open = stop, so a dead controller stops the fan</td></tr>
+        <tr><th scope="row">Speed command (AO)</th><td><a href="p193-field-signal-types.html#zero-ten">0–10 V</a> or <a href="p193-field-signal-types.html#four-twenty">4–20 mA</a>, screened, screen earthed at one end</td><td>The speed the BMS asked for</td><td>The drive's input jumper and parameter match the signal type</td></tr>
+        <tr><th scope="row">Running (DI)</th><td>Drive relay set to "running"</td><td>The drive's output is on. Not that air is moving</td><td>Airflow is proved separately (<a href="p79-fan-run-proof.html">P79</a>)</td></tr>
+        <tr><th scope="row">Fault (DI)</th><td>Drive relay set to "fault"</td><td>The drive has tripped</td><td>Contact closed when healthy: a broken wire or a dead drive also raises the alarm</td></tr>
+        <tr><th scope="row">Speed feedback (AI)</th><td>Drive analogue output, 0–10 V = 0–50 Hz</td><td>The frequency the drive is really giving</td><td>The BMS shows this beside the command</td></tr>
+      </tbody>
+    </table></div>
+    <p>Two things stay off the BMS. Fire and smoke shutdowns are wired from the fire panel straight to the drive's run permissive or fire mode, and the BMS only monitors them. The isolator's auxiliary contact and any safe-torque-off circuit also go to the drive. When those are open, the BMS can command run all day and nothing happens.</p>
+
+    <h2 id="scaling">Speed scaling and the minimum-speed trap</h2>
+    <p>Drives are set with a minimum frequency, often 20–25 Hz for fans and pumps, so motors keep cooling and pumps keep some flow (an example here: 20 Hz). A drive can then map 0–10 V in two ways, and the BMS must be set up for the one it has:</p>
+    <figure>
+      <svg viewBox="0 0 900 282" role="img" aria-label="Graph of drive frequency against BMS output from 0 to 100 percent. Scaling A is flat at 20 hertz up to 40 percent, then rises to 50 hertz. Scaling B rises in a straight line from 20 hertz at 0 percent to 50 hertz at 100 percent. At 60 percent, A gives 30 hertz and B gives 38 hertz.">
+        <path class="s-line" d="M90 30 V250 H850"/><path class="s-thin" d="M84 250 H90"/><text class="t t-small" x="80" y="254" text-anchor="end">0 Hz</text><path class="s-thin" d="M84 208 H90"/><text class="t t-small" x="80" y="212" text-anchor="end">10 Hz</text><path class="s-thin" d="M84 166 H90"/><text class="t t-small" x="80" y="170" text-anchor="end">20 Hz</text><path class="s-thin" d="M84 124 H90"/><text class="t t-small" x="80" y="128" text-anchor="end">30 Hz</text><path class="s-thin" d="M84 82 H90"/><text class="t t-small" x="80" y="86" text-anchor="end">40 Hz</text><path class="s-thin" d="M84 40 H90"/><text class="t t-small" x="80" y="44" text-anchor="end">50 Hz</text><path class="s-thin" d="M90 250 V256"/><text class="t t-small" x="90" y="272" text-anchor="middle">0% (0 V)</text><path class="s-thin" d="M242 250 V256"/><text class="t t-small" x="242" y="272" text-anchor="middle">20% (2 V)</text><path class="s-thin" d="M394 250 V256"/><text class="t t-small" x="394" y="272" text-anchor="middle">40% (4 V)</text><path class="s-thin" d="M546 250 V256"/><text class="t t-small" x="546" y="272" text-anchor="middle">60% (6 V)</text><path class="s-thin" d="M698 250 V256"/><text class="t t-small" x="698" y="272" text-anchor="middle">80% (8 V)</text><path class="s-thin" d="M850 250 V256"/><text class="t t-small" x="850" y="272" text-anchor="middle">100% (10 V)</text><polyline class="s-line s-accent" fill="none" points="90.0,166.0 394.0,166.0 850.0,40.0"/><polyline class="s-line s-dash" fill="none" points="90.0,166.0 850.0,40.0"/><path class="s-thin s-dash" d="M546 250 V90"/><circle class="f-ink" cx="546.0" cy="124.0" r="5"/><text class="t t-small t-bold" x="558" y="140" text-anchor="start">A: 30 Hz</text><circle class="f-ink" cx="546.0" cy="90.4" r="5"/><text class="t t-small t-bold" x="536" y="82" text-anchor="end">B: 38 Hz</text><text class="t t-small" x="98" y="184">A: below 40% the drive holds its 20 Hz minimum</text><text class="t t-small" x="98" y="124">B: 0–10 V spread over 20–50 Hz</text>
+      </svg>
+      <figcaption>Figure 2. The same 6 V command gives 30 Hz with scaling A and 38 Hz with scaling B. Solid line: scaling A; dashed: scaling B. Calculated, with a 20–50 Hz example range.</figcaption>
+    </figure>
+    <ul>
+      <li><b>A: 0–10 V = 0–50 Hz, clamped at the minimum.</b> Everything below 40% gives 20 Hz. A BMS loop working at low load sees no response there, winds up and hunts.</li>
+      <li><b>B: 0–10 V = minimum to maximum.</b> Every percent changes the speed, but the BMS graphic's "60%" is 38 Hz, not 30.</li>
+    </ul>
+    <p>Neither is wrong. The fault is a BMS and a drive that disagree, and the cure is to show the drive's own frequency (from its analogue output or the network) beside the command. Power follows the cube of speed (<a href="../theory/t19-motors-vsds.html#the-fan-affinity-laws">fan affinity laws</a>): an example fan taking 6 kW at 50 Hz takes about 1.30 kW at 30 Hz but 2.63 kW at 38 Hz, so the mismatch also shows on the energy bill.</p>
+
+    <div class="widget" id="p203-w">
+      <span class="label">Try it: what speed does the BMS really get?</span>
+      <label>BMS speed output <input type="number" id="p203-pc" min="0" max="100" step="1" value="60.0" style="width:5.5em"> %</label>
+      <label>Drive scaling <select id="p203-mode"><option value="A">A: 0–10 V = 0–max, clamped at min</option><option value="B">B: 0–10 V = min–max</option></select></label>
+      <label>Minimum <input type="number" id="p203-fmin" min="0" max="50" step="1" value="20.0" style="width:5.5em"> Hz</label>
+      <label>Maximum <input type="number" id="p203-fmax" min="30" max="60" step="1" value="50.0" style="width:5.5em"> Hz</label>
+      <label>Fan power at 50 Hz <input type="number" id="p203-kw" min="0.5" max="100" step="0.5" value="6.0" style="width:5.5em"> kW</label>
+      <div class="readings">
+        <div><small>Signal at the drive</small><span class="out" id="p203-v">–</span></div>
+        <div><small>Drive frequency</small><span class="out" id="p203-hz">–</span></div>
+        <div><small>Fan power, by the affinity laws</small><span class="out" id="p203-p">–</span></div>
+      </div>
+      <p class="note" id="p203-n"></p>
+      <p class="note">Calculated. Real fans follow the cube law only roughly, because duct pressure does not fall to zero.</p>
+    </div>
+    
+<script>
+(() => {
+  const g = id => document.getElementById(id);
+  function run() {
+    const pc = Math.min(100, Math.max(0, +g('p203-pc').value)), fmin = +g('p203-fmin').value, fmax = +g('p203-fmax').value;
+    const b = g('p203-mode').value === 'B', hz = b ? fmin + (fmax - fmin) * pc / 100 : Math.max(fmin, fmax * pc / 100);
+    g('p203-v').textContent = (pc / 10).toFixed(2) + ' V, or ' + (4 + 16 * pc / 100).toFixed(1) + ' mA on a 4–20 mA input';
+    g('p203-hz').textContent = hz.toFixed(1) + ' Hz (' + (hz / 50 * 100).toFixed(0) + '% of 50 Hz speed)';
+    g('p203-p').textContent = (+g('p203-kw').value * Math.pow(hz / 50, 3)).toFixed(2) + ' kW';
+    g('p203-n').textContent = !b && pc < fmin / fmax * 100
+      ? 'Below ' + (fmin / fmax * 100).toFixed(0) + '% the drive ignores the BMS: every command gives the minimum speed, and a BMS loop working there will wind up and hunt.'
+      : 'The BMS graphic should show the drive\'s own frequency as feedback, not just its command.';
+  }
+  document.querySelectorAll('#p203-w input, #p203-w select').forEach(e => e.addEventListener('input', run));
+  run();
+})();
+</script>
+
+
+    <h2 id="parameters">Parameters that must match the BMS</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Setting (names differ by maker)</th><th scope="col">Set to</th><th scope="col">If wrong</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Motor nameplate data</th><td>Voltage, current, kW, frequency, speed from the motor plate</td><td>Wrong overload protection; nuisance trips or a burnt motor</td></tr>
+        <tr><th scope="row">Run command source</th><td>Terminals (or network), not keypad</td><td>The BMS command does nothing</td></tr>
+        <tr><th scope="row">Speed reference source</th><td>The analogue input in use, its type (V or mA) and the input jumper</td><td>Runs at a fixed or zero speed</td></tr>
+        <tr><th scope="row">Minimum and maximum frequency</th><td>From the mechanical engineer's schedule</td><td>Scaling mismatch above; pump below its minimum flow</td></tr>
+        <tr><th scope="row">Acceleration and deceleration</th><td>Long enough for the fan's inertia (example: 30 s)</td><td>Overcurrent on start, overvoltage on stop</td></tr>
+        <tr><th scope="row">Stop mode and flying start</th><td>Coast to stop for fans; catch a spinning fan on start</td><td>Trips when a fan is windmilling in the duct draught</td></tr>
+        <tr><th scope="row">Relay and analogue outputs</th><td>RO1 running, RO2 fault (closed healthy), AO1 frequency</td><td>Status and alarms that mean something else</td></tr>
+        <tr><th scope="row">Reference loss, comms loss, auto-restart</th><td>The action agreed in the design: stop, hold last speed, or a preset speed; restart after a power dip or not</td><td>A fan that stops, or one that will not, when a wire or the network fails</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="network">Points over the network</h2>
+    <p>Most drives also speak <a href="../career/c02-bms-protocols-commissioning.html#modbus-registers-scaling-and-word-order">Modbus</a> or <a href="../career/c02-bms-protocols-commissioning.html#bacnet-objects-and-properties">BACnet</a>. The network gives what wires cannot: motor current, power and energy, DC bus voltage, drive temperature, the fault code, run hours and whether the drive is in Hand or Auto (<a href="https://www.achrnews.com/articles/157683-vfd-serial-communications-which-points-should-i-use-and-why">ACHR News on which drive points to use</a>). Many specifications keep run and speed hard-wired and read the rest over the network, so the fan still runs if the network fails. Check every network value against the keypad once: a scaling of 10 or 100, or the wrong register, is common (see <a href="p125-bms-bacnet-modbus-integration-diagnostics.html">P125</a>).</p>
+
+    <h2 id="video">Watch</h2>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=tABJjHeBBAY">ABB Explains…drive technology · ABB</a><br>Follow the path from the supply through the rectifier and DC bus to the switched output, and note why the speed changes with frequency. Those are the parts behind the overvoltage, undervoltage and overcurrent trips in the fault table below.</p>
+
+    <h2 id="commission">Commission it, point by point</h2>
+    <ol class="steps">
+      <li><p><b>Read first.</b> The motor plate, the drive's manual for its terminals, the points list and the mechanical schedule (minimum and maximum speed, what happens on comms loss). Agree with the electrician who isolates what, and with the mechanical technician who watches the fan.</p></li>
+      <li><p><b>Wiring, dead.</b> Isolated and proved dead by the electrician, check each control wire terminal to terminal against the points list, and the screen of the analogue cable earthed at one end only.</p></li>
+      <li><p><b>Parameters, in Hand.</b> The electrician or drive specialist sets the motor and power settings; you agree the control settings in the table above with them and record all of it. Bump-run in Hand and watch the shaft: if it turns the wrong way, the electrician swaps two motor leads at the drive's output.</p></li>
+      <li><p><b>Run and status, in Auto.</b> Command run from the BMS; the drive starts, its running relay closes and the BMS shows running. Command stop; both return.</p></li>
+      <li><p><b>Speed, five points.</b> Command 0, 25, 50, 75 and 100%. At each, record the BMS command, the volts at the drive's input with your meter, the keypad frequency and the BMS feedback. Pass if the keypad is within ±1 Hz of the expected value for its scaling and the BMS feedback within ±1 Hz of the keypad (example limits; use the project's).</p></li>
+      <li><p><b>Fault.</b> With the supervisor, open the run permissive or use the drive's own test function: the drive stops, the fault relay opens and the BMS raises the alarm within its delay. Reset and return to Auto.</p></li>
+      <li><p><b>Airflow.</b> With run commanded, stop the fan at the drive's keypad: the BMS should raise its airflow alarm after the delay, as in <a href="p79-fan-run-proof.html#disagree">P79</a>.</p></li>
+      <li><p><b>Hand back.</b> Drive in Auto, parameters saved and recorded with the drive's backup, results in the commissioning sheet.</p></li>
+    </ol>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">BMS command</th><th scope="col">Volts at AI1</th><th scope="col">Expected, scaling A</th><th scope="col">Expected, scaling B</th><th scope="col">Keypad</th><th scope="col">BMS feedback</th></tr></thead>
+      <tbody>
+        <tr><td>0%</td><td>0.00 V</td><td>20 Hz</td><td>20 Hz</td><td></td><td></td></tr>
+        <tr><td>25%</td><td>2.50 V</td><td>20.0 Hz</td><td>27.5 Hz</td><td></td><td></td></tr>
+        <tr><td>50%</td><td>5.00 V</td><td>25.0 Hz</td><td>35.0 Hz</td><td></td><td></td></tr>
+        <tr><td>75%</td><td>7.50 V</td><td>37.5 Hz</td><td>42.5 Hz</td><td></td><td></td></tr>
+        <tr><td>100%</td><td>10.00 V</td><td>50 Hz</td><td>50 Hz</td><td></td><td></td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="faults">Drive faults a BMS technician meets</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">What you see</th><th scope="col">Likely cause</th><th scope="col">Check</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">BMS commands run; drive idle, no fault</th><td>Drive in Hand/Local or Off; run permissive open; run source not set to terminals; sink/source wiring of the input</td><td>Keypad mode; drive's input status screen; voltage across the run input</td></tr>
+        <tr><th scope="row">Runs, but the speed does not follow</th><td>Input jumper (V or mA) or reference source wrong; scaling mismatch; BMS output configured for the other signal</td><td>Meter at the drive's input against the BMS command; the drive's input screen</td></tr>
+        <tr><th scope="row">Overcurrent while starting</th><td>Acceleration too short; fan windmilling backwards with flying start off</td><td>Accel time and flying start; was the fan turning before the start?</td></tr>
+        <tr><th scope="row">Overvoltage when stopping</th><td>Deceleration too short: the fan's inertia drives the motor as a generator and pumps up the DC bus</td><td>Coast to stop or a longer decel (the bus rise is measured in <a href="p167-measure-motor-braking-and-bus-rise.html">P167</a>)</td></tr>
+        <tr><th scope="row">Undervoltage, or trips after a power dip</th><td>Supply dip or a lost phase</td><td>Supply; the auto-restart setting agreed in the design</td></tr>
+        <tr><th scope="row">Overtemperature</th><td>Clogged heatsink or filter, dead cabinet fan, hot plant room</td><td>Clean, check the panel's ventilation; the drive's temperature over the network</td></tr>
+        <tr><th scope="row">Earth fault</th><td>Motor cable or winding insulation, water in the motor's terminal box</td><td>The electrician disconnects the motor and insulation-tests it and the cable</td></tr>
+        <tr><th scope="row">Running, but an airflow alarm</th><td>Broken belt, fan loose on its shaft, closed damper, or DP tubes off</td><td>Motor current at that speed against its usual value: a free-spinning motor draws only its no-load current (example: about 5.8 A on a 14.5 A motor)</td></tr>
+        <tr><th scope="row">Speed hunts</th><td>The BMS loop's tuning; electrical noise on the analogue input</td><td>Trend command and feedback together; screen earthed at both ends or run beside power cables</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="final-check">Final check before handover</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Check</th><th scope="col">Pass if</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Hand, Off, Auto</th><td>The BMS runs it only in Auto; Off stops it; Hand runs it at the keypad speed; fire shutdown overrides all three (as the NIH bulletin also requires)</td></tr>
+        <tr><th scope="row">Speed</th><td>All five points within ±1 Hz of expected, and BMS feedback within ±1 Hz of the keypad (example limits)</td></tr>
+        <tr><th scope="row">Status and fault</th><td>Running follows the drive's output; the fault alarm comes on a real trip and on a pulled fault wire</td></tr>
+        <tr><th scope="row">Airflow proof</th><td>Alarm when the fan stops with run commanded, within its delay</td></tr>
+        <tr><th scope="row">Records</th><td>Parameters saved and listed; test sheet signed; drive left in Auto</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="check-yourself">Check yourself</h2>
+    <details class="quiz"><summary>The BMS commands 60% and the drive runs at 38 Hz. Its minimum is 20 Hz and maximum 50 Hz. Is the drive faulty?</summary><div class="answer"><p>No. It is scaled <strong>minimum to maximum</strong>: 20 + 0.6 × 30 = 38 Hz. Agree one scaling with the design, set both ends to it, and show the drive's frequency on the graphic.</p></div></details>
+    <details class="quiz"><summary>The BMS commands run, nothing happens, there is no fault, and the keypad shows "LOC". What now?</summary><div class="answer"><p>The drive is in <strong>Hand/Local</strong> and ignores the terminals. Return it to Auto, and find out who left it there and why: a technician may have been testing, or the fan may have a problem someone was working around.</p></div></details>
+    <details class="quiz"><summary>A supply fan trips on overvoltage every evening when it is switched off. Why, and what is the usual fix?</summary><div class="answer"><p>The decel ramp is <strong>too short</strong> for the fan's inertia, so the motor regenerates into the DC bus. For a fan, coast to stop (or lengthen the ramp).</p></div></details>
+    <details class="quiz"><summary>With scaling B and a 20–50 Hz range, what should the keypad show at 25%?</summary><div class="answer"><p>20 + 0.25 × 30 = <strong>27.5 Hz</strong>. Under scaling A the same 2.5 V would give 20 Hz, the minimum.</p></div></details>
+    <details class="quiz"><summary>Why should the fault relay's contact be closed when the drive is healthy?</summary><div class="answer"><p>So that <strong>a broken wire, a loose terminal or a drive with no power also shows as a fault</strong>. A contact that closes only on a fault cannot tell "healthy" from "wire cut".</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can name the five hard-wired drive points and what each one proves.</span></li>
+      <li><input type="checkbox"><span>I can work out the frequency a BMS command gives under either scaling.</span></li>
+      <li><input type="checkbox"><span>I can list the drive parameters that must match the BMS.</span></li>
+      <li><input type="checkbox"><span>I can run the five-point speed test and record it.</span></li>
+      <li><input type="checkbox"><span>I can find why a BMS run command does not start a drive.</span></li>
+    </ul>
+    <p>Sources: the <a href="https://orf.od.nih.gov/TechnicalResources/Documents/Technical%20Bulletins/25TB/VFD%20Control%20of%20Fans%20for%20Labs%20and%20ARFs%20-%20January%202025%20TB_508.pdf">NIH bulletin on VFD control of fans</a> (Hand-Off-Auto and the minimum BMS interface), <a href="https://www.achrnews.com/articles/157683-vfd-serial-communications-which-points-should-i-use-and-why">ACHR News on drive network points</a> and <a href="https://control.com/technical-articles/the-guide-to-commissioning-a-variable-frequency-drive-vfd/">control.com's guide to commissioning a drive</a>. Terminal names, ranges and limits on this page are examples; use the drive's manual and the project's documents.</p>
+    <a class="crosslink" href="p194-bms-service-call.html">P194 · Run a BMS service call from work order to handover</a>
+  </main>
+</div>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-draw"></script>
+</body>
+</html>
