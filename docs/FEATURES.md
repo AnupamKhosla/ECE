@@ -308,7 +308,10 @@
   pin before the microcontroller lessons; it now says no program is needed and an Arduino Uno's 3.3V pin also works.
   P09 to P13 read 1 Dec: no gap found. P15 read 1 Dec: its logic-analyser labs needed sketches from P14, which is in
   the Controls Core book; the UART lab now gives its own two-line sketch on the Uno's TX pin, and the I²C lab says
-  where to copy the scanner and which module it needs. Next: Part 5 (P21 onward).
+  where to copy the scanner and which module it needs. A scan of every Foundation step for links outside the book
+  found one more real dependency: P189 to P191 use an ESP32 whose board setup was only in P183 (Practice Library).
+  P189, the first ESP32 build, now gives the setup steps itself (Espressif's Boards Manager URL, esp32 3.3.8, board
+  and port), and P191 points to P189 for them. Next: read Part 5 (P21 onward) as a beginner.
 
 ## Does the course cover buck converters? Check for missing core topics (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov: "Do we have buck converter topic in our books? If you missed this meaning you would have missed many
