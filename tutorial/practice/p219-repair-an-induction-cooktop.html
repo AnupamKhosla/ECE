@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P219 · Repair an induction cooktop: the IGBT, the resonant circuit and why the fuse blows</title>
+<meta name="description">How a household induction cooktop heats a steel pan with a 30 kHz resonant circuit and one IGBT; why a blown fuse usually means a shorted IGBT and bridge and what killed them; the cold tests; and a safe first power-up through a lamp limiter. The same power electronics as an inverter welding set, at a smaller size.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-orange">
+</head>
+<body class="book-practice">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Practice Library › Part L · Power tools, household wiring and motor starters</div>
+    <span class="eyebrow">Practice · P219</span>
+    <h1>Repair an induction cooktop: the IGBT, the resonant circuit and why the fuse blows</h1>
+    <p class="lede">A household induction cooktop is a small inverter: it rectifies the mains, switches it with one IGBT at around 30 kHz through a flat coil, and the coil's changing field heats the steel pan directly. Most dead cooktops have a blown fuse, a shorted IGBT and often a shorted bridge rectifier. Replacing those is easy; finding what killed them is the repair.</p>
+    <div class="meta"><span><b>Time</b> 2 hours</span><span><b>Kit</b> a multimeter with diode test and capacitance, a soldering iron and desoldering braid or pump, heatsink paste, a lamp limiter (a 100 W filament lamp in series with the supply), a discharge resistor</span><span><b>Before this</b> <a href="p201-repair-any-circuit-board.html">P201 · repair any circuit board</a>, <a href="p216-repair-a-relay-voltage-stabiliser.html">P216 · the stabiliser</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <div class="callout warn"><p><b>Before you start.</b> Every part of the power board is at mains potential and the bus reaches about 325 V. Unplug it, wait, then discharge the filter capacitor through a resistor and check it reads near 0 V before touching anything (<a href="p201-repair-any-circuit-board.html#discharge">P201's discharge step</a>). Never run it with the cover off and your hands near the board; never run it without its fan.</p></div>
+
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Induction_Cooker.JPG/960px-Induction_Cooker.JPG" width="960" height="719" loading="lazy" decoding="async" alt="An opened induction cooktop showing the flat copper coil and the circuit board beside it">
+        <figcaption>Inside an induction cooktop: the flat spiral coil sits under the glass, with the power board, the heatsink and the fan beside it.<br><small>Photo by Twostaricebox. <a href="https://commons.wikimedia.org/wiki/File:Induction_Cooker.JPG">Original photo</a> · Public domain.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <img src="../assets/photos/igbt.jpg" width="960" height="458" loading="lazy" decoding="async" alt="Infineon power IGBT module showing multiple terminals">
+        <figcaption>A power IGBT module, as in a large inverter welding set. Comparable equipment: a household cooktop uses a single IGBT in a three-legged TO-247 case on a small heatsink, but it is the same kind of switch and fails the same way.<br><small>Photo by Leonrosenbaum. <a href="https://commons.wikimedia.org/wiki/File:Infineon_IGBT-Modul.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>.</small></figcaption>
+      </figure>
+    </div>
+    <p><b>Built or calculated?</b> Calculated with labelled example values; no cooktop was repaired or tested for this page.</p>
+
+    <h2 id="how">How it works</h2>
+    <figure>
+      <svg viewBox="0 0 860 280" role="img" aria-label="Block diagram. Mains goes through the fuse and surge varistor, the bridge rectifier, and a choke and film capacitor that make a bus of about 325 volts peak, to the coil with its resonant capacitor and the IGBT. Below, the control board drives the IGBT gate and senses the pan, with temperature sensors and the fan.">
+        <rect class="f-panel s-line" x="20" y="60" width="110" height="50" rx="5"/><text class="t t-small t-bold" x="75.0" y="81" text-anchor="middle">mains</text><text class="t t-small" x="75.0" y="97" text-anchor="middle">230 V AC</text><path class="s-line" d="M130 85 H150"/><rect class="f-panel s-line" x="150" y="60" width="110" height="50" rx="5"/><text class="t t-small t-bold" x="205.0" y="81" text-anchor="middle">fuse and MOV</text><text class="t t-small" x="205.0" y="97" text-anchor="middle">first to blow</text><path class="s-line" d="M260 85 H280"/><rect class="f-panel s-line" x="280" y="60" width="120" height="50" rx="5"/><text class="t t-small t-bold" x="340.0" y="81" text-anchor="middle">bridge</text><text class="t t-small" x="340.0" y="97" text-anchor="middle">rectifier</text><path class="s-line" d="M400 85 H420"/><rect class="f-panel s-line" x="420" y="60" width="130" height="50" rx="5"/><text class="t t-small t-bold" x="485.0" y="81" text-anchor="middle">choke, film cap</text><text class="t t-small" x="485.0" y="97" text-anchor="middle">325 V peak bus</text><path class="s-line" d="M550 85 H570"/><rect class="f-accent-soft s-line" x="570" y="60" width="130" height="50" rx="5"/><text class="t t-small t-bold" x="635.0" y="81" text-anchor="middle">coil and capacitor</text><text class="t t-small" x="635.0" y="97" text-anchor="middle">ring near 30 kHz</text><path class="s-line" d="M700 85 H720"/><rect class="f-accent-soft s-line" x="720" y="60" width="110" height="50" rx="5"/><text class="t t-small t-bold" x="775.0" y="81" text-anchor="middle">IGBT</text><text class="t t-small" x="775.0" y="97" text-anchor="middle">about 1200 V</text><rect class="f-ink" x="590" y="34" width="90" height="10" rx="2"/><text class="t t-small" x="635" y="26" text-anchor="middle">steel pan on the glass</text><rect class="f-panel s-line" x="420" y="200" width="410" height="60" rx="6"/><text class="t t-small t-bold" x="625" y="224" text-anchor="middle">control board: microcontroller, gate driver, current sense</text><text class="t t-small" x="625" y="242" text-anchor="middle">temperature sensors under the glass and on the heatsink; the fan</text><path class="s-line" d="M775 200 V110"/><text class="t t-small" x="781" y="160" text-anchor="start">gate drive</text><path class="s-dash s-thin" d="M635 200 V110"/><text class="t t-small" x="629" y="160" text-anchor="end">pan sensing</text><text class="t t-small" x="150" y="230" text-anchor="start">The power path, left to right; the fault path</text><text class="t t-small" x="150" y="246" text-anchor="start">usually starts at the IGBT and spreads left.</text>
+      </svg>
+      <figcaption>Figure 1. The blocks of a typical single-switch induction cooktop, drawn for this lesson. Makes differ; follow the board.</figcaption>
+    </figure>
+    <ul>
+      <li><b>Rectifier and bus:</b> the bridge rectifies the mains; a choke and a film capacitor of a few microfarads, not a large electrolytic, smooth only the switching ripple, so the bus follows the rectified mains up to 230 × √2 = <b>325 V</b>.</li>
+      <li><b>Resonant circuit:</b> the coil and its capacitor ring at f = 1 ÷ (2π√(LC)) (<a href="../theory/t25-filters-resonance.html">resonance</a>). Example: 90 µH and 0.30 µF ring at <b>30.6 kHz</b>.</li>
+      <li><b>IGBT:</b> one switch turns on to store energy in the coil, then off to let the coil and capacitor ring; the collector swings to several times the bus voltage, which is why these IGBTs are rated around 1200 V. The same switch, with the same failure modes, is the heart of an inverter welding set (<a href="../welding/w04-switches-drivers.html#identify-the-device-before-testing">identify the device</a>).</li>
+      <li><b>The pan:</b> the field induces currents in the pan's base, and a magnetic steel or cast-iron base heats well. If a magnet does not stick to the base, an ordinary cooktop will not heat it and shows a no-pan error.</li>
+      <li><b>Power:</b> a 2000 W cooktop draws 8.7 A from 230 V, about as much as a 2 kW geyser (<a href="p215-repair-an-electric-water-heater-geyser.html">P215</a>).</li>
+    </ul>
+
+    <h2 id="faults">Symptom, likely cause, test</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Symptom</th><th scope="col">Likely cause</th><th scope="col">Test (unplugged and discharged)</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Dead, no display, fuse blown</th><td>Shorted IGBT, often a shorted bridge as well</td><td>Diode test on the IGBT and each bridge diode; never just replace the fuse</td></tr>
+        <tr><th scope="row">Dead, fuse good</th><td>The small standby supply on the board</td><td>Its output voltages, powered through the lamp limiter (<a href="p201-repair-any-circuit-board.html#method">P201's method</a>)</td></tr>
+        <tr><th scope="row">Display on, beeps, no-pan error with a good pan</th><td>Resonant capacitor drifted; current-sense or pan-sensing fault; coil connection loose</td><td>Capacitor value against its marking; coil screws; current-sense resistor</td></tr>
+        <tr><th scope="row">Heats, then stops with an overheat code</th><td>Fan stopped or blocked; dried heatsink paste; sensor fault</td><td>Fan spins freely and runs; repaste the IGBT; sensor reads its marked value at room temperature</td></tr>
+        <tr><th scope="row">New IGBT blows at once</th><td>The cause is still there: gate driver, gate resistor, resonant capacitor, sensor</td><td>All of the below before the next IGBT (<a href="../welding/w04-switches-drivers.html#why-a-new-igbt-can-fail-again">why a new IGBT can fail again</a>)</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="tests">The cold tests, then a safe first power-up</h2>
+    <ol class="steps">
+      <li><p><b>Fuse and varistor:</b> a fuse blackened inside means a hard short; a cracked varistor means a surge.</p></li>
+      <li><p><b>IGBT:</b> out of circuit, collector to emitter on diode test reads the built-in diode one way (about 0.4–0.5 V on many) and open the other; a short reads near 0 both ways. Gate to emitter is open.</p></li>
+      <li><p><b>Bridge rectifier:</b> each of its four diodes on diode test; a short in one is common after an IGBT failure.</p></li>
+      <li><p><b>Resonant capacitor:</b> measure it against its marking. Our rule: replace it if it is more than 10% off. A capacitor 20% low raises the ringing frequency of the example from 30.6 to 34.2 kHz, enough to upset the control.</p></li>
+      <li><p><b>Gate drive:</b> the gate resistor's value and the driver transistors on diode test.</p></li>
+      <li><p><b>Fan and sensors:</b> the fan spins freely; each temperature sensor reads close to its marked value at room temperature.</p></li>
+      <li><p><b>Fit the new parts</b> with the same part numbers or datasheet equivalents (voltage, current and speed), with fresh heatsink paste and the insulating pad if one was there.</p></li>
+      <li><p><b>Lamp limiter first:</b> plug in through a 100 W filament lamp in series. Hot, the lamp is about 529 Ω, so even a dead short draws only 0.43 A. In standby the lamp glows briefly and goes dim; if it stays bright, unplug and look again. Then, still through the lamp, put a steel pan with water on and select the lowest power. Only then run it on the mains directly and check every power level.</p></li>
+    </ol>
+
+    <div class="widget" id="p219-w">
+      <span class="label">Try it: resonance, current and the lamp limiter</span>
+      <label>Coil <input type="number" id="p219-l" min="20" max="300" step="1" value="90.0" style="width:5em"> µH</label>
+      <label>Resonant capacitor <input type="number" id="p219-c" min="0.05" max="2" step="0.01" value="0.3" style="width:5em"> µF</label>
+      <label>Cooktop rating <input type="number" id="p219-p" min="500" max="3500" step="100" value="2000.0" style="width:5em"> W</label>
+      <label>Limiter lamp <input type="number" id="p219-lw" min="25" max="200" step="5" value="100.0" style="width:5em"> W</label>
+      <div class="readings">
+        <div><small>Ringing frequency</small><span class="out" id="p219-f">–</span></div>
+        <div><small>Current</small><span class="out" id="p219-i">–</span></div>
+        <div><small>Lamp limiter</small><span class="out" id="p219-b">–</span></div>
+      </div>
+      <p class="note">Calculated: f = 1 ÷ (2π√(LC)); 230 V; the lamp's hot resistance from its rating (a cold filament is much lower, so the first flash is bright).</p>
+    </div>
+    
+<script>
+(() => {
+  const g = id => document.getElementById(id);
+  function run() {
+    const l = +g('p219-l').value * 1e-6, c = +g('p219-c').value * 1e-6, p = +g('p219-p').value, lw = +g('p219-lw').value;
+    g('p219-f').textContent = (1 / (2 * Math.PI * Math.sqrt(l * c)) / 1000).toFixed(1) + ' kHz';
+    g('p219-i').textContent = (p / 230).toFixed(1) + ' A from the mains; bus ' + (230 * Math.SQRT2).toFixed(0) + ' V peak';
+    const r = 230 * 230 / lw;
+    g('p219-b').textContent = 'about ' + r.toFixed(0) + ' Ω hot, so a dead short draws at most ' + (230 / r).toFixed(2) + ' A';
+  }
+  document.querySelectorAll('#p219-w input').forEach(e => e.addEventListener('input', run));
+  run();
+})();
+</script>
+
+
+    <h2 id="video">Watch</h2>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=1c5Z1Wyh42g">{881} Induction Cooker Fuse Keeps Blowing · Haseeb Electronics</a><br>A repair technician works through a cooktop whose fuse keeps blowing. Watch which parts are tested before the fuse is replaced, and compare with the order above.</p>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=O3ebVSlrTwM">Dead Induction Cooker Repair | Blown IGBT &amp; 300V Capacitor Sparking Fix · FIXBOND</a><br>A dead cooktop with a blown IGBT and a damaged bus capacitor. Watch for the second fault, the one that would have killed the new IGBT.</p>
+
+    <h2 id="final-check">Final checks</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Check</th><th scope="col">Pass if (example limits; the maker's data wins)</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Lamp-limiter start</th><td>The lamp dims in standby and with a pan at the lowest power</td></tr>
+        <tr><th scope="row">Every power level</th><td>Heats a steel pan of water; no error codes; input current rises with the setting</td></tr>
+        <tr><th scope="row">No-pan test</th><td>Shows the no-pan error and stops when the pan is lifted</td></tr>
+        <tr><th scope="row">Heat run</th><td>Full power for 15 minutes: fan runs, no overheat code, no smell</td></tr>
+        <tr><th scope="row">Earth (if the case has one) and insulation</th><td>Earth 1 Ω or less; insulation 1 MΩ or more at 500 V, plug pins joined to any exposed metal (<a href="p205-test-and-tag-plug-in-equipment.html#limits">P205's limits</a>)</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="check-yourself">Check yourself</h2>
+    <details class="quiz"><summary>The fuse is blown. You find the IGBT shorted. Is that the repair?</summary><div class="answer"><p>No: check the <strong>bridge, the gate drive, the resonant capacitor, the fan and the sensors</strong> too, then start through a lamp limiter.</p></div></details>
+    <details class="quiz"><summary>What does a 70 µH coil with a 0.27 µF capacitor ring at?</summary><div class="answer"><p>1 ÷ (2π√(70 µH × 0.27 µF)) ≈ <strong>36.6 kHz</strong>.</p></div></details>
+    <details class="quiz"><summary>An aluminium pan gives a no-pan error. Fault?</summary><div class="answer"><p>No: an ordinary cooktop needs a <strong>magnetic</strong> base. Try a steel pan.</p></div></details>
+    <details class="quiz"><summary>Through a 100 W lamp limiter the lamp stays fully bright in standby. What now?</summary><div class="answer"><p>There is <strong>still a short</strong>: unplug, discharge and test again before connecting directly.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can name the blocks of an induction cooktop and trace the power path.</span></li>
+      <li><input type="checkbox"><span>I can test an IGBT, a bridge and a resonant capacitor out of circuit.</span></li>
+      <li><input type="checkbox"><span>I can find the cause behind a blown IGBT before fitting a new one.</span></li>
+      <li><input type="checkbox"><span>I can bring a repaired board up safely through a lamp limiter.</span></li>
+    </ul>
+    <a class="crosslink" href="p201-repair-any-circuit-board.html">P201 · Repair any circuit board</a>
+    <a class="crosslink" href="../welding/w04-switches-drivers.html">W04 · The same IGBTs and drivers in a welding set</a>
+    <a class="crosslink" href="../theory/t25-filters-resonance.html">T25 · Filters and resonance</a>
+  </main>
+</div>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-draw"></script>
+</body>
+</html>

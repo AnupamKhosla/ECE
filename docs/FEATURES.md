@@ -488,6 +488,11 @@
   starting, checking a capacitor by its current (36 µF passes 2.60 A; 2.0 A means 27.7 µF, 23% low), the borewell
   cable (80 m of 2.5 mm²: 1.12 Ω loop, 34.6 V lost at start, 72% of starting torque), a fault table that separates
   priming from electrical faults, and the tests. Calculated; nothing tested. P208 and P217 link to it.
+- Done 1 Dec: P219 "Repair an induction cooktop: the IGBT, the resonant circuit and why the fuse blows" (Part L,
+  after P218): the blocks (Figure 1), the 325 V bus, 90 µH and 0.30 µF ringing at 30.6 kHz (34.2 kHz with the
+  capacitor 20% low), why only a magnetic pan heats, a fault table, the cold tests for the IGBT, bridge, resonant
+  capacitor and gate drive, and a first power-up through a 100 W lamp limiter (529 Ω hot, 0.43 A at most). Links
+  household repair to the Welding book's IGBT pages. Calculated; nothing tested. P201 and W04 link to it.
 
 ## More HVAC that helps in a BMS job (owner, 2026-12-01) — Asked: 1×
 - Owner, 1 Dec: "things about hvac which may help me in bms job".
