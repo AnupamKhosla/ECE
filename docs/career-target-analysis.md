@@ -773,3 +773,6 @@ Sources read on 2 Dec; the Pathway book (C27–C35) is built from these.
   qualification gave RPL for much of electrotechnology; senior security techs ~$60+/h; VIC installer licence needs two
   referees of 12 months. A 15-year IT worker's AI-polished pitch was torn apart (Mar 2026): generic strengths and the
   employer incentive are not selling points. Added to C23, C31, C32.
+- SEEK 2 Dec, continued: Ai Group GTO advertises Schneider Electric apprenticeships (Knoxfield, Notting Hill) for 2nd-4th
+  year electrical apprentices: UPS, switchgear, power quality, EcoStruxure; Year 12, Cert II, citizen or PR; 138 and 198
+  applicants. First-year electrical counts: 698, 556, 386, 94 (3 days old). Added to C31 and C36.
