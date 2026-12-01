@@ -30,6 +30,12 @@
   <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=v8KXa5uRavg">✔ Multitask Arduino with State Machines (&amp; Switch Debouncing) · Normal Universe - Chris Guichet</a><br>Track how the code lets a button event be handled while the other timed work continues. Use that same idea when you add the stop input.</p>
 
     <p>Start on a new button press only when the permissive is closed. Run for up to five seconds. Opening the permissive overrides every start request and turns the LED off. Closing the permissive or powering on with Start held leaves the LED off. A new press during a run leaves the original timeout in effect.</p>
+    <figure>
+      <svg viewBox="0 0 700 272" role="img" aria-label="Timing diagram over 20 seconds. Start is pressed at 0.3 seconds and held to 6.5 seconds; the LED comes on 30 milliseconds after the press and goes off at 5 seconds of running, with Start still held. A new press at 8 seconds starts a run. At 10 seconds the permissive opens and the LED goes off at once. Start is pressed and held from 10.5 seconds; the permissive closes at 11.5 seconds with Start still held, and the LED stays off. After a release, a new press at 14 seconds runs for 5 seconds.">
+        <text class="t t-small t-bold" x="100" y="44" text-anchor="end">Start</text><path class="s-line" d="M110.0 54 H680.0" style="stroke-width:.6;opacity:.35"/><text class="t t-small t-bold" x="100" y="100" text-anchor="end">Permissive</text><path class="s-line" d="M110.0 110 H680.0" style="stroke-width:.6;opacity:.35"/><text class="t t-small t-bold" x="100" y="156" text-anchor="end">LED</text><path class="s-line" d="M110.0 166 H680.0" style="stroke-width:.6;opacity:.35"/><path class="s-line" d="M110.0 54 V54 H118.5 V26 H295.2 V54 H338.0 V26 H349.4 V54 H409.2 V26 H480.5 V54 H509.0 V26 H520.4 V54 H680.0" fill="none" style="stroke-width:2.2"/><path class="s-blue" d="M110.0 82 V82 H395.0 V110 H437.8 V82 H680.0" fill="none" style="stroke-width:2.2"/><path class="s-red" d="M110.0 166 V166 H119.4 V138 H261.9 V166 H338.9 V138 H395.0 V166 H509.9 V138 H652.4 V166 H680.0" fill="none" style="stroke-width:2.2"/><rect class="f-red" x="119.4" y="138" width="142.5" height="28" style="fill-opacity:.12"/><rect class="f-red" x="338.9" y="138" width="56.1" height="28" style="fill-opacity:.12"/><rect class="f-red" x="509.9" y="138" width="142.5" height="28" style="fill-opacity:.12"/><text class="t t-small" x="189.8" y="190" text-anchor="middle">runs 5 s, then off</text><text class="t t-small" x="189.8" y="205" text-anchor="middle">with Start still held</text><text class="t t-small" x="349.4" y="190" text-anchor="middle">new press:</text><text class="t t-small" x="349.4" y="205" text-anchor="middle">runs</text><text class="t t-small" x="420.7" y="190" text-anchor="middle">opened:</text><text class="t t-small" x="420.7" y="205" text-anchor="middle">off at once</text><text class="t t-small" x="469.1" y="224" text-anchor="middle">closed with</text><text class="t t-small" x="469.1" y="239" text-anchor="middle">Start held: stays off</text><text class="t t-small" x="588.8" y="190" text-anchor="middle">released, pressed</text><text class="t t-small" x="588.8" y="205" text-anchor="middle">again: runs</text><text class="t t-small" x="110" y="14">High means held, closed or on.</text><path class="s-line" d="M110.0 248 v5" style="stroke-width:1"/><text class="t t-small" x="110.0" y="266" text-anchor="middle">0 s</text><path class="s-line" d="M252.5 248 v5" style="stroke-width:1"/><text class="t t-small" x="252.5" y="266" text-anchor="middle">5 s</text><path class="s-line" d="M395.0 248 v5" style="stroke-width:1"/><text class="t t-small" x="395.0" y="266" text-anchor="middle">10 s</text><path class="s-line" d="M537.5 248 v5" style="stroke-width:1"/><text class="t t-small" x="537.5" y="266" text-anchor="middle">15 s</text><path class="s-line" d="M680.0 248 v5" style="stroke-width:1"/><text class="t t-small" x="680.0" y="266" text-anchor="middle">20 s</text><path class="s-line" d="M395.0 70 V170" style="stroke-width:1;stroke-dasharray:3 3"/>
+      </svg>
+      <figcaption>Figure 1. The required behaviour for acceptance tests 1 to 3 on one timeline. The LED turns on one debounce interval, 30 ms, after a press. Drawn for explanation.</figcaption>
+    </figure>
     <pre><code>const int startPin = 2;
     const int permissivePin = 3;
     const unsigned long debounceMs = 30;
@@ -79,6 +85,70 @@
       digitalWrite(LED_BUILTIN, running ? HIGH : LOW);
     }</code></pre>
 
+    <h2>Try the sketch before you upload it</h2>
+    <p>This is the same <code>loop()</code>, translated line for line and run every simulated millisecond, with 5 ms of contact bounce on every Start change. Hold the Start button with the mouse, a finger or the space key. Run the acceptance tests here first, then repeat them on the board and compare.</p>
+    <div class="widget" id="p27-w">
+      <span class="label">Interactive · The controller, running</span>
+      <div style="display:flex;flex-wrap:wrap;gap:.6em 1em;align-items:center">
+        <button type="button" id="p27-start" style="min-width:9em;touch-action:none">Hold for Start</button>
+        <label style="margin:0"><input type="checkbox" id="p27-perm" checked> Permissive closed</label>
+        <button type="button" id="p27-reset">Reset the board</button>
+      </div>
+      <svg viewBox="0 0 600 70" id="p27-g" role="img" aria-label="The output LED and the five-second run bar." style="width:100%;height:auto;margin:8px 0"></svg>
+      <div class="readings">
+        <div><small>LED</small><span class="out" id="p27-led">–</span></div>
+        <div><small>Run time left</small><span class="out" id="p27-left">–</span></div>
+        <div><small>stableStart</small><span class="out" id="p27-ss">–</span></div>
+        <div><small>pressPermitted</small><span class="out" id="p27-pp">–</span></div>
+      </div>
+      <p id="p27-log" style="font-family:var(--mono, monospace);font-size:.85em;white-space:pre-line;min-height:6.5em"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var debounceMs = 30, runMs = 5000, held = false, closed = true, bounceAt = -1e9, now = 0, last = null;
+      var rawStart, stableStart, pressPermitted, running, rawChangedAt, startedAt, wasRunning = false, log = [];
+      function startHeldPin() { var dt = now - bounceAt; return dt >= 0 && dt < 5 ? ((Math.floor(dt) % 2 === 0) ? !held : held) : held; }
+      function note(t) { log.unshift((now / 1000).toFixed(3) + ' s  ' + t); log = log.slice(0, 6); g('p27-log').textContent = log.join('\n'); }
+      function setup() { running = false; pressPermitted = false; rawStart = stableStart = startHeldPin(); rawChangedAt = now; startedAt = 0; wasRunning = false; note('reset: setup() reads Start as ' + (stableStart ? 'held' : 'released')); }
+      function loop() {
+        var startHeld = startHeldPin(), permitted = closed, startPressed = false;
+        if (startHeld !== rawStart) { rawStart = startHeld; rawChangedAt = now; pressPermitted = startHeld && permitted; }
+        if (!permitted) pressPermitted = false;
+        if (rawStart !== stableStart && now - rawChangedAt >= debounceMs) { stableStart = rawStart; startPressed = stableStart && pressPermitted; }
+        if (!permitted) running = false;
+        else if (running) { if (now - startedAt >= runMs) running = false; }
+        else if (startPressed) { startedAt = now; running = true; }
+        if (running !== wasRunning) { note(running ? 'LED ON' : (permitted ? 'LED OFF: 5 s run complete' : 'LED OFF: permissive open')); wasRunning = running; }
+      }
+      function draw() {
+        var left = running ? Math.max(0, runMs - (now - startedAt)) : 0;
+        var h = '<circle class="' + (running ? 'f-red' : 'f-grey') + ' s-line" cx="40" cy="35" r="22" style="stroke-width:1.5;fill-opacity:' + (running ? '1' : '.35') + '"/>';
+        h += '<rect class="f-panel s-line" x="90" y="26" width="480" height="18" rx="4" style="stroke-width:1"/><rect class="f-red" x="90" y="26" width="' + (480 * left / runMs).toFixed(1) + '" height="18" rx="4" style="fill-opacity:.6"/>';
+        h += '<text class="t t-small" x="90" y="62">Start ' + (held ? 'held' : 'released') + ' \u00b7 permissive ' + (closed ? 'closed' : 'open') + '</text>';
+        g('p27-g').innerHTML = h;
+        g('p27-led').textContent = running ? 'ON' : 'off'; g('p27-left').textContent = (left / 1000).toFixed(2) + ' s';
+        g('p27-ss').textContent = stableStart; g('p27-pp').textContent = pressPermitted;
+      }
+      function frame(ts) {
+        if (last === null) last = ts;
+        var steps = Math.min(200, Math.floor(ts - last));
+        for (var i = 0; i < steps; i++) { now += 1; loop(); }
+        last += steps; if (ts - last > 200) last = ts;
+        draw(); requestAnimationFrame(frame);
+      }
+      function press(v) { if (held === v) return; held = v; bounceAt = now; g('p27-start').setAttribute('aria-pressed', v ? 'true' : 'false'); }
+      var b = g('p27-start');
+      b.addEventListener('pointerdown', function (e) { e.preventDefault(); b.setPointerCapture && b.setPointerCapture(e.pointerId); press(true); });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { b.addEventListener(ev, function () { press(false); }); });
+      b.addEventListener('keydown', function (e) { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); press(true); } });
+      b.addEventListener('keyup', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); press(false); } });
+      g('p27-perm').addEventListener('change', function () { closed = this.checked; note('permissive ' + (closed ? 'closed' : 'opened')); });
+      g('p27-reset').addEventListener('click', setup);
+      setup(); requestAnimationFrame(frame);
+    })();
+    </script>
+
     <h2>Run the acceptance tests</h2>
     <ol class="steps">
       <li><p><b>Normal request.</b> Close the permissive and press Start. Record the approximate delay to ON and run time.</p></li>
@@ -86,6 +156,22 @@
       <li><p><b>Interrupted run.</b> Open the permissive midway. The LED turns off. Close the permissive while still holding Start and confirm the output stays off. Repeat by resetting while holding Start.</p></li>
       <li><p><b>Broken input wire.</b> Unplug the permissive wire at the ground end. The pull-up makes the open circuit stop the output. Write why this software input belongs to the trainer and what a machine safety circuit would require from its approved design.</p></li>
     </ol>
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>Why wait 30 ms before believing a change on the Start input?</summary><div class="answer"><p>A mechanical contact <strong>bounces</strong>, making several edges in a few milliseconds. Without the wait, one press could look like several.</p></div></details>
+    <details class="quiz"><summary>You keep holding Start for 8 s. What does the LED do, and how do you get a second run?</summary><div class="answer"><p>It goes off after <strong>5 s</strong> and stays off. Release Start, then press it again: only a <strong>new press</strong> starts a run.</p></div></details>
+    <details class="quiz"><summary>The board resets while Start is held. Why does the LED not come on?</summary><div class="answer"><p><code>setup()</code> records the held button as the <strong>starting state</strong>, so there is no new press until it is released and pressed again.</p></div></details>
+    <details class="quiz"><summary>The permissive wire falls off at the ground end. What happens, and why?</summary><div class="answer"><p>The pull-up makes the open input read HIGH, which the code treats as <strong>not permitted</strong>, so the output stops. A broken wire fails towards off.</p></div></details>
+    <details class="quiz"><summary>Why is this not a machine safety circuit, even though it stops on an open wire?</summary><div class="answer"><p>It is <strong>one software channel</strong> with no monitoring of its own faults. A machine safety function needs an approved design, such as a rated safety relay or controller, and validation.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I write the required behaviour before I write the code.</span></li>
+      <li><input type="checkbox"><span>I debounce inputs and time with elapsed <code>millis()</code> instead of <code>delay()</code>.</span></li>
+      <li><input type="checkbox"><span>I start only on a new, permitted press, never on a held or remembered one.</span></li>
+      <li><input type="checkbox"><span>I run held-button, interrupted-run, reset and broken-wire tests and record the results.</span></li>
+      <li><input type="checkbox"><span>I can say what separates a trainer input from a safety function.</span></li>
+    </ul>
+
     <div class="callout why"><span class="label">Why it works</span><p><a href="../theory/t15-digital-logic-microcontrollers.html">T15</a> explains logic levels and pull-ups. <a href="../theory/t30-embedded-timing-states.html">T30</a> explains debounce, elapsed time and startup state. <a href="https://docs.arduino.cc/built-in-examples/digital/BlinkWithoutDelay/">Arduino’s Blink Without Delay example</a> demonstrates the elapsed-time pattern.</p></div>
     <p>Advance to <a href="p28-line-following-robot.html">P28</a> for a moving plant or <a href="p29-bms-commissioning-lab.html">P29</a> for a building controls sequence.</p>
   </main>
