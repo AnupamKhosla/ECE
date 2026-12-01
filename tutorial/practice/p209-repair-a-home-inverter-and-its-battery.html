@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P209 · Repair a home inverter (UPS) and its battery</title>
+<meta name="description">How a home inverter is wired and works, why its circuit stays live in a power cut, battery current and backup time with numbers, the battery checks, why terminals melt, MOSFET bank faults, changeover and charging faults, a fault table and final checks.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-orange">
+</head>
+<body class="book-practice">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Practice Library › Part L · Power tools, household wiring and motor starters</div>
+    <span class="eyebrow">Practice · P209</span>
+    <h1>Repair a home inverter (UPS) and its battery</h1>
+    <p class="lede">In Indian homes the "inverter" is a box with a big battery that keeps fans and lights running in a power cut. Most service calls are the battery, its terminals, a bank of MOSFETs, the changeover relay or the charger. This lesson explains how the box is wired and works, gives the numbers that decide current and backup time, and sets out the checks in order.</p>
+    <div class="meta"><span><b>Time</b> 2 hours</span><span><b>Kit</b> multimeter, DC clamp meter, hydrometer for flooded batteries, insulated spanners, safety glasses and gloves, a 5 A adjustable bench supply for the final check</span><span><b>Before this</b> <a href="p199-household-wiring-meter-to-socket.html">P199 · household wiring</a>, <a href="p204-verify-a-circuit-before-switch-on.html">P204 · prove a circuit dead</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <div class="callout warn"><p><b>Before you start.</b> The inverter's circuit is <b>live in a power cut and with the house main switch off</b>: switch the inverter off and unplug it before working on any wiring it feeds, then prove dead (<a href="p204-verify-a-circuit-before-switch-on.html">P204</a>). The battery cannot be switched off. A short across its terminals can pass over 2 000 A: take off rings and watches and use insulated spanners. Charging makes hydrogen and the electrolyte is acid: ventilate, no flames or sparks, eye protection.</p></div>
+
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <img src="../assets/photos/mosfet.jpg" width="960" height="640" loading="lazy" decoding="async" alt="Power MOSFET packages with mounting tabs and three leads">
+        <figcaption>Power MOSFETs in TO-220 packages, the kind mounted in rows on a home inverter's heatsink. Several sit in parallel in each bank; when one shorts, its neighbours often go with it.<br><small>Photo by Suyash Dwivedi. <a href="https://commons.wikimedia.org/wiki/File:Power_MOSFET.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Open_Lead_acid_battery.jpg/960px-Open_Lead_acid_battery.jpg" width="960" height="586" loading="lazy" decoding="async" alt="An opened small 12 volt lead-acid battery with its plates and white separators visible, and meter probes on the cells">
+        <figcaption>An opened 12 V, 5 Ah two-wheeler battery being measured cell by cell. The difference that matters: an inverter battery (usually a tall tubular one of 100–200 Ah) is built for deep daily discharge, but it has the same six 2 V cells, plates and separators.<br><small>Photo by Sakar.solanki. <a href="https://commons.wikimedia.org/wiki/File:Open_Lead_acid_battery.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</small></figcaption>
+      </figure>
+    </div>
+    <p><b>Built or calculated?</b> Calculated, with labelled example values (loads, efficiency, battery allowances). No inverter was repaired for this page. Example product: Luminous's Zelio M 1200 is a 900 VA pure-sine model on one 12 V battery (<a href="https://www.luminousindia.com/home-inverters/zelio-m-1200">maker's page</a>).</p>
+
+    <h2 id="wiring">How it is wired and how it works</h2>
+    <figure>
+      <svg viewBox="0 0 860 320" role="img" aria-label="A home inverter fed from a socket circuit of the mains board. Inside, a changeover relay passes mains to the inverter circuit of chosen fans and lights. In a power cut the relay switches the inverter circuit to the 50 hertz transformer, which is driven by MOSFET banks from a 12 volt 150 ampere-hour battery. The same transformer and MOSFETs charge the battery when mains is present. The inverter circuit is live during an outage even with the main switch off.">
+        <rect class="f-panel s-line" x="20" y="50" width="150" height="80" rx="4"/><text class="t t-small t-bold" x="95" y="84" text-anchor="middle">mains board</text><text class="t t-small" x="95" y="100" text-anchor="middle">main switch, MCBs</text><path class="s-line" d="M170 90 H300"/><text class="t t-small" x="235" y="82" text-anchor="middle">socket circuit</text><rect class="f-panel s-dash s-thin" x="300" y="30" width="300" height="240" rx="6"/><text class="t t-small t-bold" x="450" y="22" text-anchor="middle">home inverter</text><rect class="f-accent-soft s-line" x="320" y="70" width="120" height="44" rx="3"/><text class="t t-small t-bold" x="380" y="88" text-anchor="middle">changeover</text><text class="t t-small" x="380" y="104" text-anchor="middle">relay</text><path class="s-line" d="M300 90 H320"/><path class="s-line" d="M440 90 H660"/><path class="s-line" d="M380 114 V160"/><text class="t t-small" x="388" y="142" text-anchor="start">backup out, charging in</text><rect class="f-panel s-line" x="320" y="160" width="120" height="60" rx="3"/><text class="t t-small t-bold" x="380" y="186" text-anchor="middle">50 Hz</text><text class="t t-small" x="380" y="202" text-anchor="middle">transformer</text><rect class="f-panel s-line" x="470" y="160" width="110" height="60" rx="3"/><text class="t t-small t-bold" x="525" y="182" text-anchor="middle">MOSFET banks</text><text class="t t-small" x="525" y="198" text-anchor="middle">and controller</text><path class="s-line" d="M440 190 H470"/><text class="t t-small" x="455" y="240" text-anchor="middle">both ways: charging</text><text class="t t-small" x="455" y="254" text-anchor="middle">and backup</text><path class="s-line" d="M525 220 V290 H660"/><rect class="f-panel s-line" x="660" y="270" width="160" height="40" rx="3"/><text class="t t-small t-bold" x="740" y="295" text-anchor="middle">12 V battery, 150 Ah</text><rect class="f-accent-soft s-line" x="660" y="60" width="180" height="60" rx="4"/><text class="t t-small t-bold" x="750" y="84" text-anchor="middle">inverter circuit</text><text class="t t-small" x="750" y="100" text-anchor="middle">chosen fans and lights</text><text class="t t-small t-bold" x="750" y="146" text-anchor="middle">Live during an outage,</text><text class="t t-small t-bold" x="750" y="162" text-anchor="middle">even with the main switch off</text>
+      </svg>
+      <figcaption>Figure 1. How a home inverter sits in a house. A drawing for this lesson; real models add a mains fuse or MCB, filters and a bypass switch.</figcaption>
+    </figure>
+    <ul>
+      <li><b>Mains present:</b> the changeover relay passes mains straight to the inverter circuit, and the controller runs the MOSFET banks as a charger: mains into the transformer's 230 V winding comes out of the low-voltage winding, and the MOSFETs and their body diodes rectify it into the battery.</li>
+      <li><b>Power cut:</b> the controller drives the MOSFET banks to make 50 Hz on the low-voltage winding, the <a href="../theory/t08-transformers.html#turns-ratio-current-ratio-and-power-conservation">transformer</a> steps it up to 230 V, and the relay switches the inverter circuit over to it. Older square-wave models use two banks in push-pull; sine-wave models usually use four banks in a bridge.</li>
+      <li><b>Modes:</b> most models offer a UPS mode (a narrow mains window and fast changeover, for computers) and a normal or wide mode (accepts poor mains longer). A relay that chatters on low mains is often just the narrow mode.</li>
+    </ul>
+
+    <h2 id="numbers">The numbers that decide current and backup time</h2>
+    <p>Example evening load: three old 70 W fans, five 10 W LED lamps and a 10 W router, 270 W. With the inverter about 85% efficient at this load, the battery supplies <a href="../theory/t03-power-energy-heat.html#battery-energy-wh-v-ah">power</a> ÷ efficiency ÷ voltage:</p>
+    <div class="formula">I = 270 W ÷ 0.85 ÷ 12 V = 26.5 A; with BLDC fans (150 W): 14.7 A</div>
+    <p><b>Backup time.</b> A battery's Ah figure is measured at a slow rate (10 or 20 hours). As a rough allowance, take 80% of it for the faster discharge, and use 80% of that so the battery is not run flat: 64% of 150 Ah = 96 Ah usable. That gives about 3.6 hours on the old fans and 6.5 hours with BLDC fans (<a href="p208-repair-a-ceiling-fan-and-its-regulator.html#bldc">P208</a>). Recharging those 96 Ah, plus about 20% for lead-acid charging losses, takes about 9.6 hours at an example 12 A charge current.</p>
+    <p><b>Why terminals melt.</b> A clean, tight terminal has about 0.2 mΩ and dissipates 0.14 W at 26.5 A. A loose or corroded one of 10 mΩ dissipates 7.0 W in a spot the size of a coin, every evening, until the lead softens and the plastic chars. A melted terminal is a symptom: find the loose joint. Clean the white or green crust with baking-soda water, tighten, and smear with petroleum jelly.</p>
+    <p><b>Why MOSFETs fail in groups.</b> At a heavy 600 W load on a sagging 11.5 V battery, the battery gives 61.4 A. Each bank carries it about half the time, 43.4 A RMS, shared by, for example, four MOSFETs: 10.9 A and 1.41 W each (an IRF3205-class part, 8 mΩ cold, taken as 12 mΩ hot). If one goes open, the other three carry 14.5 A and 2.51 W each, 78% more heat. That is why one failure leads to more, and why the whole bank is replaced with the same part from one batch.</p>
+
+    <h2 id="battery">Check the battery first</h2>
+    <ol class="steps">
+      <li><p><b>Look.</b> Bulged case, cracked lid, low electrolyte (flooded batteries have a level float or marks), corroded or melted terminals. Top up only with distilled water, after charging.</p></li>
+      <li><p><b>Voltage at rest</b> (no charge or load for a few hours). A charged 12 V lead-acid battery rests at about 12.6–12.7 V; about 12.2 V is half charged (typical values).</p></li>
+      <li><p><b>Hydrometer</b> (flooded batteries). Each cell's specific gravity at full charge is given on the battery's label or manual, typically between about 1.24 and 1.28 at 27 °C. One cell well below the others is a failing cell.</p></li>
+      <li><p><b>Timed backup test.</b> Charge fully, run the usual load, and time it to the low-battery cut. Compare with the backup time worked out above: far less than half means the battery is near the end of its life.</p></li>
+    </ol>
+    <p>Many new home inverters use lithium (LiFePO4) batteries, which have their own management board and different voltages; see <a href="../theory/t28-lithium-batteries.html">T28</a>.</p>
+
+    <div class="widget" id="p209-w">
+      <span class="label">Try it: battery current, backup time and terminal heat</span>
+      <label>Load <input type="number" id="p209-p" min="10" max="2000" step="10" value="270" style="width:5.5em"> W</label>
+      <label>Battery <input type="number" id="p209-ah" min="20" max="400" step="10" value="150" style="width:5.5em"> Ah</label>
+      <label>Battery voltage <input type="number" id="p209-v" min="12" max="48" step="12" value="12" style="width:5.5em"> V</label>
+      <label>Inverter efficiency <input type="number" id="p209-e" min="50" max="98" step="1" value="85" style="width:5.5em"> %</label>
+      <label>Usable share of the Ah <input type="number" id="p209-u" min="20" max="100" step="1" value="64" style="width:5.5em"> %</label>
+      <label>Charge current <input type="number" id="p209-c" min="1" max="40" step="1" value="12.0" style="width:5.5em"> A</label>
+      <label>Terminal resistance <input type="number" id="p209-r" min="0.1" max="50" step="0.1" value="10" style="width:5.5em"> mΩ</label>
+      <div class="readings">
+        <div><small>Battery current</small><span class="out" id="p209-i">–</span></div>
+        <div><small>Backup time</small><span class="out" id="p209-h">–</span></div>
+        <div><small>Recharge time (with 20% charging loss)</small><span class="out" id="p209-hc">–</span></div>
+        <div><small>One bad terminal</small><span class="out" id="p209-t">–</span></div>
+      </div>
+      <p class="note">Calculated: I = load ÷ efficiency ÷ battery voltage; backup = usable Ah ÷ I. The 64% usable share is the rough allowance above; a battery's real capacity falls with age, heat and fast discharge.</p>
+    </div>
+    
+<script>
+(() => {
+  const g = id => document.getElementById(id);
+  function run() {
+    const p = +g('p209-p').value, ah = +g('p209-ah').value, vb = +g('p209-v').value, eff = +g('p209-e').value / 100, use = +g('p209-u').value / 100, ich = +g('p209-c').value, r = +g('p209-r').value / 1000;
+    const i = p / eff / vb, h = ah * use / i, hc = ah * use * 1.2 / ich;
+    g('p209-i').textContent = i.toFixed(1) + ' A from the battery';
+    g('p209-h').textContent = 'about ' + h.toFixed(1) + ' h of backup';
+    g('p209-hc').textContent = 'about ' + hc.toFixed(1) + ' h to recharge';
+    g('p209-t').textContent = (i * i * r).toFixed(1) + ' W heating that terminal';
+  }
+  document.querySelectorAll('#p209-w input').forEach(e => e.addEventListener('input', run));
+  run();
+})();
+</script>
+
+
+    <h2 id="faults">Faults and what they tell you</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Symptom</th><th scope="col">First suspect</th><th scope="col">Check</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Short backup, everything else normal</th><td>Battery worn, or low electrolyte</td><td>Rest voltage, hydrometer, timed backup test</td></tr>
+        <tr><th scope="row">Melted or hot battery terminal</th><td>Loose or corroded joint</td><td>Clean, tighten, check the lug's crimp; measure the drop across the joint under load (more than about 0.1 V is bad)</td></tr>
+        <tr><th scope="row">Inverter dead, battery fuse blown</th><td>Shorted MOSFETs</td><td>Battery off; diode test each bank drain to source; lift the shorted ones and test singly; check gate resistors and the driver</td></tr>
+        <tr><th scope="row">Overload alarm with a normal load</th><td>A high-power appliance on the inverter circuit (iron, geyser, mixer), or a weak MOSFET bank</td><td>Clamp the output current; take the appliance off the inverter circuit</td></tr>
+        <tr><th scope="row">Mains present but no charging</th><td>Input fuse or MCB, mains-sense circuit, relay, or an open cell in the battery</td><td>Charging current with a DC clamp; battery voltage rising or not</td></tr>
+        <tr><th scope="row">Relay chatters, switching back and forth</th><td>Mains near the edge of the window, often UPS mode on low mains; or a weak relay coil supply</td><td>Mains voltage at the input; try the normal (wide) mode</td></tr>
+        <tr><th scope="row">Battery boils or bulges</th><td>Charger overcharging: a faulty voltage sense or wrong battery-type setting</td><td>Charging voltage at full charge against the maker's figure</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="video">Watch</h2>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=ex_08rms44M">microtek inverter mosfet change · Mr. Tech World</a><br>A sine-wave Microtek home inverter with a MOSFET fault, in Hindi. Watch how the banks sit on the heatsink, how they are tested and replaced, and that the whole bank is changed.</p>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=Qz2hpeNL4c0">SONOTEK INVERTER REPAIR PART-1 local card circuit mosfet repair · gyan ke tutorial</a><br>A locally made square-wave inverter card, in Hindi. The difference that matters: a simpler card with push-pull banks and no microcontroller, but the same MOSFET test.</p>
+
+    <h2 id="final-check">Final checks after a repair</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Check</th><th scope="col">Pass if (example limits; the maker's own win)</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Low-battery cut, on a 5 A bench supply in place of the battery, no load</th><td>Alarm and cut at the maker's values, typically near 10.8 V and 10.5 V for 12 V, within 0.2 V</td></tr>
+        <tr><th scope="row">Backup output, battery connected, a known load</th><td>230 V within 10%, 50 Hz within 1 Hz; MOSFET heatsink warm, not too hot to touch after 15 minutes</td></tr>
+        <tr><th scope="row">Changeover</th><td>Switches to backup when mains is removed and back when it returns, in both modes</td></tr>
+        <tr><th scope="row">Charging</th><td>Charge current within the setting; voltage at full charge within the battery maker's figure</td></tr>
+        <tr><th scope="row">Terminals and wiring</th><td>Tight, clean, greased; drop across each joint under load below 0.1 V</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="check-yourself">Check yourself</h2>
+    <details class="quiz"><summary>Why must you switch off and unplug the inverter before working on a light it feeds, even with the main switch off?</summary><div class="answer"><p>Because when mains is off the inverter <strong>switches to backup and makes 230 V</strong> on its circuit.</p></div></details>
+    <details class="quiz"><summary>A 360 W load runs from a 12 V inverter at 90% efficiency. What is the battery current?</summary><div class="answer"><p>360 ÷ 0.9 ÷ 12 = <strong>33.3 A</strong>.</p></div></details>
+    <details class="quiz"><summary>A terminal has 20 mΩ and carries 30 A. How much heat is made there?</summary><div class="answer"><p>30² × 0.02 = <strong>18 W</strong>, enough to melt it.</p></div></details>
+    <details class="quiz"><summary>You find two shorted MOSFETs in a bank of four. What do you replace?</summary><div class="answer"><p><strong>All four</strong>, with the same part from one batch, after checking the gate resistors and driver; the others were overstressed.</p></div></details>
+    <details class="quiz"><summary>Changing three 70 W fans to 30 W BLDC fans cuts the load from 270 W to 150 W. What happens to backup time?</summary><div class="answer"><p>It rises about <strong>1.8 times</strong> (270 ÷ 150), here from about 3.6 to 6.5 hours.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can explain how a home inverter charges and backs up through one transformer.</span></li>
+      <li><input type="checkbox"><span>I can work out battery current, backup time and recharge time.</span></li>
+      <li><input type="checkbox"><span>I can test a lead-acid battery and fix a bad terminal.</span></li>
+      <li><input type="checkbox"><span>I can find and replace a failed MOSFET bank.</span></li>
+      <li><input type="checkbox"><span>I can check the low-battery cut, changeover and charging after a repair.</span></li>
+    </ul>
+    <a class="crosslink" href="p208-repair-a-ceiling-fan-and-its-regulator.html">P208 · The fans on the inverter circuit, and BLDC fans that double backup</a>
+    <a class="crosslink" href="p198-inside-a-cordless-power-tool.html">P198 · A battery pack and its protection, in a cordless tool</a>
+  </main>
+</div>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-draw"></script>
+</body>
+</html>

@@ -447,6 +447,11 @@
   pass limits with their arithmetic (leakage 5/1 mA quoted from the standard by a trade article; 1 Ω and 1 MΩ as set in
   Australian testers, to confirm), standing leakage adding up on an RCD, Table 2.4 intervals (from a test-and-tag
   company's summary), tags and the register, and a plug-out bench exercise. P204, P197 and C24 link to it.
+- Done 1 Dec: P209 "Repair a home inverter (UPS) and its battery" (Part L): how it is wired and why its circuit is live
+  in a power cut, one transformer for charging and backup, battery current (270 W evening load = 26.5 A at 12 V) and
+  backup time (3.6 h on a 150 Ah battery, 6.5 h with BLDC fans), why a 10 mΩ terminal melts (7 W), why MOSFETs fail
+  in groups (78% more heat when one of four opens), battery checks, a fault table, two Hindi repair videos and final
+  checks. Calculated with labelled example values; example product Luminous Zelio M 1200. P199 and P208 link to it.
 
 ## More HVAC that helps in a BMS job (owner, 2026-12-01) — Asked: 1×
 - Owner, 1 Dec: "things about hvac which may help me in bms job".
