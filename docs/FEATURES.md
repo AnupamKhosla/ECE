@@ -302,7 +302,9 @@
   the transistor step now gives the 2N3904's lead order (flat face towards you: E, B, C) with a diode-test check,
   the quiz names the resistors by value, and its "Next" is P06. The breadboard series' "Next" links (P184 → P185 →
   P186 → P187) jumped several lessons ahead in the book; they now say "Later in this book", and P185 says how to
-  rebuild P184's divider. Next: P06 onward.
+  rebuild P184's divider. P00's route map follows the new Part 4 order. P06 read 1 Dec: the AC LED build gives
+  hole positions and a diode-test check before the source is connected, and the bridge build points to P182's hole
+  layout. Next: P07 onward.
 
 ## Does the course cover buck converters? Check for missing core topics (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov: "Do we have buck converter topic in our books? If you missed this meaning you would have missed many
