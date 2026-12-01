@@ -26,11 +26,17 @@
     <p class="course-video"><b>Watch.</b> Watch how the operator places the board against stops. Identify the equivalent locating and probing checks for your fixture. <a href="https://www.youtube.com/watch?v=9Bb1QzFJNCU">Adafruit · QT Py production test fixture</a>.</p>
     <h2>Cross operators with the same reference parts</h2>
     <p>The nominal dimension is 20.000 mm and the acceptable interval is 19.850–20.150 mm. Compare a flat support with a revised fixture that locates the feature against a defined datum. Use the same ten reference parts for both fixtures, including known good and out-of-limit samples. Each of three operators measures every part twice per fixture, removing and reseating the part each time. This gives 60 readings per fixture. In a live study, blind the operators to the reference readings and previous results, randomise each run, and record the gauge revision, master and environment.</p>
+    <figure>
+      <svg viewBox="0 0 760 212" role="img" aria-label="Two side views. Flat support: the part rests directly on a flat plate, tilted by a chip or burr under one edge, and the probe position is set by the operator, so the reading depends on the operator and the seat. Locating fixture: the part rests on raised pads that define datum A and is pushed by a clamp against a stop that defines datum B; the probe is fixed at a set distance from the stop; debris on the plate between the pads no longer touches the part.">
+        <text class="t t-bold" x="20" y="20">Flat support</text><rect class="f-grey" x="20" y="150" width="320" height="18" style="fill-opacity:.6"/><polygon class="f-blue s-line" points="100.0,150.0 219.7,142.0 215.1,72.2 95.3,80.2" style="fill-opacity:.35;stroke-width:1.2"/><polygon class="f-red" points="207.7,150 221.7,150 215.7,142.0"/><rect class="f-panel s-line" x="174" y="30" width="32" height="22" rx="3" style="stroke-width:1.2"/><path class="s-line" d="M190 52 V73.8" style="stroke-width:2"/><path class="s-line" d="M164 41 H140" style="stroke-width:1;stroke-dasharray:3 2"/><text class="t t-small" x="136" y="38" text-anchor="end">probe position set</text><text class="t t-small" x="136" y="51" text-anchor="end">by the operator</text><text class="t t-small t-red" x="250" y="128">a chip or burr</text><text class="t t-small t-red" x="250" y="141">tilts the part</text><text class="t t-small" x="20" y="190">The part sits wherever it is placed, so the</text><text class="t t-small" x="20" y="204">reading depends on the operator and the seat.</text><text class="t t-bold" x="420" y="20">Locating fixture</text><rect class="f-grey" x="420" y="150" width="320" height="18" style="fill-opacity:.6"/><rect class="f-ink" x="460" y="78" width="18" height="72" style="fill-opacity:.75"/><rect class="f-ink" x="488" y="140" width="22" height="10" style="fill-opacity:.75"/><rect class="f-ink" x="570" y="140" width="22" height="10" style="fill-opacity:.75"/><rect class="f-blue s-line" x="478" y="70" width="120" height="70" style="fill-opacity:.35;stroke-width:1.2"/><polygon class="f-red" points="530,150 542,150 536,145"/><path class="s-line" d="M662 104 H606" style="stroke-width:2.4"/><polygon class="f-ink" points="599,104 609,98 609,110"/><path class="s-line" d="M550 52 V70" style="stroke-width:2"/><rect class="f-panel s-line" x="534" y="30" width="32" height="22" rx="3" style="stroke-width:1.2"/><path class="s-line" d="M478 26 V36 M550 26 V36 M482 31 H546" style="stroke-width:1"/><polygon class="f-ink" points="478,31 484,28 484,34"/><polygon class="f-ink" points="550,31 544,28 544,34"/><text class="t t-small" x="574" y="38">probe fixed relative</text><text class="t t-small" x="574" y="51">to the stop</text><text class="t t-small" x="614" y="96">clamp pushes the part</text><text class="t t-small" x="614" y="122">onto the stop and pads</text><text class="t t-small t-bold" x="456" y="70" text-anchor="end">stop: datum B</text><text class="t t-small" x="420" y="190">Pads define datum A and the stop datum B. Debris</text><text class="t t-small" x="420" y="204">between the pads (red) no longer touches the part.</text>
+      </svg>
+      <figcaption>Figure 1. What the fixture change is meant to remove: variation in how the part is seated and where it is probed. Drawn for explanation; the study’s data are synthetic and do not record what moved.</figcaption>
+    </figure>
     <p>Run this synthetic study with <a href="../assets/labs/fixture-study/measurements.csv" download>the 120 measurements</a> and <a href="../assets/labs/fixture-study/fixture_study.py" download>the Python analysis</a>. The dataset has declared reference values. Real reference values also carry uncertainty and need a defensible basis before you use them to judge classification errors.</p>
     <pre><code>python3 fixture_study.py measurements.csv</code></pre>
 
     <h2>Separate repeatability from operator and seating effects</h2>
-    <p>Fit the balanced crossed model: reading = overall mean + part + operator + part × operator + repeat error. The interaction captures a measurement method that behaves differently for particular parts depending on who seats them. If each operator measured a different set of parts, those effects would be confounded. Repeatability comes from the spread within the same part and operator. Between-operator and interaction estimates describe changing operators on this fixture.</p>
+    <p>Fit the balanced crossed model: reading = overall mean + part + operator + part × operator + repeat error. The interaction captures a measurement method that behaves differently for particular parts depending on who seats them. If each operator measured a different set of parts, those effects would be confounded. <a href="../theory/t33-robot-motion-and-feedback.html#accuracy-repeatability-and-constraints">Repeatability</a> comes from the spread within the same part and operator. Between-operator and interaction estimates describe changing operators on this fixture.</p>
     <div class="table-wrap"><table>
       <thead><tr><th scope="col">Component</th><th scope="col">Variance estimate from mean squares</th></tr></thead>
       <tbody>
@@ -45,10 +51,10 @@
       <img src="../assets/labs/fixture-study/fixture-study.png" width="1224" height="892" loading="lazy" decoding="async" alt="Two matched plots. On the flat support operator C reads high and A generally low, with magnitude varying by part. With the locating fixture the operator lines cluster near zero.">
       <figcaption>The same scales show the effect of establishing the datum. Each marker is an average of two independent seatings. The locating fixture retains a small positive mean error.</figcaption>
     </figure>
-    <p>The flat fixture’s repeatability standard deviation is 4.968 µm. Combining its operator and interaction variances gives 37.927 µm of reproducibility variation within this study. The locating fixture gives 3.517 µm and 5.401 µm. Take the square root of the sum of those two variances, multiply by six, then divide by the 300 µm tolerance width. The result falls from 76.50% to 12.89%. This spread ratio leaves out absolute bias, drift and the reference uncertainty. Mean bias remains +5.400 µm after the fixture change. <a href="https://www.itl.nist.gov/div898/handbook/mpc/section4/mpc46.htm">NIST · Gauge studies and uncertainty</a>.</p>
+    <p>The flat fixture’s repeatability standard deviation is 4.968 µm. Combining its operator and interaction variances gives 37.927 µm of reproducibility variation within this study. The locating fixture gives 3.517 µm and 5.401 µm. Take the square root of the sum of those two variances, multiply by six, then divide by the 300 µm <a href="../theory/t00-maths-toolkit.html#ratios-percentages-and-tolerance">tolerance width</a>. The result falls from 76.50% to 12.89%. This spread ratio leaves out absolute bias, drift and the reference uncertainty. Mean bias remains +5.400 µm after the fixture change. <a href="https://www.itl.nist.gov/div898/handbook/mpc/section4/mpc46.htm">NIST · Gauge studies and uncertainty</a>.</p>
 
     <h2>Keep ambiguous readings out of the automatic count</h2>
-    <p>First classify any reading inside the declared interval as good. Then try an illustrative 25 µm guard band: accept 19.875–20.125 mm, reject below 19.825 mm or above 20.175 mm, and send everything between those decisions to an independent reference check. The boundaries belong to this experiment. A production band follows the approved decision rule and uncertainty budget.</p>
+    <p>First classify any reading inside the declared interval as good. Then try an illustrative 25 µm <a href="../theory/t24-measurement-datasheets.html#make-a-decision-near-a-limit">guard band</a>: accept 19.875–20.125 mm, reject below 19.825 mm or above 20.175 mm, and send everything between those decisions to an independent reference check. The boundaries belong to this experiment. A production band follows the approved decision rule and uncertainty budget.</p>
     <div class="table-wrap"><table>
       <thead><tr><th scope="col">Fixture and rule</th><th scope="col">False accepts</th><th scope="col">False rejects</th><th scope="col">Review</th></tr></thead>
       <tbody>
@@ -59,8 +65,116 @@
       </tbody>
     </table></div>
     <p>Part F09 has a reference dimension of 20.157 mm. Operator A reads 20.122 and 20.117 mm on the flat support, inside even the guarded acceptance interval. Widening a review band cannot correct a poor seating method on its own. The improved setup’s 28 reviews are repeated measurements from a sample deliberately concentrated near the limits. A production throughput estimate needs the production part mix and the time required to resolve a review.</p>
+    <div class="widget" id="p178-w">
+      <span class="label">Interactive · The 120 readings and the script’s analysis</span>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.3em 1em;align-items:end">
+        <label>Fixture <select id="p178-f" style="display:block;margin-top:4px;width:100%;max-width:none"><option value="0">flat support</option><option value="1">locating fixture</option></select></label>
+        <label>Guard band, µm (0 = binary) <input type="number" id="p178-g" value="25" min="0" max="75" step="5" style="display:block;max-width:none"></label>
+      </div>
+      <svg id="p178-p" viewBox="0 0 640 250" role="img" aria-label="Each reading's deviation from its part's reference value, grouped by part and coloured by operator, with misclassified readings ringed." style="margin-top:.6em"></svg>
+      <div class="readings" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+        <div><small>Repeatability σ, µm</small><span class="out" id="p178-o1">–</span></div>
+        <div><small>Reproducibility σ, µm</small><span class="out" id="p178-o2">–</span></div>
+        <div><small>6σ ÷ tolerance</small><span class="out" id="p178-o3">–</span></div>
+        <div><small>Mean bias, µm</small><span class="out" id="p178-o4">–</span></div>
+        <div><small>False accepts</small><span class="out" id="p178-o5">–</span></div>
+        <div><small>False rejects</small><span class="out" id="p178-o6">–</span></div>
+        <div><small>Reviews</small><span class="out" id="p178-o7">–</span></div>
+      </div>
+      <p id="p178-v"></p>
+      <pre id="p178-l" style="font-size:.82em;white-space:pre-wrap"></pre>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var D = [[0,"C","F03",2,19857,19922],[0,"C","F03",1,19857,19922],[0,"B","F04",2,19937,19951],[0,"C","F08",2,20141,20174],[0,"A","F06",2,20018,20019],[0,"C","F02",1,19844,19866],[0,"A","F02",1,19844,19849],[0,"A","F03",1,19857,19817],[0,"A","F05",2,19987,19946],[0,"C","F05",2,19987,20058],[0,"B","F02",1,19844,19851],[0,"C","F01",1,19821,19853],[0,"B","F06",1,20018,20026],[0,"A","F02",2,19844,19846],[0,"B","F08",1,20141,20158],[0,"A","F09",1,20157,20122],[0,"C","F08",1,20141,20170],[0,"A","F01",1,19821,19824],[0,"C","F10",2,20181,20244],[0,"A","F03",2,19857,19820],[0,"C","F06",1,20018,20043],[0,"C","F07",2,20068,20116],[0,"B","F05",2,19987,20001],[0,"A","F07",1,20068,20046],[0,"C","F04",1,19937,19982],[0,"B","F05",1,19987,20008],[0,"B","F09",1,20157,20172],[0,"A","F10",1,20181,20137],[0,"A","F05",1,19987,19944],[0,"C","F02",2,19844,19869],[0,"B","F03",2,19857,19875],[0,"C","F09",1,20157,20227],[0,"C","F01",2,19821,19854],[0,"B","F10",2,20181,20203],[0,"A","F04",1,19937,19922],[0,"B","F09",2,20157,20167],[0,"A","F08",2,20141,20142],[0,"A","F06",1,20018,20024],[0,"B","F01",1,19821,19847],[0,"B","F08",2,20141,20153],[0,"B","F02",2,19844,19863],[0,"C","F07",1,20068,20115],[0,"B","F07",2,20068,20075],[0,"B","F03",1,19857,19871],[0,"C","F10",1,20181,20254],[0,"B","F10",1,20181,20208],[0,"C","F05",1,19987,20053],[0,"A","F01",2,19821,19824],[0,"B","F01",2,19821,19830],[0,"B","F06",2,20018,20036],[0,"A","F07",2,20068,20049],[0,"A","F04",2,19937,19908],[0,"A","F09",2,20157,20117],[0,"C","F09",2,20157,20220],[0,"B","F07",1,20068,20083],[0,"C","F06",2,20018,20049],[0,"C","F04",2,19937,19991],[0,"A","F10",2,20181,20144],[0,"B","F04",1,19937,19945],[0,"A","F08",1,20141,20150],[1,"C","F06",2,20018,20023],[1,"B","F08",2,20141,20146],[1,"A","F06",1,20018,20025],[1,"A","F04",2,19937,19933],[1,"C","F01",1,19821,19830],[1,"A","F02",2,19844,19844],[1,"A","F07",1,20068,20073],[1,"C","F05",2,19987,20003],[1,"A","F09",2,20157,20151],[1,"B","F07",1,20068,20071],[1,"B","F01",2,19821,19822],[1,"B","F06",2,20018,20030],[1,"C","F06",1,20018,20024],[1,"C","F09",2,20157,20167],[1,"C","F01",2,19821,19830],[1,"B","F06",1,20018,20020],[1,"A","F10",1,20181,20174],[1,"B","F10",2,20181,20185],[1,"A","F03",1,19857,19852],[1,"A","F08",2,20141,20144],[1,"C","F02",1,19844,19853],[1,"C","F05",1,19987,20000],[1,"C","F10",1,20181,20192],[1,"B","F02",1,19844,19847],[1,"A","F05",1,19987,19990],[1,"C","F03",1,19857,19866],[1,"B","F03",2,19857,19862],[1,"C","F04",1,19937,19948],[1,"B","F08",1,20141,20145],[1,"B","F09",2,20157,20160],[1,"C","F03",2,19857,19869],[1,"C","F08",1,20141,20154],[1,"B","F05",1,19987,19991],[1,"C","F02",2,19844,19852],[1,"C","F10",2,20181,20193],[1,"C","F08",2,20141,20150],[1,"A","F01",1,19821,19823],[1,"C","F04",2,19937,19948],[1,"C","F07",1,20068,20074],[1,"A","F06",2,20018,20021],[1,"B","F09",1,20157,20157],[1,"B","F04",1,19937,19947],[1,"A","F10",2,20181,20179],[1,"B","F03",1,19857,19864],[1,"A","F01",2,19821,19831],[1,"B","F01",1,19821,19824],[1,"C","F09",1,20157,20175],[1,"A","F03",2,19857,19853],[1,"B","F04",2,19937,19949],[1,"B","F10",1,20181,20185],[1,"C","F07",2,20068,20079],[1,"B","F05",2,19987,19994],[1,"A","F02",1,19844,19854],[1,"A","F05",2,19987,19988],[1,"A","F09",1,20157,20161],[1,"A","F07",2,20068,20063],[1,"A","F04",1,19937,19936],[1,"A","F08",1,20141,20139],[1,"B","F07",2,20068,20075],[1,"B","F02",2,19844,19852]];
+      var LO = 19850, HI = 20150, OPC = { A: 'f-blue', B: 'f-amber', C: 'f-green' }, OPX = { A: -12, B: 0, C: 12 };
+      function fm(x, d) { var r = +x.toFixed(d); if (r === 0) r = 0; return r.toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d }).replace('-', '−'); }
+      function sg(x, d) { return (x > 0 ? '+' : '') + fm(x, d); }
+      function tx(x, y, t, c, a) { return '<text class="t t-small' + (c ? ' ' + c : '') + '" x="' + x + '" y="' + y + '"' + (a ? ' text-anchor="' + a + '"' : '') + '>' + t + '</text>'; }
+      function mean(a) { return a.reduce(function (s, x) { return s + x; }, 0) / a.length; }
+      function classify(v, gb) {
+        if (v < LO - gb || v > HI + gb) return 'reject';
+        if (v >= LO + gb && v <= HI - gb) return 'accept';
+        return 'review';
+      }
+      function upd() {
+        var fx = +g('p178-f').value, gb = Math.max(0, +g('p178-g').value || 0), rows = D.filter(function (r) { return r[0] === fx; });
+        var parts = [], ops = [], reps = [], ref = {}, cell = {};
+        rows.forEach(function (r) { if (parts.indexOf(r[2]) < 0) parts.push(r[2]); if (ops.indexOf(r[1]) < 0) ops.push(r[1]); if (reps.indexOf(r[3]) < 0) reps.push(r[3]); ref[r[2]] = r[4]; cell[r[2] + r[1] + r[3]] = r[5]; });
+        parts.sort(); ops.sort(); reps.sort();
+        var p = parts.length, o = ops.length, n = reps.length, all = rows.map(function (r) { return r[5]; }), grand = mean(all);
+        var grp = {}, pm = {}, om = {};
+        parts.forEach(function (i) { ops.forEach(function (j) { grp[i + j] = mean(reps.map(function (k) { return cell[i + j + k]; })); }); });
+        parts.forEach(function (i) { pm[i] = mean(ops.map(function (j) { return grp[i + j]; })); });
+        ops.forEach(function (j) { om[j] = mean(parts.map(function (i) { return grp[i + j]; })); });
+        var ssw = 0, ssi = 0, sso = 0, ssp = 0;
+        rows.forEach(function (r) { ssw += Math.pow(r[5] - grp[r[2] + r[1]], 2); });
+        parts.forEach(function (i) { ops.forEach(function (j) { ssi += n * Math.pow(grp[i + j] - pm[i] - om[j] + grand, 2); }); });
+        ops.forEach(function (j) { sso += p * n * Math.pow(om[j] - grand, 2); });
+        parts.forEach(function (i) { ssp += o * n * Math.pow(pm[i] - grand, 2); });
+        var msw = ssw / (p * o * (n - 1)), msi = ssi / ((p - 1) * (o - 1)), mso = sso / (o - 1);
+        var vRep = msw, vInt = (msi - msw) / n, vOp = (mso - msi) / (p * n);
+        var rep = Math.sqrt(vRep), repro = Math.sqrt(Math.max(0, vOp) + Math.max(0, vInt)), pct = 100 * 6 * Math.hypot(rep, repro) / (HI - LO);
+        var bias = mean(rows.map(function (r) { return r[5] - r[4]; }));
+        var fa = 0, fr = 0, rv = 0, list = [];
+        rows.slice().sort(function (a, b) { return a[2] < b[2] ? -1 : a[2] > b[2] ? 1 : a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : a[3] - b[3]; }).forEach(function (r) {
+          var dcs = classify(r[5], gb), inside = r[4] >= LO && r[4] <= HI, tag = '';
+          if (dcs === 'accept' && !inside) { fa++; tag = 'false accept'; }
+          if (dcs === 'reject' && inside) { fr++; tag = 'false reject'; }
+          if (dcs === 'review') rv++;
+          r.cls = tag ? 'bad' : dcs === 'review' ? 'rev' : '';
+          if (tag) list.push(r[2] + ' operator ' + r[1] + ' repeat ' + r[3] + ': reference ' + fm(r[4] / 1000, 3) + ', reading ' + fm(r[5] / 1000, 3) + ' mm → ' + tag);
+        });
+        // plot deviation by part
+        var dev = rows.map(function (r) { return r[5] - r[4]; }), lim = Math.max(60, Math.ceil(Math.max.apply(null, dev.map(Math.abs)) / 20) * 20);
+        var X0 = 70, X1 = 630, Y0 = 16, Y1 = 196, cw = (X1 - X0) / p, sy = function (v) { return (Y1 - (v + lim) / (2 * lim) * (Y1 - Y0)).toFixed(1); }, s = '';
+        s += '<rect class="f-wash" x="' + X0 + '" y="' + Y0 + '" width="' + (X1 - X0) + '" height="' + (Y1 - Y0) + '"/>';
+        for (var v = -lim; v <= lim; v += lim / 2) s += '<path class="s-line" d="M' + X0 + ' ' + sy(v) + ' H' + X1 + '" style="stroke-width:' + (v === 0 ? 1.2 : .5) + ';stroke-opacity:' + (v === 0 ? .8 : .35) + '"/>' + tx(X0 - 6, +sy(v) + 4, sg(v, 0), '', 'end');
+        s += tx(X0, 11, 'reading − reference, µm', 't-bold');
+        parts.forEach(function (i, k) {
+          var cx = X0 + cw * (k + 0.5), out = ref[i] < LO || ref[i] > HI;
+          if (k) s += '<path class="s-line" d="M' + (X0 + cw * k).toFixed(1) + ' ' + Y0 + ' V' + Y1 + '" style="stroke-width:.5;stroke-opacity:.3"/>';
+          s += tx(cx.toFixed(1), Y1 + 15, i, 't-bold', 'middle') + tx(cx.toFixed(1), Y1 + 29, fm(ref[i] / 1000, 3), out ? 't-red' : '', 'middle');
+        });
+        rows.forEach(function (r) {
+          var k = parts.indexOf(r[2]), x = X0 + cw * (k + 0.5) + OPX[r[1]] + (r[3] === 1 ? -2.5 : 2.5), y = sy(r[5] - r[4]);
+          s += '<circle class="' + OPC[r[1]] + '" cx="' + x.toFixed(1) + '" cy="' + y + '" r="3.2"/>';
+          if (r.cls) s += '<circle class="' + (r.cls === 'bad' ? 's-red' : 's-line') + '" cx="' + x.toFixed(1) + '" cy="' + y + '" r="6" style="fill:none;stroke-width:' + (r.cls === 'bad' ? 1.6 : .8) + '"/>';
+        });
+        s += '<circle class="f-blue" cx="' + (X0 + 8) + '" cy="243" r="3.5"/>' + tx(X0 + 15, 247, 'operator A') + '<circle class="f-amber" cx="' + (X0 + 92) + '" cy="243" r="3.5"/>' + tx(X0 + 99, 247, 'B') + '<circle class="f-green" cx="' + (X0 + 120) + '" cy="243" r="3.5"/>' + tx(X0 + 127, 247, 'C');
+        s += '<circle class="s-red" cx="' + (X0 + 160) + '" cy="243" r="5.5" style="fill:none;stroke-width:1.6"/>' + tx(X0 + 170, 247, 'false accept or reject') + '<circle class="s-line" cx="' + (X0 + 318) + '" cy="243" r="5.5" style="fill:none;stroke-width:.8"/>' + tx(X0 + 328, 247, 'review') + tx(X1, 247, 'red reference: out of limits', 't-red', 'end');
+        g('p178-p').innerHTML = s;
+        g('p178-o1').textContent = fm(rep, 3); g('p178-o2').textContent = fm(repro, 3);
+        g('p178-o3').textContent = fm(pct, 2) + '%'; g('p178-o3').style.color = pct <= 10 ? 'var(--green)' : pct <= 30 ? '' : 'var(--red)';
+        g('p178-o4').textContent = sg(bias, 3); g('p178-o5').textContent = fa; g('p178-o6').textContent = fr; g('p178-o7').textContent = rv;
+        g('p178-o5').style.color = fa ? 'var(--red)' : 'var(--green)'; g('p178-o6').style.color = fr ? 'var(--red)' : 'var(--green)';
+        var opm = ops.map(function (j) { return j + ' ' + sg(mean(rows.filter(function (r) { return r[1] === j; }).map(function (r) { return r[5] - r[4]; })), 1); }).join(', ');
+        g('p178-v').textContent = 'Mean deviation by operator: ' + opm + ' µm. Variance components (µm²): repeat ' + fm(vRep, 3) + ', part × operator ' + fm(vInt, 3) + ', operator ' + fm(vOp, 3) + '. ' + (gb ? 'Accept ' + fm((LO + gb) / 1000, 3) + '–' + fm((HI - gb) / 1000, 3) + ' mm, reject outside ' + fm((LO - gb) / 1000, 3) + '–' + fm((HI + gb) / 1000, 3) + ' mm, review between.' : 'Binary rule: accept 19.850–20.150 mm, reject outside.');
+        g('p178-l').textContent = list.length ? list.join('\n') : 'No reading is misclassified under this rule.';
+      }
+      g('p178-f').addEventListener('change', upd); g('p178-g').addEventListener('input', upd); upd();
+    })();
+    </script>
     <details class="quiz"><summary>Can you use these 60 readings to calculate production Cpk?</summary><div class="answer"><p>Collect independent output from a stable production process after qualifying the measurement. Here the same deliberately selected parts were repeatedly measured and their distribution represents the study design. A capability index needs the distribution of actual production output and an applicable calculation. <a href="https://www.itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm">NIST · Process capability</a>.</p></div></details>
     <p>Save the operator order, component estimates, which individual records changed classification and a proposed independent reference check. Add a follow-up check across shifts and after a fixture change before using the station to release parts. <a href="https://www.itl.nist.gov/div898/handbook/mpc/section4/mpc4.htm">NIST · Planning a gauge study</a>.</p>
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>Which component dominates the flat fixture’s spread?</summary><div class="answer"><p>Operator variance, 1,070.9 µm², then part × operator, 367.5 µm². Repeatability is only 24.7 µm². The method of seating, <strong>not the gauge itself</strong>, is the main problem.</p></div></details>
+    <details class="quiz"><summary>Check the locating fixture’s 12.89% from its two standard deviations.</summary><div class="answer"><p>√(3.517² + 5.401²) ≈ 6.445 µm. 6 × 6.445 ÷ 300 ≈ <strong>12.89%</strong>.</p></div></details>
+    <details class="quiz"><summary>Why does a guard band reduce false accepts but add reviews?</summary><div class="answer"><p>It refuses to decide <strong>readings close to a limit</strong>, where measurement spread could put a bad part inside. Those readings go to an independent check instead of the automatic count.</p></div></details>
+    <details class="quiz"><summary>The locating fixture still reads +5.4 µm high on average. Does the study ratio cover that?</summary><div class="answer"><p>No. The 6σ ratio describes spread only. <strong>Bias needs its own correction or allowance</strong>, checked against a reference of known uncertainty.</p></div></details>
+    <details class="quiz"><summary>Why must every operator measure the same ten parts?</summary><div class="answer"><p>With a crossed design, operator and part effects can be separated. If each operator measured different parts, <strong>an operator difference and a part difference would be confounded</strong>.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I plan a crossed study with the same parts, every operator and reseating.</span></li>
+      <li><input type="checkbox"><span>I calculate variance components from mean squares and handle negative estimates.</span></li>
+      <li><input type="checkbox"><span>I express measurement spread as a share of the tolerance width.</span></li>
+      <li><input type="checkbox"><span>I report bias separately from spread.</span></li>
+      <li><input type="checkbox"><span>I count false accepts, false rejects and reviews under a stated decision rule.</span></li>
+      <li><input type="checkbox"><span>I repeat the study across shifts and after a fixture change.</span></li>
+    </ul>
+
     <a class="crosslink" href="p146-robot-cell-acceptance.html">P146 · Turn measurement evidence into a cell acceptance decision</a>
   </main>
 </div>
