@@ -354,7 +354,9 @@
   relays" (how a thyristor latches and drops out at the zero crossing, AC only, off-state leakage worked from a
   0.1 µF snubber and why a 10 MΩ meter reads 24 V on an off output, minimum load, heat, failing shorted and the
   heater's independent cut-out, zero-cross versus random turn-on, two questions); C01's DO caption links to it.
-  Still thin: current mirrors and phase-locked loops (none); left for now as less used in the target jobs.
+  Done 1 Dec: T25 "Multiplying a crystal: the phase-locked loop" (drawing with the 8 MHz × 9 example, the
+  formula, STM32 and ESP32 clocks, the wrong-crystal fault that garbles serial output, a probe-loading bench tip,
+  a question). Still missing: current mirrors (analogue chip design, not used in the target jobs).
 
 ## T01 is wordy; get to the point, and separate the maths from its uses (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov, on T01 (charge, current, voltage): "here you have water analogy a lot of word way of explaining
