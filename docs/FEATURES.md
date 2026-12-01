@@ -295,7 +295,10 @@
   one leg, bridge the gap, which probe where), and the loaded potentiometer step gives the reading to expect
   (about 0.67 V). P184 read 1 Dec: its "Before this" pointed at P182, which comes later in the book; it now points
   at P04's divider, and it says how to run the lesson from the three-cell pack. P03's pointer to P182 now says it
-  comes later. A scan found no other Foundation "Before this" link pointing forward. Next: P107, P05 onward.
+  comes later. A second scan (fixed to read `../practice/` links) found four more: P109 and P110 need the scope
+  taught in P15 but came before it, so both now follow P15 at the end of Part 4; P107 listed P21 and P108 listed P24
+  without using them, so those were dropped. P107 also runs from the three-cell pack now, and its "repair the joint"
+  step is spelt out. No Foundation prerequisite points forward now. Next: P05 onward.
 
 ## Does the course cover buck converters? Check for missing core topics (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov: "Do we have buck converter topic in our books? If you missed this meaning you would have missed many

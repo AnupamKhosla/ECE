@@ -25,18 +25,18 @@ window.TOC = {
           { n: "P07", file: "practice/p07-capacitors-rc.html", title: "Capacitors: timing, smoothing and decoupling", d: "Watch an RC charge, smooth a rectifier, and learn why every chip has a 100 nF next to it." },
           { n: "P185", file: "practice/p185-breadboard-rc-delay.html", title: "Time a rising voltage with a capacitor", d: "Measure a slow RC charge and fast reset using a multimeter and stopwatch." },
           { n: "P08", file: "practice/p08-transistor-switches.html", title: "Transistors as switches: BJT, MOSFET, relays", d: "Drive a motor or a relay from a tiny signal, with the flyback diode that saves your circuit." },
-          { n: "P109", file: "practice/p109-inductive-load-switch-and-flyback.html", title: "Switch a relay coil and inspect its turn-off pulse", d: "Measure a low-voltage coil, select a transistor and clamp, then confirm the output and relay contacts on a protected trainer." },
           { n: "P186", file: "practice/p186-breadboard-comparator.html", title: "Make an LM393 comparator switch a light", d: "Wire the eight-pin chip, compare its input and reference, and measure hysteresis." },
           { n: "P108", file: "practice/p108-op-amp-sensor-buffer.html", title: "Buffer a weak sensor signal and find the limits", d: "Build a unity-gain op-amp buffer, compare its drive against a plain divider and measure a gain stage before it clips." },
           { n: "P09", file: "practice/p09-555-timer.html", title: "The 555 timer: blinkers and PWM", d: "Astable and monostable circuits, duty cycle, and dimming an LED with PWM." },
           { n: "P10", file: "practice/p10-power-supplies.html", title: "Power supplies: regulators, buck converters, batteries", d: "7805 vs buck converter, 12 V and 24 V DC in buildings, battery types and fusing." }
         ]},
-        { title: "Part 4 · Digital signals and microcontrollers", blurb: "Clean edges, a microcontroller, sensors, actuators and the oscilloscope.", chapters: [
-          { n: "P110", file: "practice/p110-digital-edges-bounce-and-logic-thresholds.html", title: "See a bouncing switch and clean up a digital edge", d: "Capture a raw switch and a Schmitt-trigger output on the same timebase, then separate electrical filtering from software timing." },
+        { title: "Part 4 · Digital signals and microcontrollers", blurb: "A microcontroller, sensors, actuators and the oscilloscope, then a relay coil's turn-off pulse and clean digital edges seen on it.", chapters: [
           { n: "P11", file: "practice/p11-arduino-first-steps.html", title: "Arduino first steps", d: "Install, blink, digital inputs with pull-ups, the serial monitor, and debouncing." },
           { n: "P12", file: "practice/p12-sensors-adc.html", title: "Sensors and the ADC", d: "Temperature, light, PIR and distance sensors; how analogue becomes a number." },
           { n: "P13", file: "practice/p13-actuators-motors.html", title: "Actuators: motors, servos and relays", d: "DC motors with drivers, servos, steppers and switching real loads safely." },
-          { n: "P15", file: "practice/p15-oscilloscope-logic-analyser.html", title: "Seeing signals: oscilloscope and logic analyser", d: "Cheap scopes, probes, triggering, and decoding a serial bus on screen." }
+          { n: "P15", file: "practice/p15-oscilloscope-logic-analyser.html", title: "Seeing signals: oscilloscope and logic analyser", d: "Cheap scopes, probes, triggering, and decoding a serial bus on screen." },
+          { n: "P109", file: "practice/p109-inductive-load-switch-and-flyback.html", title: "Switch a relay coil and inspect its turn-off pulse", d: "Measure a low-voltage coil, select a transistor and clamp, then confirm the output and relay contacts on a protected trainer." },
+          { n: "P110", file: "practice/p110-digital-edges-bounce-and-logic-thresholds.html", title: "See a bouncing switch and clean up a digital edge", d: "Capture a raw switch and a Schmitt-trigger output on the same timebase, then separate electrical filtering from software timing." }
         ]},
         { title: "Part 5 · Find faults and build complete circuits", blurb: "A fault-finding method, then complete builds that use everything before them.", chapters: [
           { n: "P21", file: "practice/p21-fault-finding.html", title: "Fault-finding: a technician's troubleshooting method", d: "Half-splitting, measure-don't-guess, and worked faults on power, signals, networks and field devices." },
