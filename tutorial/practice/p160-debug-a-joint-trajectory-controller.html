@@ -40,9 +40,15 @@ ros2 control list_controllers
 ros2 control list_hardware_interfaces
 ros2 topic echo /joint_states --once</code></pre>
     <p>The position state comes from mock hardware. In the baseline the mock copies drive commands into position state. The joint-state broadcaster reports that state, and the trajectory controller compares state with its reference. A successful run establishes that these software connections and parameters work. Physical servo response, calibration, payload and collision clearance require other evidence. <a href="https://control.ros.org/jazzy/doc/ros2_control/controller_manager/doc/userdoc.html">ROS 2 Control · Controller manager</a>.</p>
+    <figure>
+      <svg viewBox="0 0 760 260" role="img" aria-label="The feedback path in the lab. The action goal passes the goal contract (joint names, order and array sizes); a goal naming joint_typo is rejected there before anything moves. The controller computes a quintic reference and writes the position command interface. The mock hardware copies command to state; with freeze_feedback the state stops updating. The state interface feeds the error, reference minus state, which the tolerance check tests at 100 hertz, every 10 milliseconds: 0.12 radians on the path and 0.05 radians at the goal within 0.25 seconds. The result is succeeded or aborted. The joint_state_broadcaster publishes the state on /joint_states, which echo and the observer see. The observer keeps about one row in 0.2 seconds; the controller checks 20 times in that gap.">
+        <rect class="f-panel s-line" x="20" y="30" width="132" height="46" rx="6" style="stroke-width:1.3"/><text class="t t-small t-bold" x="86" y="49" text-anchor="middle">Action goal</text><text class="t t-small" x="86" y="65" text-anchor="middle">send_goal</text><path class="s-line" d="M152 53 H163" style="stroke-width:1.3"/><path class="f-ink" d="M170 53 l-7 -4 v8 Z"/><rect class="f-panel s-line" x="170" y="30" width="132" height="46" rx="6" style="stroke-width:1.3"/><text class="t t-small t-bold" x="236" y="49" text-anchor="middle">Goal contract</text><text class="t t-small" x="236" y="65" text-anchor="middle">names, order, sizes</text><path class="s-line" d="M302 53 H313" style="stroke-width:1.3"/><path class="f-ink" d="M320 53 l-7 -4 v8 Z"/><rect class="f-panel s-line" x="320" y="30" width="132" height="46" rx="6" style="stroke-width:1.3"/><text class="t t-small t-bold" x="386" y="49" text-anchor="middle">Controller</text><text class="t t-small" x="386" y="65" text-anchor="middle">quintic reference</text><path class="s-line" d="M452 53 H463" style="stroke-width:1.3"/><path class="f-ink" d="M470 53 l-7 -4 v8 Z"/><rect class="f-panel s-line" x="470" y="30" width="132" height="46" rx="6" style="stroke-width:1.3"/><text class="t t-small t-bold" x="536" y="49" text-anchor="middle">Command interface</text><text class="t t-small" x="536" y="65" text-anchor="middle">position</text><path class="s-line" d="M602 53 H613" style="stroke-width:1.3"/><path class="f-ink" d="M620 53 l-7 -4 v8 Z"/><rect class="f-panel s-line" x="620" y="30" width="132" height="46" rx="6" style="stroke-width:1.3"/><text class="t t-small t-bold" x="686" y="49" text-anchor="middle">Mock hardware</text><text class="t t-small" x="686" y="65" text-anchor="middle">command → state</text><rect class="f-panel s-line" x="20" y="140" width="132" height="46" rx="6" style="stroke-width:1.3"/><text class="t t-small t-bold" x="86" y="159" text-anchor="middle">Action result</text><text class="t t-small" x="86" y="175" text-anchor="middle">succeeded, aborted</text><rect class="f-wash s-line" x="170" y="140" width="132" height="46" rx="6" style="stroke-width:1.3"/><text class="t t-small t-bold" x="236" y="159" text-anchor="middle">Tolerance check</text><text class="t t-small" x="236" y="175" text-anchor="middle">100 Hz: every 10 ms</text><rect class="f-panel s-line" x="320" y="140" width="132" height="46" rx="6" style="stroke-width:1.3"/><text class="t t-small t-bold" x="386" y="159" text-anchor="middle">Error</text><text class="t t-small" x="386" y="175" text-anchor="middle">reference − state</text><rect class="f-panel s-line" x="620" y="140" width="132" height="46" rx="6" style="stroke-width:1.3"/><text class="t t-small t-bold" x="686" y="159" text-anchor="middle">State interface</text><text class="t t-small" x="686" y="175" text-anchor="middle">position</text><path class="s-line" d="M686 76 V133" style="stroke-width:1.3"/><path class="f-ink" d="M686 140 l-4 -8 h8 Z"/><path class="s-line" d="M620 163 H459" style="stroke-width:1.3"/><path class="f-ink" d="M452 163 l7 -4 v8 Z"/><path class="s-line" d="M470 163 H309" style="stroke-width:1.3"/><path class="f-ink" d="M302 163 l7 -4 v8 Z"/><path class="s-line" d="M320 163 H159" style="stroke-width:1.3"/><path class="f-ink" d="M152 163 l7 -4 v8 Z"/><path class="s-line" d="M386 76 V133" style="stroke-width:1.2;stroke-dasharray:4 3"/><path class="f-ink" d="M386 140 l-4 -8 h8 Z"/><text class="t t-small" x="392" y="112">reference</text><text class="t t-small t-red" x="174" y="94">joint_typo: rejected here,</text><text class="t t-small t-red" x="174" y="108">before anything moves</text><text class="t t-small t-red" x="612" y="112" text-anchor="end">frozen: state</text><text class="t t-small t-red" x="612" y="126" text-anchor="end">stops updating</text><text class="t t-small" x="386" y="202" text-anchor="middle">path 0.12 rad per joint; goal 0.05 rad within 0.25 s</text><path class="s-line" d="M686 186 V211" style="stroke-width:1.2;stroke-dasharray:4 3"/><path class="f-ink" d="M686 218 l-4 -8 h8 Z"/><text class="t t-small" x="752" y="234" text-anchor="end">joint_state_broadcaster → /joint_states</text><text class="t t-small" x="752" y="250" text-anchor="end">(what echo and the observer see)</text><text class="t t-small t-blue" x="20" y="234">The observer keeps about one row in 0.2 s;</text><text class="t t-small t-blue" x="20" y="250">the controller checks 20 times in that gap.</text>
+      </svg>
+      <figcaption>Figure 1. The lab’s software path from goal to result, with the two faults you will inject. Tolerances and the 100 Hz rate are from the downloaded controller settings. Drawn for explanation.</figcaption>
+    </figure>
 
     <h2>Prove the goal contract and execution</h2>
-    <p>At startup the two joints read 0 rad. The goal moves them to about +90° and −30°. Both waypoint entries specify position, velocity and acceleration. With the default spline interpolator the 2.813 s zero-speed, zero-acceleration endpoints describe the quintic exercise. Joint names fix the order of the arrays. In another terminal, monitor controller state or add <code>--feedback</code> to the action command for a live trace.</p>
+    <p>At startup the two joints read 0 rad. The goal moves them to about +90° and −30°. Both waypoint entries specify position, velocity and acceleration. With the default spline interpolator the 2.813 s zero-speed, zero-acceleration endpoints describe the <a href="../theory/t65-robot-trajectory-timing.html#calculate-a-smooth-profile-within-the-real-limits">quintic exercise</a>. Joint names fix the order of the arrays. In another terminal, monitor controller state or add <code>--feedback</code> to the action command for a live trace.</p>
     <pre><code>ros2 topic echo /arm_controller/controller_state --field error.positions</code></pre>
     <pre><code>ros2 action send_goal /arm_controller/follow_joint_trajectory \
   control_msgs/action/FollowJointTrajectory '
@@ -67,7 +73,80 @@ trajectory:
     <h2>Compare the two measured runs</h2>
     <p><a href="../assets/labs/joint-trajectory/follow-trajectory-feedback.csv" download>Download the measured controller feedback</a> from the Jazzy mock runs. The observer recorded elapsed wall time from sending the goal and downsampled feedback to about five rows per second. Compare reference, feedback and error in radians at about 0.6 s. Explain why the last recorded frozen row can still be within the 0.12 rad limit when the action aborts.</p>
     <details class="quiz"><summary>Check the first failed boundary</summary><div class="answer"><p>The wrong name fails the controller’s goal contract before execution. In the accepted frozen case, joint 1 at about 0.60 s has a reference near 0.103 rad and feedback at zero. The controller checks error at its update rate. The observer samples less often, so a violation can occur between two retained rows. Confirm the action result and check message times and the feedback source before considering a tolerance change.</p></div></details>
+    <div class="widget" id="p160-w">
+      <span class="label">Interactive · Plot the two measured runs</span>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.3em 1em">
+        <label>Run <select id="p160-c" style="display:block;margin-top:4px"><option value="normal">Normal mock</option><option value="frozen" selected>Frozen feedback</option></select></label>
+        <label>Joint <select id="p160-j" style="display:block;margin-top:4px"><option value="1">joint_1 (to +90°)</option><option value="2">joint_2 (to −30°)</option></select></label>
+      </div>
+      <svg viewBox="0 0 620 350" id="p160-p" role="img" aria-label="Reference and feedback against observer time, and the error against the 0.12 radian path tolerance." style="width:100%;height:auto;margin-top:6px"></svg>
+      <div class="readings">
+        <div><small>Rows retained</small><span class="out" id="p160-n">–</span></div>
+        <div><small>Largest |error| in those rows</small><span class="out" id="p160-e">–</span></div>
+        <div><small>Action result</small><span class="out" id="p160-r">–</span></div>
+      </div>
+      <p id="p160-v"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var D = {"normal": [[0.05239, 4e-05, -1e-05, 4e-05, -1e-05, 0.0, -0.0], [0.20225, 0.00437, -0.00146, 0.00436, -0.00145, 1e-05, -0.0], [0.40218, 0.03363, -0.01121, 0.03363, -0.01121, -1e-05, 0.0], [0.60216, 0.10319, -0.0344, 0.10321, -0.0344, -2e-05, 1e-05], [0.80196, 0.21781, -0.0726, 0.21784, -0.07261, -3e-05, 1e-05], [1.00175, 0.37412, -0.12471, 0.37417, -0.12472, -5e-05, 2e-05], [1.20208, 0.56227, -0.18742, 0.56247, -0.18749, -0.0002, 7e-05], [1.40217, 0.76809, -0.25603, 0.76814, -0.25605, -5e-05, 2e-05], [1.60215, 0.97535, -0.32512, 0.97545, -0.32515, -0.0001, 3e-05], [1.80229, 1.16743, -0.38914, 1.16748, -0.38916, -5e-05, 2e-05], [2.00201, 1.32985, -0.44328, 1.32986, -0.44329, -1e-05, 0.0], [2.20254, 1.45183, -0.48394, 1.45187, -0.48396, -4e-05, 1e-05], [2.40223, 1.52871, -0.50957, 1.52869, -0.50956, 1e-05, -0.0], [2.60217, 1.56388, -0.52129, 1.56387, -0.52129, 1e-05, -0.0], [2.80213, 1.57079, -0.5236, 1.57079, -0.5236, 0.0, -0.0]], "frozen": [[0.05239, 4e-05, -1e-05, 0.0, 0.0, 4e-05, -1e-05], [0.20226, 0.00437, -0.00146, 0.0, 0.0, 0.00437, -0.00146], [0.40222, 0.03363, -0.01121, 0.0, 0.0, 0.03363, -0.01121], [0.60227, 0.10321, -0.0344, 0.0, 0.0, 0.10321, -0.0344]]}, TOL = 0.12, N = D.normal;
+      function crossAt(idx) { for (var i = 1; i < N.length; i++) { var a = Math.abs(N[i - 1][idx]), b = Math.abs(N[i][idx]); if (a <= TOL && b > TOL) return N[i - 1][0] + (TOL - a) / (b - a) * (N[i][0] - N[i - 1][0]); } return null; }
+      function upd() {
+        var c = g('p160-c').value, j = +g('p160-j').value, R = D[c], di = j, fi = j + 2, ei = j + 4, sgn = j === 1 ? 1 : -1;
+        var X = function (t) { return 60 + t / 2.9 * 530; }, top = 1.7, Y = function (v) { return 170 - (v * sgn) / top * 150; }, EY = function (e) { return 300 - Math.abs(e) / 0.25 * 80; };
+        var h = '<path class="s-line" d="M60 15 V170 H590 M60 220 V300 H590" style="stroke-width:1"/>';
+        h += '<text class="t t-small" x="66" y="14">' + (j === 1 ? 'position, rad' : '−position, rad') + '</text><text class="t t-small" x="66" y="216">|error|, rad</text>';
+        [0, 0.5, 1, 1.5].forEach(function (v) { h += '<text class="t t-small" x="54" y="' + (Y(v * sgn) + 4).toFixed(1) + '" text-anchor="end">' + v + '</text>'; });
+        [0, 0.12, 0.25].forEach(function (v) { h += '<text class="t t-small" x="54" y="' + (EY(v) + 4).toFixed(1) + '" text-anchor="end">' + v + '</text>'; });
+        [0, 1, 2, 2.813].forEach(function (t) { h += '<text class="t t-small" x="' + X(t).toFixed(1) + '" y="316" text-anchor="middle">' + t + ' s</text>'; });
+        h += '<path class="s-red" d="M60 ' + EY(TOL) + ' H590" style="stroke-width:1.4;stroke-dasharray:5 4"/><text class="t t-small t-red" x="588" y="' + (EY(TOL) - 4) + '" text-anchor="end">path tolerance 0.12 rad</text>';
+        function line(rows, idx, cls, dash, f) { return '<path class="' + cls + '" d="' + rows.map(function (r, i) { return (i ? 'L' : 'M') + X(r[0]).toFixed(1) + ' ' + f(r[idx]).toFixed(1); }).join(' ') + '" fill="none" style="stroke-width:2' + (dash ? ';stroke-dasharray:' + dash : '') + '"/>'; }
+        h += line(R, di, 's-line', '5 4', Y) + line(R, fi, 's-blue', '', Y) + line(R, ei, 's-red', '', EY);
+        R.forEach(function (r) { h += '<circle class="f-ink" cx="' + X(r[0]).toFixed(1) + '" cy="' + Y(r[fi]).toFixed(1) + '" r="2.2"/><circle class="f-red" cx="' + X(r[0]).toFixed(1) + '" cy="' + EY(r[ei]).toFixed(1) + '" r="2.2"/>'; });
+        var cross = null;
+        if (c === 'frozen') {
+          var last = R[R.length - 1][0], rest = N.filter(function (r) { return r[0] >= last - 0.01; });
+          h += line(rest, di, 's-line', '2 4', Y);
+          var pts = [];
+          for (var k = 0; k < rest.length; k++) { var e = Math.abs(rest[k][di]); if (e > 0.25 && k) { var p = rest[k - 1], pe = Math.abs(p[di]); pts.push([p[0] + (0.25 - pe) / (e - pe) * (rest[k][0] - p[0]), 0.25]); break; } pts.push([rest[k][0], e]); }
+          h += '<path class="s-red" d="' + pts.map(function (q, i) { return (i ? 'L' : 'M') + X(q[0]).toFixed(1) + ' ' + EY(q[1]).toFixed(1); }).join(' ') + '" fill="none" style="stroke-width:1.4;stroke-dasharray:2 4"/>';
+          cross = crossAt(di);
+          if (cross !== null) h += '<path class="s-red" d="M' + X(cross).toFixed(1) + ' 220 V300" style="stroke-width:1.2"/><text class="t t-small t-red" x="' + (X(cross) - 5).toFixed(1) + '" y="236" text-anchor="end">≈ ' + cross.toFixed(2) + ' s</text>';
+          h += '<path class="s-red" d="M' + X(last).toFixed(1) + ' 15 V170" style="stroke-width:1;stroke-dasharray:3 3"/><text class="t t-small t-red" x="' + (X(last) + 5).toFixed(1) + '" y="30">last retained row, then ABORTED</text>';
+        }
+        h += '<path class="s-line" d="M60 336 h20" style="stroke-width:2;stroke-dasharray:5 4"/><text class="t t-small" x="84" y="340">reference</text><path class="s-blue" d="M170 336 h20" style="stroke-width:2"/><text class="t t-small" x="194" y="340">feedback</text>' + (c === 'frozen' ? '<path class="s-line" d="M270 336 h20" style="stroke-width:2;stroke-dasharray:2 4"/><text class="t t-small" x="294" y="340">planned reference after the abort (normal run)</text>' : '');
+        g('p160-p').innerHTML = h;
+        var me = Math.max.apply(null, R.map(function (r) { return Math.abs(r[ei]); }));
+        g('p160-n').textContent = R.length + ' (to ' + R[R.length - 1][0].toFixed(2) + ' s)';
+        g('p160-e').textContent = me.toFixed(5) + ' rad';
+        g('p160-r').textContent = c === 'normal' ? 'successful' : 'ABORTED, −4';
+        var last = R[R.length - 1];
+        g('p160-v').textContent = c === 'normal'
+          ? 'Feedback follows the reference to within ' + me.toFixed(5) + ' rad and ends at ' + last[fi].toFixed(5) + ' rad against ' + last[di].toFixed(5) + ': well inside 0.05 rad at the goal. This proves the software path, not a physical servo.'
+          : (function () { var c1 = crossAt(1), c2 = crossAt(2), first = c2 === null || (c1 !== null && c1 <= c2) ? 1 : 2, other = 3 - first, cf = first === 1 ? c1 : c2, co = first === 1 ? c2 : c1;
+              return 'The last retained row at ' + last[0].toFixed(2) + ' s shows joint_' + j + ' ' + Math.abs(last[ei]).toFixed(3) + ' rad from its reference, still inside 0.12. On the planned reference the frozen joint_' + first + ' passes 0.12 rad at about ' + cf.toFixed(2) + ' s' + (co === null ? '' : ' (joint_' + other + ' only at about ' + co.toFixed(2) + ' s)') + ', between retained rows. Checking every 10 ms, the controller aborted at that first violation. Confirm the result and the feedback source before touching the tolerance.'; })();
+      }
+      g('p160-c').addEventListener('change', upd); g('p160-j').addEventListener('change', upd); upd();
+    })();
+    </script>
     <p>For your portfolio, attach the approved joint order, limits, claimed command interfaces, correct and invalid action results, a desired-versus-measured trace and the behavior following a detected feedback fault. For an installed robot, connect those records to the drive and tooling measurements.</p>
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>A goal names <code>joint_typo</code>. Where does it fail, and does anything move?</summary><div class="answer"><p>At the <strong>goal contract</strong>: the controller rejects it before execution, so nothing moves.</p></div></details>
+    <details class="quiz"><summary>What does a successful run on mock hardware prove?</summary><div class="answer"><p>That the <strong>software connections and parameters</strong> work. Servo response, calibration, payload and clearance need other evidence.</p></div></details>
+    <details class="quiz"><summary>The last retained frozen row is 0.103 rad from the reference, inside 0.12. Why did it abort?</summary><div class="answer"><p>The controller checks <strong>every 10 ms</strong>; the observer kept a row every 0.2 s. The error passed 0.12 rad between retained rows.</p></div></details>
+    <details class="quiz"><summary>What fixes the order of the position arrays in a goal?</summary><div class="answer"><p>The <strong>joint_names</strong> list in the same goal.</p></div></details>
+    <details class="quiz"><summary>The frozen run aborts. Should you widen the path tolerance?</summary><div class="answer"><p><strong>No.</strong> Confirm the action result, the message times and the feedback source first. Here the feedback stopped.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I confirm both controllers are active and both command interfaces are claimed.</span></li>
+      <li><input type="checkbox"><span>I keep the rejection, acceptance and result of each goal.</span></li>
+      <li><input type="checkbox"><span>I read path and goal tolerances and the update rate from the controller settings.</span></li>
+      <li><input type="checkbox"><span>I compare reference, feedback and error on one time base.</span></li>
+      <li><input type="checkbox"><span>I check the feedback source before changing a tolerance.</span></li>
+    </ul>
+
     <a class="crosslink" href="p148-servo-axis-fault-traces.html">P148 · Diagnose the same following-error symptom on an industrial axis</a>
   </main>
 </div>
