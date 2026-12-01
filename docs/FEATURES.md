@@ -311,7 +311,10 @@
   where to copy the scanner and which module it needs. A scan of every Foundation step for links outside the book
   found one more real dependency: P189 to P191 use an ESP32 whose board setup was only in P183 (Practice Library).
   P189, the first ESP32 build, now gives the setup steps itself (Espressif's Boards Manager URL, esp32 3.3.8, board
-  and port), and P191 points to P189 for them. Next: read Part 5 (P21 onward) as a beginner.
+  and port), and P191 points to P189 for them. Part 5 read 1 Dec (P21, P187, P188, P190, P124): no further gap.
+  The beginner read of all 32 Foundation lessons is done (1 Dec 11:50 IST). A test now keeps every "Before this"
+  pointing at an earlier Foundation lesson. Still open: none of these circuits has been built for the course yet
+  (each page says "Calculated, not yet bench-tested").
 
 ## Does the course cover buck converters? Check for missing core topics (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov: "Do we have buck converter topic in our books? If you missed this meaning you would have missed many
