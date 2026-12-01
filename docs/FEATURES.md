@@ -762,10 +762,13 @@
 - Status: lessons updated 1 Dec. Not yet known: which Yoga Book model and what the iClever's fault is; the lessons
   branch by model and symptom until he says.
 
-## Find apprenticeship adverts that pay at least minimum wage and lead to a licence (owner, 2026-12-01) — Asked: 1×
+## Find apprenticeship adverts that pay at least minimum wage and lead to a licence (owner, 2026-12-01) — Asked: 2×
 - Owner, 1 Dec night: "can you find on seek, if theier are advertismeents for apprenticpships which make me earn at
   least min wage and eventually get license. I am aussie PR. ... i dont mind any apprenticship if it is easier to get
   into say hvac than electrician".
 - Status: answered 1 Dec night from live SEEK; findings in docs/career-target-analysis.md, "Apprenticeship adverts
   on SEEK". Waiting for his choice of trade.
+- Owner again, 1 Dec night (2nd ask): "this can't be right. am I limited to an emplyer ... find the trade which gives me
+  best cahnces to get apprenticepship. resaerch online if adults are gotten into electrical aprenticeships easily".
+  Answered the same night: "Which trade is easiest to enter" in docs/career-target-analysis.md.
 

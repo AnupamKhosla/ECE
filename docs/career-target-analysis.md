@@ -591,3 +591,42 @@ apprentice. No TAFE approval is needed first. A pre-apprenticeship is unpaid and
 months (https://www2.vrqa.vic.gov.au/start-apprenticeship-or-traineeship,
 https://www.apprenticeships.vic.gov.au/how-get-started).
 
+### Which trade is easiest to enter (1 Dec, night, second pass)
+
+Owner: "find the trade which gives me best cahnces to get apprenticepship. resaerch online if adults are gotten into
+electrical aprenticeships easily what does reddit etc say", and "doesnt it mean bms can give apprenticship too?"
+
+First-year adverts in Melbourne, applicants from the owner's extension (a small sample; counts grow with age):
+
+| Trade | Adverts (age, applicants) |
+| --- | --- |
+| Mechanical fitter / maintenance | MEGT 1st-year mechanical fitter (11d, 87); Nu-Pure apprentice maintenance technician (18d, 96); Nestlé 1st-year mechanical (26d, not shown) |
+| Refrigeration and air conditioning | United Refrigeration (6d, 108); Protector Air (19d, 179); P&R A/C (12d, 256) |
+| HVAC and electrical at a large firm | AE Smith, 2 HVAC + 1 electrical 1st-year places (4d, 384) |
+| Electrical | Lord Energy (3d, 94); Eventpower (4d, 363); Positive Control (8d, 698); Pro FX (18d, 776); Electrico (27d, 1,563) |
+| BMS or instrumentation | SEEK "BMS apprentice": no adverts; "instrumentation apprentice": no instrumentation apprenticeships, only the electrical and fitter adverts above |
+
+Reddit (24 threads read that night through the chess-ai bridge, texts in tmp/reddit/):
+- An engineer with a master's in electrical and electronics asked about a mature-age electrical apprenticeship: "Electrical
+  is the most competitive apprenticeship there is right now ... Your degree means nothing ... If you're not set on
+  electrical, choose something else" (r/auscorp, Apr 2026). Another: "Sparky market is over saturated", become a
+  fitter (r/ausjobs, Oct 2026).
+- Mature-age people who got electrical apprenticeships: one after 60 applications, 5 interviews and 2 trials (fire
+  industry); one after 12 months, rejected by a tier-1 firm for lacking the pre-apprenticeship, hired halfway through
+  it (r/AusElectricians mega thread). "Every 1st Year Apprentice position getting over 100 applicants" on SEEK.
+- What worked for them: the Certificate II pre-apprenticeship; tickets (White Card, EWP under 11 m, working at heights,
+  first aid); a photo portfolio; walk-ins and phone calls; Facebook pages of small firms; group training organisations
+  (gforce, NECA, AGA, MEGT); the ETU's list of contractors on big projects; big firms recruit in a few intakes a year.
+- Other trades named: fire sprinkler fitter ("highest paid trade ... including apprentices", one mature first-year on
+  $36/h); commercial refrigeration ("underrated", avoid residential); councils hire apprentices on criteria, not age;
+  plumbing first-year about $25–26/h unless on an enterprise agreement.
+- BMS apprenticeships: BMS firms do train apprentices (Certificate III Instrumentation and Control, electronics, or
+  electrotechnology; section "BMS without an electrical licence" above) but none were advertised on SEEK that night.
+
+Routes that are not a single employer's choice: group training organisations employ the apprentice and place them with
+host firms; Victoria's Big Build apprenticeships take registrations of interest
+(https://www.vic.gov.au/apprenticeships; capped places, older pages). Nursing is different: the Diploma of Nursing
+(enrolled nurse, 18 months to 2 years) or a Bachelor of Nursing is enrolled in directly, unpaid; the diploma is on
+Victoria's Free TAFE list, open to permanent residents living in Victoria
+(https://www.vu.edu.au/courses/HLT54121, https://www.vic.gov.au/sites/default/files/2026-04/Free_TAFE_v5.pdf).
+
