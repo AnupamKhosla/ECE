@@ -483,6 +483,11 @@
   refrigerant ones (R600a flammable; gas work for a refrigeration technician), why a compressor must wait, frost-free
   defrost (150 W heater 353 Ω), current and energy (140 W at 40%: 1.34 kWh a day). Calculated; nothing tested. P210
   and P216 link to it.
+- Done 1 Dec: P218 "Repair a single-phase water pump: capacitors, windings, cable drop and dry running" (Part L,
+  after P217): run and switched start capacitors (Figure 1), 1 HP at 70% and PF 0.9 is 5.1 A running and about 31 A
+  starting, checking a capacitor by its current (36 µF passes 2.60 A; 2.0 A means 27.7 µF, 23% low), the borewell
+  cable (80 m of 2.5 mm²: 1.12 Ω loop, 34.6 V lost at start, 72% of starting torque), a fault table that separates
+  priming from electrical faults, and the tests. Calculated; nothing tested. P208 and P217 link to it.
 
 ## More HVAC that helps in a BMS job (owner, 2026-12-01) — Asked: 1×
 - Owner, 1 Dec: "things about hvac which may help me in bms job".
