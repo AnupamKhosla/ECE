@@ -8,9 +8,11 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
 - Live at https://anupamkhosla.github.io/ECE/ from the public repo AnupamKhosla/ECE. Every push to `main` runs
   `.github/workflows/pages.yml`, which copies `tutorial/` to the site root, drops `_template.html`, and writes small
   redirect pages so old `/ECE/tutorial/...` addresses still work. GitHub Pages is free for a public repo.
-- Check a deploy with `gh run list --repo AnupamKhosla/ECE --limit 5`. Twice on 1 Dec a run failed at deploy-pages
-  with "No artifacts named github-pages" although the upload step had passed (a GitHub-side hiccup). The fix both
-  times: `gh run rerun <run id> --repo AnupamKhosla/ECE` (or the next push).
+- Check a deploy with `gh run list --repo AnupamKhosla/ECE --limit 5`. Three times on 1 Dec a run failed at
+  deploy-pages with "No artifacts named github-pages" although the upload step had passed (a GitHub-side hiccup). The
+  fix each time: `gh run rerun <run id> --repo AnupamKhosla/ECE` (or the next push).
+- Live check: `python3 tmp/live-sweep.py` (gitignored) fetches every page and every local image, script and stylesheet
+  they use from the live site and lists anything not 200. Last run 1 Dec 12:40 IST: 319 pages, 322 assets, 0 problems.
 - Since 1 Dec 12:20 IST the workflow uses checkout@v7, configure-pages@v6, upload-pages-artifact@v5 and
   deploy-pages@v5, all on Node.js 24 (read from each release's action.yml); before that, every run warned about
   Node.js 20. upload-pages-artifact v4 and later leave dotfiles out of the artifact; the site has none, and the old

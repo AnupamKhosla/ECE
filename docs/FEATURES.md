@@ -114,6 +114,10 @@
   instead of C03. The test now also fails if a job-book lesson needs another specialist book (Controls Core is
   shared). Left as they are, Library pointers used as reference: P81 to P52, P64 to W01, P39 to P27, P40 to P30,
   P51 to P24.
+- Run ended 1 Dec 12:40 IST. Everything is committed and live. Final checks on the live site: all 319 pages and the
+  322 local images, scripts and stylesheets they use return 200; internal links 0 issues (6,216 references); all 20
+  tests pass. Added after the 11:55 IST topic check: the flyback converter (T21), triac outputs (T34), the PLL (T25), control-valve
+  authority (T45), setpoint reset (T56) and plate heat exchangers (C03), each linked both ways to its lessons.
 
 ## Is BMS the final target, or what should the ultimate goal be? (owner, question, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov: "you also need to tell me if BMS is our final target or what should be my ultimater goal? you may go
