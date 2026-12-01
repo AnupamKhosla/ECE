@@ -612,3 +612,15 @@
   69 °C; a 0.45 K/W, 0.8 kg one at 84 °C, inside 85 °C), why the square-root rule (71 A) overstates that heatsink's
   100% current (66 A), junctions on top of the heatsink, placing the thermal cut-out, and the heat run at 40 °C with
   the winding temperature by resistance. Calculated and simulated; nothing built. W13, W14 and W21 link to it.
+
+## Australian TAFE courses: syllabus, textbooks, training gear and free software tutorials (owner, 2026-12-01) — Asked: 1×
+- Owner, 1 Dec 18:28 IST: "how about you find text books and syllabus used in some ece dimploma or certivifacte course
+  of tafe like hvac or bms or like niagra etc software free ones e.g. node red etc stuff and add tutorials for that as
+  well? meaning you could see how aussie speicific teaching happens for ece so i can match aussie people and which
+  products or devices commercia etc they use for learning and praecticle pruposes etc".
+- Goal behind it: learn what Australian learners learn, from the same course units, textbooks, products and tools, so
+  he can match them for jobs there. Niagara and Node-RED are his examples, not the whole list.
+- Already in the course: the TAFE NSW UEE30920 crosswalk (docs/practical-course-crosswalk.md), P112 Niagara Workbench,
+  P38/P125 BACnet, P14 Modbus, P18 ESP32 MQTT, C11 licences.
+- Research 1 Dec (8 web searches): docs/australian-tafe-research.md.
+- Status: plan given to the owner 1 Dec; waiting for his go before building.
