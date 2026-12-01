@@ -71,6 +71,58 @@
     <details class="quiz"><summary>The display looks clean in self-test and fails after sign-in</summary><div class="answer"><p>Check the driver, display settings and use a supported clean software test before replacing a panel. Save photos of the working preboot and the failing state with the same lid position.</p></div></details>
     <details class="quiz"><summary>The external image is stable and the internal lines change when the lid moves</summary><div class="answer"><p>Inspect the internal path and strain points with power isolated. A new cable may be a good test if the model permits a documented substitution. Record whether the original symptom returns at the same angle.</p></div></details>
     <details class="quiz"><summary>The fan diagnostic passes and an application keeps CPU use at 95% while idle</summary><div class="answer"><p>Investigate the application or background workload. Recheck temperature and fan speed at a known comparable load before opening the case.</p></div></details>
+    <div class="widget" id="p60-w">
+      <span class="label">Interactive · What does the evidence point to?</span>
+      <p>Read each bench record and choose the branch it supports. The records follow this page's tests; the temperatures are the page's example readings.</p>
+      <p id="p60-n" style="margin-bottom:.2em"><b>Case 1 of 7</b></p>
+      <p id="p60-c" style="min-height:3.2em"></p>
+      <div class="lab-controls" id="p60-a" style="flex-wrap:wrap"></div>
+      <p id="p60-v" role="status"></p>
+      <div class="lab-controls"><button type="button" id="p60-next">Next case</button> <span id="p60-s"></span></div>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var A = ['Software, driver or settings', 'Internal display cable or strain point', 'Backlight path', 'Workload, not cooling hardware', 'Cooling hardware', 'Internal keyboard or its flex'];
+      var C = [
+        ['The Dell self-test shows clean colour fields. The picture breaks up only after Windows sign-in, at the same lid position.', 0, 'The panel rendered the test patterns, so check the driver and display settings and run a supported clean software test before replacing a panel.'],
+        ['An external monitor stays stable. Lines on the internal screen change when the lid moves.', 1, 'The graphics output is fine and the fault follows lid movement, so inspect the internal path and its strain points with power isolated. Record the angle without flexing the lid again.'],
+        ['The internal screen looks black, but a torch held at an angle shows a faint, moving image.', 2, 'The panel is drawing the image but not lighting it. That is a clue to the backlight path on an LCD.'],
+        ['The maker’s fan test passes. Task Manager shows one application holding CPU use at 95% while the laptop sits idle.', 3, 'A passing fan with a heavy software load points to the workload. Deal with the application, then recheck temperature at a comparable load before opening the case.'],
+        ['The same five-minute workload reached 89 °C with a loud fan before cleaning and 76 °C after, both at 22 °C room temperature and similar CPU load.', 4, 'The rise above the room fell from 67 °C to 54 °C under the same load, so removing the obstruction improved heat removal.'],
+        ['Four keys in one column fail in Windows and also in the maker’s keyboard diagnostic. A USB keyboard works normally.', 5, 'The fault is in the internal keyboard path in both environments. With power and battery isolated, check the flex: a partly inserted ribbon can take out a whole row or column.'],
+        ['Several keys type the wrong symbols in Windows but pass in the maker’s keyboard diagnostic.', 0, 'The hardware passes on its own, so check the keyboard layout and accessibility settings before opening anything.']
+      ];
+      var i = 0, done = false, right = 0, tried = 0;
+      function show() {
+        done = false;
+        g('p60-n').innerHTML = '<b>Case ' + (i + 1) + ' of ' + C.length + '</b>';
+        g('p60-c').textContent = C[i][0];
+        g('p60-v').textContent = '';
+        var box = g('p60-a'); while (box.firstChild) box.removeChild(box.firstChild);
+        A.forEach(function (t, k) {
+          var b = document.createElement('button'); b.type = 'button'; b.textContent = t;
+          b.addEventListener('click', function () { answer(k, b); });
+          box.appendChild(b);
+        });
+      }
+      function answer(k, b) {
+        if (done) return;
+        done = true; tried++;
+        var ok = k === C[i][1];
+        if (ok) right++;
+        b.style.outline = '2px solid ' + (ok ? 'var(--green)' : 'var(--red)');
+        g('p60-v').innerHTML = '';
+        var s = document.createElement('strong'); s.style.color = ok ? 'var(--green)' : 'var(--red)';
+        s.textContent = ok ? 'Yes. ' : 'Not this one: the record points to “' + A[C[i][1]] + '”. ';
+        g('p60-v').appendChild(s); g('p60-v').appendChild(document.createTextNode(C[i][2]));
+        g('p60-s').textContent = right + ' of ' + tried + ' right';
+      }
+      g('p60-next').addEventListener('click', function () { i = (i + 1) % C.length; show(); });
+      show();
+    })();
+    </script>
+
     <p>Keep a separate job record for the display, cooling or input case you can reproduce. Include which tests ran before opening and what independent result confirmed the outcome. The Australian computer-repair competency uses multiple known faults, manufacturer procedures, functional checks and reporting. <a href="https://training.gov.au/training/details/UEEEC0055">UEEEC0055 competency</a> · <a href="../career/c16-repair-work-portfolio.html">C16 repair job record</a>.</p>
 
     <div class="callout why"><span class="label">Why it works</span><p><a href="../theory/t03-power-energy-heat.html">T03 · Power and heat</a><br><a href="../theory/t26-pcb-rework-esd.html">T26 · Flex connectors and ESD</a><br><a href="p32-laptop-service.html">P32 · First laptop checks and module service</a></p></div>
