@@ -32,6 +32,81 @@
     <p>Make a fixed bench blower for moving clean air through a short duct. This build uses the ebm-papst <b>G2E085-AA01-01</b> as a documented reference. Its motor, galvanised-steel impeller, ball bearings and cast-aluminium scroll arrive assembled. At 230 V and 50 Hz the published free-air point is 85 m³/h at 0 Pa, 2,350 rpm, 32 W and 0.15 A. The same curve gives 65 m³/h at 35 Pa, 50 m³/h at 60 Pa and 35 m³/h at 90 Pa. Start with an installed development target of <b>at least 45 m³/h at 50 Pa</b> with the case, guards and outlet adapter fitted. This is a target for bench testing. The finished assembly has no physical test results yet. <a href="https://www.mouser.com/catalog/specsheets/ebm_papst_G2E085AA0101_Datasheet_ENU.pdf#page=4">ebm-papst · 50 Hz measured points</a> · <a href="https://img.ebmpapst.com/products/manuals/G2E085AA0101-BA-ENG.pdf">ebm-papst · Installation and maintenance</a>.</p>
     <p>For handheld or high-speed universal-motor designs, specify rotor balance, speed control, brush maintenance, vibration and mechanical protection as a separate product.</p>
 
+    <div class="widget" id="p135-w">
+      <span class="label">Interactive · Where the blower will run</span>
+      <p>The blue line joins the maker's four published 50 Hz points with straight lines. The red system curve assumes the duct, guards, adapter and test restriction lose pressure with the square of the flow. The blower runs where the two cross. The ✕ marks the 45 m³/h at 50 Pa target. This is a calculation, not a measurement of the finished case.</p>
+      <label>Pressure your system needs at 45 m³/h: <b id="p135-kv">50 Pa</b> <input type="range" id="p135-k" min="10" max="120" step="1" value="50" style="display:block;width:100%"></label>
+      <div class="lab-controls"><button type="button" data-p="20">Open duct, 20 Pa</button> <button type="button" data-p="50">Target restriction, 50 Pa</button> <button type="button" data-p="90">Loaded filter, 90 Pa</button></div>
+      <svg id="p135-g" viewBox="0 0 560 236" role="img" aria-label="Fan curve falling from 85 cubic metres per hour at 0 pascals to 35 at 90 pascals, and a rising system curve. The operating point is where they cross." style="margin-top:.6em"></svg>
+      <div class="readings" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+        <div><small>Operating flow</small><span class="out" id="p135-o1">–</span></div>
+        <div><small>Pressure there</small><span class="out" id="p135-o2">–</span></div>
+        <div><small>Mean velocity, 100 mm duct</small><span class="out" id="p135-o3">–</span></div>
+        <div><small>Against the 45 m³/h target</small><span class="out" id="p135-o4">–</span></div>
+      </div>
+      <p id="p135-v" role="status"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function fm(x, d) { var r = +x.toFixed(d); if (r === 0) r = 0; return r.toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d }).replace('-', '−'); }
+      var NS = 'http://www.w3.org/2000/svg';
+      function el(n, a, t) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (t) e.textContent = t; return e; }
+      var FAN = [[85, 0], [65, 35], [50, 60], [35, 90]];
+      var AREA = Math.PI * 0.05 * 0.05;
+      function solve(k) {
+        for (var i = 0; i < FAN.length - 1; i++) {
+          var qa = FAN[i][0], pa = FAN[i][1], qb = FAN[i + 1][0], pb = FAN[i + 1][1];
+          var s = (pb - pa) / (qa - qb), c = pa + s * qa;
+          var q = (-s + Math.sqrt(s * s + 4 * k * c)) / (2 * k);
+          if (q <= qa + 1e-9 && q >= qb - 1e-9) return { q: q, p: k * q * q };
+        }
+        return null;
+      }
+      function calc() {
+        var p45 = +g('p135-k').value, k = p45 / (45 * 45), op = solve(k);
+        g('p135-kv').textContent = p45 + ' Pa';
+        var X0 = 62, X1 = 540, Y0 = 196, Y1 = 14;
+        var X = function (q) { return X0 + q / 100 * (X1 - X0); }, Y = function (p) { return Y0 - p / 120 * (Y0 - Y1); };
+        var svg = g('p135-g'); while (svg.firstChild) svg.removeChild(svg.firstChild);
+        svg.appendChild(el('path', { d: 'M' + X0 + ' ' + Y1 + 'V' + Y0 + 'H' + X1, 'class': 's-line', fill: 'none' }));
+        [0, 20, 40, 60, 80, 100].forEach(function (q) { svg.appendChild(el('text', { x: X(q), y: Y0 + 16, 'class': 't-small', 'text-anchor': 'middle' }, String(q))); });
+        [0, 30, 60, 90, 120].forEach(function (p) { svg.appendChild(el('text', { x: X0 - 6, y: Y(p) + 4, 'class': 't-small', 'text-anchor': 'end' }, String(p))); });
+        svg.appendChild(el('text', { x: (X0 + X1) / 2, y: Y0 + 34, 'class': 't-small', 'text-anchor': 'middle' }, 'air flow, m³/h'));
+        svg.appendChild(el('text', { x: 14, y: (Y0 + Y1) / 2, 'class': 't-small', 'text-anchor': 'middle', transform: 'rotate(-90 14 ' + (Y0 + Y1) / 2 + ')' }, 'pressure, Pa'));
+        svg.appendChild(el('path', { d: FAN.map(function (pt, i) { return (i ? 'L' : 'M') + X(pt[0]) + ' ' + Y(pt[1]); }).join(''), 'class': 's-blue', fill: 'none', 'stroke-width': 2.5 }));
+        FAN.forEach(function (pt) { svg.appendChild(el('circle', { cx: X(pt[0]), cy: Y(pt[1]), r: 3.5, 'class': 'f-panel s-blue' })); });
+        svg.appendChild(el('text', { x: X(35) - 6, y: Y(90) - 8, 'class': 't-small t-blue', 'text-anchor': 'end' }, 'fan, maker’s points'));
+        var d = '', qm = Math.min(100, Math.sqrt(120 / k));
+        for (var j = 0; j <= 40; j++) { var q = qm * j / 40; d += (j ? 'L' : 'M') + X(q).toFixed(1) + ' ' + Y(k * q * q).toFixed(1); }
+        svg.appendChild(el('path', { d: d, 'class': 's-red', fill: 'none', 'stroke-width': 2 }));
+        svg.appendChild(el('text', { x: X(qm) - 10, y: Y(k * qm * qm) + (qm < 100 ? 4 : -8), 'class': 't-small t-red', 'text-anchor': 'end' }, 'system'));
+        svg.appendChild(el('path', { d: 'M' + (X(45) - 6) + ' ' + (Y(50) - 6) + 'l12 12m0 -12l-12 12', 'class': 's-line', 'stroke-width': 2 }));
+        svg.appendChild(el('text', { x: X(45), y: Y(50) + 22, 'class': 't-small', 'text-anchor': 'middle' }, 'target'));
+        if (op) {
+          var ok = op.q >= 45;
+          svg.appendChild(el('line', { x1: X(op.q), y1: Y(op.p), x2: X(op.q), y2: Y0, 'class': 's-line', 'stroke-dasharray': '2 3' }));
+          svg.appendChild(el('line', { x1: X0, y1: Y(op.p), x2: X(op.q), y2: Y(op.p), 'class': 's-line', 'stroke-dasharray': '2 3' }));
+          svg.appendChild(el('circle', { cx: X(op.q), cy: Y(op.p), r: 6, 'class': (ok ? 'f-green' : 'f-red') + ' s-line' }));
+          g('p135-o1').textContent = fm(op.q, 1) + ' m³/h';
+          g('p135-o2').textContent = fm(op.p, 0) + ' Pa';
+          g('p135-o3').textContent = fm(op.q / 3600 / AREA, 2) + ' m/s';
+          g('p135-o4').textContent = (ok ? '+' : '−') + fm(Math.abs(op.q - 45), 1) + ' m³/h';
+          g('p135-o4').style.color = ok ? 'var(--green)' : 'var(--red)';
+          g('p135-v').textContent = ok
+            ? 'Meets the 45 m³/h target on paper. Leaks, guard blockage and a low supply voltage can move the real point, so measure it with the duct traverse.'
+            : 'Below the 45 m³/h target. Reduce the loss (a more open guard, a shorter duct, a cleaner filter) or choose a blower with a stronger curve.';
+        } else {
+          ['p135-o1', 'p135-o2', 'p135-o3', 'p135-o4'].forEach(function (id) { g(id).textContent = '–'; g(id).style.color = ''; });
+          g('p135-v').textContent = 'The curves cross below 35 m³/h, beyond the maker’s published points. Ask the maker for the full curve before relying on it.';
+        }
+      }
+      g('p135-k').addEventListener('input', calc);
+      [].forEach.call(g('p135-w').querySelectorAll('button[data-p]'), function (b) { b.addEventListener('click', function () { g('p135-k').value = b.getAttribute('data-p'); calc(); }); });
+      calc();
+    })();
+    </script>
+
     <h2>Buy the parts in India</h2>
     <p>Prices below are one-unit listing snapshots from 22 November 2026. Quote delivery, GST, the cord, terminal enclosure, sheet metal and fabrication separately. Obtain the actual motor, switch and cord before drilling their holes.</p>
     <div class="table-wrap"><table>
