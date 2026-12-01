@@ -55,13 +55,92 @@
         <tr><th scope="row">Short</th><td>Conductive liquid or a bridge couples pins or nets that should be isolated. With moisture, bias and the right chemistry, metal can migrate and grow conductive dendrites.</td><td>A known rail shows an unexpectedly low reading against a comparable board in the same cold-test state. Check the schematic and normal rail resistance first.</td></tr>
       </tbody>
     </table></div>
+    <figure>
+      <svg viewBox="0 0 700 180" role="img" aria-label="Three pairs of pads on a board. Leakage: a damp film between two pads behaves like a resistor between them. Open or high-resistance contact: corrosion eats the track or pad between two points that should be joined. Short or dendrite: metal grows from one pad to the other under bias.">
+        <rect class="f-green" x="10" y="40" width="680" height="110" rx="6" style="fill-opacity:.18"/><text class="t t-small t-bold" x="20" y="28">leakage</text><rect class="f-amber s-line" x="30" y="70" width="50" height="30" rx="2" style="stroke-width:1"/><rect class="f-amber s-line" x="140" y="70" width="50" height="30" rx="2" style="stroke-width:1"/><path class="f-blue" d="M74 80 C100 70 120 92 146 82 V96 C120 104 100 86 74 96 Z" style="fill-opacity:.45"/><path class="s-red" d="M84 112 h8 l4 -6 l6 12 l6 -12 l6 12 l6 -12 l4 6 h8" fill="none" style="stroke-width:1.5"/><text class="t t-small" x="110" y="138" text-anchor="middle">a damp film acts as a resistor</text><text class="t t-small t-bold" x="250" y="28">open or high-resistance contact</text><rect class="f-amber s-line" x="255" y="70" width="50" height="30" rx="2" style="stroke-width:1"/><rect class="f-amber s-line" x="365" y="70" width="50" height="30" rx="2" style="stroke-width:1"/><path class="s-line" d="M305 85 H365" style="stroke-width:3"/><circle class="f-grey" cx="330" cy="85" r="9"/><circle class="f-grey" cx="342" cy="80" r="6"/><path class="s-red" d="M326 72 l14 26 M340 72 l-14 26" style="stroke-width:2"/><text class="t t-small" x="335" y="138" text-anchor="middle">corrosion eats the track or pad</text><text class="t t-small t-bold" x="480" y="28">short or dendrite</text><rect class="f-amber s-line" x="480" y="70" width="50" height="30" rx="2" style="stroke-width:1"/><rect class="f-amber s-line" x="590" y="70" width="50" height="30" rx="2" style="stroke-width:1"/><path class="s-line" fill="none" d="M530 84 l8 -3 l5 6 l7 -5 l6 4 l7 -6 l6 5 l6 -2 l5 3 l10 -1" style="stroke-width:2"/><path class="s-line" fill="none" d="M543 87 l4 7 M556 82 l3 -8 M569 81 l2 8" style="stroke-width:1.2"/><text class="t t-small" x="560" y="138" text-anchor="middle">metal grows from pad to pad under bias</text><text class="t t-small" x="20" y="172">Leakage and shorts join nets that should stay apart; an open breaks a link that should be there. Measure to tell which.</text>
+      </svg>
+      <figcaption>Figure 1. The three failure modes in the table. The same spill can cause all three on one board. Drawn for explanation.</figcaption>
+    </figure>
     <h2>Work a leakage example</h2>
     <p>Imagine a dry 1.8 V logic input with a 100 kΩ pull-up. A 220 kΩ leakage path to ground makes a divider. The input now sees 1.8 × 220 ÷ (100 + 220) ≈ <b>1.24 V</b>. At about 5.6 µA, that tiny current may matter if it brings the input below its guaranteed high threshold. Whether the state is valid depends on its datasheet. A continuity beep would generally miss a 220 kΩ path.</p>
     <details><summary>What if the leakage path drops to 47 kΩ?</summary><p>The input would fall to 1.8 × 47 ÷ (100 + 47) ≈ <b>0.58 V</b>. Compare this with both the guaranteed high and low thresholds. It can be useful to reproduce this voltage divider with ordinary resistors on a separate low-voltage breadboard instead of introducing moisture.</p></details>
+
+    <h2 id="leakage">Try the divider with your own numbers</h2>
+    <p>Set the supply, the pull-up and the leakage path. The calculator places the input voltage against the logic thresholds. The defaults of 70 % and 30 % of the supply are common for CMOS inputs; use the guaranteed V<sub>IH</sub> and V<sub>IL</sub> in your part’s datasheet. Reproduce any case with ordinary resistors on a low-voltage breadboard, never by wetting a board.</p>
+    <div class="widget" id="t48-w">
+      <span class="label">Interactive · Pull-up against a leakage path</span>
+      <svg viewBox="0 0 600 156" id="t48-g" role="img" aria-label="Input voltage against leakage resistance on a logarithmic scale, with the guaranteed high and low thresholds and the current setting marked." style="width:100%;height:auto;margin:6px 0"></svg>
+      <label>Leakage path to ground <span class="out" id="t48-lo">–</span><input type="range" id="t48-l" min="1" max="4" step="0.001" value="2.342"></label>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.4em 1em">
+        <label>Supply <select id="t48-v"><option value="1.8" selected>1.8 V</option><option value="3.3">3.3 V</option><option value="5">5 V</option></select></label>
+        <label>Pull-up, kΩ <input type="number" id="t48-r" value="100" step="1" min="0.1"></label>
+        <label>V<sub>IH</sub> min, % of supply <input type="number" id="t48-ih" value="70" step="1" min="1" max="99"></label>
+        <label>V<sub>IL</sub> max, % of supply <input type="number" id="t48-il" value="30" step="1" min="1" max="99"></label>
+      </div>
+      <div class="readings">
+        <div><small>Input voltage</small><span class="out" id="t48-vin">–</span></div>
+        <div><small>Leakage current</small><span class="out" id="t48-i">–</span></div>
+        <div><small>Input reads</small><span class="out" id="t48-st">–</span></div>
+      </div>
+      <p id="t48-vv"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function fmtR(k) { return k >= 1000 ? (k / 1000).toFixed(k >= 10000 ? 0 : 1) + ' M\u03a9' : (k >= 100 ? Math.round(k) : k.toFixed(1)) + ' k\u03a9'; }
+      function upd() {
+        var Rl = Math.pow(10, +g('t48-l').value), V = +g('t48-v').value, Rp = parseFloat(g('t48-r').value), ih = parseFloat(g('t48-ih').value) / 100, il = parseFloat(g('t48-il').value) / 100;
+        g('t48-lo').textContent = fmtR(Rl);
+        if ([Rp, ih, il].some(isNaN) || Rp <= 0 || il >= ih) { g('t48-vv').textContent = 'Enter a pull-up above zero and a V\u2009IL below V\u2009IH.'; return; }
+        var vin = V * Rl / (Rp + Rl), I = V / (Rp + Rl) * 1000;
+        var st = vin >= ih * V ? 'high' : vin <= il * V ? 'low' : 'not guaranteed';
+        g('t48-vin').textContent = vin.toFixed(2) + ' V'; g('t48-i').textContent = I.toFixed(1) + ' µA'; g('t48-st').textContent = st;
+        var X = function (lg) { return 60 + (lg - 1) / 3 * 510; }, Y = function (v) { return 120 - v / V * 100; };
+        var h = '<path class="s-line" d="M60 14 V120 H570" style="stroke-width:1"/>';
+        h += '<rect class="f-amber" x="60" y="' + Y(ih * V).toFixed(1) + '" width="510" height="' + (Y(il * V) - Y(ih * V)).toFixed(1) + '" style="fill-opacity:.25"/>';
+        h += '<text class="t t-small" x="566" y="' + (Y(ih * V) - 4).toFixed(1) + '" text-anchor="end">guaranteed high above ' + (ih * V).toFixed(2) + ' V</text>';
+        h += '<text class="t t-small" x="566" y="' + (Y(il * V) + 14).toFixed(1) + '" text-anchor="end">guaranteed low below ' + (il * V).toFixed(2) + ' V</text>';
+        h += '<text class="t t-small t-bold" x="74" y="' + ((Y(ih * V) + Y(il * V)) / 2 + 4).toFixed(1) + '">not guaranteed</text>';
+        var pts = [];
+        for (var k = 0; k <= 150; k++) { var lg = 1 + k / 50, r = Math.pow(10, lg); pts.push(X(lg).toFixed(1) + ' ' + Y(V * r / (Rp + r)).toFixed(1)); }
+        h += '<path class="s-blue" fill="none" d="M' + pts.join(' L') + '" style="stroke-width:2.5"/>';
+        h += '<circle class="f-red s-red" cx="' + X(Math.log10(Rl)).toFixed(1) + '" cy="' + Y(vin).toFixed(1) + '" r="5"/>';
+        [[1, '10 k'], [2, '100 k'], [3, '1 M'], [4, '10 M']].forEach(function (t) { h += '<text class="t t-small" x="' + X(t[0]) + '" y="136" text-anchor="middle">' + t[1] + '</text>'; });
+        h += '<text class="t t-small" x="570" y="150" text-anchor="end">leakage path, \u03a9 (log scale)</text>';
+        h += '<text class="t t-small" x="54" y="' + (Y(V) + 4) + '" text-anchor="end">' + V + ' V</text><text class="t t-small" x="54" y="124" text-anchor="end">0</text>';
+        g('t48-g').innerHTML = h;
+        var v = 'The leakage and the pull-up form a divider: ' + V + ' \u00d7 ' + fmtR(Rl) + ' \u00f7 (' + fmtR(Rp) + ' + ' + fmtR(Rl) + ') \u2248 ' + vin.toFixed(2) + ' V, with ' + I.toFixed(1) + ' µA flowing. ';
+        if (st === 'high') v += 'The input still reads a guaranteed high, so this leakage alone would not explain a fault on this pin.';
+        else if (st === 'low') v += 'The input reads low: a pressed button or an active sensor as far as the firmware can tell.';
+        else v += 'The voltage sits between the guaranteed thresholds, so the pin may read either way and change with humidity and temperature: a classic intermittent fault.';
+        v += ' A continuity beep would not find a path of ' + fmtR(Rl) + '.';
+        g('t48-vv').textContent = v;
+      }
+      g('t48-l').addEventListener('input', upd); g('t48-v').addEventListener('change', upd);
+      ['t48-r', 't48-ih', 't48-il'].forEach(function (id) { g(id).addEventListener('input', upd); }); upd();
+    })();
+    </script>
+
     <h2>Make a cold observation you can defend</h2>
     <p>In a dry, previously isolated practice donor, use a loupe to draw a map of seams, flex connectors, shields and deposits. Where a service guide permits cold measurements, compare equivalent points on a known-good board of the same revision. Record probe polarity, range, reading and where you referenced the probes. Capacitors, semiconductors and parallel circuit paths can affect this reading. A healthy low-impedance power rail can read quite low on its own.</p>
     <p>Battery condition and the value of the stored data determine the next authorised step. A visibly damaged lithium battery ends routine handling. A repair that erases the phone or replaces its original board can lose access to local encrypted files, so confirm data priorities before work. See <a href="../practice/p86-liquid-exposure-intake.html">P86 intake of a liquid-exposed device</a> and <a href="t28-lithium-batteries.html">T28 lithium batteries</a>.</p>
     <p>For an industry test of this mechanism, see how humidity, bias and surface contamination are evaluated with surface insulation resistance measurements. <a href="https://www.npl.co.uk/products-services/electronics-reliability/surface-insulation-resistance">National Physical Laboratory</a>.</p>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>A 3.3 V input has a 10 kΩ pull-up and a 100 kΩ leakage path to ground. What does it read?</summary><div class="answer"><p>3.3 × 100 ÷ 110 ≈ <strong>3.0 V</strong>, still a solid high. A strong pull-up hides weak leakage.</p></div></details>
+    <details class="quiz"><summary>The same leakage on a 3.3 V input with a 100 kΩ pull-up?</summary><div class="answer"><p>3.3 × 100 ÷ 200 = <strong>1.65 V</strong>, between typical thresholds: the pin may read either way.</p></div></details>
+    <details class="quiz"><summary>A board works after drying but fails again on a humid day. Why?</summary><div class="answer"><p>Residue left by the liquid <strong>takes up moisture again</strong> and restores the leakage path.</p></div></details>
+    <details class="quiz"><summary>A camera drops out whenever its flex cable moves. Which failure mode fits?</summary><div class="answer"><p>An <strong>open or high-resistance contact</strong> at the connector or flex. Confirm it electrically before replacing parts.</p></div></details>
+    <details class="quiz"><summary>A rail reads only a few ohms to ground with the power off. Why compare it with a known-good board before calling it a short?</summary><div class="answer"><p>A healthy <strong>low-impedance rail can read low</strong> on its own. Only the same point on a good board of the same revision tells you what is normal.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can name the three ways liquid turns into an electrical fault.</span></li>
+      <li><input type="checkbox"><span>I can calculate what a leakage path does to a pulled-up input and judge it against the thresholds.</span></li>
+      <li><input type="checkbox"><span>I map residue, seams and connectors before any power is applied.</span></li>
+      <li><input type="checkbox"><span>I compare cold readings with a known-good board of the same revision.</span></li>
+      <li><input type="checkbox"><span>I check the battery’s condition and the owner’s data priorities before going further.</span></li>
+    </ul>
   </main>
 </div>
 <script src="../assets/toc.js?v=20261201-books"></script>
