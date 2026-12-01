@@ -193,13 +193,14 @@ window.TOC = {
       id: "bms", group: "Job books", title: "BMS Technician", short: "BMS",
       blurb: "Building management systems: the HVAC plant, its field devices, controllers and platforms, and the commissioning and service work.",
       parts: [
-        { title: "Part 1 · The job and the plant", blurb: "What a BMS does, the HVAC plant it runs, and how to get a first job.", chapters: [
-          { n: "P127", file: "practice/p127-bms-technician-to-platform-commissioning-route.html", title: "BMS from field installation to platform commissioning", d: "Learn the physical job, signals, HVAC sequences, integration, Niagara, Siemens and other vendor tools, then prove commissioning and handover." },
+        { title: "Part 1 · The job and the plant", blurb: "What a BMS does, the route through this book, the HVAC plant it runs, and how to get a first job.", chapters: [
           { n: "C01", file: "career/c01-bms-fundamentals.html", title: "BMS fundamentals: what a building management system does", d: "HVAC plant, points (AI/AO/DI/DO), controllers, front ends and alarms." },
+          { n: "P127", file: "practice/p127-bms-technician-to-platform-commissioning-route.html", title: "BMS from field installation to platform commissioning", d: "Learn the physical job, signals, HVAC sequences, integration, Niagara, Siemens and other vendor tools, then prove commissioning and handover." },
           { n: "C03", file: "career/c03-hvac-for-technicians.html", title: "HVAC for electronics people", d: "Chillers, AHUs, VAV boxes, FCUs, sensors and the control loops a BMS tech tunes." },
           { n: "C22", file: "career/c22-first-bms-job.html", title: "Get a first BMS job", d: "What Melbourne BMS adverts ask for, which ones take newcomers, and the evidence to bring to the interview." }
         ]},
-        { title: "Part 2 · Field devices in buildings", blurb: "Pressure, valves, fan proof, CO₂, power meters and VAV boxes.", chapters: [
+        { title: "Part 2 · Field devices in buildings", blurb: "A damper from command to shaft, then pressure, valves, fan proof, CO₂, power meters and VAV boxes.", chapters: [
+          { n: "C17", file: "career/c17-bms-fieldwork.html", title: "BMS fieldwork: diagnose and commission a damper", d: "Trace a BMS command to a real actuator, check why the shaft stays closed, and reproduce the fault on a 5 V bench." },
           { n: "P77", file: "practice/p77-duct-differential-pressure.html", title: "Find a fault in a duct pressure measurement", d: "Trace HIGH and LOW tubes, calculate Pa from a water manometer, then verify transmitter and BMS scaling." },
           { n: "P78", file: "practice/p78-hydronic-valve-stroke.html", title: "Prove a heating or cooling valve moves and flows", d: "Distinguish an actuator command, physical valve stroke, fail state and independent water flow." },
           { n: "P79", file: "practice/p79-fan-run-proof.html", title: "Distinguish a fan command from proof of airflow", d: "Identify a current switch and air-pressure proof. Reproduce a missing or stuck status with an ELV simulator." },
@@ -207,19 +208,18 @@ window.TOC = {
           { n: "P81", file: "practice/p81-commercial-power-meter.html", title: "Check a commercial power meter reading", d: "Use CT ratios, phase pairing, Modbus units and kWh differences to diagnose a meter and BMS mismatch." },
           { n: "P88", file: "practice/p88-vav-airflow-commissioning.html", title: "Find why a VAV box misses its airflow setpoint", d: "Compare demand, box pickup pressure, reported airflow, actuator travel and an independent reference reading." }
         ]},
-        { title: "Part 3 · Controllers, protocols and platforms", blurb: "BACnet, Modbus and the platforms: Niagara, Desigo and others.", chapters: [
+        { title: "Part 3 · Controllers, protocols and sequences", blurb: "BACnet and Modbus, a BACnet point, then a simulated air handler and one complete sequence.", chapters: [
           { n: "C02", file: "career/c02-bms-protocols-commissioning.html", title: "BMS protocols and commissioning: BACnet, Modbus, Niagara", d: "Device addressing, point mapping, trend logs, and a commissioning checklist." },
           { n: "P38", file: "practice/p38-bacnet-point-commissioning.html", title: "Commission a BACnet room-controller point", d: "Read a BACnet point list and a discovery capture before diagnosing bad values, duplicate instances and overrides." },
+          { n: "P29", file: "practice/p29-bms-commissioning-lab.html", title: "Commission a simulated air handler", d: "BMS points, temperature scaling, hysteresis, fan proof, faults and a CSV trend for handover." },
+          { n: "P111", file: "practice/p111-ahu-sequence-trends-and-commissioning.html", title: "Commission one complete air-handler sequence", d: "Run a browser-based air-handler simulation, then prove a schedule, a fan, an alarm and a command priority using a timed functional test." }
+        ]},
+        { title: "Part 4 · Platforms and service", blurb: "Integration faults, Niagara, Desigo and other platforms, a heating-water loop, then a service call.", chapters: [
           { n: "P125", file: "practice/p125-bms-bacnet-modbus-integration-diagnostics.html", title: "Diagnose a stale or wrongly scaled point across two protocols", d: "Distinguish field wiring, controller identity, BACnet freshness and Modbus register interpretation on an isolated BMS trainer." },
           { n: "P112", file: "practice/p112-niagara-four-workbench-integration.html", title: "Build and commission a Niagara 4 station on a training system", d: "Separate platform and station tasks, import a point, wire a training sequence and demonstrate trends, alarms, scheduling and relinquishment." },
           { n: "P113", file: "practice/p113-siemens-desigo-pxc-and-desigo-cc.html", title: "Trace a Siemens Desigo point from PXC to Desigo CC", d: "Use a PXC or DXR training project to compare hardware I/O, BACnet objects and the management station at three different layers." },
-          { n: "P114", file: "practice/p114-schneider-metasys-honeywell-webctrl.html", title: "Transfer commissioning skills across four BMS ecosystems", d: "Trace the same fan and temperature points through Schneider EcoStruxure, Johnson Controls Metasys, Honeywell Optimizer and Automated Logic WebCTRL." }
-        ]},
-        { title: "Part 4 · Sequences, commissioning and service", blurb: "Commission an air handler and a heating loop, then run a service call.", chapters: [
-          { n: "P29", file: "practice/p29-bms-commissioning-lab.html", title: "Commission a simulated air handler", d: "BMS points, temperature scaling, hysteresis, fan proof, faults and a CSV trend for handover." },
-          { n: "P111", file: "practice/p111-ahu-sequence-trends-and-commissioning.html", title: "Commission one complete air-handler sequence", d: "Run a browser-based air-handler simulation, then prove a schedule, a fan, an alarm and a command priority using a timed functional test." },
+          { n: "P114", file: "practice/p114-schneider-metasys-honeywell-webctrl.html", title: "Transfer commissioning skills across four BMS ecosystems", d: "Trace the same fan and temperature points through Schneider EcoStruxure, Johnson Controls Metasys, Honeywell Optimizer and Automated Logic WebCTRL." },
           { n: "P115", file: "practice/p115-building-plant-hydronics-and-trend-diagnosis.html", title: "Diagnose a heating-water loop from command, proof and trend", d: "Use flow, differential pressure and supply/return temperatures to distinguish a closed valve, a pump problem and a scaling fault." },
-          { n: "C17", file: "career/c17-bms-fieldwork.html", title: "BMS fieldwork: diagnose and commission a damper", d: "Trace a BMS command to a real actuator, check why the shaft stays closed, and reproduce the fault on a 5 V bench." },
           { n: "P194", file: "practice/p194-bms-service-call.html", title: "Run a BMS service call from work order to handover", d: "Turn a hot-room complaint into checks at the screen, the controller and the plant, then write the service report." }
         ]}
       ]
@@ -277,17 +277,17 @@ window.TOC = {
           { n: "C10", file: "career/c10-plc-instrumentation.html", title: "PLCs and industrial instrumentation", d: "Ladder logic, 4–20 mA transmitters, HART, and the control panel you will wire." },
           { n: "C25", file: "career/c25-automation-and-instrumentation-technician.html", title: "Automation and instrumentation technician: the work and the way in", d: "PLC, SCADA and instrument work in plants: what adverts ask, the competition, and the entry routes." }
         ]},
-        { title: "Part 2 · Instruments and sensors", blurb: "Load cells, IO-Link, photoelectric sensors and pneumatic actuators.", chapters: [
-          { n: "P51", file: "practice/p51-load-cell-data-acquisition.html", title: "Calibrate a load cell and test for drift", d: "Wire a bridge amplifier, fit a two-point scale, and check accuracy with a reference weight you did not fit." },
-          { n: "P82", file: "practice/p82-io-link-sensor-replacement.html", title: "Replace an IO-Link sensor and verify its data", d: "Identify a sensor, select its IODD, check parameter storage and prove live data and validity." },
-          { n: "P89", file: "practice/p89-photoelectric-sensor-alignment.html", title: "Find why a photoelectric sensor misses a carton", d: "Compare opposed, retroreflective and diffuse sensing, then separate optical, output and counter faults." },
-          { n: "P56", file: "practice/p56-electropneumatic-sequence.html", title: "Diagnose a pneumatic actuator from command to position", d: "Map a directional valve and cylinder, then separate logic, valve, air and feedback faults." }
-        ]},
-        { title: "Part 3 · PLCs, drives and SCADA", blurb: "A start–stop sequence, trends, drive trips and a loop check.", chapters: [
+        { title: "Part 2 · PLCs, drives and SCADA", blurb: "A start–stop sequence, trends, drive trips and a loop check.", chapters: [
           { n: "P39", file: "practice/p39-plc-ladder-simulation.html", title: "Build and test a start–stop PLC sequence", d: "Trace I/O, simulate a seal-in rung and prove stop, proof feedback, a timeout and restart behavior." },
           { n: "P40", file: "practice/p40-scada-trend-handover.html", title: "Read a SCADA trend and write a fault handover", d: "Use a worked time series to separate a fan proof alarm, a stale value and a front-end mapping fault." },
           { n: "P41", file: "practice/p41-drive-and-condition-checks.html", title: "Diagnose a drive trip and trend motor condition", d: "Read a simulated drive trip, separate load from electrical causes and build a repeatable vibration record." },
           { n: "P196", file: "practice/p196-instrument-loop-check.html", title: "Loop-check an instrument from the field to the PLC", d: "Prove a 4–20 mA transmitter, its cable, the input card and the scaled value with a loop calibrator and a check sheet." }
+        ]},
+        { title: "Part 3 · Instruments and sensors", blurb: "Load cells, IO-Link, photoelectric sensors and pneumatic actuators.", chapters: [
+          { n: "P51", file: "practice/p51-load-cell-data-acquisition.html", title: "Calibrate a load cell and test for drift", d: "Wire a bridge amplifier, fit a two-point scale, and check accuracy with a reference weight you did not fit." },
+          { n: "P82", file: "practice/p82-io-link-sensor-replacement.html", title: "Replace an IO-Link sensor and verify its data", d: "Identify a sensor, select its IODD, check parameter storage and prove live data and validity." },
+          { n: "P89", file: "practice/p89-photoelectric-sensor-alignment.html", title: "Find why a photoelectric sensor misses a carton", d: "Compare opposed, retroreflective and diffuse sensing, then separate optical, output and counter faults." },
+          { n: "P56", file: "practice/p56-electropneumatic-sequence.html", title: "Diagnose a pneumatic actuator from command to position", d: "Map a directional valve and cylinder, then separate logic, valve, air and feedback faults." }
         ]}
       ]
     },

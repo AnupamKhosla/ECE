@@ -102,6 +102,15 @@
   P196 (loop-check four instruments: an interactive check sheet with injection at the field and the marshalling) are
   written. All four planned job-book lessons are done. Next: link first part mentions in P02 to P05, then review the
   Foundation lessons for beginners.
+- Done 1 Dec 12:10 IST: a scan of every job-book "Before this" found eight lessons whose prerequisite came later in
+  their own book. BMS: C17 (the damper) moved up to open Part 2, which P78 needs; P29 and P111 moved into Part 3
+  (now "Controllers, protocols and sequences"), before the platform lessons P125 and P112 to P114 that build on P111;
+  P127, the route page, now follows C01. Automation: the PLC part comes before the instruments part, because P82 and
+  P56 need P39. A test now fails if a job-book lesson needs a later lesson in the same book.
+- Still open (same scan): eight job-book lessons (ten links) point at lessons in another specialist book or the
+  Practice Library: P83 (Core) needs P41 (Automation); P81 needs P52 (Practice); P70 needs P56 (Automation); P64 needs W01
+  (Welding); P51 needs P24 (Practice); P39 needs P27 (Practice); P40 needs P29 and P38 (BMS) and P30 (Practice); P41
+  needs C03 (BMS). Each needs either the missing step taught in place or the prerequisite moved into Controls Core.
 
 ## Is BMS the final target, or what should the ultimate goal be? (owner, question, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov: "you also need to tell me if BMS is our final target or what should be my ultimater goal? you may go
