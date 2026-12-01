@@ -34,8 +34,77 @@
 
     <h2>Why one side of a coupling capacitor reads DC</h2>
     <p>In the TI example a 5 V supply powers the LM386 and the output sits near half that voltage at idle. The waveform swings around that bias. A series capacitor charges to the average difference between the amplifier output and the load return. Once settled, steady DC current through the capacitor is negligible. Changing voltage still drives an AC current that moves the speaker.</p>
+    <figure>
+      <svg viewBox="0 0 700 190" role="img" aria-label="Signal path: source, volume control, LM386 with gain 20 on a 5 V supply, a 220 microfarad coupling capacitor and an 8 ohm speaker. Expected readings: TP1 at the input, 25 millivolts peak-to-peak with no DC; TP2 at the chip output, about 2.5 volts DC plus 0.50 volts peak-to-peak; TP3 at the speaker, 0 volts DC and about 0.49 volts peak-to-peak at 400 hertz.">
+        <rect class="f-wash s-line" x="10" y="72" width="80" height="36" rx="5" style="stroke-width:1.5"/><text class="t t-small t-bold" x="50" y="94" text-anchor="middle">source</text><path class="s-line" d="M90 90 H130" style="stroke-width:1.5"/><rect class="f-panel s-line" x="130" y="80" width="56" height="20" rx="2" style="stroke-width:1.5"/><path class="s-line" d="M158 62 V78" style="stroke-width:1.5"/><path class="f-ink" d="M158 80 l-4 -7 h8 z"/><text class="t t-small" x="158" y="56" text-anchor="middle">volume</text><path class="s-line" d="M186 90 H230" style="stroke-width:1.5"/><path class="f-panel s-line" d="M230 60 V120 L310 90 Z" style="stroke-width:1.5"/><text class="t t-small t-bold" x="258" y="94" text-anchor="middle">LM386</text><path class="s-line" d="M270 40 V75" style="stroke-width:1.5"/><text class="t t-small" x="270" y="34" text-anchor="middle">5 V supply</text><text class="t t-small" x="262" y="136" text-anchor="middle">gain 20</text><path class="s-line" d="M310 90 H370 M378 90 H450" style="stroke-width:1.5"/><path class="s-line" d="M370 74 V106 M378 74 V106" style="stroke-width:2.5"/><text class="t t-small" x="374" y="66" text-anchor="middle">220 µF</text><rect class="f-panel s-line" x="450" y="78" width="16" height="24" style="stroke-width:1.5"/><path class="f-panel s-line" d="M466 78 L494 60 V120 L466 102 Z" style="stroke-width:1.5"/><text class="t t-small" x="506" y="94">8 Ω speaker</text><path class="s-line" d="M458 102 V118 M448 118 H468 M452 123 H464 M456 128 H460" style="stroke-width:1.5"/><circle class="f-red s-red" cx="110" cy="90" r="5"/><text class="t t-small t-bold t-red" x="110" y="80" text-anchor="middle">TP1</text><circle class="f-red s-red" cx="340" cy="90" r="5"/><text class="t t-small t-bold t-red" x="340" y="80" text-anchor="middle">TP2</text><circle class="f-red s-red" cx="420" cy="90" r="5"/><text class="t t-small t-bold t-red" x="420" y="80" text-anchor="middle">TP3</text><path class="s-red" fill="none" d="M110 96 V144 H70 V150" style="stroke-width:1;stroke-dasharray:2 2"/><path class="s-red" fill="none" d="M340 96 V144 H300 V150" style="stroke-width:1;stroke-dasharray:2 2"/><path class="s-red" fill="none" d="M420 96 V144 H570 V150" style="stroke-width:1;stroke-dasharray:2 2"/><text class="t t-small t-bold" x="70" y="164" text-anchor="middle">TP1 input</text><text class="t t-small" x="70" y="180" text-anchor="middle">25 mV p-p, no DC</text><text class="t t-small t-bold" x="300" y="164" text-anchor="middle">TP2 chip output</text><text class="t t-small" x="300" y="180" text-anchor="middle">about 2.5 V DC + 0.50 V p-p</text><text class="t t-small t-bold" x="570" y="164" text-anchor="middle">TP3 speaker</text><text class="t t-small" x="570" y="180" text-anchor="middle">0 V DC, about 0.49 V p-p at 400 Hz</text>
+      </svg>
+      <figcaption>Figure 1. Predict each test point before you probe it. The DC bias appears only at TP2; the capacitor blocks it from the speaker. Values from the simple model in this chapter; the full circuit is in the TI datasheet. Drawn for explanation.</figcaption>
+    </figure>
     <div class="formula">f<sub>c</sub> ≈ 1 / (2πRC)<small>For a first estimate, R is the resistive load and C is the series coupling capacitor.</small></div>
     <p>Using R = 8 Ω and C = 220 µF, the corner is about 90 Hz. With 10 µF it rises to about 2 kHz. At 400 Hz the simple model predicts relative amplitudes of about 0.98 and 0.20. That is why a stage can show a good waveform at the IC and still sound weak at its speaker. With real equipment, include series resistance, the speaker’s frequency-dependent load and the full documented circuit. <a href="https://www.ti.com/lit/ds/symlink/lm386.pdf#page=10">TI LM386 application schematic</a>.</p>
+
+    <h2 id="simulate">Separate clipping from coupling loss</h2>
+    <p>The top trace is the chip output around its bias, the bottom trace the voltage across the speaker after the capacitor. The model clips 1 V from each supply rail and treats the speaker as a plain 8 Ω resistor; your amplifier’s real output swing is in its datasheet for your supply and load. Turn the input up until the tops flatten, then swap to the 10 µF capacitor and change the frequency.</p>
+    <div class="widget" id="t43-w">
+      <span class="label">Interactive · Single-ended amplifier, simplified model</span>
+      <svg viewBox="0 0 600 220" id="t43-g" role="img" aria-label="Two cycles of the chip output with its bias and clip limits, and of the speaker voltage after the coupling capacitor." style="width:100%;height:auto;margin:6px 0"></svg>
+      <label>Input <span class="out" id="t43-ino">–</span><input type="range" id="t43-in" min="0" max="400" step="5" value="25"></label>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.4em 1em">
+        <label>Gain <select id="t43-gn"><option value="20" selected>20</option><option value="50">50</option><option value="200">200</option></select></label>
+        <label>Supply <select id="t43-vs"><option value="5" selected>5 V</option><option value="9">9 V</option><option value="12">12 V</option></select></label>
+        <label>Frequency <select id="t43-f"><option value="100">100 Hz</option><option value="400" selected>400 Hz</option><option value="1000">1 kHz</option><option value="5000">5 kHz</option></select></label>
+        <label>Coupling capacitor <select id="t43-c"><option value="220" selected>220 µF</option><option value="47">47 µF</option><option value="10">10 µF</option></select></label>
+      </div>
+      <div class="readings">
+        <div><small>Chip output swing</small><span class="out" id="t43-o">–</span></div>
+        <div><small>Speaker swing</small><span class="out" id="t43-s">–</span></div>
+        <div><small>Power in 8 Ω</small><span class="out" id="t43-p">–</span></div>
+        <div><small>Coupling corner</small><span class="out" id="t43-fc">–</span></div>
+      </div>
+      <p id="t43-v"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function upd() {
+        var vin = +g('t43-in').value / 1000, G = +g('t43-gn').value, Vs = +g('t43-vs').value, f = +g('t43-f').value, C = +g('t43-c').value * 1e-6, RL = 8;
+        g('t43-ino').textContent = Math.round(vin * 1000) + ' mV p-p';
+        var bias = Vs / 2, lo = 1, hi = Vs - 1, tau = RL * C, fc = 1 / (2 * Math.PI * tau), T = 1 / f, N = 200, dt = T / N;
+        var cycles = Math.max(8, Math.ceil(10 * tau / T)), a = tau / (tau + dt), xp = bias, y = 0, chip = [], spk = [], clipped = false;
+        for (var n = 0; n < cycles * N; n++) {
+          var x = bias + G * vin / 2 * Math.sin(2 * Math.PI * n / N);
+          if (x > hi) { x = hi; clipped = true; } if (x < lo) { x = lo; clipped = true; }
+          y = a * (y + x - xp); xp = x;
+          if (n >= (cycles - 2) * N) { chip.push(x); spk.push(y); }
+        }
+        var cpp = Math.max.apply(null, chip) - Math.min.apply(null, chip), spp = Math.max.apply(null, spk) - Math.min.apply(null, spk);
+        var rms = Math.sqrt(spk.reduce(function (s2, v) { return s2 + v * v; }, 0) / spk.length), P = rms * rms / RL;
+        g('t43-o').textContent = cpp.toFixed(2) + ' V p-p'; g('t43-s').textContent = spp.toFixed(2) + ' V p-p';
+        g('t43-p').textContent = P >= 0.1 ? P.toFixed(2) + ' W' : (P * 1000).toFixed(1) + ' mW';
+        g('t43-fc').textContent = Math.round(fc) + ' Hz';
+        var X = function (k) { return 70 + k / (2 * N) * 510; };
+        var Yc = function (v) { return 92 - v / Vs * 80; }, Ys = function (v) { return 160 - v / (Vs / 2) * 48; };
+        var h = '<path class="s-line" d="M70 12 V92 H580" style="stroke-width:1"/><text class="t t-small t-bold" x="4" y="24">chip</text><text class="t t-small t-bold" x="4" y="40">output</text>';
+        h += '<text class="t t-small" x="64" y="' + (Yc(Vs) + 4) + '" text-anchor="end">' + Vs + ' V</text><text class="t t-small" x="64" y="96" text-anchor="end">0</text>';
+        h += '<path class="s-line" d="M70 ' + Yc(bias) + ' H580" style="stroke-width:1;stroke-dasharray:2 4"/><text class="t t-small" x="578" y="' + (Yc(bias) - 4) + '" text-anchor="end">bias ' + bias + ' V</text>';
+        h += '<path class="s-red" d="M70 ' + Yc(hi) + ' H580 M70 ' + Yc(lo) + ' H580" style="stroke-width:1;stroke-dasharray:4 3"/>';
+        h += '<path class="s-blue" fill="none" d="M' + chip.map(function (v, k) { return X(k).toFixed(1) + ' ' + Yc(v).toFixed(1); }).join(' L') + '" style="stroke-width:2"/>';
+        h += '<path class="s-line" d="M70 112 V208 M70 160 H580" style="stroke-width:1"/><text class="t t-small t-bold" x="4" y="150">speaker</text>';
+        h += '<text class="t t-small" x="64" y="' + (Ys(Vs / 2) + 4) + '" text-anchor="end">+' + bias + '</text><text class="t t-small" x="64" y="164" text-anchor="end">0</text><text class="t t-small" x="64" y="' + (Ys(-Vs / 2) + 4) + '" text-anchor="end">\u2212' + bias + '</text>';
+        h += '<path class="s-red" fill="none" d="M' + spk.map(function (v, k) { return X(k).toFixed(1) + ' ' + Ys(v).toFixed(1); }).join(' L') + '" style="stroke-width:2"/>';
+        g('t43-g').innerHTML = h;
+        var maxIn = (hi - lo) / G * 1000, v;
+        if (vin === 0) v = 'No input, no swing: the chip output sits at its ' + bias + ' V bias and the speaker gets nothing. A bias reading proves only the supply side; trace the source and the volume control.';
+        else if (clipped) v = 'The output hits its limits and the tops flatten: that is clipping, and it sounds harsh. Reduce the input; this model passes up to about ' + Math.round(maxIn) + ' mV p-p cleanly at gain ' + G + ' on ' + Vs + ' V.';
+        else if (spp < 0.7 * cpp) v = 'The chip output is healthy, but the capacitor passes only ' + Math.round(spp / cpp * 100) + ' % of it at ' + f + ' Hz because the corner is ' + Math.round(fc) + ' Hz. Compare a higher frequency at the same input, or a larger capacitor.';
+        else v = 'Linear: the output is the input times ' + G + ', and the speaker gets ' + Math.round(spp / cpp * 100) + ' % of the swing at ' + f + ' Hz.';
+        g('t43-v').textContent = v;
+      }
+      g('t43-in').addEventListener('input', upd);
+      ['t43-gn', 't43-vs', 't43-f', 't43-c'].forEach(function (id) { g(id).addEventListener('change', upd); }); upd();
+    })();
+    </script>
+
 
     <h2>Clipping, coupling loss and a missing input look different</h2>
     <div class="table-wrap"><table>
@@ -50,6 +119,28 @@
 
     <h2>Why some speakers have two driven wires</h2>
     <p>A bridge-tied-load output drives both speaker terminals. The speaker sees their voltage difference. Neither lead should be assumed to be circuit ground. An earth-referenced scope ground attached to a driven output can short the stage. Use the documented differential measurement setup and available supervision. For this first exercise use the single-ended P59 circuit with the scope earth connected to the verified circuit common. <a href="../practice/p59-audio-signal-tracing.html">P59 audio signal-tracing lab</a>.</p>
+    <figure>
+      <svg viewBox="0 0 700 160" role="img" aria-label="Left: a single-ended amplifier drives the speaker through a capacitor, and the other speaker lead returns to circuit common, where the scope ground clip may go once the common is verified. Right: a bridge-tied-load amplifier drives both speaker leads, OUT plus and OUT minus; clipping an earth-referenced scope ground to OUT minus shorts a driven output.">
+        <text class="t t-small t-bold" x="20" y="18">single-ended (P59)</text><rect class="f-panel s-line" x="20" y="40" width="90" height="50" rx="5" style="stroke-width:1.5"/><text class="t t-small" x="65" y="69" text-anchor="middle">amplifier</text><path class="s-line" d="M110 56 H160 M166 56 H210" style="stroke-width:1.5"/><path class="s-line" d="M160 46 V66 M166 46 V66" style="stroke-width:2.5"/><rect class="f-panel s-line" x="210" y="46" width="14" height="40" style="stroke-width:1.5"/><path class="s-line" d="M110 80 H217 V86" style="stroke-width:1.5"/><text class="t t-small" x="192" y="96" text-anchor="end">circuit common</text><path class="s-line" d="M200 80 V118" style="stroke-width:1.5"/><path class="f-ink" d="M193 118 h14 l-3 8 h-8 z"/><text class="t t-small" x="200" y="140" text-anchor="middle">scope ground clip</text><text class="t t-small t-green t-bold" x="270" y="112">clip on the verified</text><text class="t t-small t-green t-bold" x="270" y="128">common: OK</text><text class="t t-small t-bold" x="380" y="18">bridge-tied load</text><rect class="f-panel s-line" x="380" y="40" width="90" height="50" rx="5" style="stroke-width:1.5"/><text class="t t-small" x="425" y="69" text-anchor="middle">amplifier</text><path class="s-line" d="M470 52 H560 V56 M470 80 H560 V76" style="stroke-width:1.5"/><text class="t t-small" x="490" y="47">OUT+</text><text class="t t-small" x="490" y="76">OUT−</text><rect class="f-panel s-line" x="553" y="56" width="14" height="20" style="stroke-width:1.5"/><path class="s-line" d="M520 80 V98" style="stroke-width:1.5"/><path class="f-ink" d="M513 98 h14 l-3 8 h-8 z"/><text class="t t-small" x="520" y="120" text-anchor="middle">scope ground clip</text><path class="s-red" d="M510 84 l20 20 M530 84 l-20 20" style="stroke-width:3"/><text class="t t-small t-red t-bold" x="580" y="104">both leads</text><text class="t t-small t-red t-bold" x="580" y="120">are driven: an</text><text class="t t-small t-red t-bold" x="580" y="136">earthed clip</text><text class="t t-small t-red t-bold" x="580" y="152">shorts OUT−</text>
+      </svg>
+      <figcaption>Figure 2. Where the scope ground may go. On a bridge-tied output, measure the speaker voltage differentially as the amplifier’s documentation describes. Drawn for explanation.</figcaption>
+    </figure>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>The input is 40 mV p-p and the gain is 20. What should the chip output swing be?</summary><div class="answer"><p>40 × 20 = 800 mV, about <strong>0.80 V p-p</strong>, as long as it stays inside the output limits.</p></div></details>
+    <details class="quiz"><summary>A 1.0 V p-p sine drives an 8 Ω resistive load. What power is that?</summary><div class="answer"><p>0.5 V peak ÷ √2 ≈ 0.354 V RMS, so P ≈ 0.354² ÷ 8 ≈ <strong>16 mW</strong>.</p></div></details>
+    <details class="quiz"><summary>What is the corner frequency of 100 µF into 8 Ω?</summary><div class="answer"><p>1 ÷ (2π × 8 × 100 × 10<sup>−6</sup>) ≈ <strong>200 Hz</strong>.</p></div></details>
+    <details class="quiz"><summary>TP2 shows flat tops, but the input at TP1 is a clean sine. What do you do first?</summary><div class="answer"><p>It is <strong>clipping</strong>. Reduce the input and compare the supply voltage under load before suspecting the chip.</p></div></details>
+    <details class="quiz"><summary>TP2 swings 0.5 V p-p at 100 Hz, but TP3 shows only 0.05 V p-p. What is the likely cause?</summary><div class="answer"><p>The <strong>coupling capacitor is too small or has failed open</strong>, so its corner is far above 100 Hz. Compare a higher frequency and check the capacitor’s value.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I predict the swing at each test point from the input and the gain.</span></li>
+      <li><input type="checkbox"><span>I can explain why the chip output reads DC and the speaker does not.</span></li>
+      <li><input type="checkbox"><span>I can calculate a coupling corner frequency and the power in a resistive load.</span></li>
+      <li><input type="checkbox"><span>I can tell clipping, coupling loss and a missing input apart on a scope.</span></li>
+      <li><input type="checkbox"><span>I never clip an earthed scope ground to a bridge-tied output.</span></li>
+    </ul>
 
   </main>
 </div>
