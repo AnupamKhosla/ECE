@@ -30,10 +30,10 @@
     <pre><code>python3 calibrate.py --mount wrist
 python3 calibrate.py --mount fixed
 python3 calibrate.py --mount wrist --frames 4</code></pre>
-    <p>The model has a 1280 × 1280 image, known intrinsics and distortion, and a 7 × 5 set of board corners spaced 28 mm apart. It projects those corners with <code>projectPoints</code>, adds Gaussian corner jitter of 0.16 px per component and calls <code>solvePnP</code> to obtain a camera-from-target pose. It uses the first 12 robot and camera pairs to fit the mount with OpenCV’s Park solver. The remaining six pairs stay out of the fit and preserve the true pairing in every run. <a href="https://docs.opencv.org/4.6.0/d9/d0c/group__calib3d.html">OpenCV · Projection, pose estimation and hand-eye calibration</a>.</p>
+    <p>The model has a 1280 × 1280 image, known intrinsics and distortion, and a 7 × 5 set of board corners spaced 28 mm apart. It projects those corners with <code>projectPoints</code>, adds Gaussian corner jitter of 0.16 px per component and calls <code>solvePnP</code> to obtain a <a href="../theory/t67-robot-hand-eye-calibration.html#name-the-frame-each-transform-maps-into">camera-from-target pose</a>. It uses the first 12 robot and camera pairs to fit the mount with OpenCV’s Park solver. The remaining six pairs stay out of the fit and preserve the true pairing in every run. <a href="https://docs.opencv.org/4.6.0/d9/d0c/group__calib3d.html">OpenCV · Projection, pose estimation and hand-eye calibration</a>.</p>
 
     <h2>Separate image error from station acceptance</h2>
-    <p>For every held-out sample, reconstruct the stationary board in base coordinates for the wrist camera, or the tool board in tool coordinates for the fixed camera. Compare it with the known board transform in the simulator. Set an exercise limit of 5 mm translation and 0.50° rotation at each held-out pose. Keep the per-pose results even when the final line says <code>PASS</code>.</p>
+    <p>For every <a href="../theory/t67-robot-hand-eye-calibration.html#validate-across-frames-and-in-physical-space">held-out sample</a>, reconstruct the stationary board in base coordinates for the wrist camera, or the tool board in tool coordinates for the fixed camera. Compare it with the known board transform in the simulator. Set an exercise limit of 5 mm translation and 0.50° rotation at each held-out pose. Keep the per-pose results even when the final line says <code>PASS</code>.</p>
     <p>For the wrist run using one image per pose, find the pose that causes the hold. Repeat with four independently jittered images averaged at each preserved pose. Name the physical assumptions required to collect such a set at a station.</p>
     <details class="quiz"><summary>Compare the aligned runs</summary><div class="answer"><p>The wrist run has a maximum held-out shift of 3.07 mm and a maximum turn of 0.515° at pose 13, so it holds on angle. With four images those maxima are 1.29 mm and 0.373° and it passes. The fixed-camera run with one image passes at 2.85 mm and 0.347°. The simulator isolates independent corner jitter. Averaging assumes a stationary target and robot within each set. It leaves shared effects such as a wrong lens model or a shifted timestamp in place.</p></div></details>
 
@@ -41,11 +41,114 @@ python3 calibrate.py --mount wrist --frames 4</code></pre>
     <pre><code>python3 calibrate.py --mount wrist --scenario mismatched
 python3 calibrate.py --mount wrist --scenario mismatched --frames 4
 python3 calibrate.py --mount wrist --scenario single-axis</code></pre>
-    <p><code>mismatched</code> swaps two of the fitted camera poses after the image calculation. <code>single-axis</code> collects the fit set using only turns about a common axis. Its one-dimensional relative rotation check holds the run before fitting. The exercise uses the ratio of the second to first singular value of the relative rotation vectors and treats values below 0.05 as insufficient spread. That threshold belongs to this exercise and gives no general calibration guarantee.</p>
+    <p><code>mismatched</code> swaps two of the fitted camera poses after the image calculation. <code>single-axis</code> collects the fit set using only turns about a common axis. Its one-dimensional <a href="../theory/t67-robot-hand-eye-calibration.html#remove-the-unknown-constant-board-pose">relative rotation check</a> holds the run before fitting. The exercise uses the ratio of the second to first singular value of the relative rotation vectors and treats values below 0.05 as insufficient spread. That threshold belongs to this exercise and gives no general calibration guarantee.</p>
+    <figure>
+      <svg viewBox="0 0 760 214" role="img" aria-label="Robot poses 1, 2, 7 and 8 on the left and images 1, 2, 7 and 8 on the right, each image giving a board pose and a residual from its own corners. Poses 2 and 7 connect to their own images; poses 1 and 8 are swapped, so robot pose 1 is paired with image 8 and robot pose 8 with image 1. The pixel residual is computed inside each image, so the swap cannot change it. The mount fit pairs every robot motion to or from pose 1 or 8 with the wrong camera motion. The held-out check keeps the true pairing for poses 13 to 18, so only it shows the error in millimetres.">
+        <text class="t t-small t-bold" x="20" y="20">Robot pose from the controller</text><text class="t t-small t-bold" x="290" y="20">Image → solvePnP → board pose</text><rect class="f-wash s-line" x="20" y="28" width="140" height="32" rx="5" style="stroke-width:1"/><text class="t t-small t-bold" x="32" y="48">robot pose 1</text><rect class="f-blue s-line" x="290" y="28" width="190" height="32" rx="5" style="stroke-width:1;fill-opacity:.2"/><text class="t t-small t-bold" x="300" y="43">image 1</text><text class="t t-small t-green" x="300" y="56">residual from its own corners</text><rect class="f-wash s-line" x="20" y="70" width="140" height="32" rx="5" style="stroke-width:1"/><text class="t t-small t-bold" x="32" y="90">robot pose 2</text><rect class="f-blue s-line" x="290" y="70" width="190" height="32" rx="5" style="stroke-width:1;fill-opacity:.2"/><text class="t t-small t-bold" x="300" y="85">image 2</text><text class="t t-small t-green" x="300" y="98">residual from its own corners</text><rect class="f-wash s-line" x="20" y="130" width="140" height="32" rx="5" style="stroke-width:1"/><text class="t t-small t-bold" x="32" y="150">robot pose 7</text><rect class="f-blue s-line" x="290" y="130" width="190" height="32" rx="5" style="stroke-width:1;fill-opacity:.2"/><text class="t t-small t-bold" x="300" y="145">image 7</text><text class="t t-small t-green" x="300" y="158">residual from its own corners</text><rect class="f-wash s-line" x="20" y="172" width="140" height="32" rx="5" style="stroke-width:1"/><text class="t t-small t-bold" x="32" y="192">robot pose 8</text><rect class="f-blue s-line" x="290" y="172" width="190" height="32" rx="5" style="stroke-width:1;fill-opacity:.2"/><text class="t t-small t-bold" x="300" y="187">image 8</text><text class="t t-small t-green" x="300" y="200">residual from its own corners</text><text class="t t-bold" x="90" y="120" text-anchor="middle">⋮</text><text class="t t-bold" x="385" y="120" text-anchor="middle">⋮</text><path class="s-line" d="M160 86 H290" style="stroke-width:1.4"/><path class="s-line" d="M160 146 H290" style="stroke-width:1.4"/><path class="s-red" d="M160 44 C220 44, 230 188, 290 188 M160 188 C220 188, 230 44, 290 44" style="stroke-width:2;fill:none"/><text class="t t-small t-red t-bold" x="225" y="36" text-anchor="middle">swapped pair</text><text class="t t-small t-green t-bold" x="504" y="36">Pixel residual</text><text class="t t-small" x="504" y="52">is computed inside each image from its</text><text class="t t-small" x="504" y="68">own corners, so the swap cannot change it.</text><text class="t t-small t-red t-bold" x="504" y="100">Mount fit</text><text class="t t-small" x="504" y="116">pairs every robot motion to or from</text><text class="t t-small" x="504" y="132">pose 1 or 8 with the wrong camera motion.</text><text class="t t-small t-bold" x="504" y="164">Held-out check</text><text class="t t-small" x="504" y="180">keeps the true pairing for poses 13–18,</text><text class="t t-small" x="504" y="196">so only it shows the error in millimetres.</text>
+      </svg>
+      <figcaption>Figure 1. The <code>mismatched</code> scenario swaps the camera poses of fit pairs 1 and 8 after the image calculation. Drawn for explanation.</figcaption>
+    </figure>
     <details class="quiz"><summary>What changes when two fit pairings are swapped?</summary><div class="answer"><p>The median fit-image residual is still 0.215 px in the one-image wrist run. Held-out translation grows from a maximum of 3.07 mm to 26.87 mm. Four images per pose reduce the image residual to 0.116 px and the mismatched run still has up to 25.85 mm of position error. Check image IDs, actual exposure timestamps and feedback sample identity before optimizing image precision.</p></div></details>
+    <div class="widget" id="p164-w">
+      <span class="label">Interactive · Relative rotation spread check</span>
+      <p style="margin:.2em 0 .4em">Twelve fit poses turn by random rotation vectors within the ranges below, as <code>calibrate.py</code> draws them. The check compares each pose with pose 1, as the script does, and takes the ratio of the second to the first singular value of the eleven relative rotation vectors.</p>
+      <p style="margin:.2em 0 .4em"><button type="button" id="p164-a">Lab spread, ±15° about each axis</button> <button type="button" id="p164-b">Single axis, z only</button> <button type="button" id="p164-c">Nearly single axis, ±0.3° on x and y</button> <button type="button" id="p164-d">Draw new poses</button></p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.3em 1em;align-items:end">
+        <label>Range about x, ± ° <input type="number" id="p164-x" value="15" min="0" max="60" step="0.1" style="display:block;max-width:none"></label>
+        <label>Range about y, ± ° <input type="number" id="p164-y" value="15" min="0" max="60" step="0.1" style="display:block;max-width:none"></label>
+        <label>Range about z, ± ° <input type="number" id="p164-z" value="15" min="0" max="60" step="1" style="display:block;max-width:none"></label>
+        <label>Hold below ratio <input type="number" id="p164-t" value="0.05" min="0" max="1" step="0.01" style="display:block;max-width:none"></label>
+      </div>
+      <svg id="p164-g" viewBox="0 0 640 270" role="img" aria-label="Relative rotation vectors of poses 2 to 12 against pose 1, projected onto the x–z and y–z planes in degrees." style="margin-top:.6em"></svg>
+      <div class="readings">
+        <div><small>Singular values, degrees</small><span class="out" id="p164-o1">–</span></div>
+        <div><small>Second ÷ first</small><span class="out" id="p164-o2">–</span></div>
+        <div><small>Decision</small><span class="out" id="p164-o3">–</span></div>
+      </div>
+      <p id="p164-v"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var seed = 1, D2R = Math.PI / 180;
+      function rng(a) { return function () { a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+      function rod(v) {
+        var th = Math.hypot(v[0], v[1], v[2]); if (th < 1e-12) return [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+        var k = [v[0] / th, v[1] / th, v[2] / th], c = Math.cos(th), s = Math.sin(th), C = 1 - c;
+        return [[c + k[0] * k[0] * C, k[0] * k[1] * C - k[2] * s, k[0] * k[2] * C + k[1] * s], [k[1] * k[0] * C + k[2] * s, c + k[1] * k[1] * C, k[1] * k[2] * C - k[0] * s], [k[2] * k[0] * C - k[1] * s, k[2] * k[1] * C + k[0] * s, c + k[2] * k[2] * C]];
+      }
+      function tmul(A, B) { var R = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]; for (var i = 0; i < 3; i++) for (var j = 0; j < 3; j++) for (var k = 0; k < 3; k++) R[i][j] += A[k][i] * B[k][j]; return R; }
+      function logm(R) {
+        var c = Math.max(-1, Math.min(1, (R[0][0] + R[1][1] + R[2][2] - 1) / 2)), th = Math.acos(c);
+        if (th < 1e-12) return [0, 0, 0];
+        var f = th / (2 * Math.sin(th)); return [f * (R[2][1] - R[1][2]), f * (R[0][2] - R[2][0]), f * (R[1][0] - R[0][1])];
+      }
+      function eig3(S) {
+        var A = S.map(function (r) { return r.slice(); });
+        for (var sweep = 0; sweep < 50; sweep++) {
+          var off = Math.abs(A[0][1]) + Math.abs(A[0][2]) + Math.abs(A[1][2]); if (off < 1e-15) break;
+          [[0, 1], [0, 2], [1, 2]].forEach(function (pq) {
+            var p = pq[0], q = pq[1]; if (Math.abs(A[p][q]) < 1e-18) return;
+            var th = (A[q][q] - A[p][p]) / (2 * A[p][q]), t = (th >= 0 ? 1 : -1) / (Math.abs(th) + Math.sqrt(th * th + 1)), c = 1 / Math.sqrt(t * t + 1), s = t * c;
+            for (var k = 0; k < 3; k++) { var akp = A[k][p], akq = A[k][q]; A[k][p] = c * akp - s * akq; A[k][q] = s * akp + c * akq; }
+            for (var k2 = 0; k2 < 3; k2++) { var apk = A[p][k2], aqk = A[q][k2]; A[p][k2] = c * apk - s * aqk; A[q][k2] = s * apk + c * aqk; }
+          });
+        }
+        return [A[0][0], A[1][1], A[2][2]].sort(function (a, b) { return b - a; });
+      }
+      function fm(x, d) { return x.toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d }).replace('-', '−'); }
+      function tx(x, y, t, c, a) { return '<text class="t t-small' + (c ? ' ' + c : '') + '" x="' + x + '" y="' + y + '"' + (a ? ' text-anchor="' + a + '"' : '') + '>' + t + '</text>'; }
+      function upd() {
+        var ax = parseFloat(g('p164-x').value), ay = parseFloat(g('p164-y').value), az = parseFloat(g('p164-z').value), thr = parseFloat(g('p164-t').value);
+        if ([ax, ay, az, thr].some(isNaN)) { g('p164-v').textContent = 'Enter all the ranges and the threshold.'; return; }
+        var r = rng(seed * 7919), P = [];
+        for (var i = 0; i < 12; i++) P.push(rod([(2 * r() - 1) * ax * D2R, (2 * r() - 1) * ay * D2R, (2 * r() - 1) * az * D2R]));
+        var V = P.slice(1).map(function (Ri) { return logm(tmul(P[0], Ri)).map(function (x) { return x / D2R; }); });
+        var S = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]; V.forEach(function (v) { for (var a = 0; a < 3; a++) for (var b = 0; b < 3; b++) S[a][b] += v[a] * v[b]; });
+        var sv = eig3(S).map(function (l) { return Math.sqrt(Math.max(0, l)); }), ratio = sv[0] > 0 ? sv[1] / sv[0] : 0, ok = ratio >= thr;
+        g('p164-o1').textContent = sv.map(function (x) { return fm(x, 1); }).join(' · ');
+        g('p164-o2').textContent = fm(ratio, 3);
+        g('p164-o3').textContent = ok ? 'fit may proceed' : 'HOLD';
+        g('p164-o3').style.color = ok ? 'var(--green)' : 'var(--red)';
+        var o = '', M = 32;
+        [[0, 'x'], [1, 'y']].forEach(function (pn, k) {
+          var cx = 165 + k * 320, cy = 132, sc = 110 / M;
+          o += '<rect class="f-wash s-line" x="' + (cx - 110) + '" y="' + (cy - 110) + '" width="220" height="220" style="stroke-width:1"/>';
+          o += '<path class="s-line" d="M' + (cx - 110) + ' ' + cy + ' H' + (cx + 110) + ' M' + cx + ' ' + (cy - 110) + ' V' + (cy + 110) + '" style="stroke-width:.8;stroke-dasharray:3 3"/>';
+          o += tx(cx, cy + 128, pn[1] + ' component, °  (±' + M + ')', '', 'middle') + tx(cx - 116, cy - 116, 'z component, °');
+          V.forEach(function (v) { var px = cx + Math.max(-M, Math.min(M, v[pn[0]])) * sc, py = cy - Math.max(-M, Math.min(M, v[2])) * sc; o += '<circle class="f-blue" cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="4" style="fill-opacity:.8"/>'; });
+        });
+        g('p164-g').innerHTML = o;
+        g('p164-v').textContent = (ok ? 'The relative rotation axes spread enough for this exercise’s check (' + fm(ratio, 3) + ' ≥ ' + fm(thr, 2) + '). The check says nothing about pairing, image quality or the held-out error.' : 'HOLD: the relative rotations lie ' + (ratio < 1e-6 ? 'along one axis' : 'almost along one axis') + ' (' + fm(ratio, 3) + ' < ' + fm(thr, 2) + '). The position along that axis and the angle about it stay poorly determined however many poses you add. Collect fit poses that turn about another axis.') + ' The 0.05 threshold belongs to this exercise.';
+      }
+      function set(a) { g('p164-x').value = a[0]; g('p164-y').value = a[1]; g('p164-z').value = a[2]; upd(); }
+      g('p164-a').addEventListener('click', function () { set([15, 15, 15]); });
+      g('p164-b').addEventListener('click', function () { set([0, 0, 15]); });
+      g('p164-c').addEventListener('click', function () { set([0.3, 0.3, 15]); });
+      g('p164-d').addEventListener('click', function () { seed++; upd(); });
+      ['p164-x', 'p164-y', 'p164-z', 'p164-t'].forEach(function (id) { g(id).addEventListener('input', upd); }); upd();
+    })();
+    </script>
 
     <h2>Write a camera-mount acceptance record</h2>
     <p>Record which mount transform the station uses, its reference frames and its trigger-to-feedback pairing rule. Specify several independent witness points across the working volume and define an angular limit for the jaw or tool’s direction of approach. On a real station, use a separately surveyed reference or physical witness set to replace the simulator’s known geometry. Add a retest trigger for any adjustment to the camera, lens, tool frame or mount. Attach the pose-level evidence to the cell handover.</p>
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>Pose 13 is off by 0.515°. Roughly how far does that move a feature 300 mm from the calibrated frame?</summary><div class="answer"><p>300 mm × 0.515 × π ÷ 180 ≈ <strong>2.7 mm</strong>, before any translation error is added.</p></div></details>
+    <details class="quiz"><summary>Which limit does the one-image wrist run fail, and by how much?</summary><div class="answer"><p>The angle: 0.515° against 0.50°, <strong>0.015° over</strong>, at pose 13. Translation passes at 3.07 mm against 5 mm.</p></div></details>
+    <details class="quiz"><summary>Why does averaging four images not rescue the mismatched run?</summary><div class="answer"><p>Averaging reduces independent corner jitter (0.215 to 0.116 px). <strong>The wrong pairing is the same in every image</strong>, so the held-out error stays near 26 mm.</p></div></details>
+    <details class="quiz"><summary>All fit poses turn only about the tool z axis. What does the spread check report, and what can the fit not find?</summary><div class="answer"><p>The second singular value is zero, so the ratio is <strong>0 and the run holds</strong>. The mount’s position along that axis and its angle about it are not observable from those motions.</p></div></details>
+    <details class="quiz"><summary>Name two assumptions behind averaging four images per pose at a real station.</summary><div class="answer"><p>The <strong>robot and target stay still</strong> through the set, and the image errors are <strong>independent</strong>. A wrong lens model or a shifted timestamp affects every image alike and stays.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I name the frame each transform maps into before fitting.</span></li>
+      <li><input type="checkbox"><span>I keep held-out poses out of the fit and judge each against translation and angle limits.</span></li>
+      <li><input type="checkbox"><span>I check the spread of relative rotation axes before trusting a fit.</span></li>
+      <li><input type="checkbox"><span>I know that a low pixel residual says nothing about pairing.</span></li>
+      <li><input type="checkbox"><span>I check image IDs, exposure timestamps and feedback samples when held-out error is large.</span></li>
+      <li><input type="checkbox"><span>I write a mount acceptance record with witness points and retest triggers.</span></li>
+    </ul>
+
     <a class="crosslink" href="p146-robot-cell-acceptance.html">P146 · Turn the calibration residuals into a handover check</a>
   </main>
 </div>
