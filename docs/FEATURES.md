@@ -213,8 +213,12 @@
   (calibrator, sensor-position, point-to-point, branch-protection and register-snapshot widgets). The whole Field
   Service book done 1 Dec: P101, P104, P64, P65, P66, P67, P68, P70, P102 and P103 (drawings of each machine or signal
   chain, hidden-fault trainers or calculators, records, questions and checklists), and C24 (service-call flow,
-  applicants chart, an example service report and an ordering exercise). Next: Automation C25, P39, P40, P41, P51, P56,
-  P82, P89, then BMS P127 and C22, then the thin theory chapters.
+  applicants chart, an example service report and an ordering exercise). The Automation book's thin pages done 1 Dec:
+  P39 (ladder and timing drawings, test record), P40 (trend replay with data age), P41 (hidden-condition drive trainer),
+  P51 (two-point calibration checker), P56 (hidden-fault actuator chain), P82 (IO-Link decode-and-validate trainer),
+  P89 (ten-item count simulator) and C25 (layers-and-owners drawing, applicants chart, advert-to-evidence exercise).
+  BMS P127 (route map, point record, next-stage finder) and C22 (crowd-by-route chart, advert triage, weekly log) done
+  1 Dec. Next: the thin theory chapters.
 
 ## A beginner tutorial to follow from the start, with clickable parts (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov, after starting P01 as a first-time reader: P01 says "Start with a meter and one AA or AAA cell. Add a
