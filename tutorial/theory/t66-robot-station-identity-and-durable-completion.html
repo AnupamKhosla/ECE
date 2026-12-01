@@ -39,15 +39,103 @@
 
     <h2>Prove the observation belonged to the same input image</h2>
     <p>A robot may update its result flag and ID in different transfers. If the PLC reads the new complete flag alongside the previous result ID, that image cannot prove completion. Use a vendor-supported atomic data transfer, or a documented producer-and-consumer scheme that lets the reader detect a partial update. For a versioned buffer, verify that the whole snapshot was copied while the version was stable and marked complete. Confirm the controller’s actual memory ordering and communication behavior with a trace.</p>
+    <figure>
+      <svg viewBox="0 0 700 220" role="img" aria-label="Timeline of a robot result area. Transfer 1 sets the complete flag from 0 to 1; later, transfer 2 changes the result ID from 41 to 42. A PLC scan between the two transfers reads flag 1 with ID 41, a torn read that proves nothing. A scan after transfer 2 reads flag 1 with ID 42, a consistent snapshot. Fix with an atomic transfer, or a version counter that the writer makes odd before writing and even after; the reader keeps its copy only if the version was the same even number before and after copying.">
+        <text class="t t-small t-bold" x="10" y="44">robot flag</text><text class="t t-small t-bold" x="10" y="68">robot ID</text><rect class="f-wash s-line" x="120" y="30" width="130" height="20" style="stroke-width:1"/><text class="t t-small" x="185" y="44" text-anchor="middle">0</text><rect class="f-blue s-line" x="250" y="30" width="430" height="20" style="stroke-width:1;fill-opacity:.3"/><text class="t t-small t-bold" x="300" y="44" text-anchor="middle">1 complete</text><rect class="f-wash s-line" x="120" y="54" width="330" height="20" style="stroke-width:1"/><text class="t t-small" x="185" y="68" text-anchor="middle">41</text><rect class="f-blue s-line" x="450" y="54" width="230" height="20" style="stroke-width:1;fill-opacity:.3"/><text class="t t-small t-bold" x="500" y="68" text-anchor="middle">42</text><text class="t t-small" x="250" y="22" text-anchor="middle">transfer 1</text><text class="t t-small" x="450" y="22" text-anchor="middle">transfer 2</text><path class="s-red" d="M360 26 V104" style="stroke-width:2;stroke-dasharray:5 3"/><path class="s-line" d="M610 26 V104" style="stroke-width:2;stroke-dasharray:5 3"/><text class="t t-small t-bold" x="10" y="112">PLC scans</text><rect class="f-red s-red" x="275" y="104" width="170" height="44" rx="4" style="stroke-width:1.2;fill-opacity:.12"/><text class="t t-small t-red t-bold" x="360" y="121" text-anchor="middle">reads flag 1, ID 41</text><text class="t t-small t-red" x="360" y="139" text-anchor="middle">torn: proves nothing</text><rect class="f-green s-line" x="525" y="104" width="170" height="44" rx="4" style="stroke-width:1.2;fill-opacity:.15"/><text class="t t-small t-bold" x="610" y="121" text-anchor="middle">reads flag 1, ID 42</text><text class="t t-small" x="610" y="139" text-anchor="middle">consistent snapshot</text><path class="s-line" d="M120 84 H676" style="stroke-width:1"/><path class="f-ink" d="M684 84 l-8 -4 v8 z"/><text class="t t-small" x="684" y="98" text-anchor="end">time</text><text class="t t-small t-bold" x="10" y="178">Fix with an atomic transfer, or a version counter:</text><text class="t t-small" x="10" y="196">the writer makes it odd before writing and even after; the reader keeps its copy only if the version</text><text class="t t-small" x="10" y="212">was the same even number before and after copying, and copies again otherwise.</text>
+      </svg>
+      <figcaption>Figure 1. A torn read. The flag and the ID arrive in different transfers, so a scan between them pairs the new flag with the old job. Drawn for explanation.</figcaption>
+    </figure>
     <p>Log source timestamp, clock identity and receiving order. A camera’s timestamp of 4,939 ms and a PLC’s 995 ms can both describe one part even if their local clocks began at different times. A job match links the two records. Synchronization or calibrated offsets are necessary before subtracting timestamps to estimate latency. <a href="t38-time-series-and-digital-buses.html">T38 · Time and timestamp uncertainty</a> · <a href="../practice/p152-conveyor-robot-tracking.html">P152 · Exposure times and part tracking</a>.</p>
 
     <h2>Commit once and keep the evidence together</h2>
     <p>A result can be recorded and the reply lost. On retry, look up the event ID and compare its payload. Return the stored decision for an identical retry. A different payload under the same ID needs investigation. A unique job key and a unique part serial in the good-part table protect different invariants. In this training station each serial can enter the good count once even if it is registered under a second job.</p>
     <p>In a local transactional store, save the evidence decision, the completed-job state and the good-part row in the same transaction. An interrupted write before commit leaves those changes uncommitted. A process that stops after commit can look up the same decision after it returns. Count durable good-part rows so a separate counter write cannot drift from the record. A store still depends on its filesystem, configuration and hardware. <a href="https://www.sqlite.org/atomiccommit.html">SQLite · Atomic commit and storage assumptions</a> · <a href="https://www.sqlite.org/lang_transaction.html">SQLite · Transaction boundaries</a>.</p>
+    <figure>
+      <svg viewBox="0 0 700 230" role="img" aria-label="Event E1 arrives and enters one transaction that writes three rows: the event's decision, commit; job CELL4:7:42 marked completed; and good part PART-042 owned by CELL4:7:42. After the commit line, the reply is sent. Failure point 1, before commit: the store rolls back, nothing counts and the retry commits once. Failure point 2, after commit but before the reply: all three rows stay and the retry gets the stored decision. The good count is the number of good-part rows, never a separate counter.">
+        <text class="t t-small t-bold" x="10" y="96">E1 arrives</text><path class="s-line" d="M78 92 H112" style="stroke-width:1.5"/><path class="f-ink" d="M120 92 l-8 -4 v8 z"/><rect class="s-line" x="120" y="30" width="300" height="130" rx="6" fill="none" style="stroke-width:1.5;stroke-dasharray:6 4"/><text class="t t-small t-bold" x="270" y="24" text-anchor="middle">one transaction</text><rect class="f-panel s-line" x="135" y="44" width="270" height="28" rx="3" style="stroke-width:1"/><text class="t t-small" x="145" y="63">event E1 → decision: commit</text><rect class="f-panel s-line" x="135" y="80" width="270" height="28" rx="3" style="stroke-width:1"/><text class="t t-small" x="145" y="99">job CELL4:7:42 → completed</text><rect class="f-panel s-line" x="135" y="116" width="270" height="28" rx="3" style="stroke-width:1"/><text class="t t-small" x="145" y="135">good part PART-042 ← CELL4:7:42</text><path class="s-blue" d="M445 30 V160" style="stroke-width:3"/><text class="t t-small t-blue t-bold" x="445" y="24" text-anchor="middle">commit</text><path class="s-line" d="M445 92 H572" style="stroke-width:1.5"/><path class="f-ink" d="M580 92 l-8 -4 v8 z"/><rect class="f-wash s-line" x="580" y="76" width="100" height="32" rx="4" style="stroke-width:1.2"/><text class="t t-small t-bold" x="630" y="97" text-anchor="middle">reply sent</text><path class="s-red" d="M424 140 l10 10 m0 -10 l-10 10" style="stroke-width:2.5"/><text class="t t-small t-red t-bold" x="438" y="150">1</text><path class="s-red" d="M505 87 l10 10 m0 -10 l-10 10" style="stroke-width:2.5"/><text class="t t-small t-red t-bold" x="519" y="84">2</text><text class="t t-small" x="10" y="186"><tspan class="t-bold">1</tspan>  Power fails before commit: the store rolls back, nothing counts, and the retry commits once.</text><text class="t t-small" x="10" y="204"><tspan class="t-bold">2</tspan>  Power fails after commit: all three rows stay, and the retry gets the stored decision.</text><text class="t t-small" x="10" y="222">The good count is the number of good-part rows, never a separate counter.</text>
+      </svg>
+      <figcaption>Figure 2. The transaction boundary. The three records change together or not at all, so the two possible interruptions each have one safe outcome. Drawn for explanation.</figcaption>
+    </figure>
+
+    <h2 id="journal">Replay messages into a commit journal</h2>
+    <p>The simulator applies the rules above to a small store. Send the first result, then retry it, change its payload, reuse the serial under a new job, and cut the power on either side of the commit. The tables show what the store holds after each step.</p>
+    <div class="widget" id="t66-w">
+      <span class="label">Interactive · Idempotent commit journal</span>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.4em 1em">
+        <label>Message <select id="t66-m">
+          <option value="0">E1 · CELL4:7:42 · PART-042 · pass</option>
+          <option value="1">E1 · CELL4:7:42 · PART-043 · pass (same ID, changed data)</option>
+          <option value="2">E2 · CELL4:8:42 · PART-042 · pass (new session)</option>
+          <option value="3">E3 · CELL4:8:43 · PART-043 · pass</option>
+          <option value="4">E4 · CELL4:8:43 · PART-044 · pass (job reused)</option>
+        </select></label>
+        <label>Power <select id="t66-f"><option value="n" selected>stays on</option><option value="b">fails before commit</option><option value="a">fails after commit, before the reply</option></select></label>
+      </div>
+      <div class="lab-controls"><button type="button" id="t66-send">Send</button> <button type="button" id="t66-reset">Clear the store</button></div>
+      <div class="readings">
+        <div><small>Good parts (rows)</small><span class="out" id="t66-n">0</span></div>
+        <div><small>Events stored</small><span class="out" id="t66-e">0</span></div>
+        <div><small>Last decision</small><span class="out" id="t66-d">–</span></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:.4em 1em">
+        <div class="table-wrap"><table><caption>Event journal</caption><thead><tr><th scope="col">Event</th><th scope="col">Job</th><th scope="col">Serial</th><th scope="col">Decision</th></tr></thead><tbody id="t66-ev"></tbody></table></div>
+        <div class="table-wrap"><table><caption>Good parts</caption><thead><tr><th scope="col">Serial</th><th scope="col">Job</th></tr></thead><tbody id="t66-gp"></tbody></table></div>
+      </div>
+      <ol id="t66-log"></ol>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var MSG = [['E1', 'CELL4:7:42', 'PART-042'], ['E1', 'CELL4:7:42', 'PART-043'], ['E2', 'CELL4:8:42', 'PART-042'], ['E3', 'CELL4:8:43', 'PART-043'], ['E4', 'CELL4:8:43', 'PART-044']];
+      var ev, jobs, good;
+      function reset() { ev = {}; jobs = {}; good = {}; g('t66-log').innerHTML = ''; g('t66-d').textContent = '\u2013'; draw(); }
+      function draw() {
+        var h = '', k;
+        for (k in ev) h += '<tr><td>' + k + '</td><td>' + ev[k].job + '</td><td>' + ev[k].ser + '</td><td>' + ev[k].dec + '</td></tr>';
+        g('t66-ev').innerHTML = h || '<tr><td colspan="4">empty</td></tr>';
+        h = ''; for (k in good) h += '<tr><td>' + k + '</td><td>' + good[k] + '</td></tr>';
+        g('t66-gp').innerHTML = h || '<tr><td colspan="2">empty</td></tr>';
+        g('t66-n').textContent = Object.keys(good).length; g('t66-e').textContent = Object.keys(ev).length;
+      }
+      function say(m, txt, dec) { var li = document.createElement('li'); li.innerHTML = '<b>' + m[0] + ' \u00b7 ' + m[1] + ' \u00b7 ' + m[2] + ':</b> ' + txt; g('t66-log').appendChild(li); g('t66-d').textContent = dec; }
+      g('t66-send').addEventListener('click', function () {
+        var m = MSG[+g('t66-m').value], fail = g('t66-f').value, old = ev[m[0]];
+        if (old) {
+          if (old.job === m[1] && old.ser === m[2]) say(m, 'Retry of a stored event with the same data. The store returns the stored decision (' + old.dec + ') and changes nothing.', 'stored: ' + old.dec);
+          else say(m, 'Event ' + m[0] + ' is already stored with ' + old.job + ' and ' + old.ser + '. Same ID, different data: hold for investigation. Nothing is written.', 'investigate');
+          draw(); return;
+        }
+        var dec = jobs[m[1]] ? 'review' : good[m[2]] ? 'review' : 'commit';
+        var why = jobs[m[1]] ? 'Job ' + m[1] + ' is already completed, so a second result for it needs review.' : good[m[2]] ? m[2] + ' is already counted under ' + good[m[2]] + '. A second job cannot make it a second good part: hold for review.' : 'New event, new job, new serial: commit.';
+        if (fail === 'b') { say(m, why + ' The power failed before commit, so the store rolled back and holds nothing from this message. The sender will retry it.', 'rolled back'); g('t66-f').value = 'n'; draw(); return; }
+        ev[m[0]] = { job: m[1], ser: m[2], dec: dec };
+        if (dec === 'commit') { jobs[m[1]] = 1; good[m[2]] = m[1]; }
+        say(m, why + (fail === 'a' ? ' Committed, then the power failed before the reply. The sender will retry, and the stored decision answers it.' : (dec === 'commit' ? ' Stored and acknowledged.' : ' The review decision is stored and acknowledged; the good count does not change.')), dec);
+        g('t66-f').value = 'n'; draw();
+      });
+      g('t66-reset').addEventListener('click', reset); reset();
+    })();
+    </script>
+
 
     <h2>Recover the application and the physical workpiece</h2>
     <p>A database transaction can make several records agree. The robot and fixture may already have moved by the time the database records the event. When that disposition is uncertain, hold the ordinary process for review, locate the actual part, reconcile the retained controller records and then acquire current evidence against the agreed identity. A reboot test establishes the software behavior. The installed cell’s approved procedure covers safely observing, accessing and recovering equipment.</p>
+    <h2>Check yourself</h2>
     <details class="quiz"><summary>Check a retry after connection loss</summary><div class="answer"><p>Job CELL4:7:42 committed PART-042 and the reply was lost. A retry with the same event and payload returns the stored commit decision. A new job CELL4:8:42 can use the same numerical sequence 42 under a new session. If it claims PART-042 as a second good part, the physical serial already belongs to the durable count and requires review.</p></div></details>
+    <details class="quiz"><summary>While job 42 runs, the PLC reads the complete flag as 1 and the result ID as 41. What can it conclude about job 42?</summary><div class="answer"><p><strong>Nothing.</strong> This may be a torn read: the new flag with the old ID. Wait for a consistent snapshot from an atomic transfer or a stable version.</p></div></details>
+    <details class="quiz"><summary>A reader sees version 8 before copying the buffer and version 9 after. Can it use the copy?</summary><div class="answer"><p><strong>No.</strong> The version changed during the copy, and 9 is odd, so the writer is mid-update. Copy again until the version is the same even number before and after.</p></div></details>
+    <details class="quiz"><summary>The camera stamps a part at 4,939 ms and the PLC at 995 ms. Is the latency 3,944 ms?</summary><div class="answer"><p><strong>Not known.</strong> The clocks started at different times. The job key links the two records; latency needs synchronized clocks or a calibrated offset.</p></div></details>
+    <details class="quiz"><summary>The power fails just after the commit, before the reply is sent. What happens when the robot retries?</summary><div class="answer"><p>The store finds the event ID with the same payload and <strong>returns the stored decision</strong>. The good count stays the same.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can name the four identities and the mistake each one exposes.</span></li>
+      <li><input type="checkbox"><span>I can explain a torn read and how an atomic transfer or a version counter prevents it.</span></li>
+      <li><input type="checkbox"><span>I never subtract timestamps from different clocks without synchronization or a calibrated offset.</span></li>
+      <li><input type="checkbox"><span>I make retries idempotent and send a changed payload under the same ID for investigation.</span></li>
+      <li><input type="checkbox"><span>I write the decision, the job state and the good-part row in one transaction and count durable rows.</span></li>
+    </ul>
+
     <a class="crosslink" href="../practice/p162-recover-a-robot-station-journal.html">P162 · Interrupt the process on both sides of commit</a>
   </main>
 </div>
