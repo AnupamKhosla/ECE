@@ -122,6 +122,91 @@
     <p>With two-position control, the signal selects one of two states. A three-point or <em>floating</em> controller sends open or close while it wants movement and stops driving when it wants the actuator to hold. A controller that estimates position from elapsed travel can be wrong after a power failure or manual movement. A modulating actuator uses a voltage, current or digital setpoint. For 2–10 V direct-acting demand, 50% corresponds to 6 V. Check the model for signal common, direction and whether 0 V has a defined behaviour.</p>
     <p>Three different observations answer three different questions. A 6 V reading at the actuator measures demand. The travel indication or feedback reports movement at that device. An independently observed blade, stem, airflow or water response establishes what the mechanism actually achieved. Even full valve travel gives no useful flow when the pump is off or the isolation valve is closed. Loss of signal and loss of supply can cause different responses. Find both in the model sheet and sequence. <a href="../practice/p78-hydronic-valve-stroke.html">P78 valve stroke</a> · <a href="../practice/p79-fan-run-proof.html">P79 fan proof</a> · <a href="https://www.belimo.com/us/shop/en_US/p?code=NFB24-SR">Belimo modulating spring-return example</a>.</p>
 
+    <h2 id="valve-authority">Control valves: Kv, authority and hunting at low load</h2>
+    <p>A valve can stroke perfectly from 0 to 100% and still control badly, because of its size. Two numbers decide it.</p>
+    <p><b>Kv</b> is the flow in m³/h of water through the valve with 1 bar across it; <b>Kvs</b> is the Kv fully open, printed on the valve. For any other pressure drop:</p>
+    <div class="formula">Q = Kv × √ΔP<small>Q in m³/h, ΔP in bar (100 kPa = 1 bar). US datasheets give Cv, in US gallons per minute at 1 psi: Cv ≈ 1.16 × Kv.</small></div>
+    <p><b>Authority</b> N is the share of the branch's pressure drop that the fully open valve takes, at design flow. The rest is lost in the coil, pipes and fittings:</p>
+    <div class="formula">N = ΔP<sub>valve</sub> ÷ (ΔP<sub>valve</sub> + ΔP<sub>coil and pipework</sub>)<small>Designers usually aim for about 0.5. Near 1 the valve has full command of the flow; near 0 the pipework does.</small></div>
+    <p><b>Worked example.</b> A heating coil needs 2.0 m³/h, and the coil and its branch lose 20 kPa at that flow. For an authority near 0.5, the valve should also drop about 20 kPa (0.2 bar): Kv = 2.0 ÷ √0.2 = 4.47. Valves come in steps such as 1.6, 2.5, 4.0, 6.3 and 10, so choose Kvs 4.0. It drops (2.0 ÷ 4.0)² = 0.25 bar = 25 kPa at design flow, and N = 25 ÷ (25 + 20) = 0.56. A fitter who fits a line-size valve with Kvs 10 instead gets a drop of (2.0 ÷ 10)² = 0.04 bar = 4 kPa, and N = 4 ÷ (4 + 20) = 0.17.</p>
+
+    <figure>
+      <svg viewBox="0 0 640 310" role="img" aria-label="Installed flow against valve stroke for an equal-percentage valve. The ideal curve, at authority 1, stays low until late in the stroke. The Kvs 4 valve, authority 0.56, bends a little upward. The Kvs 10 line-size valve, authority 0.17, bends much further: 33 percent flow at half stroke against 19 percent for the Kvs 4 valve.">
+        <path class="s-thin" d="M70 198 H590"/><text class="t t-small" x="62" y="202" text-anchor="end">25%</text><path class="s-thin" d="M70 145 H590"/><text class="t t-small" x="62" y="149" text-anchor="end">50%</text><path class="s-thin" d="M70 92 H590"/><text class="t t-small" x="62" y="96" text-anchor="end">75%</text><path class="s-thin" d="M70 40 H590"/><text class="t t-small" x="62" y="44" text-anchor="end">100%</text>
+        <path class="s-line" d="M70 40 V250 H590"/>
+        <text class="t t-small" x="70" y="268" text-anchor="middle">0%</text><text class="t t-small" x="200" y="268" text-anchor="middle">25%</text><text class="t t-small" x="330" y="268" text-anchor="middle">50%</text><text class="t t-small" x="460" y="268" text-anchor="middle">75%</text><text class="t t-small" x="590" y="268" text-anchor="middle">100%</text>
+        <text class="t t-small" x="330" y="290" text-anchor="middle">valve stroke (actuator position)</text>
+        <text class="t t-small" x="14" y="30">flow, % of full-open flow</text>
+        <polyline class="s-line s-dash" fill="none" points="70.0,250.0 80.4,245.5 90.8,245.1 101.2,244.7 111.6,244.3 122.0,243.8 132.4,243.3 142.8,242.7 153.2,242.1 163.6,241.5 174.0,240.8 184.4,240.1 194.8,239.3 205.2,238.4 215.6,237.4 226.0,236.4 236.4,235.3 246.8,234.1 257.2,232.8 267.6,231.4 278.0,229.9 288.4,228.3 298.8,226.5 309.2,224.6 319.6,222.5 330.0,220.3 340.4,217.9 350.8,215.3 361.2,212.4 371.6,209.4 382.0,206.1 392.4,202.5 402.8,198.6 413.2,194.5 423.6,189.9 434.0,185.1 444.4,179.8 454.8,174.1 465.2,167.9 475.6,161.2 486.0,154.0 496.4,146.2 506.8,137.7 517.2,128.6 527.6,118.7 538.0,108.0 548.4,96.4 558.8,83.9 569.2,70.4 579.6,55.8 590.0,40.0"/>
+        <polyline class="s-accent" fill="none" points="70.0,250.0 80.4,243.9 90.8,243.4 101.2,242.9 111.6,242.3 122.0,241.7 132.4,241.0 142.8,240.3 153.2,239.5 163.6,238.6 174.0,237.7 184.4,236.7 194.8,235.6 205.2,234.4 215.6,233.2 226.0,231.8 236.4,230.3 246.8,228.7 257.2,227.0 267.6,225.2 278.0,223.2 288.4,221.0 298.8,218.6 309.2,216.1 319.6,213.4 330.0,210.5 340.4,207.3 350.8,203.9 361.2,200.2 371.6,196.3 382.0,192.1 392.4,187.5 402.8,182.7 413.2,177.5 423.6,171.9 434.0,166.0 444.4,159.7 454.8,153.1 465.2,146.0 475.6,138.6 486.0,130.7 496.4,122.6 506.8,114.1 517.2,105.3 527.6,96.2 538.0,87.0 548.4,77.6 558.8,68.1 569.2,58.6 579.6,49.2 590.0,40.0"/>
+        <polyline class="s-red" fill="none" points="70.0,250.0 80.4,238.9 90.8,238.0 101.2,237.0 111.6,236.0 122.0,234.8 132.4,233.6 142.8,232.3 153.2,230.8 163.6,229.3 174.0,227.6 184.4,225.8 194.8,223.9 205.2,221.8 215.6,219.5 226.0,217.1 236.4,214.5 246.8,211.6 257.2,208.6 267.6,205.4 278.0,201.9 288.4,198.2 298.8,194.2 309.2,189.9 319.6,185.4 330.0,180.6 340.4,175.6 350.8,170.2 361.2,164.6 371.6,158.7 382.0,152.6 392.4,146.2 402.8,139.6 413.2,132.9 423.6,126.1 434.0,119.2 444.4,112.2 454.8,105.4 465.2,98.6 475.6,91.9 486.0,85.5 496.4,79.4 506.8,73.5 517.2,68.0 527.6,62.9 538.0,58.1 548.4,53.7 558.8,49.8 569.2,46.1 579.6,42.9 590.0,40.0"/>
+        <path class="s-line s-dash" d="M90 62 H120"/><text class="t t-small" x="128" y="66">ideal curve (authority 1)</text>
+        <path class="s-accent" d="M90 84 H120"/><text class="t t-small" x="128" y="88">Kvs 4 valve, authority 0.56</text>
+        <path class="s-red" d="M90 106 H120"/><text class="t t-small t-red" x="128" y="110">Kvs 10 line-size valve, authority 0.17</text>
+      </svg>
+      <figcaption>Figure 3. Drawing computed from the authority formula above (equal-percentage valve, rangeability 50), not measured. Flow is shown as a share of the full-open flow, with the branch balanced so that full open gives the design flow.</figcaption>
+    </figure>
+    <p>Low authority bends the valve's curve. Most HVAC valves are <em>equal-percentage</em>: each step of stroke multiplies the flow by the same factor, which suits a heating coil because the coil gives much of its heat at low flow. In the pipework, the valve's drop shrinks as it opens while the coil's drop grows, so the curve rises early and flattens late. At half stroke the Kvs 10 valve passes 33% of its full flow, against 19% for the Kvs 4 valve; its last 20% of stroke adds only 22% more flow, against 43%.</p>
+    <p><b>Why the loop hunts only at low load.</b> An equal-percentage valve can only control down to about Kvs ÷ R, where R is the rangeability on its datasheet (50 in this example). Below that it can only open and shut. With 45 kPa across the branch, the Kvs 4 valve throttles smoothly down to 2.7% of design flow; the Kvs 10 valve only to 6.7%. On a mild day the coil may need less than that, so the valve cracks open, overshoots, shuts and repeats: the trend shows the valve cycling near closed and the temperature swinging, while the same loop is steady on a cold day. If the branch is also not rebalanced, the open Kvs 10 valve passes 2.74 m³/h, 37% above design, so the valve spends even more of its time near closed. Retuning cannot fix this; the cure is a smaller Kvs, rebalancing, or a <em>pressure-independent control valve</em> (PICV), which holds the pressure across its control part constant and so keeps its authority near 1. The tuning symptoms are in <a href="t31-feedback-control.html#problems-that-look-like-bad-tuning">T31, problems that look like bad tuning</a>; on the bench, <a href="../practice/p78-hydronic-valve-stroke.html">P78</a> proves the actuator and stroke first.</p>
+    <div class="widget" id="t45-v">
+      <span class="label">Interactive · Size a heating valve and check its authority</span>
+      <label>Design flow <span class="out" id="t45-vqo">–</span><input type="range" id="t45-vq" min="0.5" max="6" step="0.1" value="2"></label>
+      <label>Coil and pipework drop at design flow <span class="out" id="t45-vco">–</span><input type="range" id="t45-vc" min="5" max="60" step="1" value="20"></label>
+      <label>Pressure available across the branch <span class="out" id="t45-vto">–</span><input type="range" id="t45-vt" min="10" max="150" step="1" value="45"></label>
+      <label>Valve Kvs <select id="t45-vk"><option>1.0</option><option>1.6</option><option>2.5</option><option selected>4.0</option><option>6.3</option><option>10</option><option>16</option></select></label>
+      <svg viewBox="0 0 560 220" role="img" aria-label="Plot of flow, as a percentage of design flow, against valve stroke for the chosen valve, with the design flow marked">
+        <path class="s-thin" d="M50 130 H540"/><text class="t t-small" x="44" y="134" text-anchor="end">100%</text>
+        <path class="s-thin" d="M50 70 H540"/><text class="t t-small" x="44" y="74" text-anchor="end">200%</text>
+        <path class="s-line" d="M50 30 V190 H540"/>
+        <text class="t t-small" x="50" y="208" text-anchor="middle">0%</text><text class="t t-small" x="295" y="208" text-anchor="middle">stroke 50%</text><text class="t t-small" x="540" y="208" text-anchor="end">100%</text>
+        <text class="t t-small" x="56" y="124">design flow</text>
+        <polyline id="t45-vcurve" class="s-accent" fill="none" points=""/>
+        <circle id="t45-vdot" class="f-ink" r="4" cx="-10" cy="-10"/>
+      </svg>
+      <div class="readings">
+        <div><small>Valve drop at design flow</small><span class="out" id="t45-vdp">–</span></div>
+        <div><small>Authority N</small><span class="out" id="t45-vn">–</span></div>
+        <div><small>Flow fully open</small><span class="out" id="t45-vopen">–</span></div>
+        <div><small>Stroke at design flow</small><span class="out" id="t45-vh">–</span></div>
+        <div><small>Smallest controllable flow</small><span class="out" id="t45-vmin">–</span></div>
+      </div>
+      <p class="out" id="t45-vv" style="margin-top:.6rem">–</p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); }, R = 50;
+      function draw() {
+        var Q = +g('t45-vq').value, dpc = +g('t45-vc').value, dpt = +g('t45-vt').value, kvs = +g('t45-vk').value;
+        g('t45-vqo').textContent = Q.toFixed(1) + ' m³/h'; g('t45-vco').textContent = dpc + ' kPa'; g('t45-vto').textContent = dpt + ' kPa';
+        var kc = Q / Math.sqrt(dpc / 100), dpv = Math.pow(Q / kvs, 2) * 100;
+        var n = (1 / (kvs * kvs)) / (1 / (kvs * kvs) + 1 / (kc * kc)), root = Math.sqrt(dpt / 100);
+        var flow = function (h) { var kv = kvs * Math.pow(R, h - 1); return root / Math.sqrt(1 / (kv * kv) + 1 / (kc * kc)); };
+        var qopen = flow(1), qmin = flow(0), pts = ['50,190'], hd = null;
+        for (var i = 1; i <= 100; i++) {
+          var h = i / 100, q = flow(h) / Q;
+          if (hd === null && q >= 1) hd = h;
+          pts.push((50 + 490 * h).toFixed(1) + ',' + (190 - 60 * Math.min(q, 2.66)).toFixed(1));
+        }
+        g('t45-vcurve').setAttribute('points', pts.join(' '));
+        g('t45-vdot').setAttribute('cx', hd === null ? -10 : 50 + 490 * hd); g('t45-vdot').setAttribute('cy', hd === null ? -10 : 130);
+        g('t45-vdp').textContent = dpv.toFixed(dpv < 10 ? 1 : 0) + ' kPa';
+        g('t45-vn').textContent = n.toFixed(2);
+        g('t45-vopen').textContent = (qopen / Q * 100).toFixed(0) + '% of design';
+        g('t45-vh').textContent = hd === null ? 'never reached' : (hd * 100).toFixed(0) + '%';
+        g('t45-vmin').textContent = (qmin / Q * 100).toFixed(1) + '% of design';
+        var v;
+        if (hd === null) v = 'Too small or too little pressure: even fully open the coil gets only ' + (qopen / Q * 100).toFixed(0) + '% of its design flow. Choose a larger Kvs or find the lost pressure.';
+        else if (n < 0.25) v = 'Oversized for this branch: authority ' + n.toFixed(2) + '. Expect hunting at low load. Choose a smaller Kvs, rebalance, or use a pressure-independent valve.';
+        else if (n > 0.8) v = 'The valve takes most of the pressure (' + dpv.toFixed(0) + ' kPa). It controls well, but the pump must supply that drop; check that the design flow is still reached.';
+        else v = 'A reasonable choice: authority ' + n.toFixed(2) + ', design flow at ' + (hd * 100).toFixed(0) + '% stroke.';
+        if (hd !== null && qopen / Q > 1.25) v += ' Fully open it would pass ' + (qopen / Q * 100).toFixed(0) + '% of the design flow, so balance the branch.';
+        g('t45-vv').textContent = v;
+      }
+      ['t45-vq', 't45-vc', 't45-vt', 't45-vk'].forEach(function (id) { g(id).addEventListener('input', draw); g(id).addEventListener('change', draw); });
+      draw();
+    })();
+    </script>
+
     <h2>Fan proof: what each method actually proves</h2>
     <p>Several signals can say "the fan is running". Each proves a different link in the chain, which matters when a belt breaks or a damper stays shut:</p>
     <div class="table-wrap"><table>
@@ -147,6 +232,7 @@
     <details class="quiz"><summary>On a 2–10 V actuator, what voltage commands 25%?</summary><div class="answer"><p>2 + 0.25 × 8 = <strong>4 V</strong>.</p></div></details>
     <details class="quiz"><summary>An air handler's belt snapped, but the BMS showed the fan running all night. Its proof is a current switch. Why was the failure missed?</summary><div class="answer"><p>The motor kept running unloaded, still drawing <strong>no-load current above the switch's trip point</strong>. Raise the threshold between no-load and running current, or prove airflow with a pressure switch.</p></div></details>
     <details class="quiz"><summary>A CO₂ sensor in a 24-hour control room reads 380 ppm on a busy shift. Why might that be wrong?</summary><div class="answer"><p>Below outdoor air (about 420 ppm) is not possible indoors. The sensor's <strong>automatic baseline correction</strong> has probably dragged its zero down because the room is never empty. Disable it if the maker allows, and calibrate against a reference.</p></div></details>
+    <details class="quiz"><summary>A heating valve has Kvs 10. The coil and pipework lose 20 kPa at the design flow of 2 m³/h. What is the valve's authority, and how would you expect the loop to behave?</summary><div class="answer"><p>The valve drops (2 ÷ 10)² = 0.04 bar = 4 kPa, so N = 4 ÷ (4 + 20) = <strong>0.17</strong>. It cannot throttle the small flows a mild day needs, so expect the valve to <strong>cycle near closed and the temperature to hunt at low load</strong>, while the loop is steady on a cold day. Ask for a smaller Kvs, rebalancing or a pressure-independent valve; detuning the loop only makes it sluggish when the load is high.</p></div></details>
 
     <h2>Skills checklist</h2>
     <ul class="checklist">
@@ -154,6 +240,7 @@
       <li><input type="checkbox"><span>I can calculate VAV airflow from velocity pressure and explain why zero errors matter most at low flow.</span></li>
       <li><input type="checkbox"><span>I can wire and test two-position, floating and 2–10 V actuators, and convert a signal to a position.</span></li>
       <li><input type="checkbox"><span>I can separate demand, actuator feedback and the mechanical result.</span></li>
+      <li><input type="checkbox"><span>I can size a control valve from Kv, work out its authority, and explain why an oversized valve hunts at low load.</span></li>
       <li><input type="checkbox"><span>I can choose and test a fan proof that catches the failures that matter.</span></li>
       <li><input type="checkbox"><span>I can judge whether a CO₂ or humidity reading is plausible before adjusting it.</span></li>
     </ul>

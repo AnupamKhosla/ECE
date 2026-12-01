@@ -357,6 +357,12 @@
   Done 1 Dec: T25 "Multiplying a crystal: the phase-locked loop" (drawing with the 8 MHz × 9 example, the
   formula, STM32 and ESP32 clocks, the wrong-crystal fault that garbles serial output, a probe-loading bench tip,
   a question). Still missing: current mirrors (analogue chip design, not used in the target jobs).
+- Third check, 1 Dec 12:25 IST (about 30 BMS technician topics): no page taught control-valve sizing or authority,
+  though T31 blamed "loop hunts only at low load" on an oversized valve. Done 1 Dec: T45 "Control valves: Kv,
+  authority and hunting at low load" (Kv and Cv, authority, a Kvs 4 versus line-size Kvs 10 worked example, installed
+  curves computed from the authority formula, the smallest controllable flow Kvs ÷ R as the cause of low-load
+  hunting, PICVs, a sizing widget, a question); T31's row now gives that cause and links to it. Still not covered in
+  depth: psychrometrics (dew point appears only in T18), duct static pressure reset, heat exchangers.
 
 ## T01 is wordy; get to the point, and separate the maths from its uses (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov, on T01 (charge, current, voltage): "here you have water analogy a lot of word way of explaining
