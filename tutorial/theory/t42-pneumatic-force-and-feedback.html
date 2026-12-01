@@ -32,14 +32,106 @@
       </figure>
     </div>
     <p>Speed comes from how quickly air moves and pressure builds under load. A high pressure indication at the supply does not prove adequate flow through the valve or tubing during a stroke.</p>
+    <figure>
+      <svg viewBox="0 0 700 274" role="img" aria-label="Section through a double-acting cylinder of bore D with a rod of diameter d. Pressure in the cap end acts on the full piston area A cap, pi over 4 times D squared, 491 square millimetres for a 25 mm bore. Pressure in the rod end acts on the annulus, pi over 4 times D squared minus d squared, 412 square millimetres with a 10 mm rod. At 0.30 MPa the ideal forces are 147 newtons extending and 124 newtons retracting, before friction.">
+        <rect class="f-panel s-line" x="40" y="40" width="360" height="90" rx="4" style="stroke-width:2"/><rect class="f-blue" x="44" y="44" width="150" height="82" style="fill-opacity:.35"/><rect class="f-blue" x="206" y="44" width="190" height="82" style="fill-opacity:.15"/><rect class="f-grey s-line" x="194" y="42" width="12" height="86"/><rect class="f-grey s-line" x="206" y="77" width="290" height="16"/><path class="s-red" d="M70 85 H180" style="stroke-width:2.5"/><path class="f-red" d="M190 85 l-10 -6 v12 z"/><text class="t t-small t-bold" x="56" y="62">cap end: p on A_cap</text><text class="t t-small t-bold" x="214" y="62">rod end: p on the annulus</text><text class="t t-small" x="214" y="116">the rod takes up area</text><text class="t t-small t-bold" x="498" y="74">rod d</text><path class="s-line" d="M30 40 V130 M24 40 H36 M24 130 H36" style="stroke-width:1"/><text class="t t-small t-bold" x="22" y="90" text-anchor="end">D</text><circle class="f-blue s-line" cx="150" cy="200" r="40" style="fill-opacity:.35"/><text class="t t-small t-bold" x="150" y="204" text-anchor="middle">A_cap</text><text class="t t-small" x="200" y="194">A_cap = π ÷ 4 × D²</text><text class="t t-small" x="200" y="212">25 mm bore: 491 mm²</text><circle class="f-blue s-line" cx="450" cy="200" r="40" style="fill-opacity:.15"/><circle class="f-grey s-line" cx="450" cy="200" r="16"/><text class="t t-small" x="500" y="186">A_ann = π ÷ 4 × (D² − d²)</text><text class="t t-small" x="500" y="204">with a 10 mm rod: 412 mm²</text><text class="t t-small t-bold" x="40" y="264">at 0.30 MPa (3 bar): extend 491 × 0.30 = 147 N · retract 412 × 0.30 = 124 N, before friction</text>
+      </svg>
+      <figcaption>Figure 1. Why extending and retracting forces differ. Pressure in megapascals is newtons per square millimetre, so force is just pressure times area. The 10 mm rod is an example; read the rod diameter from the cylinder’s datasheet. Drawn for explanation.</figcaption>
+    </figure>
+
+    <h2 id="size">Size a cylinder and its air use</h2>
+    <p>Two numbers decide whether a cylinder is big enough: its ideal force in the working direction, and the <b>load ratio</b>, the load divided by that force. Friction, pressure drop in the valve and tubing, and the need to accelerate the load all take a share, so a common sizing practice keeps the ratio at about half for a load that must move briskly and below about 0.7 for slow or holding duty. Use the maker’s sizing guide for the actual cylinder.</p>
+    <p>Air use is the swept volume of both strokes, scaled up by the pressure ratio: free air per cycle = (A_cap + A_ann) × stroke × (p + 1.013) ÷ 1.013, with p in bar gauge. A 25 mm bore, 10 mm rod and 100 mm stroke at 6 bar uses about 0.63 L of free air per cycle; ten cycles a minute is about 6.3 L/min from the compressor.</p>
+    <div class="widget" id="t42-w">
+      <span class="label">Interactive · Cylinder force, load ratio and free air</span>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.4em 1em">
+        <label>Bore D <select id="t42-D"><option>12</option><option>16</option><option>20</option><option selected>25</option><option>32</option><option>40</option><option>50</option><option>63</option></select> mm</label>
+        <label>Rod d, mm <input type="number" id="t42-d" value="10" min="0" step="1"></label>
+        <label>Stroke, mm <input type="number" id="t42-s" value="100" min="1" step="5"></label>
+        <label>Cycles per minute <input type="number" id="t42-n" value="10" min="0" step="1"></label>
+        <label>Load, N <input type="number" id="t42-L" value="60" min="0" step="5"></label>
+        <label>Load works against <select id="t42-dir"><option value="ext" selected>extending</option><option value="ret">retracting</option></select></label>
+      </div>
+      <label>Pressure at the cylinder <span class="out" id="t42-po">–</span><input type="range" id="t42-p" min="1" max="8" step="0.5" value="3"></label>
+      <svg viewBox="0 0 600 90" id="t42-g" role="img" aria-label="Bars of the extending and retracting forces with the load marked." style="width:100%;height:auto;margin:6px 0"></svg>
+      <div class="readings">
+        <div><small>Extend force</small><span class="out" id="t42-fe">–</span></div>
+        <div><small>Retract force</small><span class="out" id="t42-fr">–</span></div>
+        <div><small>Load ratio</small><span class="out" id="t42-r">–</span></div>
+        <div><small>Free air per cycle</small><span class="out" id="t42-q">–</span></div>
+        <div><small>Free air per minute</small><span class="out" id="t42-qm">–</span></div>
+      </div>
+      <p id="t42-v"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function upd() {
+        var D = +g('t42-D').value, d = +g('t42-d').value, st = +g('t42-s').value, n = +g('t42-n').value, L = +g('t42-L').value, p = +g('t42-p').value;
+        g('t42-po').textContent = p.toFixed(1) + ' bar (' + (p / 10).toFixed(2) + ' MPa)';
+        if (isNaN(d) || d < 0 || d >= D || isNaN(st) || st <= 0 || isNaN(L) || L < 0 || isNaN(n) || n < 0) { g('t42-v').textContent = 'Check the numbers: the rod must be thinner than the bore, and the stroke above zero.'; return; }
+        var Ac = Math.PI / 4 * D * D, Aa = Math.PI / 4 * (D * D - d * d), Fe = Ac * p / 10, Fr = Aa * p / 10;
+        var F = g('t42-dir').value === 'ext' ? Fe : Fr, r = L / F;
+        var q = (Ac + Aa) * st / 1e6 * (p + 1.013) / 1.013;
+        g('t42-fe').textContent = Fe.toFixed(0) + ' N'; g('t42-fr').textContent = Fr.toFixed(0) + ' N';
+        g('t42-r').textContent = r.toFixed(2); g('t42-q').textContent = q.toFixed(2) + ' L'; g('t42-qm').textContent = (q * n).toFixed(1) + ' L/min';
+        var top = Math.max(Fe, L) * 1.1, X = function (f) { return 90 + f / top * 490; };
+        var h = '<text class="t t-small t-bold" x="4" y="26">extend</text><rect class="f-blue" x="90" y="12" width="' + (X(Fe) - 90).toFixed(1) + '" height="20" rx="3" style="fill-opacity:.5"/>';
+        h += '<text class="t t-small t-bold" x="4" y="60">retract</text><rect class="f-blue" x="90" y="46" width="' + (X(Fr) - 90).toFixed(1) + '" height="20" rx="3" style="fill-opacity:.25"/>';
+        var ly = g('t42-dir').value === 'ext' ? 6 : 40;
+        h += '<path class="s-red" d="M' + X(L).toFixed(1) + ' ' + ly + ' V' + (ly + 32) + '" style="stroke-width:3"/><text class="t t-small t-red t-bold" x="' + Math.min(X(L) + 6, 540).toFixed(1) + '" y="86">load ' + L + ' N</text>';
+        g('t42-g').innerHTML = h;
+        var v = r >= 1 ? 'The load is larger than even the ideal force: the cylinder cannot move it. Choose a larger bore or more pressure.'
+          : r > 0.7 ? 'Load ratio ' + r.toFixed(2) + ': above 0.7 the cylinder may stall, creep or slow badly once friction and pressure drop are counted. Size up.'
+          : r > 0.5 ? 'Load ratio ' + r.toFixed(2) + ': workable for slow motion or holding; for a brisk stroke, a larger bore or more pressure gives margin.'
+          : 'Load ratio ' + r.toFixed(2) + ': comfortable margin for a moving load. Speed still depends on the valve, tubing and exhaust flow.';
+        g('t42-v').textContent = v;
+      }
+      ['t42-D', 't42-dir'].forEach(function (id) { g(id).addEventListener('change', upd); });
+      ['t42-d', 't42-s', 't42-n', 't42-L', 't42-p'].forEach(function (id) { g(id).addEventListener('input', upd); });
+      upd();
+    })();
+    </script>
 
     <h2>Read positions and independent sensors</h2>
     <p>A 5/2 directional valve names five ports and two positions. Palm or solenoid actuation is distinct from the return method, which may use a spring or another operator. A mid-position or emergency response depends on the actual design. Work from the complete symbol and supporting instructions.</p>
+    <figure>
+      <svg viewBox="0 0 700 214" role="img" aria-label="Left: a 5/2 single-solenoid spring-return valve symbol. Two boxes: the energised box next to the coil connects 1 to 4 and 2 to 3; the rest box next to the spring connects 1 to 2 and 4 to 5. Port 1 is supply, 2 and 4 work ports, 3 and 5 exhausts. Right: the middle box of three 5/3 valves. Closed centre: all ports blocked, holding position and trapping air in both chambers. Exhaust centre: both work ports to exhaust, cylinder free with no force. Pressure centre: supply to both work ports, rod pushed out by the area difference.">
+        <rect class="f-wash s-line" x="56" y="48" width="34" height="28" style="stroke-width:1.5"/><path class="s-line" d="M56 76 L90 48" style="stroke-width:1.2"/><rect class="f-panel s-line" x="90" y="40" width="44" height="44" style="stroke-width:1.5"/><rect class="f-panel s-line" x="134" y="40" width="44" height="44" style="stroke-width:1.5"/><path class="s-line" d="M112 84 L102 40" style="stroke-width:1.2"/><path class="f-ink" d="M102 40 L99.9 48.7 L107.7 46.9 Z"/><path class="s-line" d="M122 40 L126 84" style="stroke-width:1.2"/><path class="f-ink" d="M126 84 L129.3 75.7 L121.3 76.4 Z"/><path class="s-line" d="M156 84 L166 40" style="stroke-width:1.2"/><path class="f-ink" d="M166 40 L160.3 46.9 L168.1 48.7 Z"/><path class="s-line" d="M146 40 L142 84" style="stroke-width:1.2"/><path class="f-ink" d="M142 84 L146.7 76.4 L138.7 75.7 Z"/><path class="s-line" fill="none" d="M178 62 l5 -8 l5 16 l5 -16 l5 16 l5 -16 l4 8" style="stroke-width:1.2"/><text class="t t-small t-bold" x="146" y="34" text-anchor="middle">4</text><text class="t t-small t-bold" x="166" y="34" text-anchor="middle">2</text><text class="t t-small t-bold" x="142" y="98" text-anchor="middle">5</text><text class="t t-small t-bold" x="156" y="98" text-anchor="middle">1</text><text class="t t-small t-bold" x="170" y="98" text-anchor="middle">3</text><text class="t t-small" x="130" y="116" text-anchor="end">energised</text><text class="t t-small" x="140" y="116">at rest</text><text class="t t-small t-bold" x="40" y="18">5/2, single solenoid, spring return</text><text class="t t-small" x="40" y="150">Each box is one position. The connections</text><text class="t t-small" x="40" y="166">are drawn in the box next to whatever</text><text class="t t-small" x="40" y="182">holds that position: coil or spring.</text><text class="t t-small" x="40" y="206">1 supply · 2, 4 work ports · 3, 5 exhausts</text><text class="t t-small t-bold" x="330" y="18">5/3 valves: what the middle position does</text><rect class="f-panel s-line" x="330" y="32" width="44" height="44" style="stroke-width:1.5"/><path class="s-line" d="M342 32 V40 M337 40 H347" style="stroke-width:1.2"/><path class="s-line" d="M362 32 V40 M357 40 H367" style="stroke-width:1.2"/><path class="s-line" d="M338 76 V68 M333 68 H343" style="stroke-width:1.2"/><path class="s-line" d="M352 76 V68 M347 68 H357" style="stroke-width:1.2"/><path class="s-line" d="M366 76 V68 M361 68 H371" style="stroke-width:1.2"/><text class="t t-small t-bold" x="388" y="44">closed centre</text><text class="t t-small" x="388" y="60">all ports blocked: holds position,</text><text class="t t-small" x="388" y="76">traps air in both chambers</text><rect class="f-panel s-line" x="330" y="92" width="44" height="44" style="stroke-width:1.5"/><path class="s-line" d="M342 92 L338 136" style="stroke-width:1.2"/><path class="f-ink" d="M338 136 L342.7 128.4 L334.7 127.7 Z"/><path class="s-line" d="M362 92 L366 136" style="stroke-width:1.2"/><path class="f-ink" d="M366 136 L369.3 127.7 L361.3 128.4 Z"/><path class="s-line" d="M352 136 V128 M347 128 H357" style="stroke-width:1.2"/><text class="t t-small t-bold" x="388" y="104">exhaust centre</text><text class="t t-small" x="388" y="120">both work ports to exhaust:</text><text class="t t-small" x="388" y="136">cylinder free, no force</text><rect class="f-panel s-line" x="330" y="152" width="44" height="44" style="stroke-width:1.5"/><path class="s-line" d="M352 196 V176 M342 176 H362" style="stroke-width:1.2"/><path class="s-line" d="M342 176 L342 152" style="stroke-width:1.2"/><path class="f-ink" d="M342 152 L338.0 160.0 L346.0 160.0 Z"/><path class="s-line" d="M362 176 L362 152" style="stroke-width:1.2"/><path class="f-ink" d="M362 152 L358.0 160.0 L366.0 160.0 Z"/><path class="s-line" d="M338 196 V188 M333 188 H343" style="stroke-width:1.2"/><path class="s-line" d="M366 196 V188 M361 188 H371" style="stroke-width:1.2"/><text class="t t-small t-bold" x="388" y="164">pressure centre</text><text class="t t-small" x="388" y="180">supply to both work ports:</text><text class="t t-small" x="388" y="196">rod pushed out by area difference</text>
+      </svg>
+      <figcaption>Figure 2. Reading valve symbols. A 5/2 valve has two positions; a 5/3 valve adds a middle one, and which middle it has decides what the cylinder does when both coils are off. Only the middle box of each 5/3 is drawn; its outer boxes match the 5/2. Port numbers follow the common ISO 5599 scheme. Drawn for explanation.</figcaption>
+    </figure>
     <p class="course-video"><b>Watch on YouTube</b> · Watch the two air paths change as the cylinder reverses. The demonstration is in Portuguese and shows the sequence visually. <a href="https://www.youtube.com/watch?v=6I8Mw42i9_A">Retorno Automático de um Cilindro de Dupla Ação (Ensaio 19) · UP Educação Profissional</a>.</p>
     <p>The controller can see a command and two limits. If both incompatible limits are true, record invalid feedback before accepting the position. If neither is true in the middle of travel, interpret it against travel timing and the specified sensing arrangement.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">RETRACTED</th><th scope="col">EXTENDED</th><th scope="col">Within the expected stroke time</th><th scope="col">Past the expected stroke time</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">on</th><td>off</td><td colspan="2">Retracted. If the command is Extend and this persists past the stroke time, the cylinder never left: check output, coil, air and mechanism.</td></tr>
+        <tr><th scope="row">off</th><td>on</td><td colspan="2">Extended. If the command is Retract and this persists, the return has failed.</td></tr>
+        <tr><th scope="row">off</th><td>off</td><td>In travel: normal.</td><td>Stalled mid-stroke, or a sensor missed the end: look at the rod before blaming either.</td></tr>
+        <tr><th scope="row">on</th><td>on</td><td colspan="2">Impossible for one rod: a sensor, its position or its wiring is wrong. Record invalid feedback and do not accept either position.</td></tr>
+      </tbody>
+    </table></div>
+    <p>The stroke time to judge against comes from a good cycle measured at commissioning, with a margin, not from a guess. <a href="../practice/p56-electropneumatic-sequence.html#chain">P56</a> uses a 3 s proof time and lets you watch each hidden fault against it.</p>
 
     <h2>Understand what remains after electrical power drops</h2>
     <p>Air can remain trapped in sections of the circuit. Mechanical loads can also retain energy through gravity or springs. Switching off the electrical command alone leaves those sources to address. Real systems require a documented isolation and validation procedure suitable for their specific mechanism. Festo’s training packages show how to build up from basic symbols and components. <a href="https://www.festo.com/net/supportportal/files/10131/pneumatictrainingbrochure.pdf">Festo Didactic pneumatic training</a>.</p>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>A 32 mm bore cylinder runs at 6 bar (0.6 MPa). What is its ideal extending force?</summary><div class="answer"><p>Area π ÷ 4 × 32² ≈ 804 mm², so 804 × 0.6 ≈ <strong>483 N</strong>, before friction.</p></div></details>
+    <details class="quiz"><summary>Why is the retracting force smaller than the extending force?</summary><div class="answer"><p>On the rod side, the <strong>rod covers part of the piston</strong>, so the same pressure acts on a smaller annulus.</p></div></details>
+    <details class="quiz"><summary>The supply gauge reads 6 bar, yet the cylinder moves slowly under load. Is the pressure the problem?</summary><div class="answer"><p>Not necessarily. A static gauge does not prove <strong>flow</strong>. Measure at the cylinder while it moves, and check the valve, tubing and exhaust.</p></div></details>
+    <details class="quiz"><summary>Both limit inputs, RETRACTED and EXTENDED, are on at once. What do you record?</summary><div class="answer"><p><strong>Invalid feedback.</strong> One rod cannot be at both ends; a sensor, its position or its wiring is wrong.</p></div></details>
+    <details class="quiz"><summary>A vertical load must stay put if power fails. Which 5/3 centre suits it, and what else must you plan for?</summary><div class="answer"><p>A <strong>closed centre</strong> holds it, but the trapped air is stored energy. The isolation procedure must release it safely.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can work out extend and retract forces from bore, rod and pressure.</span></li>
+      <li><input type="checkbox"><span>I can state a load ratio and say whether a cylinder has margin.</span></li>
+      <li><input type="checkbox"><span>I can estimate free air use from stroke, pressure and cycle rate.</span></li>
+      <li><input type="checkbox"><span>I can read a 5/2 symbol and name the three common 5/3 centres.</span></li>
+      <li><input type="checkbox"><span>I can interpret two limit inputs against the stroke time.</span></li>
+    </ul>
 
     <h2>Related lessons</h2>
     <ul>
