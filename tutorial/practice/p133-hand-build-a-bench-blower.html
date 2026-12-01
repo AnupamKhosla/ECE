@@ -113,6 +113,75 @@
       <li>Run five start and stop cycles on the specified adapter. As first-piece checks, record 11.8–12.2 V across M1 in steady operation, a stable current consistent with the supplier's installed operating point and at least 35 m³/h at the guarded outlet for the example fixture. Ask NMB for allowable current at your installed duty point if the reading differs substantially from its 1.03 A free-air nominal. Log sound at 1 m and case temperature after 15 minutes for comparison. Use the <a href="p136-build-a-workbench-blower-and-particle-filter.html">P136 duct traverse</a> with this blower's own fan curve and your measured values. These are prototype checkout targets. Measure the full duty cycle before assigning a continuous rating.</li>
     </ol>
 
+    <div class="widget" id="p133-w">
+      <span class="label">Interactive · Check the harness parts against your current readings</span>
+      <p>Enter what you measured on the bench. The bars are the ratings from the parts list; the blue line is your running current and the red line your start peak. The loaded running current is NMB’s 1.03 A free-air figure, not a measurement. Leave the peak empty until you have captured it.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.3em 1em;align-items:end">
+        <label>Running current, A <input type="number" id="p133-i" value="1.03" min="0" step="0.01" style="display:block;max-width:none;width:100%"></label>
+        <label>Start peak, A <input type="number" id="p133-p" placeholder="your capture" min="0" step="0.1" style="display:block;max-width:none;width:100%"></label>
+        <label>Volts across M1 when running <input type="number" id="p133-v" value="12.0" min="0" step="0.05" style="display:block;max-width:none;width:100%"></label>
+      </div>
+      <svg id="p133-g" viewBox="0 0 600 220" role="img" aria-label="Bars for the adapter, fuse, switch and jack current ratings, with lines for the running current and the start peak" style="margin-top:.6em"></svg>
+      <div class="readings" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+        <div><small>Blower power</small><span class="out" id="p133-o1">–</span></div>
+        <div><small>Adapter used</small><span class="out" id="p133-o2">–</span></div>
+        <div><small>M1 voltage, 11.8–12.2 V</small><span class="out" id="p133-o3">–</span></div>
+      </div>
+      <ul id="p133-l" style="margin-top:.4em"></ul>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function fm(x, d) { var r = +x.toFixed(d); if (r === 0) r = 0; return r.toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d }).replace('-', '−'); }
+      var NS = 'http://www.w3.org/2000/svg';
+      function el(n, a, t) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (t !== undefined) e.textContent = t; return e; }
+      var P = [['Adapter', 2.08, 'MEAN WELL GST25A12, 12 V'], ['Fuse F1', 2, 'Littelfuse 0287002'], ['Switch S1', 4, 'NKK MN11SS1W01, resistive'], ['Jack J1', 5, 'Switchcraft 721AU']];
+      function num(id) { var x = parseFloat(g(id).value); return isFinite(x) && x >= 0 ? x : null; }
+      function calc() {
+        var I = num('p133-i'), pk = num('p133-p'), V = num('p133-v');
+        var svg = g('p133-g'); while (svg.firstChild) svg.removeChild(svg.firstChild);
+        var add = function (n, a, t) { svg.appendChild(el(n, a, t)); };
+        var top = Math.max(6, Math.ceil(Math.max(I || 0, pk || 0))), X0 = 120, X1 = 570;
+        var X = function (a) { return X0 + a / top * (X1 - X0); };
+        P.forEach(function (p, k) {
+          var y = 30 + k * 36;
+          add('text', { x: X0 - 8, y: y + 17, 'class': 't-small t-bold', 'text-anchor': 'end' }, p[0]);
+          add('rect', { x: X0, y: y, width: X(p[1]) - X0, height: 24, 'class': 'f-wash s-line' });
+          add('text', { x: X(p[1]) + 6, y: y + 17, 'class': 't-small' }, fm(p[1], 2) + ' A');
+        });
+        add('path', { d: 'M' + X0 + ' 176H' + X1, 'class': 's-line' });
+        for (var a = 0; a <= top; a++) add('text', { x: X(a), y: 192, 'class': 't-small', 'text-anchor': 'middle' }, String(a));
+        add('text', { x: (X0 + X1) / 2, y: 212, 'class': 't-small', 'text-anchor': 'middle' }, 'current, A');
+        function mark(val, cls, tcls, label, left) {
+          add('line', { x1: X(val), y1: 22, x2: X(val), y2: 176, 'class': cls, 'stroke-width': 2.5 });
+          add('text', { x: X(val) + (left ? -4 : 4), y: 16, 'class': 't-small t-bold ' + tcls, 'text-anchor': left ? 'end' : 'start' }, label);
+        }
+        var runLeft = pk === null || pk >= (I || 0);
+        if (I !== null) mark(I, 's-blue', 't-blue', 'running ' + fm(I, 2) + ' A', runLeft);
+        if (pk !== null) mark(pk, 's-red', 't-red', 'peak ' + fm(pk, 1) + ' A', !runLeft);
+        var L = [];
+        g('p133-o1').textContent = I !== null && V !== null ? fm(I * V, 1) + ' W' : '–';
+        g('p133-o2').textContent = I !== null ? fm(I / 2.08 * 100, 0) + '%' : '–';
+        var vok = V !== null && V >= 11.8 && V <= 12.2;
+        g('p133-o3').textContent = V !== null ? (vok ? 'Inside' : 'Outside') : '–';
+        g('p133-o3').style.color = V !== null ? (vok ? 'var(--green)' : 'var(--red)') : '';
+        if (V !== null && V < 11.8) L.push('M1 is below 11.8 V: look for a voltage drop at the jack, fuse holder, switch or crimps, or the adapter limiting.');
+        if (I !== null && I > 2.08) L.push('The running current is above the adapter’s 2.08 A rating. Stop and find out why before running again.');
+        else if (I !== null && I > 1.03 * 1.2) L.push('The running current is well above the 1.03 A free-air figure. Ask NMB for the allowable current at your installed duty point.');
+        if (pk === null) L.push('Capture the start peak and its duration with a fast logger or a shunt and scope, then enter it.');
+        else {
+          if (pk > 2.08) L.push('The peak is above the adapter rating: its current limit may act before the 2 A fuse opens. Check the adapter’s documented start and overload behaviour.');
+          if (pk > 2) L.push('The peak exceeds the fuse rating: check its time-current curve for your measured pulse length, not just the 2 A figure.');
+          if (pk > 1) L.push('The switch’s 4 A rating is for a resistive load. A motor start is not resistive, so compare the peak with the maker’s motor or inrush rating if one is given.');
+        }
+        var ul = g('p133-l'); while (ul.firstChild) ul.removeChild(ul.firstChild);
+        L.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+      }
+      ['p133-i', 'p133-p', 'p133-v'].forEach(function (id) { g(id).addEventListener('input', calc); });
+      calc();
+    })();
+    </script>
+
     <h2>Build a second unit from the same drawing</h2>
     <p>Mark the first passing pattern with its revision. Screw two square fences to a rigid backing board to register the same lid edges each time. Fit a drill guide plate or use the pattern to transfer hole centres, then remove the pattern and clamp the work before drilling. Check the next lid against the first with the same blower and guard. If the holes only line up when enlarged or forced, correct the pattern or fixture and repeat the fit check before cutting a batch.</p>
     <div class="table-wrap"><table>

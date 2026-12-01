@@ -252,8 +252,11 @@
   every chapter that lacked them: P139, P140, P142, P144, P156, P157, P159, P43, P45, P46, P34, P35, P84–P87,
   P94–P99, P71–P76, P133–P136, P180, P181, P116, P119, P123, P128–P131, P100, P105, P106, P126, P26, P31, P48, P50,
   P52, P55 and W07–W12. A scan at 10:40 IST on 1 Dec found questions on every published chapter except C21 (a job
-  list). Still open: 11 practice pages have no inline drawing or widget: P00, P133–P136, P180, P181, P192, P31, P48
-  and P60.
+  list). Then on 1 Dec the last practice pages without an inline drawing or widget got one: P135 (fan-curve
+  operating point), P136 (sixteen-point traverse to clean-air changes), P134 (pack energy chain and runtime), P180
+  (imbalance force against speed), P181 (coil prediction and check), P48 (drawn circuit with a hidden-mistake trainer
+  at the test pads), P31 (dipole sizer and antenna comparison), P60 (seven-case evidence trainer) and P133 (part
+  ratings against running and start current). P00 (route map) and P192 (parts gallery with 30 photos) need none.
 
 ## A beginner tutorial to follow from the start, with clickable parts (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov, after starting P01 as a first-time reader: P01 says "Start with a meter and one AA or AAA cell. Add a
