@@ -65,6 +65,15 @@ a higher priority.
 - Fixed on 1 Dec: style.css has `s-orange`, `f-orange` and `t-orange` (the Practice colour, already contrast-tested in
   both themes) for things that are orange in real life; those pages use them. Checked in the browser on P20.
 
+## Twelve image captions did not say they were drawings or simulations (photo audit, 2026-12-01) — fixed
+- Not reported by the owner; found on 1 Dec at 12:15 IST by a scan of every figure image for alt text, a caption and
+  a credit (AGENTS.md). All photos passed. Seventeen course-made images carry no photo credit, rightly. Twelve of
+  them did not say in the caption what they were: P134's wiring diagram, P158's two SLAM maps (TurtleBot3
+  simulator), P166's MoveIt paths, P167's ngspice plot, P176's simulated camera images, P178's synthetic study, three
+  breadboard layouts on P182, and the LED layout on P48 and T26.
+- Fixed on 1 Dec: each caption now opens with "Drawing." or a plain note such as "Simulation, not a bench
+  measurement." or "Synthetic data, not a measured study.", taken from what each page says about how it was made.
+
 ## Widget drawings are too small to read on a phone (found while checking W04 and W10, 2026-12-01) — fixed
 - Not reported by the owner; found on 1 Dec at 11:10 IST by loading W10 and W04 in a 390 px wide frame. The widget
   drawings shrink with the page, so their 12 px labels show at about 6–7 px. Nothing overflows the screen.
