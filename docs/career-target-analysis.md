@@ -738,3 +738,18 @@ Sources read on 2 Dec; the Pathway book (C27–C35) is built from these.
   (2024 account): about 40 written questions in about 30 min, scientific calculator, no phone, pass 40%, no trig, areas
   or electrical formulas; "apply for jobs in November December with an end date on your resume"; GTO apprentices must
   ask to be moved if a host gives no variety. Used in C27, C34, C35 and C36.
+- Data centres, 2 Dec (night), for C37. Operators' own adverts: CDC Critical Environment Technician, Brooklyn and
+  Laverton (posted 25 Nov, AUD 115-145k, business hours, trade or technical background "highly desirable", BMS/EMS/SCADA
+  exposure desirable, CDC Academy training; Australian citizenship + NV1 essential). NEXTDC 24/7 Data Centre Technician,
+  West Footscray M3 (22 Nov; trades or technical, full on-the-job training, 12 h day/night roster, "not focused on IT";
+  citizenship required). CBRE Data Center Solutions: year 2-3 electrical apprentices, Melbourne (22 Oct; Cert III
+  Electrotechnology in progress, 2D/2N/4 off; citizen, NV1 vetting or background check) and an ongoing EOI for year 1-4
+  refrigeration/AC and electrical apprentices (school leavers up; citizen, NV1, driver's licence, transcript). Equinix
+  Critical Facilities Engineer, Port Melbourne (HVAC) and Derrimut (electrical): trade or degree + critical-facility
+  experience; no citizenship line in the advert. VU Datacentre Academy (Microsoft + DJSIR, free, 50 places): Critical
+  Environment Technician THACR and Datacentre Essentials THACS, Footscray Nicholson Tue-Thu, start 15 Feb 2027, close
+  17 Jan 2027, citizenship required, certificate of participation only. NECA (11 Aug 2026): AEMO counts 162 operating
+  data centres; NECA wants a national framework so projects create new first-year apprenticeships. Reddit (7 threads in
+  tmp/reddit/): NEXTDC Melbourne about $140k on 2D/2N/4 off; construction pay high with overtime but repetitive (tray
+  and cable); a first-year GTO apprentice on a data-centre build hauled cable for 8 months (Nov 2026, 109 comments).
+  SEEK sweep: data-centre adverts median stated pay A$110k; entry adverts median 814 applicants (n 2).

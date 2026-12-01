@@ -793,5 +793,7 @@
   project sheet), C34 (aptitude test practice, 30 questions) and C35 (the first year, take-home pay estimate) the same
   night. All nine chapters (C27–C35) are published. C36 (where to apply in Melbourne: the SEC academy's interest
   form and NECA's first-year expression of interest, open on 2 Dec; group trainers listed for electrotechnology;
-  building-services and controls firms; a shortlist that feeds the C32 tracker) published 2 Dec.
+  building-services and controls firms; a shortlist that feeds the C32 tracker) published 2 Dec. C37 (Part 3, data centres:
+  building vs running them, operators' adverts, CBRE's data-centre apprentices, the citizenship rule, VU's free
+  courses, a roster pay calculator) published 2 Dec (night), for the "make my previous career useful" goal.
 

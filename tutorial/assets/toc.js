@@ -68,6 +68,9 @@ window.TOC = {
           { n: "C34", file: "career/c34-apprenticeship-aptitude-test.html", title: "Practise the apprenticeship aptitude test", d: "The kinds of questions employers and group trainers use, with worked practice in maths, reading, mechanical and electrical reasoning." },
           { n: "C35", file: "career/c35-first-year-adult-apprentice.html", title: "Your first year as an adult apprentice", d: "Money, the body, TAFE blocks, the logbook, being the oldest apprentice on site, and moving towards controls from day one." },
           { n: "C36", file: "career/c36-where-to-apply-melbourne.html", title: "Where to apply in Melbourne: open intakes, group trainers and employers", d: "The intakes open in December 2026, the group trainers listed for electrotechnology, and the building-services and controls firms that take apprentices, with a shortlist for the tracker." }
+        ]},
+        { title: "Part 3 · Where it leads", blurb: "Work after the trade where an IT past counts, starting with the data centres in Melbourne's west.", chapters: [
+          { n: "C37", file: "career/c37-data-centres-trade-and-it.html", title: "Data centres: where a trade and IT years meet", d: "Building data centres and running them: what each involves, what operators ask for and pay, the apprentices on these sites, the citizenship rule most entry routes set, and where IT years count." }
         ]}
       ]
     },
