@@ -38,6 +38,121 @@
 <li><p><b>Disconnect all power.</b> Follow the device’s gate-handling instructions before using diode mode. Compare with the datasheet’s diode arrangement. Keep loose parts on an appropriate ESD bench.</p></li>
 </ol>
 <p>This demonstrates controlled conduction at only a few milliamps. It does not test hundreds of volts of blocking, high-current loss, switching speed or short-circuit survival. A device that fails to conduct at 9 V might be unsuitable for this exercise rather than faulty. Do not perform this circuit on a transistor still connected to a welder board.</p>
+<div class="widget" id="w04-w">
+  <span class="label">Interactive · Predict the meter readings on the 9 V switch lab</span>
+  <p>Pick a step and a part, then compare your prediction with the readings. This is a calculated model of the circuit above: a good MOSFET is taken as fully on above 4.5 V gate with an illustrative 0.1 Ω channel, and a shorted channel as 0 Ω. Use <b>Mystery part</b> to practise naming a fault from the three steps.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.3em 1em;align-items:end">
+    <label>Step <select id="w04-s" style="display:block;max-width:none;width:100%">
+      <option value="off">1 · Off: battery on, gate drive open</option>
+      <option value="on" selected>2 · On: gate driven through 10 kΩ</option>
+      <option value="rem">3 · Drive removed again</option>
+    </select></label>
+    <label>Part <select id="w04-d" style="display:block;max-width:none;width:100%">
+      <option value="good">Good MOSFET</option>
+      <option value="short">Drain–source shorted</option>
+      <option value="open">Drain–source open</option>
+      <option value="gate">Gate shorted to source</option>
+      <option value="nopd">Good MOSFET, 100 kΩ pull-down missing</option>
+      <option value="mys" hidden>Mystery part</option>
+    </select></label>
+  </div>
+  <div class="lab-controls"><button type="button" id="w04-m">Mystery part</button> <button type="button" id="w04-r" style="display:none">Reveal the part</button> <span id="w04-rv"></span></div>
+  <svg id="w04-g" viewBox="0 0 560 240" role="img" aria-label="The 9 volt switch lab: battery, 1 kilohm load to the drain, source to battery negative, gate driven through a switch and 10 kilohm resistor, with a 100 kilohm pull-down" style="margin-top:.4em"></svg>
+  <div class="readings" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
+    <div><small>Gate to source</small><span class="out" id="w04-o1">–</span></div>
+    <div><small>Across the 1 kΩ load</small><span class="out" id="w04-o2">–</span></div>
+    <div><small>Drain to source</small><span class="out" id="w04-o3">–</span></div>
+    <div><small>Load current</small><span class="out" id="w04-o4">–</span></div>
+  </div>
+  <p id="w04-v" role="status"></p>
+</div>
+<script>
+(function () {
+  var g = function (id) { return document.getElementById(id); };
+  function fm(x, d) { var r = +x.toFixed(d); if (r === 0) r = 0; return r.toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d }).replace('-', '−'); }
+  var NS = 'http://www.w3.org/2000/svg';
+  function el(n, a, t) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (t !== undefined) e.textContent = t; return e; }
+  var VB = 9, RL = 1000, RG = 10000, RPD = 100000, RDS = 0.1, KINDS = ['short', 'open', 'gate', 'nopd'], mystery = null;
+  function model(step, d) {
+    var vg, gtxt = null, ch;
+    if (d === 'gate') vg = 0;
+    else if (step === 'on') vg = d === 'nopd' ? VB : VB * RPD / (RG + RPD);
+    else if (d === 'nopd') { vg = step === 'rem' ? VB : null; gtxt = step === 'rem' ? 'holds ≈ 9 V' : 'floating'; }
+    else vg = 0;
+    if (d === 'short') ch = 0;
+    else if (d === 'open' || vg === null || vg < 4.5) ch = Infinity;
+    else ch = RDS;
+    var i = isFinite(ch) ? VB / (RL + ch) : 0, unknown = vg === null;
+    return { vg: vg, gtxt: gtxt, i: i, vl: i * RL, vds: VB - i * RL, unknown: unknown };
+  }
+  var NOTE = {
+    good: { off: 'Near 0 V across the load and nearly the full battery across drain–source: the channel blocks.', on: 'The divider puts about 8.2 V on the gate and the load gets nearly the full battery: the channel conducts, limited to about 9 mA by the 1 kΩ.', rem: 'The 100 kΩ pull-down drains the gate charge, so the load voltage falls back to near 0 V.' },
+    short: { off: 'Nearly the full battery across the load with no gate drive: the channel conducts when it should block. The 1 kΩ still limits the current to 9 mA.', on: 'Same as step 1. Only the off-state reading tells a short from a good part.', rem: 'Still conducting: the gate has no control.' },
+    open: { off: 'Looks like a good part in step 1: the load is near 0 V.', on: 'The gate has about 8.2 V, but the load stays near 0 V and drain–source holds the full battery: the channel never conducts.', rem: 'Unchanged. Before calling it open, check the datasheet allows conduction at this gate voltage.' },
+    gate: { off: 'Looks normal in step 1.', on: 'The gate stays at 0 V while the drive is connected, because the 10 kΩ feeds a short. 0.9 mA flows in the drive, none in the load.', rem: 'Unchanged. A gate-to-source path is what the cold gate screen looks for.' },
+    nopd: { off: 'Without the pull-down the gate floats, so the off state is undefined and the load reading can wander.', on: 'With no divider, the gate gets the full 9 V and the load turns on.', rem: 'The gate capacitor keeps its charge with nothing to drain it, so the load can stay on after the drive is removed.' }
+  };
+  function draw(step, d, r, hide) {
+    var svg = g('w04-g'); while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var add = function (n, a, t) { svg.appendChild(el(n, a, t)); };
+    var L = function (p, c) { add('path', { d: p, 'class': c || 's-line', fill: 'none', 'stroke-width': 2 }); };
+    L('M60 40H400V58'); L('M400 98V118'); L('M60 200H400V170'); L('M60 40V110'); L('M60 130V200');
+    add('line', { x1: 42, y1: 110, x2: 78, y2: 110, 'class': 's-line', 'stroke-width': 3 });
+    add('line', { x1: 50, y1: 130, x2: 70, y2: 130, 'class': 's-line', 'stroke-width': 3 });
+    add('text', { x: 86, y: 108, 'class': 't-small' }, '+');
+    add('text', { x: 86, y: 128, 'class': 't-small t-bold' }, '9 V');
+    add('rect', { x: 390, y: 58, width: 20, height: 40, 'class': 'f-panel s-line' });
+    add('text', { x: 418, y: 82, 'class': 't-small' }, '1 kΩ load');
+    L('M400 118V126'); L('M392 126V166', 's-line'); L('M392 128H400'); L('M392 164H400V170'); L('M384 132V160');
+    add('text', { x: 408, y: 140, 'class': 't-small' }, 'D');
+    add('text', { x: 408, y: 176, 'class': 't-small' }, 'S');
+    var closed = step === 'on';
+    L('M200 40V52'); add('circle', { cx: 200, cy: 54, r: 3, 'class': 'f-ink' }); add('circle', { cx: 200, cy: 78, r: 3, 'class': 'f-ink' });
+    L(closed ? 'M200 56V76' : 'M200 56L216 72');
+    add('text', { x: 212, y: closed ? 70 : 60, 'class': 't-small' }, closed ? 'drive on' : 'drive open');
+    L('M200 80V92'); add('rect', { x: 190, y: 92, width: 20, height: 34, 'class': 'f-panel s-line' }); add('text', { x: 182, y: 114, 'class': 't-small', 'text-anchor': 'end' }, '10 kΩ');
+    L('M200 126V146H384');
+    if (d === 'nopd' && !hide) {
+      add('rect', { x: 290, y: 158, width: 20, height: 30, 'class': 'f-panel s-red', 'stroke-dasharray': '4 3' });
+      add('text', { x: 282, y: 178, 'class': 't-small t-red', 'text-anchor': 'end' }, '100 kΩ missing');
+    } else {
+      L('M300 146V158'); add('rect', { x: 290, y: 158, width: 20, height: 30, 'class': 'f-panel s-line' }); L('M300 188V200');
+      add('text', { x: 282, y: 178, 'class': 't-small', 'text-anchor': 'end' }, '100 kΩ');
+    }
+    if (!hide && d === 'short') L('M404 122C430 140 430 160 404 168', 's-red');
+    if (!hide && d === 'open') { add('path', { d: 'M394 104L406 116M406 104L394 116', 'class': 's-red', 'stroke-width': 2.5 }); }
+    if (!hide && d === 'gate') L('M372 146C360 170 380 172 396 170', 's-red');
+    var gv = r.gtxt || fm(r.vg, 2) + ' V';
+    add('text', { x: 330, y: 138, 'class': 't-small t-bold t-blue', 'text-anchor': 'middle' }, 'G ' + gv);
+    add('text', { x: 470, y: 124, 'class': 't-small t-bold t-blue' }, r.unknown ? 'D ?' : 'D ' + fm(r.vds, 2) + ' V');
+    add('circle', { cx: 400, cy: 118, r: 3, 'class': 'f-ink' }); add('line', { x1: 404, y1: 118, x2: 466, y2: 120, 'class': 's-line', 'stroke-dasharray': '2 3' });
+  }
+  function calc() {
+    var step = g('w04-s').value, sel = g('w04-d').value, d = sel === 'mys' ? mystery : sel, hide = sel === 'mys';
+    var r = model(step, d);
+    g('w04-o1').textContent = r.gtxt || fm(r.vg, 2) + ' V';
+    g('w04-o2').textContent = r.unknown ? 'unpredictable' : fm(r.vl, 2) + ' V';
+    g('w04-o3').textContent = r.unknown ? 'unpredictable' : fm(r.vds, 2) + ' V';
+    g('w04-o4').textContent = r.unknown ? '?' : fm(r.i * 1000, 2) + ' mA';
+    g('w04-v').textContent = hide ? 'Run all three steps, decide which part this is, then reveal it.' : NOTE[d][step];
+    draw(step, d, r, hide);
+  }
+  g('w04-m').addEventListener('click', function () {
+    mystery = KINDS[Math.floor(Math.random() * KINDS.length)];
+    if (Math.random() < 0.2) mystery = 'good';
+    g('w04-d').value = 'mys'; g('w04-r').style.display = ''; g('w04-rv').textContent = ''; g('w04-s').value = 'off'; calc();
+  });
+  g('w04-r').addEventListener('click', function () {
+    if (!mystery) return;
+    var o = g('w04-d').querySelector('option[value="' + mystery + '"]');
+    g('w04-rv').textContent = 'It was: ' + o.textContent + '.';
+    g('w04-d').value = mystery; g('w04-r').style.display = 'none'; calc();
+  });
+  g('w04-s').addEventListener('change', calc);
+  g('w04-d').addEventListener('change', function () { g('w04-r').style.display = 'none'; g('w04-rv').textContent = ''; calc(); });
+  calc();
+})();
+</script>
 <div class="callout why"><span class="label">Why the pull-down matters</span><p>The gate is a capacitor. Removing the driving wire does not instantly remove its stored charge; a floating gate can retain an on state. A defined gate-to-source/emitter resistor gives charge a discharge path. See <a href="../theory/t05-capacitors-fields.html">T05</a>.</p></div>
 <h2>Screen an isolated power device</h2>
 <p>After the machine’s safe-access process, a technician checks for a hard D–S/C–E short with the gate held off, verifies any expected diode polarity and screens gate leakage/shorts using the correct device’s test guidance. A stored gate charge can make a good MOSFET appear conductive. A gate resistor or driver on the PCB can dominate an in-circuit reading. Photograph and record the original topology before lifting anything.</p>
