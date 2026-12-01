@@ -36,7 +36,75 @@
         <figcaption>After three goal legs · 112 × 103 cells, origin (−0.953, −2.074) m.</figcaption>
       </figure>
     </div>
-    <p>These are measured trinary grids from the TurtleBot3 sandbox, at 0.05 m per cell. The black cells are occupied, white cells are free and grey cells are unknown. Locate a newly visible obstacle and an unknown shadow still behind it. Estimate the final grid extent from its resolution and dimensions. Use origin and resolution to compare positions between exports, since the bounding box shifted. <a href="https://github.com/ros-navigation/nav2_minimal_turtlebot_simulation">Nav2 minimal TurtleBot3 simulation · Apache 2.0</a>.</p>
+    <p>These are measured trinary grids from the TurtleBot3 sandbox, at 0.05 m per cell. The black cells are occupied, white cells are free and grey cells are unknown. Locate a newly visible obstacle and an <a href="../theory/t64-robot-maps-costmaps-and-route-search.html#trace-the-observation-that-marked-a-cell">unknown shadow</a> still behind it. Estimate the final grid extent from its resolution and dimensions. Use <a href="../theory/t64-robot-maps-costmaps-and-route-search.html#convert-metres-to-map-indices">origin and resolution</a> to compare positions between exports, since the bounding box shifted. <a href="https://github.com/ros-navigation/nav2_minimal_turtlebot_simulation">Nav2 minimal TurtleBot3 simulation · Apache 2.0</a>.</p>
+    <div class="widget" id="p158-w">
+      <span class="label">Interactive · Read both exports cell by cell</span>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.3em 1em;align-items:end">
+        <label>Export <select id="p158-m" style="display:block;margin-top:4px;width:100%;max-width:none"><option value="s">Start, 111 × 102</option><option value="r" selected>After three legs, 112 × 103</option></select></label>
+        <label>World x, m <input type="number" id="p158-x" value="0" step="0.05" style="display:block;max-width:none"></label>
+        <label>World y, m <input type="number" id="p158-y" value="0" step="0.05" style="display:block;max-width:none"></label>
+      </div>
+      <canvas id="p158-c" width="448" height="412" style="display:block;width:100%;max-width:448px;image-rendering:pixelated;border:1px solid var(--line);cursor:crosshair;margin:.7em 0 .3em" aria-label="The selected occupancy grid, four screen pixels per cell. Click a cell to read it."></canvas>
+      <p style="margin:0 0 .4em">Click a cell or type a world position. Marks: <b style="color:#c0392b">+</b> world origin (0, 0) · <b style="color:#1f5fbf">●</b> goals (1.05, 0) and (1.05, 0.60) · <b style="color:#b8620b">◆</b> estimate when the return goal began (1.35, 0.53) · red square: the selected cell.</p>
+      <div class="readings">
+        <div><small>Column</small><span class="out" id="p158-o1">–</span></div>
+        <div><small>Row, up from the origin</small><span class="out" id="p158-o2">–</span></div>
+        <div><small>PNG row, down from the top</small><span class="out" id="p158-o3">–</span></div>
+        <div><small>Data index</small><span class="out" id="p158-o4">–</span></div>
+        <div><small>Cell centre, m</small><span class="out" id="p158-o5">–</span></div>
+        <div><small>State</small><span class="out" id="p158-o6">–</span></div>
+      </div>
+      <div class="readings" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+        <div><small>Occupied in this export</small><span class="out" id="p158-c1">–</span></div>
+        <div><small>Free</small><span class="out" id="p158-c2">–</span></div>
+        <div><small>Unknown</small><span class="out" id="p158-c3">–</span></div>
+      </div>
+      <p id="p158-v"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var M = {"s":{"w":111,"h":102,"ox":-0.939,"oy":-2.063,"g":"u1575ou221fu110fu110fu220fu107ou2fu110fu110fu105ou220ou5fu110fu103ou6fu13ou88ou7fu102ou7fu12fuou87fu2fu4fu6fu10ou83ofu2fu3fu12fu88ou4fu3fu6fu10fu82ofu2fu2fu2fu6fu4fufu86oufufu2fu2fu4fu94ou2fufu2fu2fu5fu4fu88fuf2ufu2fu2fu3fufu8fu83ouf3ufu2fu2fufu2fufu2fu87ou2fu2fufufuf3ufufufu3fu86ouf2uf2uf4ufufuf2u3fu87oufu2f3uf4uf2uf4ufu3fu85f2uf4uf2ufuf5u3f2u2fu83o2fufu2f16u3fu8fu74o2fuf2uf5uf9uf2uf2u6fu76ou2fuf18uf2u3f2u79ou3fuf2uf3uf11uf2u2fu3fu77ofu2fuf20u2fu81o2ufufuf3uf16ufu2f2ou77ou2f2ufuf20u2f2uou20fou55of5uf23uf2ou16fu60ou5fuf21ufu2ou13fu5fuou55o2f4ufuf21uf3ou8f2ufu2fu62of3uf20ufuf4u2o2u3fufu2fu10ou56of28uf3uf6u2fu68ofuf33ufu7fu66of32u2fuf2u72o2f33ufu75of34u5fu70o2f30u4f4u72of34u77of32uf4u73o2f28u3f2u3fu72o2f30u80o2f30u80ouf28uf3u77o2fuf21uf6ufu2fu75oufuf12u2f8u3fufufu2fu74o2f24uf2u3fufu2fu74o2f15u3fuf2o3ufu5fu11ou65ouf15u3f2ou8fu4fu2fu4ou66o2uf14u3fuou9fu79ofuf11uf2ufu2ou21ou67of14u2fufuou90of14u2fu94of7ufuf2ufu2fu93o2f7uf2uf2ufufu93of2ufuf2ufufufu2fufu93f6uf2u2fu2fu3fu92of2ufufu2fu3fufu3fu92ofuf2ufufu10fu93f2ufufufu103f2u2fu2fu2fu99ouf2u2fu2fu102ofufu4fu7fu98fu4fu103fu4fufu103ou7fu2fu101fu5fu111fu103o2uo3uou1116ouou7ou173","name":"start"},"r":{"w":112,"h":103,"ox":-0.953,"oy":-2.074,"g":"u37o7uo3uo5uo6uo5u2ou10ou68ofu13f2u2f4ufuf3u2fu12ou67f3u9fuf2uf3uf2uf4u15fuou66f2u12f2uf5ufu2f2u82of2ufu10f3uf7uf2u18ou64f4ufu9f3uf5uf3u3fu16ou62of4u2fu7f11ufu3fu18ou60of5u9f3uf6u2fu2fu13fu7ou59of2uf2u3fu5f10uf4u22ou58of2u2f2u3fu5f2uf9uf2ufu21ou50o3u2ouof2uf2u3fu5f12u2fufu19fu51o9f3ufufu8f11u2f2ufu18fu4ouou2ouo2u39of11ufu3fu6f5uf2uf5u20fu12fu39of5uf8u3fu6f9uf4ufu29f2u2ou37of11uf2u3fu5f15u19fu11fufu38of12uf2u9f14ufu17fu9f3ufu38o2f12uf2u2fu6f9uf4ufu25f3u42of2uf10ufu3fu5f9uf4ufu22fu2f2u2fu40of16u9f13uf2u21fu3fu2fu41of16u9f6uf8u18fu5f5u41ofuf15u8f7uf7u15fu2fu6fufu42o2uf16u8f10uf2ufu14fu9f3u43of17u8f15ufu20f5u43o2f18u7f8uf4ufu9fu7fu3f4u45of18u8f5uf6uf3u7fu5fufu3f5u19ou24o2f19u6f15u14fufu2f2uf3u45of19u7f8uf6u8fu6fuf6u46of20u6f15uou6f2u2fu2fuf6u25ou20o2f19u7f15ou7fu2fu2fuf2uf3ou46of20ou5of15ou6fu2fuf2uf7ou45o2f20o2u4of15o2u4fuf2uf2uf8ou44o2f22o2uo2f15uo3uoufufuf12o2uou41of24o3f18o3ufu3f15ou4fu37of45ufu2f2uf15ufu2fu38ouf47uf16u2fu2fu39o2f45ufuf3uf12uf2ufu40o2f48uf14uf2ufu42of63uf3u43o2f45uf15uf3u45o2f60uf2u46o2f63u46o2f62u48o2f60u4fu44o2f60u2f2u46o2f58uf3u47o2f32uf27u49o2f33uf25u51o2f32u3f22u53o2f32u4f17ofu19fou33o2f31ou5f16o2u16f2ufou34of32ou5of15ou14f7ou33o2f32ou5of15ou11f10ou24f3ou6of32o2u3o2f15o2u6f14o2u15f11ou6o2f32o5f16o3u2f18o2u6f20ou6o2f32o3f19of21of26o2u6of104ou6o2f103o2u6of104ou6o2f103o2u6of104ou6o2f104ou6o2f104u7of103ou7o2f101ou9of101ou9o2f99o2u10o2f97o2u11o2f97ou13o2f90uf5ou14of25of42of25o2u15o2f22o5f17o4f18o3uf18uf4ou17o2f20o2u3o2f15o2u4f16o2u8f17ou18o2f20ou5f16ou6f14o2u16f10o2u18o2f19ou5of15ou10f11ou23f2o2u20of20u5f16o2u11f2u2f3ufou25ou21o2f19ou4f17ou12f3ufuf2u49o2f19u4f19u14fu2fu2fu47o2f20u3f22u13fu2fu2fu46o2f19uf26u13fu5f2u43o2f44uf3u63o2f45uf3u15fu45o2f47u2f2u60o2f30uf17u2f2u58o2f50u2f2u57o2f19uf23uf7u2f3u2fu52o2f26uf3uf12uf4u2f2ufu2fu18ou35of42uf5ufu2f2ufu2fufu14ou35o2f30ufuf13uf3u3f2ufu3fu50of30uf2u2fuf8ufu2f3u4fuf2ufu49o2f29uf3uf2u2f7uf2uf2u6fuf4u48o5fo3f25uf2ufuf7uf3uf2u6fuf3ou6ou39o10f22uf2u2fu2f8u2f3uf2u6fuo3u54of23ufu2f2u2fuf2uf3u2fufu2fu6ou57of18uf5ufuf2u3f8u2fufu2f2u4ou58of12uf5uf2uf3u3f2u2fuf7u3f2u2f2uou59of19uf2uf2ufu2fu3fufufufufufu2fu3ou61of16uf9ufufu3fufuf3ufufu2f2uou62of16uf9u2fu2fuf2u3f2ufu5ou63of17uf8u3fu4f2u3fu2fu2fuou64of17uf5uf2ufufufufufufuf2ufu2ou66f13uf7uf2u2fuf3u3fufu3f2ufu68o34uouououo2uou73o2u2o2uo3u3ou4ou11ou38","name":"final"}}, R = 0.05, P = 4;
+      Object.keys(M).forEach(function (k) { var a = []; M[k].g.replace(/([ofu])(\d*)/g, function (_, c, n) { var m = n ? parseInt(n, 10) : 1; for (var i = 0; i < m; i++) a.push(c); return ''; }); M[k].c = a; });
+      var NAME = { o: 'occupied', f: 'free', u: 'unknown' }, MARK = [[1.05, 0, 'g'], [1.05, 0.6, 'g'], [1.35, 0.53, 'e']];
+      function fm(x, d) { return x.toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d }).replace('-', '−'); }
+      function cell(m, x, y) { var c = Math.floor((x - m.ox) / R + 1e-9), r = Math.floor((y - m.oy) / R + 1e-9); return { c: c, r: r, ok: c >= 0 && c < m.w && r >= 0 && r < m.h }; }
+      function draw(m, sel) {
+        var cv = g('p158-c'), ctx = cv.getContext('2d'); cv.width = m.w * P; cv.height = m.h * P;
+        var col = { o: '#111', f: '#fff', u: '#c9c9c9' };
+        for (var i = 0; i < m.c.length; i++) { ctx.fillStyle = col[m.c[i]]; ctx.fillRect((i % m.w) * P, Math.floor(i / m.w) * P, P, P); }
+        function px(x, y) { return [(x - m.ox) / R * P, (m.h - (y - m.oy) / R) * P]; }
+        var o = px(0, 0); ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(o[0] - 7, o[1]); ctx.lineTo(o[0] + 7, o[1]); ctx.moveTo(o[0], o[1] - 7); ctx.lineTo(o[0], o[1] + 7); ctx.stroke();
+        MARK.forEach(function (k) { var q = px(k[0], k[1]); ctx.fillStyle = k[2] === 'g' ? '#1f5fbf' : '#b8620b'; ctx.beginPath(); if (k[2] === 'g') ctx.arc(q[0], q[1], 4.5, 0, 7); else { ctx.moveTo(q[0], q[1] - 6); ctx.lineTo(q[0] + 6, q[1]); ctx.lineTo(q[0], q[1] + 6); ctx.lineTo(q[0] - 6, q[1]); ctx.closePath(); } ctx.fill(); });
+        if (sel.ok) { ctx.strokeStyle = '#e02020'; ctx.lineWidth = 2; ctx.strokeRect(sel.c * P - 2, (m.h - 1 - sel.r) * P - 2, P + 4, P + 4); }
+      }
+      function upd() {
+        var k = g('p158-m').value, m = M[k], other = M[k === 's' ? 'r' : 's'];
+        var x = parseFloat(g('p158-x').value), y = parseFloat(g('p158-y').value);
+        var n = m.w * m.h, cnt = { o: 0, f: 0, u: 0 }; m.c.forEach(function (c) { cnt[c]++; });
+        ['o', 'f', 'u'].forEach(function (c, i) { g('p158-c' + (i + 1)).textContent = fm(cnt[c], 0) + ' · ' + fm(cnt[c] * R * R, 2) + ' m²'; });
+        if (isNaN(x) || isNaN(y)) { g('p158-v').textContent = 'Enter a world position in metres.'; draw(m, { ok: false }); return; }
+        var a = cell(m, x, y), b = cell(other, x, y);
+        draw(m, a);
+        if (!a.ok) { ['p158-o1', 'p158-o2', 'p158-o3', 'p158-o4', 'p158-o5', 'p158-o6'].forEach(function (id) { g(id).textContent = '–'; }); g('p158-v').textContent = '(' + fm(x, 3) + ', ' + fm(y, 3) + ') m is outside this export, which covers x ' + fm(m.ox, 3) + ' to ' + fm(m.ox + m.w * R, 3) + ' m and y ' + fm(m.oy, 3) + ' to ' + fm(m.oy + m.h * R, 3) + ' m. Check both bounds before indexing.'; return; }
+        var pr = m.h - 1 - a.r, st = m.c[pr * m.w + a.c];
+        g('p158-o1').textContent = a.c; g('p158-o2').textContent = a.r; g('p158-o3').textContent = pr;
+        g('p158-o4').textContent = fm(a.r * m.w + a.c, 0);
+        g('p158-o5').textContent = '(' + fm(m.ox + (a.c + 0.5) * R, 3) + ', ' + fm(m.oy + (a.r + 0.5) * R, 3) + ')';
+        g('p158-o6').textContent = NAME[st];
+        var t = '(' + fm(x, 3) + ', ' + fm(y, 3) + ') m is column ' + a.c + ', row ' + a.r + ' in the ' + m.name + ' export';
+        t += b.ok ? ' and column ' + b.c + ', row ' + b.r + ' in the ' + other.name + ' export' + (b.c !== a.c || b.r !== a.r ? '. The indices differ because the origins differ by (' + fm(Math.abs(m.ox - other.ox), 3) + ', ' + fm(Math.abs(m.oy - other.oy), 3) + ') m, so compare exports through world coordinates, never by pixel position.' : '. Here the indices agree, but only because neither origin shift crosses a cell boundary at this point.') : ', and outside the ' + other.name + ' export.';
+        g('p158-v').textContent = t + ' This cell is ' + NAME[st] + '.';
+      }
+      g('p158-c').addEventListener('click', function (e) {
+        var m = M[g('p158-m').value], r = this.getBoundingClientRect();
+        var c = Math.floor((e.clientX - r.left) / r.width * m.w), pr = Math.floor((e.clientY - r.top) / r.height * m.h), row = m.h - 1 - pr;
+        g('p158-x').value = (m.ox + (c + 0.5) * R).toFixed(3); g('p158-y').value = (m.oy + (row + 0.5) * R).toFixed(3); upd();
+      });
+      ['p158-x', 'p158-y'].forEach(function (id) { g(id).addEventListener('input', upd); });
+      g('p158-m').addEventListener('change', upd); upd();
+    })();
+    </script>
 
     <h2>Run SLAM and gather geometry</h2>
     <p>Use the isolated Jazzy simulator from P141 with SLAM Toolbox installed. Close any earlier sandbox first. Launch from a sourced terminal, then use a second terminal for the commands below. SLAM Toolbox supplies <code>map → odom</code> in this run. Verify the map frame and observed cells before choosing goal coordinates. The commands use the default sandbox and headless rendering. You can use RViz for visualization on a graphical installation.</p>
@@ -54,6 +122,12 @@ ros2 lifecycle get /bt_navigator</code></pre>
 
     <h2>Save and restore the two kinds of map data</h2>
     <p>Capture a grid at the start and after the route. Run the same map saver command with different prefixes for the two exports. The image and YAML metadata are a pair. The serialized graph and data pair is for continuing mapping or graph-based localization. The image has no stored sequence of laser observations or graph constraints.</p>
+    <figure>
+      <svg viewBox="0 0 780 254" role="img" aria-label="Two save paths from SLAM Toolbox. The map saver writes survey.png and survey.yaml, the occupancy grid with its cells, resolution, origin and thresholds; a fresh map server loads that pair and publishes /map, kept for late subscribers. The serialize_map service, returning result 0, writes survey.posegraph and survey.data, the pose graph with scans, nodes and constraints; SLAM Toolbox reloads that pair to continue mapping or to localize on the graph. The grid pair holds no scans or constraints, so it cannot extend the graph, and the map server loads only the grid pair.">
+        <rect class="f-panel s-line" x="16" y="92" width="160" height="62" rx="6" style="stroke-width:1"/><text class="t t-small t-bold" x="26" y="112">SLAM Toolbox</text><text class="t t-small" x="26" y="128">builds the map and</text><text class="t t-small" x="26" y="144">sends map → odom</text><rect class="f-blue s-line" x="314" y="30" width="228" height="66" rx="6" style="stroke-width:1;fill-opacity:0.25"/><text class="t t-small t-bold" x="324" y="50">survey.png + survey.yaml</text><text class="t t-small" x="324" y="66">the occupancy grid: cells,</text><text class="t t-small" x="324" y="82">resolution, origin, thresholds</text><rect class="f-amber s-line" x="314" y="150" width="228" height="66" rx="6" style="stroke-width:1;fill-opacity:0.3"/><text class="t t-small t-bold" x="324" y="170">survey.posegraph + survey.data</text><text class="t t-small" x="324" y="186">the pose graph: scans, nodes</text><text class="t t-small" x="324" y="202">and constraints</text><rect class="f-wash s-line" x="576" y="30" width="190" height="66" rx="6" style="stroke-width:1"/><text class="t t-small t-bold" x="586" y="50">fresh map_server</text><text class="t t-small" x="586" y="66">publishes /map, kept for</text><text class="t t-small" x="586" y="82">late subscribers</text><rect class="f-wash s-line" x="576" y="150" width="190" height="66" rx="6" style="stroke-width:1"/><text class="t t-small t-bold" x="586" y="170">SLAM Toolbox, reloaded</text><text class="t t-small" x="586" y="186">continues mapping or</text><text class="t t-small" x="586" y="202">localizes on the graph</text><path class="s-line" d="M176 123 H210 M210 63 V183 M210 63 H308 M210 183 H308 M542 63 H570 M542 183 H570" style="stroke-width:1.4;fill:none"/><path class="s-line" d="M308 59 L314 63 L308 67 M308 179 L314 183 L308 187 M570 59 L576 63 L570 67 M570 179 L576 183 L570 187" style="stroke-width:1.4;fill:none"/><text class="t t-small" x="216" y="56">map_saver_cli</text><text class="t t-small" x="216" y="176">serialize_map</text><text class="t t-small t-green" x="216" y="200">result: 0</text><text class="t t-small t-red" x="16" y="244">The grid pair holds no scans or constraints, so it cannot extend the graph. map_server loads only the grid pair.</text>
+      </svg>
+      <figcaption>Figure 1. The two kinds of map data in this lab and what reloads each. Drawn for explanation.</figcaption>
+    </figure>
     <pre><code>ros2 run nav2_map_server map_saver_cli -f survey --fmt png \
   --ros-args -p map_subscribe_transient_local:=true
 ros2 service call /slam_toolbox/serialize_map slam_toolbox/srv/SerializePoseGraph \
@@ -65,6 +139,23 @@ ros2 service call /slam_toolbox/serialize_map slam_toolbox/srv/SerializePoseGrap
 ros2 lifecycle set /map_server activate
 ros2 topic echo /map --qos-durability transient_local --qos-reliability reliable --once --field info</code></pre>
     <details class="quiz"><summary>Check the export and reuse evidence</summary><div class="answer"><p>The final grid extents are 5.60 m × 5.15 m, including unknown cells. The fresh map server should publish 0.05 m resolution, 112 columns, 103 rows and origin approximately (−0.953, −2.074) m when using the provided pair. That proves the grid loads and is available to a late subscriber. Localization and route clearance still need their own tests with the restored map. <a href="https://docs.nav2.org/jazzy/configuration_and_development/configuration_guide/core_servers/map_server/configuring_map_saver/">Nav2 · Map saver</a>.</p></div></details>
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>Which cell holds world point (1.05, 0.60) m in the final export, and what is its data index?</summary><div class="answer"><p>Column ⌊(1.05 + 0.953) ÷ 0.05⌋ = 40, row ⌊(0.60 + 2.074) ÷ 0.05⌋ = 53, PNG row 103 − 1 − 53 = 49. Index 53 × 112 + 40 = <strong>5,976</strong>.</p></div></details>
+    <details class="quiz"><summary>What x and y ranges does the final grid cover?</summary><div class="answer"><p>x from −0.953 to −0.953 + 112 × 0.05 = <strong>4.647 m</strong>; y from −2.074 to −2.074 + 103 × 0.05 = <strong>3.076 m</strong>.</p></div></details>
+    <details class="quiz"><summary>How much free area did the three legs add?</summary><div class="answer"><p>(5,320 − 1,076) cells × 0.0025 m² ≈ <strong>10.6 m²</strong>, from 2.69 m² to 13.30 m². Unknown cells remain in the shadows behind obstacles.</p></div></details>
+    <details class="quiz"><summary>The YAML origin is typed as −0.935 instead of −0.953. What changes?</summary><div class="answer"><p>The whole grid moves <strong>18 mm in +x</strong> in the world. Every wall and obstacle is off by that amount. It is less than one cell, but it is systematic, and localization has to absorb it.</p></div></details>
+    <details class="quiz"><summary>Why can’t the PNG and YAML be used to continue mapping?</summary><div class="answer"><p>They hold only the final occupancy of each cell. <strong>There are no scans, nodes or constraints</strong> to add new views to. Continue from the serialized pose graph and data.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I read occupied, free and unknown cells in a trinary grid.</span></li>
+      <li><input type="checkbox"><span>I convert between world coordinates and map cells with the origin and resolution.</span></li>
+      <li><input type="checkbox"><span>I compare two exports through world coordinates, not pixel positions.</span></li>
+      <li><input type="checkbox"><span>I save the grid pair and the pose-graph pair and know what reloads each.</span></li>
+      <li><input type="checkbox"><span>I reload a grid in a fresh map server and read its metadata as a late subscriber.</span></li>
+      <li><input type="checkbox"><span>I treat a successful reload as proof of loading, not of localization.</span></li>
+    </ul>
+
     <a class="crosslink" href="p145-mobile-robot-fleet.html">P145 · Put map versions and route restrictions into the fleet handover</a>
   </main>
 </div>
