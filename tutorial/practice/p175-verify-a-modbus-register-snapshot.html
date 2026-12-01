@@ -16,7 +16,7 @@
     <span class="eyebrow">Core · P175</span>
     <h1>Verify a Modbus register snapshot before using it</h1>
     <p class="lede">Two successful Modbus replies can assemble a position the device never published. Reproduce the rollover fault, then deliberately read one multi-register response during a source update and check what the application must validate.</p>
-    <div class="meta"><span><b>Time</b> 55–75 min</span><span><b>Before this</b> <a href="p14-serial-buses-modbus.html">P14 · Modbus and serial buses</a> · <a href="../theory/t38-time-series-and-digital-buses.html">T38 · Time series and evidence</a></span></div>
+    <div class="meta"><span><b>Time</b> 55–75 min</span><span><b>Status</b> Software exercise; the decoder on this page is calculated</span><span><b>Before this</b> <a href="p14-serial-buses-modbus.html">P14 · Modbus and serial buses</a> · <a href="../theory/t38-time-series-and-digital-buses.html">T38 · Time series and evidence</a></span></div>
     <nav class="otp" aria-label="On this page" data-auto></nav>
 
     <figure class="course-photo">
@@ -44,6 +44,13 @@ cmake --build build
 ./build/modbus_snapshot &gt; readings.csv</code></pre>
     <p>Both endpoints run in one process with separate TCP sockets. The server advances its simulated register map at specific request boundaries. This makes reading during an update repeatable without relying on operating system scheduling. Read the <a href="../assets/labs/modbus-snapshot/observed-reads.csv" download>observed transaction decisions</a> from libmodbus 3.1.10. <a href="https://libmodbus.org/reference/modbus_read_registers/">libmodbus holding-register read API</a>.</p>
 
+    <figure>
+      <svg viewBox="0 0 660 256" role="img" aria-label="Top: a timeline. The device holds 0001 FFFF, 131.071 millimetres, then updates to 0002 0000, 131.072 millimetres. The client reads the high word, 0001, before the update and the low word, 0000, after it, and assembles 0001 0000, 65.536 millimetres, a value never published. Bottom: the guarded read. The client reads epoch and version, 7 and 12; then the high and low words in one response, 0002 0000; then epoch and version again, 7 and 12. The pairs are equal, the version is even and the epoch is 7, so it accepts 131.072 millimetres.">
+        <text class="t t-small t-bold" x="10" y="16">Two separate reads across a rollover</text><text class="t t-small t-bold" x="10" y="54">device</text><text class="t t-small t-bold" x="10" y="108">client</text><rect class="f-wash s-line" x="110" y="34" width="270" height="32" rx="4"/><text class="t t-small t-bold" x="120" y="55">0001 FFFF · 131.071 mm</text><rect class="f-accent-soft s-accent" x="380" y="34" width="270" height="32" rx="4"/><text class="t t-small t-bold" x="390" y="55">0002 0000 · 131.072 mm</text><text class="t t-small" x="384" y="82">update</text><path class="s-line" fill="none" d="M240 66 V96 M520 66 V96" style="stroke-width:1.5;stroke-dasharray:4 4"/><circle class="f-ink" cx="240" cy="104" r="5"/><text class="t t-small t-bold" x="252" y="108">read high word → 0001</text><circle class="f-ink" cx="520" cy="104" r="5"/><text class="t t-small t-bold" x="532" y="108">read low → 0000</text><path class="s-line" d="M110 120 H650" style="stroke-width:1"/><path class="f-ink" d="M650 120 l-9 -5 v10 z"/><text class="t t-small" x="600" y="136">time</text><text class="t t-small t-red t-bold" x="110" y="140">assembled 0001 0000 = 65.536 mm: never published</text><text class="t t-small t-bold" x="10" y="174">Guarded read</text><rect class="f-panel s-line" x="110" y="184" width="150" height="40" rx="5"/><text class="t t-small t-bold" x="118" y="201">read epoch, version</text><text class="t t-small" x="118" y="217">→ 7, 12</text><path class="s-line" d="M260 204 H298" style="stroke-width:2"/><path class="f-ink" d="M300 204 l-9 -5 v10 z"/><rect class="f-panel s-line" x="300" y="184" width="150" height="40" rx="5"/><text class="t t-small t-bold" x="308" y="201">read high, low</text><text class="t t-small" x="308" y="217">→ 0002 0000</text><path class="s-line" d="M450 204 H488" style="stroke-width:2"/><path class="f-ink" d="M490 204 l-9 -5 v10 z"/><rect class="f-panel s-line" x="490" y="184" width="160" height="40" rx="5"/><text class="t t-small t-bold" x="498" y="201">read epoch, version</text><text class="t t-small" x="498" y="217">→ 7, 12</text><text class="t t-small t-green t-bold" x="110" y="248">pairs equal, version even, epoch 7 → accept 131.072 mm</text>
+      </svg>
+      <figcaption>Figure 1. Top: each reply is valid, but the pair straddles an update. Bottom: the version and epoch read before and after the words prove that nothing changed in between. Drawn for explanation.</figcaption>
+    </figure>
+
     <h2>Explain why a valid response can carry a mixed value</h2>
     <div class="table-wrap"><table>
       <thead><tr><th scope="col">Test</th><th scope="col">Words or metadata</th><th scope="col">Decision</th></tr></thead>
@@ -58,10 +65,81 @@ cmake --build build
       </tbody>
     </table></div>
 
+    <h2 id="decode">Decode the words and apply the guard</h2>
+    <p>Load a row from the table above, or type your own words and metadata from <code>readings.csv</code>. The widget joins the words high first, decodes them as signed micrometres and applies the epoch-and-version rule from the next section.</p>
+    <div class="widget" id="p175-w">
+      <span class="label">Interactive · Signed 32-bit decoder and snapshot guard</span>
+      <label>Load a case <select id="p175-p" style="max-width:360px"><option value="stable" selected>One grouped read while stable</option><option value="during">Grouped read during an update</option><option value="after">Grouped read after the update</option><option value="odd">Writer caught mid-update</option><option value="restart">Restart across the reads</option><option value="epoch">Coherent data from an unapproved epoch</option></select></label>
+      <label>High word (hex) <input type="text" id="p175-h" size="6" maxlength="4" spellcheck="false"></label>
+      <label>Low word (hex) <input type="text" id="p175-l" size="6" maxlength="4" spellcheck="false"></label>
+      <label>Epoch, version before <input type="number" id="p175-e1" min="0" max="65535" style="max-width:90px"> <input type="number" id="p175-v1" min="0" max="65535" style="max-width:90px"></label>
+      <label>Epoch, version after <input type="number" id="p175-e2" min="0" max="65535" style="max-width:90px"> <input type="number" id="p175-v2" min="0" max="65535" style="max-width:90px"></label>
+      <div class="readings">
+        <div><small>Joined, high first</small><span class="out" id="p175-j">–</span></div>
+        <div><small>Signed value</small><span class="out" id="p175-s">–</span></div>
+        <div><small>If read low word first</small><span class="out" id="p175-x">–</span></div>
+        <div><small>Decision</small><span class="out" id="p175-d">–</span></div>
+      </div>
+      <p id="p175-v"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var P = { stable: ['0002', '0000', 7, 12, 7, 12], during: ['FFFF', '0000', 7, 12, 7, 14], after: ['FFFF', 'FFFF', 7, 14, 7, 14], odd: ['0002', '0000', 7, 13, 7, 13], restart: ['0002', '0000', 7, 14, 8, 14], epoch: ['0002', '0001', 8, 14, 8, 14] }, EXPECT = 7;
+      function word(id) { var t = g(id).value.trim(); return /^[0-9a-fA-F]{1,4}$/.test(t) ? parseInt(t, 16) : null; }
+      function s32(hi, lo) { var v = hi * 65536 + lo; return v >= 2147483648 ? v - 4294967296 : v; }
+      function mm(v) { return (v / 1000).toFixed(3).replace('-', '\u2212') + ' mm'; }
+      function hex(n) { return ('000' + n.toString(16).toUpperCase()).slice(-4); }
+      function load() { var p = P[g('p175-p').value]; g('p175-h').value = p[0]; g('p175-l').value = p[1]; g('p175-e1').value = p[2]; g('p175-v1').value = p[3]; g('p175-e2').value = p[4]; g('p175-v2').value = p[5]; draw(); }
+      function draw() {
+        var hi = word('p175-h'), lo = word('p175-l'), e1 = +g('p175-e1').value, v1 = +g('p175-v1').value, e2 = +g('p175-e2').value, v2 = +g('p175-v2').value;
+        if (hi === null || lo === null) { g('p175-j').textContent = 'enter two hex words'; g('p175-s').textContent = g('p175-x').textContent = g('p175-d').textContent = '–'; g('p175-v').textContent = ''; return; }
+        var v = s32(hi, lo);
+        g('p175-j').textContent = hex(hi) + ' ' + hex(lo); g('p175-s').textContent = String(v).replace('-', '\u2212') + ' µm = ' + mm(v); g('p175-x').textContent = mm(s32(lo, hi));
+        var d, t;
+        if (v1 % 2 || v2 % 2) { d = 'Retry'; t = 'An odd version means the writer was changing the words. Read the whole group again.'; }
+        else if (v1 !== v2) { d = 'Retry'; t = 'The version moved from ' + v1 + ' to ' + v2 + ' during the read, so the words may mix two publications.'; }
+        else if (e1 !== e2) { d = 'Retry'; t = 'The epoch changed from ' + e1 + ' to ' + e2 + ': the source restarted between the reads. An equal version alone would have missed it.'; }
+        else if (e1 !== EXPECT) { d = 'Hold'; t = 'The read is coherent, but epoch ' + e1 + ' is not the approved ' + EXPECT + '. Hold the value until the new source identity is reconciled.'; }
+        else { d = 'Accept'; t = 'Equal even versions and the expected epoch around the read: accept ' + mm(v) + ', and still check its age and quality.'; }
+        g('p175-d').textContent = d; g('p175-v').textContent = t;
+      }
+      g('p175-p').addEventListener('change', load);
+      ['p175-h', 'p175-l', 'p175-e1', 'p175-v1', 'p175-e2', 'p175-v2'].forEach(function (id) { g(id).addEventListener('input', draw); });
+      load();
+    })();
+    </script>
+    <p>The guard assumes the version does not wrap between the two metadata reads, as the next section explains.</p>
+
     <h2>Match the protection to the device behavior</h2>
     <p>Read the epoch and version together as a stable pair, read both position words together, then re-read the pair. Accept after matching the expected epoch and verifying equal even versions. The writer must publish odd before changing the words and even after the complete value is visible. The guard assumes no complete version wrap between the metadata reads. With this 16-bit version and two increments per update, a stable number repeats after 32,768 publications. Bound the read interval and the publication rate. Recheck these assumptions whenever the mapping protocol changes.</p>
     <p>Use an atomic device snapshot or latch if the vendor provides one. The client cannot invent an epoch or version guarantee absent from the device map. A coherent value can still be old, so keep the quality, age and source reconciliation checks as well. Record the raw words, scale, accepted version, epoch and elapsed poll time.</p>
     <details class="quiz"><summary>Why can grouping both words into a single Function 03 response still fail?</summary><div class="answer"><p>The response groups the words that the server supplies for that request. If the device application updates the high word before the low word and exposes the intermediate state, the reply contains an internally mixed value. Require a supported hold, snapshot or writer version contract.</p></div></details>
+    <details class="quiz"><summary>Decode <code>0001 FFFF</code> and <code>0002 0000</code> as signed micrometres.</summary><div class="answer"><p>0x0001FFFF = 131,071 µm = <strong>131.071 mm</strong>; 0x00020000 = 131,072 µm = <strong>131.072 mm</strong>.</p></div></details>
+    <details class="quiz"><summary>Both version reads are 14, but the epoch goes from 7 to 8. Accept?</summary><div class="answer"><p><strong>No, retry.</strong> The source restarted between the reads, so the two equal versions may belong to different instances.</p></div></details>
+    <details class="quiz"><summary>Why must the writer set the version odd before it changes the words?</summary><div class="answer"><p>So a reader that overlaps the update sees an <strong>odd or changed version</strong> and retries, instead of trusting half-written words.</p></div></details>
+
+    <h2>Record your run</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Test</th><th scope="col">Expected decision</th><th scope="col">Your readings.csv row</th><th scope="col">Same?</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Two reads across a rollover</th><td>65.536 mm, never published</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row">Grouped, stable</th><td>accept 131.072 mm</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row">Grouped, during update</th><td>retry</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row">Grouped, after update</th><td>accept −0.001 mm</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row">Restart across reads</th><td>retry</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row">Unapproved epoch</th><td>hold</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row">Unmapped register 8</th><td>exception 02</td><td>______</td><td>______</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I read a device map's word order, signedness and scale before decoding.</span></li>
+      <li><input type="checkbox"><span>I built and ran the loopback program and kept readings.csv.</span></li>
+      <li><input type="checkbox"><span>I can show why two valid replies can assemble a value never published.</span></li>
+      <li><input type="checkbox"><span>I applied the epoch-and-version guard and can say what it assumes.</span></li>
+    </ul>
     <a class="crosslink" href="../career/c10-plc-instrumentation.html">Career C10 · Apply the register and commissioning checks to industrial instrumentation</a>
   </main>
 </div>
