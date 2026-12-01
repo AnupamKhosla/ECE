@@ -454,6 +454,11 @@
   when healthy, frequency feedback) and the run permissive, speed scaling and the minimum-speed trap (60% = 30 or 38 Hz),
   parameters that must match, network points, a five-point speed test with limits and a drive fault table. T19 and P202
   link to it.
+- Done 1 Dec: P207, find and fix faults on an RS-485 field bus (BACnet MS/TP and Modbus RTU), the common "a floor
+  of controllers is offline" call-out: a correct trunk, the powered-down ohms reading for 0–3 terminators (675, 102,
+  55, 38 Ω for 24 quarter-load devices) and the idle bias voltage (270 mV with two, 185 mV with three), polarity names,
+  common mode, MS/TP token timing and Max_Master, a fault table, the settings-ohms-split-volts method and a Modbus
+  bench trunk with seven faults to make. Calculated, bench not built. C02, P14 and P125 link to it.
 
 ## IP basics for the job (owner, question, 2026-12-01) — Asked: 1×
 - Owner, 1 Dec: "do you have basics of ip stuff covered for my job prospectus?"

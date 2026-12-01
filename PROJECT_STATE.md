@@ -48,6 +48,8 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
   ΔT, low ΔT, condenser approach and four faults from the trend (example data, not tested on a plant).
 - BMS P203 (1 Dec), after P202: wiring and commissioning a fan or pump drive on the BMS, from text sources (NIH, ACHR
   News, control.com) and T19; terminal names and limits are labelled examples, not tested on a drive.
+- BMS P207 (1 Dec), after P125: RS-485 field-bus faults (MS/TP and Modbus RTU), from TIA-485 figures, Beckhoff's MS/TP
+  bias value and Chipkin's checklist; readings calculated, the bench trunk not built.
 - Bench circuits not yet built for the course say so on the page ("Built or calculated?"), with what was calculated.
 - Foundation is read in catalogue order, so a lesson's "Before this" may only name earlier Foundation lessons (Theory
   links are fine). `tests/catalogue.test.mjs` fails otherwise (1 Dec). On 1 Dec P109 and P110, which need the scope,

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P207 · Find and fix faults on an RS-485 field bus: BACnet MS/TP and Modbus RTU</title>
+<meta name="description">The BMS call-out "a floor of controllers is offline": how an MS/TP or Modbus RTU trunk should be wired, terminated and biased, the resistance and voltage readings that prove it, address and baud faults, token timing, a fault table, a split-half method and a bench trunk to practise on.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-orange">
+</head>
+<body class="book-bms">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › BMS Technician › Part 4 · Platforms and service</div>
+    <span class="eyebrow">BMS · P207</span>
+    <h1>Find and fix faults on an RS-485 field bus: BACnet MS/TP and Modbus RTU</h1>
+    <p class="lede">Most field controllers in Australian buildings still talk over a twisted pair: BACnet MS/TP or Modbus RTU on RS-485. "Level 3 VAV boxes are offline" or "the meters drop in and out" is one of the commonest BMS call-outs, and the cause is usually in the wiring, the termination or the settings, not a dead controller. This lesson gives the readings a good trunk shows and a method that finds the fault.</p>
+    <div class="meta"><span><b>Time</b> 2 hours, plus 2 hours for the bench trunk</span><span><b>Kit</b> multimeter, a small screwdriver, the riser or network drawing, laptop with the supervisor or a BACnet/Modbus tool; for the bench, the parts list below; an oscilloscope if you have one</span><span><b>Before this</b> <a href="../career/c02-bms-protocols-commissioning.html">C02 · BMS protocols</a>, <a href="p14-serial-buses-modbus.html">P14 · serial buses and Modbus</a>, <a href="p125-bms-bacnet-modbus-integration-diagnostics.html">P125 · integration diagnostics</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <div class="callout warn"><p><b>Before you start.</b> Field controllers often share a panel with 230 V supplies and drive outputs: work only on the low-voltage bus terminals, under the site's permit and isolation rules. Tell the operators before you take a trunk down, because every controller on it loses its supervisor link, and some plant may run on its fallback values. Write down every terminal and switch position before you change one.</p></div>
+
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <img src="../assets/photos/terminal.jpg" width="960" height="638" loading="lazy" decoding="async" alt="An installed WAGO controller with field cables landed on rows of terminals">
+        <figcaption>A field controller with its cables on terminals. The bus pair lands on two or three of them (+, − and often a reference), and the shield on another or on the panel earth bar.<br><small>Photo by Pierre75000, resized. <a href="https://commons.wikimedia.org/wiki/File:Automate_industriel_WAGO_pour_un_syst%C3%A8me_de_monitoring_en_industrie_pharmaceutique.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <img src="../assets/photos/meter.jpg" width="960" height="1280" loading="lazy" decoding="async" alt="Front of a UNI-T UT61D multimeter. The display and dial sit above four sockets marked 10 A, mA µA, COM and VΩHz from left to right.">
+        <figcaption>A multimeter finds most trunk faults: ohms with the trunk powered down, then DC volts with it running.<br><small>Photo by Anselm Schüler. <a href="https://commons.wikimedia.org/wiki/File:UT61D_digital_multimeter_front.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</small></figcaption>
+      </figure>
+    </div>
+
+    <h2 id="good-trunk">What a good trunk looks like</h2>
+    <figure>
+      <svg viewBox="0 0 900 260" role="img" aria-label="A trunk drawing. The plus and minus wires and a dashed shield run from left to right. A 120 ohm resistor joins plus and minus at each end. Four controllers, MAC 1 to 4, connect to the pair in turn; the first has its bias switched on. The shield is earthed at the left end only. There are no stubs or star joints: the cable goes in and out at each controller.">
+        <path class="s-line" d="M110 70 H790"/><path class="s-line" d="M110 110 H790"/><path class="s-thin s-dash" d="M60 50 H790"/><text class="t t-small t-bold" x="800" y="74" text-anchor="start">+</text><text class="t t-small t-bold" x="800" y="114" text-anchor="start">−</text><text class="t t-small" x="800" y="54" text-anchor="start">shield</text><path class="s-line" d="M110 70 V76 M110 104 V110"/><rect class="f-accent-soft s-line" x="103" y="76" width="14" height="28"/><text class="t t-small t-bold" x="110" y="132" text-anchor="middle">120 Ω</text><text class="t t-small" x="110" y="148" text-anchor="middle">end of line</text><path class="s-line" d="M790 70 V76 M790 104 V110"/><rect class="f-accent-soft s-line" x="783" y="76" width="14" height="28"/><text class="t t-small t-bold" x="790" y="132" text-anchor="middle">120 Ω</text><text class="t t-small" x="790" y="148" text-anchor="middle">end of line</text><path class="s-line" d="M228 70 V170 M252 110 V170"/><circle class="f-ink" cx="228" cy="70" r="3"/><circle class="f-ink" cx="252" cy="110" r="3"/><rect class="f-panel s-line" x="180" y="170" width="120" height="44" rx="3"/><text class="t t-small t-bold" x="240" y="188" text-anchor="middle">controller, MAC 1</text><text class="t t-small" x="240" y="204" text-anchor="middle">bias switched on</text><path class="s-line" d="M373 70 V170 M397 110 V170"/><circle class="f-ink" cx="373" cy="70" r="3"/><circle class="f-ink" cx="397" cy="110" r="3"/><rect class="f-panel s-line" x="325" y="170" width="120" height="44" rx="3"/><text class="t t-small t-bold" x="385" y="188" text-anchor="middle">controller, MAC 2</text><text class="t t-small" x="385" y="204" text-anchor="middle">bias and EOL off</text><path class="s-line" d="M518 70 V170 M542 110 V170"/><circle class="f-ink" cx="518" cy="70" r="3"/><circle class="f-ink" cx="542" cy="110" r="3"/><rect class="f-panel s-line" x="470" y="170" width="120" height="44" rx="3"/><text class="t t-small t-bold" x="530" y="188" text-anchor="middle">controller, MAC 3</text><text class="t t-small" x="530" y="204" text-anchor="middle">bias and EOL off</text><path class="s-line" d="M663 70 V170 M687 110 V170"/><circle class="f-ink" cx="663" cy="70" r="3"/><circle class="f-ink" cx="687" cy="110" r="3"/><rect class="f-panel s-line" x="615" y="170" width="120" height="44" rx="3"/><text class="t t-small t-bold" x="675" y="188" text-anchor="middle">controller, MAC 4</text><text class="t t-small" x="675" y="204" text-anchor="middle">bias and EOL off</text><path class="s-thin" d="M60 50 V236"/><path class="s-line" d="M48 236 H72 M52 242 H68 M57 248 H63"/><text class="t t-small" x="80" y="244" text-anchor="start">shield earthed at one point only</text><text class="t t-small t-bold" x="450" y="30" text-anchor="middle">One trunk: daisy-chained, terminated at both ends, biased once</text><text class="t t-small" x="790" y="244" text-anchor="end">no stubs or star joints: in and out at each controller</text>
+      </svg>
+      <figcaption>Figure 1. A correctly wired trunk. A drawing for this lesson; follow the controller maker's wiring guide for terminals and switch names.</figcaption>
+    </figure>
+    <ul>
+      <li><b>One daisy chain.</b> The cable goes in and out of each controller. No star joints and no long stubs: each branch is a reflection point (<a href="../theory/t32-rf-transmission-lines.html#when-the-cable-length-matters">when cable length matters</a>).</li>
+      <li><b>Twisted, shielded pair</b> of about 120 Ω characteristic impedance, kept away from drive and power cables. The shield is bonded to earth at <b>one</b> point; at two points it carries ground-loop current (<a href="../theory/t16-signals-noise-loops.html#fighting-noise-twisted-pairs-shields-and-ground-loops">twisted pairs, shields and ground loops</a>).</li>
+      <li><b>A 120 Ω terminator at each physical end,</b> and nowhere else. Many controllers have an end-of-line (EOL) switch or jumper: on at the two ends, off everywhere else.</li>
+      <li><b>Bias at one point:</b> a pull-up on + and a pull-down on − (510 Ω is the value used for MS/TP, for example in <a href="https://infosys.beckhoff.com/content/1033/el6861/4104700811.html">Beckhoff's MS/TP terminal documentation</a>) hold the idle line above the receivers' 200 mV threshold. Usually the router or supervisor end provides it.</li>
+      <li><b>Load and length.</b> RS-485 allows 32 unit loads per segment; most modern controllers are ¼ or ⅛ unit load. Segments run up to about 1200 m at the lower baud rates; beyond that, a repeater starts a new segment.</li>
+      <li><b>Settings.</b> Every device on one trunk has the same baud rate and a unique address (the MS/TP MAC, or the Modbus slave ID). On MS/TP, <b>Max_Master</b> on every master must be at least the highest master MAC on the trunk, or that device is never polled and never joins.</li>
+    </ul>
+
+    <h2 id="numbers">The readings, with numbers</h2>
+    <p>Example trunk: 24 controllers of ¼ unit load each (6 unit loads), terminators at both ends, one 510 Ω bias network on 5 V. Each ¼-load receiver looks like 48 kΩ across the pair, so the 24 together are 2000 Ω.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Terminators fitted</th><th scope="col">Ohms across + and −, trunk powered down</th><th scope="col">Idle voltage with the bias, powered</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">None</th><td>675 Ω</td><td>Highest, but reflections at the ends</td></tr>
+        <tr><th scope="row">One</th><td>102 Ω</td><td>500 mV</td></tr>
+        <tr><th scope="row">Two (correct)</th><td>55 Ω</td><td>270 mV, above 200 mV</td></tr>
+        <tr><th scope="row">Three (one extra)</th><td>38 Ω</td><td>185 mV, <b>below 200 mV</b></td></tr>
+      </tbody>
+    </table></div>
+    <p>So a good trunk reads a little under 60 Ω with the power off (two 120 Ω in parallel, pulled down slightly by the receivers and the bias network). About 100–120 Ω means one terminator is missing; about 40 Ω means a third has been switched on, often on a controller someone added later. With three, the bias leaves only 185 mV on an idle line, and receivers can read noise as data. Two bias networks double the bias to about 513 mV but load the drivers more: one is right.</p>
+    <p><b>Built or calculated?</b> Calculated: the readings come from the RS-485 figures above (12 kΩ per unit load, 120 Ω terminators, 510 Ω bias on 5 V). The bench trunk below has not yet been built for this course.</p>
+    <p><b>Polarity names</b> differ between makers: +/−, A/B and D+/D− are all used, and "A" is not the same wire on every brand. Go by each device's manual. With the bias on and the line idle, + sits about 0.2–0.5 V above −. One device wired the other way round usually just never answers.</p>
+    <p><b>Common mode.</b> Each wire must stay between −7 V and +12 V of each device's own reference. Controllers on different supplies or in different buildings can exceed that; the third (reference) conductor or isolated repeaters fix it.</p>
+
+    <h2 id="timing">Token timing on MS/TP</h2>
+    <p>On MS/TP the masters pass a token; only the holder may talk. A token frame is 8 bytes, 80 bits with start and stop bits: 2.08 ms at 38 400 baud, 8.33 ms at 9600. With about 40 bit times of turnaround each (1.04 ms at 38 400), passing the token round 24 masters takes about 75 ms with no data at all, and about 300 ms at 9600 baud. A 50-byte data frame adds 15.6 ms at 38 400. This is why a crowded trunk at 9600 baud feels slow on the graphics, why sites standardise on 38 400 or 76 800, and why one device at the wrong baud rate (or "auto-baud" locked to the wrong one) upsets the whole trunk.</p>
+
+    <div class="widget" id="p207-w">
+      <span class="label">Try it: terminators, bias, loads and the token</span>
+      <label>Terminators fitted <input type="number" id="p207-t" min="0" max="4" step="1" value="2" style="width:5.5em"> </label>
+      <label>Devices on the trunk <input type="number" id="p207-n" min="1" max="128" step="1" value="24" style="width:5.5em"> </label>
+      <label>Each device <select id="p207-ul"><option value="1">1 unit load</option><option value="0.5">½ unit load</option><option value="0.25" selected>¼ unit load</option><option value="0.125">⅛ unit load</option></select></label>
+      <label>Bias resistors <input type="number" id="p207-rb" min="100" max="5000" step="10" value="510.0" style="width:5.5em"> Ω</label>
+      <label>Bias networks <input type="number" id="p207-nb" min="0" max="3" step="1" value="1" style="width:5.5em"> </label>
+      <label>Baud rate <select id="p207-b"><option value="9600">9600</option><option value="19200">19 200</option><option value="38400" selected>38 400</option><option value="76800">76 800</option></select></label>
+      <div class="readings">
+        <div><small>Meter, powered down</small><span class="out" id="p207-off">–</span></div>
+        <div><small>Idle voltage</small><span class="out" id="p207-idle">–</span></div>
+        <div><small>Load</small><span class="out" id="p207-ul-out">–</span></div>
+        <div><small>Token, all devices as masters</small><span class="out" id="p207-loop">–</span></div>
+      </div>
+      <p class="note">Calculated with 12 kΩ per unit load, terminators of exactly 120 Ω, bias on 5 V, and the bias network seen as its two resistors in series when the trunk is powered down. Real transceivers differ a little; the pattern of readings is what finds the fault.</p>
+    </div>
+    
+<script>
+(() => {
+  const g = id => document.getElementById(id);
+  const par = rs => 1 / rs.reduce((a, r) => a + 1 / r, 0);
+  function run() {
+    const terms = +g('p207-t').value, n = +g('p207-n').value, frac = +g('p207-ul').value;
+    const rb = +g('p207-rb').value, nets = +g('p207-nb').value, baud = +g('p207-b').value;
+    const rdev = 12000 / frac / n;
+    const rterm = terms ? [120 / terms] : [];
+    const off = par([rdev, ...rterm, ...(nets ? [2 * rb / nets] : [])]);
+    g('p207-off').textContent = off.toFixed(1) + ' Ω across + and −' + (terms === 2 ? ' (correct: two terminators)' : terms < 2 ? ' (a terminator is missing)' : ' (too many terminators)');
+    const rnet = par([rdev, ...rterm]);
+    const v = nets ? 5 * rnet / (2 * rb / nets + rnet) : 0;
+    g('p207-idle').textContent = nets ? (v * 1000).toFixed(0) + ' mV ' + (v >= 0.2 ? '(above the 200 mV threshold)' : '(below 200 mV: receivers may read noise as data)') : 'no bias: 0 mV, undefined unless the transceivers are fail-safe';
+    const ul = n * frac;
+    g('p207-ul-out').textContent = ul.toFixed(1) + ' unit loads of 32 ' + (ul <= 32 ? '(within the limit)' : '(too many for one segment: add a repeater)');
+    const tok = 80 / baud * 1000, turn = 40 / baud * 1000;
+    g('p207-loop').textContent = tok.toFixed(2) + ' ms per token; about ' + (n * (tok + turn)).toFixed(0) + ' ms to pass it round ' + n + ' masters';
+  }
+  document.querySelectorAll('#p207-w input, #p207-w select').forEach(e => e.addEventListener('input', run));
+  run();
+})();
+</script>
+
+
+    <h2 id="faults">Faults and what they look like</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Symptom</th><th scope="col">Likely causes</th><th scope="col">First check</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Whole trunk offline</th><td>+ shorted to −; a failed transceiver holding the line; router port or its settings</td><td>Ohms, powered down: near 0 Ω is a short. Then split the trunk in half</td></tr>
+        <tr><th scope="row">Everything past one point offline</th><td>An open conductor or loose terminal at that point</td><td>The terminals of the first missing controller and the one before it</td></tr>
+        <tr><th scope="row">Devices drop in and out</th><td>Duplicate address; missing or extra terminator; weak bias; cable beside drive or power cables</td><td>Address list; ohms reading; the router's error counters</td></tr>
+        <tr><th scope="row">One device never appears</th><td>Its address, baud or polarity; on MS/TP, its MAC above the others' Max_Master</td><td>Its settings against the drawing; swap its + and − only after checking the manual</td></tr>
+        <tr><th scope="row">Worse since a device was added</th><td>Its end-of-line or bias switch left on; a stub to reach it</td><td>Ohms reading; the new device's switches</td></tr>
+        <tr><th scope="row">Errors when plant starts</th><td>Shield earthed at both ends; drive cable alongside; common mode out of range</td><td>Shield bonds; cable route; each wire to the device reference</td></tr>
+      </tbody>
+    </table></div>
+    <p>Integrators' checklists put settings first and wiring second, for example <a href="https://store.chipkin.com/articles/what-can-go-wrong-with-485-and-bacnet-mstp">Chipkin's guide to what goes wrong with RS-485 and MS/TP</a>.</p>
+
+    <h2 id="method">The method: settings, ohms, split, volts</h2>
+    <ol class="steps">
+      <li><p><b>Ask and look.</b> What changed: a new device, a fit-out, a lightning storm? Read the router's or supervisor's MS/TP statistics (framing errors, lost tokens) and note which devices are missing.</p></li>
+      <li><p><b>Settings.</b> List every device's address and baud rate from the supervisor or by visiting each one. Duplicates, a wrong baud rate or a low Max_Master are found here, without tools.</p></li>
+      <li><p><b>Ohms, trunk powered down</b> (or the bus plug removed at the router), measured at one end: expect just under 60 Ω. Then each conductor to the shield and to earth: open. Then the shield's earth bond: lift it and check the shield to earth reads open, so there is no second bond.</p></li>
+      <li><p><b>Split half.</b> Open the trunk at a controller near the middle (unplug its bus connector) and measure each half. A half with an end terminator and no fault reads about 120 Ω or a little under; a short or a stray terminator shows in one half. Repeat in that half until you reach the fault.</p></li>
+      <li><p><b>Volts, trunk running.</b> DC volts + to − at the far end: a few hundred mV positive (the meter averages the traffic). Each wire to the local controller's reference: inside −7 to +12 V. With a scope: the idle level between frames above +200 mV, clean edges without ringing, frames of at least 1.5 V near the sender.</p></li>
+      <li><p><b>Prove it.</b> Reconnect everything, clear the counters, and watch for 15 minutes with the plant running: no new framing errors, every device present. Record the readings on the job sheet.</p></li>
+    </ol>
+
+    <h2 id="bench">Bench trunk to practise on</h2>
+    <p>The electrical faults are the same on Modbus RTU and MS/TP, and Modbus devices are cheap, so the bench uses Modbus RTU.</p>
+    <ul class="kit">
+      <li><b>USB to RS-485 adapter</b><small>1, with + and − (A/B) screw terminals; one with a ground terminal is better.</small></li>
+      <li><b>Two Modbus RTU sensors</b><small>For example RS-485 temperature and humidity sensors sold for building and greenhouse use; check the supply range and the register map in the seller's datasheet.</small></li>
+      <li><b>Cable</b><small>12 m of shielded twisted pair, 120 Ω type (Belden 3105A or similar).</small></li>
+      <li><b>Resistors</b><small>2 × 120 Ω 0.25 W, 2 × 510 Ω 0.25 W, and a 5 V source for the bias.</small></li>
+      <li><b>Supply and software</b><small>A 12 V DC supply for the sensors; a free Modbus master such as QModMaster, or Python with pymodbus.</small></li>
+    </ul>
+    <p>Suppliers: <a href="https://core-electronics.com.au/">Core Electronics</a> and <a href="https://www.jaycar.com.au/">Jaycar</a> in Australia, <a href="https://robu.in/">Robu</a> in India. Build the trunk as in Figure 1, read both sensors every second, and record the error count. Then make one fault at a time and write down what the meter and the software show: remove one terminator; add a third; swap + and − at one sensor; give both sensors the same address; set one to a different baud rate; remove the bias; earth the shield at both ends. That table of your own readings is what you will use on site.</p>
+
+    <h2 id="video">Watch</h2>
+    <p class="course-video"><b>Watch on TI.com</b> · <a href="https://www.ti.com/en-us/design-development/educational-resources/video/6117386152001">Best practices for implementing RS-485 transmission · Texas Instruments</a><br>A transceiver maker's engineers explain where the terminators go, why the load across the pair should not fall much below 60 Ω, and how fail-safe biasing keeps an idle line defined. Compare with the readings table above.</p>
+
+    <h2 id="final-check">Final check before you leave the site</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Check</th><th scope="col">Pass if (example limits)</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Termination</th><td>Just under 60 Ω across + and −, powered down</td></tr>
+        <tr><th scope="row">Insulation and shield</th><td>Each conductor open to shield and earth; shield earthed at one point</td></tr>
+        <tr><th scope="row">Bias</th><td>One bias network; idle above 200 mV</td></tr>
+        <tr><th scope="row">Settings</th><td>Addresses unique, one baud rate, Max_Master ≥ highest MAC</td></tr>
+        <tr><th scope="row">Running</th><td>All devices present, no new errors for 15 minutes with the plant running</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="check-yourself">Check yourself</h2>
+    <details class="quiz"><summary>The powered-down reading across the trunk is 118 Ω. What is wrong?</summary><div class="answer"><p><strong>One terminator is missing</strong>: two would read just under 60 Ω.</p></div></details>
+    <details class="quiz"><summary>A new controller with MAC 64 never appears. The others have Max_Master 50. Why?</summary><div class="answer"><p>Masters poll only up to their Max_Master, so <strong>no one ever passes MAC 64 the token</strong>. Raise Max_Master to at least 64 on the masters, or give the new device a lower MAC.</p></div></details>
+    <details class="quiz"><summary>Devices drop in and out at random, and the wiring reads correctly. What do you check next?</summary><div class="answer"><p><strong>Duplicate addresses</strong> and the baud rate of every device; then the cable route beside drive cables.</p></div></details>
+    <details class="quiz"><summary>Why does an extra terminator make the bus less reliable even though it is "more termination"?</summary><div class="answer"><p>It lowers the resistance across the pair, so the same bias network leaves a <strong>smaller idle voltage</strong>: about 185 mV with three, below the 200 mV threshold. It also loads the drivers more.</p></div></details>
+    <details class="quiz"><summary>How long is one token frame at 76 800 baud?</summary><div class="answer"><p>80 bits ÷ 76 800 = <strong>1.04 ms</strong>.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can describe a correctly wired, terminated and biased RS-485 trunk.</span></li>
+      <li><input type="checkbox"><span>I can predict the powered-down reading and tell a missing or extra terminator from it.</span></li>
+      <li><input type="checkbox"><span>I can check addresses, baud rates and Max_Master on a trunk.</span></li>
+      <li><input type="checkbox"><span>I can find a fault by splitting the trunk in half.</span></li>
+      <li><input type="checkbox"><span>I have built the bench trunk and recorded what each fault looks like.</span></li>
+    </ul>
+    <a class="crosslink" href="p203-wire-and-commission-a-vsd-on-the-bms.html">P203 · Drives on the BMS: keep their cables away from the bus</a>
+    <a class="crosslink" href="p194-bms-service-call.html">P194 · Next: run a whole BMS service call</a>
+  </main>
+</div>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-draw"></script>
+</body>
+</html>
