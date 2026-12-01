@@ -26,7 +26,13 @@
     <p class="course-video"><b>Watch.</b> Follow the publisher and subscriber QoS settings in the C++ examples. Check both profiles before assuming the producer has stopped. <a href="https://www.youtube.com/watch?v=PtFQ2XI5i2I">The Construct · Managing QoS in ROS 2</a>.</p>
 
     <h2>Build the diagnosis around matched endpoints</h2>
-    <p>A publisher offers a QoS profile. A subscriber requests a profile. A best-effort offer can satisfy a best-effort request. A reliable request needs a reliable offer. In discovery both endpoints can be listed under the same topic, while an incompatible pair exchanges no messages. Use endpoint properties, match count and the incompatible-policy event together. <a href="https://github.com/ros2/ros2_documentation/blob/jazzy/source/Concepts/Intermediate/About-Quality-of-Service-Settings.rst">ROS 2 Jazzy QoS compatibility rules</a>.</p>
+    <p>A publisher offers a QoS profile. A subscriber requests a profile. A <a href="../theory/t17-networking-theory.html#tcp-udp-and-ports">best-effort</a> offer can satisfy a best-effort request. A reliable request needs a reliable offer. In discovery both endpoints can be listed under the same topic, while an incompatible pair exchanges no messages. Use endpoint properties, match count and the incompatible-policy event together. <a href="https://github.com/ros2/ros2_documentation/blob/jazzy/source/Concepts/Intermediate/About-Quality-of-Service-Settings.rst">ROS 2 Jazzy QoS compatibility rules</a>.</p>
+    <figure>
+      <svg viewBox="0 0 720 240" role="img" aria-label="A publisher on /scan offers best effort and volatile. Reader A requests reliable: the pair is incompatible on RELIABILITY, shown dashed red. Reader B requests best effort: matched, shown solid green. Both readers are listed by ros2 topic info -v, but only B gets samples. Rule grids: for reliability, a reliable offer satisfies reliable and best-effort requests; a best-effort offer satisfies only best effort. For durability, a transient-local offer satisfies transient-local and volatile requests; a volatile offer satisfies only volatile. Deadline: the offered period must be no longer than the requested one.">
+        <rect class="f-panel s-line" x="20" y="70" width="170" height="62" rx="6" style="stroke-width:1.3"/><text class="t t-small t-bold" x="30" y="88">Publisher /scan</text><text class="t t-small" x="30" y="104">offers: best effort,</text><text class="t t-small" x="30" y="119">volatile</text><rect class="f-panel s-line" x="300" y="20" width="180" height="62" rx="6" style="stroke-width:1.3"/><text class="t t-small t-bold" x="310" y="38">Reader A (rviz)</text><text class="t t-small" x="310" y="54">requests: reliable</text><text class="t t-small" x="310" y="69">volatile</text><rect class="f-panel s-line" x="300" y="120" width="180" height="62" rx="6" style="stroke-width:1.3"/><text class="t t-small t-bold" x="310" y="138">Reader B (nav)</text><text class="t t-small" x="310" y="154">requests: best effort</text><text class="t t-small" x="310" y="169">volatile</text><path class="s-red" d="M190 92 L300 52" style="stroke-width:2;stroke-dasharray:6 4"/><path class="s-green" d="M190 112 L300 150" style="stroke-width:2.4"/><text class="t t-small t-red t-bold" x="232" y="58" text-anchor="middle">RELIABILITY</text><text class="t t-small t-green t-bold" x="244" y="150" text-anchor="middle">matched</text><text class="t t-small" x="20" y="212">Both readers are listed by ros2 topic info -v;</text><text class="t t-small" x="20" y="228">only B is matched and gets samples.</text><text class="t t-small t-bold" x="500" y="18">Offer (row) meets request?</text><text class="t t-small t-bold" x="500" y="44">Reliability</text><text class="t t-small" x="642" y="44" text-anchor="middle">R</text><text class="t t-small" x="672" y="44" text-anchor="middle">B</text><text class="t t-small" x="500" y="67">reliable</text><rect class="f-green s-line" x="630" y="52" width="24" height="20" rx="3" style="stroke-width:1;fill-opacity:.35"/><text class="t t-small t-bold" x="642" y="67" text-anchor="middle">✓</text><rect class="f-green s-line" x="660" y="52" width="24" height="20" rx="3" style="stroke-width:1;fill-opacity:.35"/><text class="t t-small t-bold" x="672" y="67" text-anchor="middle">✓</text><text class="t t-small" x="500" y="91">best effort</text><rect class="f-red s-line" x="630" y="76" width="24" height="20" rx="3" style="stroke-width:1;fill-opacity:.35"/><text class="t t-small t-bold" x="642" y="91" text-anchor="middle">✗</text><rect class="f-green s-line" x="660" y="76" width="24" height="20" rx="3" style="stroke-width:1;fill-opacity:.35"/><text class="t t-small t-bold" x="672" y="91" text-anchor="middle">✓</text><text class="t t-small t-bold" x="500" y="140">Durability</text><text class="t t-small" x="642" y="140" text-anchor="middle">T</text><text class="t t-small" x="672" y="140" text-anchor="middle">V</text><text class="t t-small" x="500" y="163">transient local</text><rect class="f-green s-line" x="630" y="148" width="24" height="20" rx="3" style="stroke-width:1;fill-opacity:.35"/><text class="t t-small t-bold" x="642" y="163" text-anchor="middle">✓</text><rect class="f-green s-line" x="660" y="148" width="24" height="20" rx="3" style="stroke-width:1;fill-opacity:.35"/><text class="t t-small t-bold" x="672" y="163" text-anchor="middle">✓</text><text class="t t-small" x="500" y="187">volatile</text><rect class="f-red s-line" x="630" y="172" width="24" height="20" rx="3" style="stroke-width:1;fill-opacity:.35"/><text class="t t-small t-bold" x="642" y="187" text-anchor="middle">✗</text><rect class="f-green s-line" x="660" y="172" width="24" height="20" rx="3" style="stroke-width:1;fill-opacity:.35"/><text class="t t-small t-bold" x="672" y="187" text-anchor="middle">✓</text><text class="t t-small" x="500" y="226">Deadline: offered ≤ requested period.</text>
+      </svg>
+      <figcaption>Figure 1. Listed is not matched. The first case of the exercise, with the compatibility rules it follows (R reliable, B best effort, T transient local, V volatile). Drawn for explanation.</figcaption>
+    </figure>
     <p>Durability determines what a late reader is eligible to receive. In this exercise a transient-local publisher retains a sample and a matching late reader receives it while that publisher remains alive. A volatile late reader sees only new publications. Deadline tests the interval between updates. Lifespan limits how long a published sample remains deliverable.</p>
 
     <h2>Run the local Jazzy exercise</h2>
@@ -51,6 +57,93 @@ RMW_IMPLEMENTATION=rmw_cyclonedds_cpp python3 check_qos.py &gt; cyclone-dds.csv<
       </tbody>
     </table></div>
     <p>Deadline events tell you that expected updates did not arrive. They leave the endpoint connection in place. Lifespan starts from middleware publication, so a queued sensor sample may already be old before this limit begins. A robot still needs application checks for the acquisition timestamp, data quality and the expected map or mission generation.</p>
+    <p>Predict each outcome before you run the script. Pick a case from the table, or change any policy and see who matches and what arrives. Times are in milliseconds from the first publication; one sample per entry, delivered at once on this one host.</p>
+    <div class="widget" id="p174-w">
+      <span class="label">Interactive · QoS offer, request and delivery</span>
+      <label>Case <select id="p174-ps"><option value="rel-r">Reliability, reliable reader</option><option value="rel-b">Reliability, best-effort reader</option><option value="dur-t">Durability, transient-local reader</option><option value="dur-v">Durability, volatile reader</option><option value="dl-120">Deadline, 120 ms reader</option><option value="dl-60">Deadline, 60 ms reader</option><option value="life">Lifespan, late reader</option></select></label>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.4em 1em;margin-top:.5em">
+        <label>Publisher reliability <select id="p174-pr"><option value="rel">reliable</option><option value="be">best effort</option></select></label>
+        <label>Publisher durability <select id="p174-pd"><option value="tl">transient local</option><option value="vol">volatile</option></select></label>
+        <label>Offered deadline, ms <input type="number" id="p174-pdl" min="1" step="10" placeholder="none"></label>
+        <label>Lifespan, ms <input type="number" id="p174-pls" min="1" step="10" placeholder="none"></label>
+        <label>History depth <input type="number" id="p174-dep" min="1" max="10" step="1"></label>
+        <label>Reader reliability <select id="p174-rr"><option value="rel">reliable</option><option value="be">best effort</option></select></label>
+        <label>Reader durability <select id="p174-rd"><option value="tl">transient local</option><option value="vol">volatile</option></select></label>
+        <label>Requested deadline, ms <input type="number" id="p174-rdl" min="1" step="10" placeholder="none"></label>
+        <label>Reader joins at, ms <input type="number" id="p174-j" min="0" max="800" step="10"></label>
+        <label>Publications, ms:value <input type="text" id="p174-pubs"></label>
+      </div>
+      <svg viewBox="0 0 600 160" id="p174-g" role="img" aria-label="Timeline from 0 to 800 milliseconds. Top row: publications with their values and, if a lifespan is set, how long each stays deliverable. Middle: the reader's join time. Bottom row: what the reader receives, with retained samples delivered at the join, and red marks for missed deadlines." style="width:100%;height:auto;margin:6px 0"></svg>
+      <div class="readings">
+        <div><small>Match</small><span class="out" id="p174-m">–</span></div>
+        <div><small>Reader receives</small><span class="out" id="p174-rx">–</span></div>
+        <div><small>Deadline misses</small><span class="out" id="p174-dm">–</span></div>
+      </div>
+      <p id="p174-v"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var P = {"rel-r": ["Reliability, reliable reader", "be", "vol", "", "", 3, "rel", "vol", "", 0, "100:10 200:11 300:12"], "rel-b": ["Reliability, best-effort reader", "be", "vol", "", "", 3, "be", "vol", "", 0, "100:10 200:11 300:12"], "dur-t": ["Durability, transient-local reader", "rel", "tl", "", "", 3, "rel", "tl", "", 100, "0:40 400:41"], "dur-v": ["Durability, volatile reader", "rel", "tl", "", "", 3, "rel", "vol", "", 100, "0:40 400:41"], "dl-120": ["Deadline, 120 ms reader", "rel", "vol", 120, "", 3, "rel", "vol", 120, 0, "0:21 75:22 150:23 620:24"], "dl-60": ["Deadline, 60 ms reader", "rel", "vol", 120, "", 3, "rel", "vol", 60, 0, "0:21 75:22 150:23 620:24"], "life": ["Lifespan, late reader", "rel", "tl", "", 160, 3, "rel", "tl", "", 450, "0:301 700:302"]};
+      var IDS = ['p174-pr', 'p174-pd', 'p174-pdl', 'p174-pls', 'p174-dep', 'p174-rr', 'p174-rd', 'p174-rdl', 'p174-j', 'p174-pubs'];
+      function load() { var p = P[g('p174-ps').value]; IDS.forEach(function (id, i) { g(id).value = p[i + 1]; }); upd(); }
+      function num(id) { var v = parseFloat(g(id).value); return isNaN(v) || v <= 0 ? null : v; }
+      function upd() {
+        var pr = g('p174-pr').value, pd = g('p174-pd').value, pdl = num('p174-pdl'), pls = num('p174-pls'), dep = Math.max(1, Math.round(num('p174-dep') || 1));
+        var rr = g('p174-rr').value, rdl = num('p174-rdl'), rdur = g('p174-rd').value, J = parseFloat(g('p174-j').value) || 0;
+        var pubs = g('p174-pubs').value.trim().split(/\s+/).map(function (x) { var a = x.split(':'); return [parseFloat(a[0]), a[1]]; }).filter(function (x) { return !isNaN(x[0]) && x[1] !== undefined; }).sort(function (a, b) { return a[0] - b[0]; });
+        var bad = null;
+        if (pr === 'be' && rr === 'rel') bad = 'RELIABILITY';
+        else if (pd === 'vol' && rdur === 'tl') bad = 'DURABILITY';
+        else if (rdl !== null && (pdl === null || pdl > rdl)) bad = 'DEADLINE';
+        var rx = [], misses = [];
+        if (!bad) {
+          if (pd === 'tl' && rdur === 'tl') {
+            pubs.filter(function (p) { return p[0] < J; }).slice(-dep).forEach(function (p) { if (pls === null || p[0] + pls > J) rx.push([J, p[1], true]); });
+          }
+          pubs.forEach(function (p) { if (p[0] >= J) rx.push([p[0], p[1], false]); });
+          if (rdl !== null && rx.length) {
+            for (var i = 1; i < rx.length; i++) { var gap = rx[i][0] - rx[i - 1][0], n = Math.floor((gap - 1e-6) / rdl); for (var k = 1; k <= n; k++) misses.push(rx[i - 1][0] + k * rdl); }
+          }
+        }
+        var X = function (t) { return 60 + Math.max(0, Math.min(800, t)) / 800 * 520; }, h = '';
+        h += '<text class="t t-small" x="44" y="34" text-anchor="end">pub</text><text class="t t-small" x="44" y="104" text-anchor="end">read</text>';
+        h += '<path class="s-line" d="M60 30 H580 M60 100 H580" style="stroke-width:1;opacity:.5"/>';
+        pubs.forEach(function (p) {
+          if (pls !== null) h += '<rect class="f-grey" x="' + X(p[0]).toFixed(1) + '" y="40" width="' + (X(p[0] + pls) - X(p[0])).toFixed(1) + '" height="6" style="fill-opacity:.6"/>';
+          h += '<path class="s-blue" d="M' + X(p[0]).toFixed(1) + ' 22 V38" style="stroke-width:2.4"/><text class="t t-small t-blue" x="' + X(p[0]).toFixed(1) + '" y="16" text-anchor="middle">' + p[1] + '</text>';
+        });
+        h += '<path class="s-line" d="M' + X(J).toFixed(1) + ' 56 V112" style="stroke-width:1.2;stroke-dasharray:4 3"/><text class="t t-small" x="' + (X(J) + 4).toFixed(1) + '" y="68">reader joins</text>';
+        if (bad) h += '<text class="t t-small t-red t-bold" x="310" y="92" text-anchor="middle">incompatible ' + bad + ': nothing delivered</text>';
+        rx.forEach(function (r, i) {
+          var x = X(r[0]) + (r[2] ? 0 : 0);
+          h += '<circle class="' + (r[2] ? 'f-amber' : 'f-green') + ' s-line" cx="' + x.toFixed(1) + '" cy="100" r="6" style="stroke-width:1"/><text class="t t-small" x="' + x.toFixed(1) + '" y="88" text-anchor="middle">' + r[1] + '</text>';
+        });
+        misses.forEach(function (t) { h += '<path class="s-red" d="M' + (X(t) - 5).toFixed(1) + ' 95 l10 10 M' + (X(t) + 5).toFixed(1) + ' 95 l-10 10" style="stroke-width:2"/>'; });
+        [0, 200, 400, 600, 800].forEach(function (t) { h += '<text class="t t-small" x="' + X(t) + '" y="134" text-anchor="middle">' + t + (t === 800 ? ' ms' : '') + '</text>'; });
+        h += '<circle class="f-amber s-line" cx="46" cy="146" r="4" style="stroke-width:1"/><text class="t t-small" x="54" y="149" style="font-size:10px">retained, given at join</text><circle class="f-green s-line" cx="210" cy="146" r="4" style="stroke-width:1"/><text class="t t-small" x="218" y="149" style="font-size:10px">live</text>' + (pls !== null ? '<rect class="f-grey" x="270" y="143" width="20" height="6" style="fill-opacity:.6"/><text class="t t-small" x="296" y="149" style="font-size:10px">lifespan</text>' : '');
+        g('p174-g').innerHTML = h;
+        g('p174-m').textContent = bad ? 'no: ' + bad : 'yes';
+        g('p174-rx').textContent = bad ? 'nothing' : (rx.map(function (r) { return r[1]; }).join(', ') || 'nothing');
+        g('p174-dm').textContent = rdl === null || bad ? '–' : String(misses.length);
+        var v;
+        if (bad === 'RELIABILITY') v = 'The reader asks for reliable delivery and the publisher only offers best effort. Both appear under the topic; only the incompatible-QoS event and the match count show why this reader gets nothing.';
+        else if (bad === 'DURABILITY') v = 'The reader asks for transient local and the publisher offers volatile, so there is no match.';
+        else if (bad === 'DEADLINE') v = 'The reader asks for an update at least every ' + rdl + ' ms and the publisher only promises ' + (pdl === null ? 'no deadline' : 'every ' + pdl + ' ms') + '. No match.';
+        else {
+          var old = rx.filter(function (r) { return r[2]; }), expired = (pd === 'tl' && rdur === 'tl') ? pubs.filter(function (p) { return p[0] < J; }).slice(-dep).filter(function (p) { return pls !== null && p[0] + pls <= J; }) : [];
+          v = 'Matched. ';
+          if (old.length) v += 'At the join the reader gets the retained ' + old.map(function (r) { return r[1]; }).join(', ') + ' before any new publication. ';
+          else if (pubs.some(function (p) { return p[0] < J; })) v += (expired.length ? 'The retained ' + expired.map(function (p) { return p[1]; }).join(', ') + ' expired at ' + (expired[0][0] + pls) + ' ms, before the join, so it is never delivered. ' : 'Samples published before the join are lost to this ' + (rdur === 'vol' ? 'volatile' : '') + ' reader; waiting longer cannot bring them back. ');
+          if (misses.length) v += misses.length + ' deadline miss' + (misses.length === 1 ? '' : 'es') + ' while the publisher was silent; the reader stays matched and takes the next sample.';
+        }
+        g('p174-v').textContent = v.trim();
+      }
+      g('p174-ps').addEventListener('change', load);
+      IDS.forEach(function (id) { g(id).addEventListener(g(id).tagName === 'SELECT' ? 'change' : 'input', upd); });
+      load();
+    })();
+    </script>
 
     <h2>Use the sequence on a failing subscriber</h2>
     <ol>
@@ -59,6 +152,23 @@ RMW_IMPLEMENTATION=rmw_cyclonedds_cpp python3 check_qos.py &gt; cyclone-dds.csv<
       <li>Before treating a fresh callback as reauthorization, verify the message belongs to the current operation. For a scan, inspect message stamp, clock and transform availability. For a retained configuration, require the current map or recipe revision.</li>
     </ol>
     <p>This test exercises middleware on one host with short queues and synthetic messages. Measure transport behavior, executor load and application age separately in the target system.</p>
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary><code>ros2 topic info -v</code> lists your subscriber, yet it receives nothing. What do you compare?</summary><div class="answer"><p>The <strong>QoS of both endpoints</strong> and the publisher’s <strong>match count</strong>. Listed is not matched; look for the incompatible-policy event.</p></div></details>
+    <details class="quiz"><summary>The publisher offers best effort. Which readers can match it?</summary><div class="answer"><p>Only <strong>best-effort</strong> readers. A reliable request needs a reliable offer.</p></div></details>
+    <details class="quiz"><summary>A late reader needs the last map published before it started. What must both sides use?</summary><div class="answer"><p><strong>Transient local</strong> durability, with the publisher still alive and the sample still within its lifespan.</p></div></details>
+    <details class="quiz"><summary>The publisher offers a 120 ms deadline. Will a reader asking for 60 ms match?</summary><div class="answer"><p>No. The offered period must be <strong>no longer</strong> than the requested one; the reader reports DEADLINE incompatibility.</p></div></details>
+    <details class="quiz"><summary>A deadline miss is reported. Is the connection lost?</summary><div class="answer"><p>No. It says expected <strong>updates did not arrive</strong>; the endpoints stay matched and the next sample is delivered.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I read both endpoints’ QoS before blaming the publisher.</span></li>
+      <li><input type="checkbox"><span>I tell a listed endpoint from a matched one.</span></li>
+      <li><input type="checkbox"><span>I choose durability and lifespan for what a late reader must receive.</span></li>
+      <li><input type="checkbox"><span>I treat deadline misses as missing updates, not a lost link.</span></li>
+      <li><input type="checkbox"><span>I check a message’s own stamp and revision before acting on it.</span></li>
+    </ul>
+    <div class="callout why"><span class="label">Why it works</span><p><a href="../theory/t17-networking-theory.html#tcp-udp-and-ports">T17 · TCP, UDP and ports</a> (delivery with and without retries)<br><a href="../theory/t17-networking-theory.html#unicast-broadcast-multicast-and-why-camera-networks-flood">T17 · Multicast</a> (how endpoints discover each other)<br><a href="../theory/t59-localization-and-navigation.html">T59 · Localization and navigation</a></p></div>
+
     <a class="crosslink" href="p150-ros2-navigation-trace.html">Practice P150 · Follow a scan and transform through a failing navigation trace</a>
   </main>
 </div>
