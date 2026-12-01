@@ -672,4 +672,10 @@ Sources read on 2 Dec; the Pathway book (C27–C35) is built from these.
   apprenticeship ("There are no shortcuts"; "you will likely know less than an 18 year old kid who had done a
   pre-ap"); commercial security (access control, CCTV) uses IT skills without a full apprenticeship; the body and the
   four years at about $25/h are the main warnings for people in their 40s.
-
+- Added 2 Dec (later): Key Apprenticeship Program apprentice payment, up to $10,000 full time ($5,000 part time) at
+  6/12/24/36 months and completion, for New Energy or Housing Construction occupations on the priority list, starts
+  from 1 Jan 2026 (DEWR KAP factsheet); the ARC's release of 2 Feb 2026 says RAC apprenticeships are included (employer
+  $5,000 too). Electrical: not confirmed; check the priority list explorer. Niagara 4 TCP: five days, run in Australia
+  by Honeywell's training services; US providers list US$3,000-3,400. Ai Group: many Victorian employers prefer I&C
+  apprentices who also do the electrician's certificate (dual trade). ARC trainee licence: apply online with the
+  supervisor's licence number, a supervisor declaration and proof of enrolment (arctick.org).
