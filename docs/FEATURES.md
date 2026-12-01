@@ -334,6 +334,12 @@
   for bench work). Done 1 Dec: T15 "Going the other way: making a voltage from a number" (the DAC formula, built-in
   DAC versus R-2R ladder versus filtered PWM, an R-2R drawing with a worked code, the PWM ripple and settling
   trade-off with a worked Uno example and a calculator, two questions, a link to P15's PWM measurement).
+- Second check, 1 Dec 11:55 IST (about 45 more topics): no page explained the flyback converter, the circuit inside
+  most chargers, adapters and TV standby supplies (T08 showed only its blocks). Done 1 Dec: T21 "Adding isolation:
+  the flyback converter" (drawing, the two halves of the cycle, the output formula, a 230 V worked example with the
+  switch's 445 V, the discontinuous-mode power, TL431 and optocoupler feedback, a safety note keeping learners on the
+  output side, a symptom table, two questions); T08 links to it. Still thin: thyristors and triacs (only T19),
+  current mirrors and phase-locked loops (none); left for now as less used in the target jobs.
 
 ## T01 is wordy; get to the point, and separate the maths from its uses (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov, on T01 (charge, current, voltage): "here you have water analogy a lot of word way of explaining
