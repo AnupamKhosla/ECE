@@ -73,5 +73,5 @@ course), BSBOPS203, ICTICT214, UEECO0002, UEECO0015, UEECD0035, UEECO0017, UEECO
 1. Done 1 Dec: flow and level measurement (UEEIC0039, UEEIC0038), T76 theory and P228 DP checks with dp_check.py.
 2. Analogue PLC programming (UEEIC0015): scale a 4–20 mA input and run a PID block in a free PLC runtime (OpenPLC).
 3. Done 1 Dec: advanced loops (UEEIC0030), P229 cascade and feedforward on tank_cascade.py, plus a T31 section.
-4. Hazardous areas and gas detection: theory chapter, labelled as theory, with what the units and site work require.
+4. Done 1 Dec: T77 hazardous areas and gas detection (theory only): zones, Ex markings, IS entity check, detectors.
 5. Instrument tubing and compression fittings (UEEIC0023): a cheap bench exercise.

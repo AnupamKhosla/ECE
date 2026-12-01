@@ -691,7 +691,9 @@
     flow loop tuned first, outer loop retuned, single/cascade/feedforward compared, three faults), and a "Cascade and
     feedforward" section in T31.
   - Next, in the crosswalk's order: analogue PLC programs (needs a local PLC runtime; check it can run here first),
-    hazardous areas and gas detection (theory), instrument tubing.
+    instrument tubing.
+  - Done 1 Dec night: T77 hazardous areas and gas detection (Theory Part 11, labelled theory only): zones, Ex
+    markings with a suitability checker, intrinsic-safety entity check with cable length, detector types and tests.
 
 ## Do BMS jobs take people without an electrical or HVAC licence? (owner, question, 2026-12-01) — Asked: 2×
 - Owner, 1 Dec: "It just makes be worried that are you sure BMS allow non electric or non hvac license people".
