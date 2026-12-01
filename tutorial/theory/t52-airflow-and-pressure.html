@@ -20,6 +20,12 @@
     <nav class="otp" aria-label="On this page" data-auto></nav>
     <h2>Pressure tells you what air can do at a point</h2>
     <p>Gauge pressure measures the difference from local atmosphere. A closed line with no leaks can reach the set pressure even if its supply opening is narrow. Flow measures the amount of air delivered per unit time. The same pressure reading at rest can hide different flow capacities. Compressed air expands as its pressure falls, so compare flow ratings on the stated reference basis and pressure readings in consistent units.</p>
+    <figure>
+      <svg viewBox="0 0 700 206" role="img" aria-label="An air line from a receiver through a regulator, a filter, a hose and a coupling to a tool. Gauge P0 is before the regulator, P1 at the regulator outlet, P2 after the filter and P3 at the tool inlet. At rest P1, P2 and P3 all read the set pressure; only while the tool draws air does each part show its drop: P1 minus P2 for the filter, P2 minus P3 for the hose and coupling.">
+        <path class="s-blue" d="M20 110 H680" style="stroke-width:5;stroke-opacity:.5"/><rect class="f-panel s-line" x="20" y="80" width="70" height="60" rx="26" style="stroke-width:1.5"/><text class="t t-small t-bold" x="55" y="114" text-anchor="middle">receiver</text><rect class="f-panel s-line" x="132" y="92" width="76" height="36" rx="4" style="stroke-width:1.5"/><text class="t t-small t-bold" x="170" y="114" text-anchor="middle">regulator</text><rect class="f-panel s-line" x="250" y="92" width="56" height="36" rx="4" style="stroke-width:1.5"/><text class="t t-small t-bold" x="278" y="114" text-anchor="middle">filter</text><path class="s-line" fill="none" d="M340 110 C380 70 420 150 470 110" style="stroke-width:6;stroke-opacity:.35"/><text class="t t-small t-bold" x="405" y="150" text-anchor="middle">hose</text><rect class="f-panel s-line" x="500" y="98" width="36" height="24" rx="3" style="stroke-width:1.5"/><text class="t t-small t-bold" x="518" y="150" text-anchor="middle">coupling</text><rect class="f-wash s-line" x="590" y="84" width="90" height="52" rx="5" style="stroke-width:1.5"/><text class="t t-small t-bold" x="635" y="114" text-anchor="middle">tool</text><path class="s-line" d="M115 62 V80" style="stroke-width:1.5"/><circle class="f-wash s-line" cx="115" cy="50" r="12" style="stroke-width:1.5"/><path class="s-red" d="M115 50 L121 43" style="stroke-width:1.5"/><text class="t t-small t-bold" x="115" y="32" text-anchor="middle">P0</text><path class="s-line" d="M225 62 V80" style="stroke-width:1.5"/><circle class="f-wash s-line" cx="225" cy="50" r="12" style="stroke-width:1.5"/><path class="s-red" d="M225 50 L231 43" style="stroke-width:1.5"/><text class="t t-small t-bold" x="225" y="32" text-anchor="middle">P1</text><path class="s-line" d="M325 62 V80" style="stroke-width:1.5"/><circle class="f-wash s-line" cx="325" cy="50" r="12" style="stroke-width:1.5"/><path class="s-red" d="M325 50 L331 43" style="stroke-width:1.5"/><text class="t t-small t-bold" x="325" y="32" text-anchor="middle">P2</text><path class="s-line" d="M563 62 V80" style="stroke-width:1.5"/><circle class="f-wash s-line" cx="563" cy="50" r="12" style="stroke-width:1.5"/><path class="s-red" d="M563 50 L569 43" style="stroke-width:1.5"/><text class="t t-small t-bold" x="563" y="32" text-anchor="middle">P3</text><text class="t t-small" x="20" y="182">At rest, P1, P2 and P3 all read the regulator’s set pressure. Only while the tool draws air</text><text class="t t-small" x="20" y="198">does each part show its drop: P1 − P2 is the filter, P2 − P3 the hose and coupling.</text>
+      </svg>
+      <figcaption>Figure 1. Where to put the gauges, matching the worked calculation above. Read all of them during the same demand, ideally with the tool running its real job. Drawn for explanation.</figcaption>
+    </figure>
     <div class="photo-pair">
       <figure class="course-photo">
         <div class="photo-annotation">
@@ -64,6 +70,77 @@
       </tbody>
     </table></div>
     <p>Confirm the specified air quality, flow and working pressure for the tool. An air preparation train can include shutoff, filter, regulator or dryer as needed. Use the correct service manual for depressurisation because upstream shutoff alone can leave trapped air. <a href="https://www.festo.com/gb/en/e/blog/in-practice/how-does-an-air-preparation-unit-work-id_1522843">Festo's air preparation overview</a> · <a href="../practice/p102-plasma-gas-torch-service.html">P102 compare a plasma air path under demand</a> · <a href="../practice/p56-electropneumatic-sequence.html">P56 apply the same thinking to a cylinder</a>.</p>
+
+    <h2 id="simulate">See the drops appear under demand</h2>
+    <p>This simplified model treats each part as a restriction whose drop grows with the square of the flow, which is close to how turbulent losses behave; real lines also expand the air as pressure falls. The default matches the worked calculation: 0.5 bar across the filter and 1.5 bar across the hose and coupling at 200 L/min. The tool here is assumed to need 5.0 bar at its inlet while running; use your tool’s own figure.</p>
+    <div class="widget" id="t52-w">
+      <span class="label">Interactive · Series pressure drops, simplified model</span>
+      <svg viewBox="0 0 600 170" id="t52-g" role="img" aria-label="Pressure at P1, P2 and P3, at rest and at the chosen demand." style="width:100%;height:auto;margin:6px 0"></svg>
+      <label>Tool demand <span class="out" id="t52-qo">–</span><input type="range" id="t52-q" min="0" max="300" step="10" value="200"></label>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.4em 1em">
+        <label>Filter element <select id="t52-f"><option value="0.125" selected>as found</option><option value="0.05">new element</option><option value="0.5">loaded element</option></select></label>
+        <label>Hose <select id="t52-h"><option value="0.3125" selected>as found</option><option value="0.08">larger bore, same length</option><option value="0.9">kinked under a wheel</option></select></label>
+        <label>Coupling <select id="t52-c"><option value="0.0625" selected>as found</option><option value="0.03">high-flow type</option><option value="0.4">worn, partly blocked</option></select></label>
+      </div>
+      <div class="lab-controls"><button type="button" id="t52-rest">Stop the tool (static reading)</button> <button type="button" id="t52-run">Run the tool at 200 L/min</button></div>
+      <div class="readings">
+        <div><small>P1 regulator outlet</small><span class="out" id="t52-p1">–</span></div>
+        <div><small>P2 after filter</small><span class="out" id="t52-p2">–</span></div>
+        <div><small>P3 tool inlet</small><span class="out" id="t52-p3">–</span></div>
+        <div><small>Largest drop</small><span class="out" id="t52-big">–</span></div>
+      </div>
+      <p id="t52-v"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); }, SET = 6.0, NEED = 5.0;
+      function upd() {
+        var q = +g('t52-q').value, x = q / 100, kf = +g('t52-f').value, kh = +g('t52-h').value, kc = +g('t52-c').value;
+        var df = kf * x * x, dh = kh * x * x, dc = kc * x * x;
+        var p1 = SET, p2 = Math.max(0, p1 - df), p3 = Math.max(0, p2 - dh - dc);
+        g('t52-qo').textContent = q + ' L/min';
+        g('t52-p1').textContent = p1.toFixed(2) + ' bar'; g('t52-p2').textContent = p2.toFixed(2) + ' bar'; g('t52-p3').textContent = p3.toFixed(2) + ' bar';
+        var spans = [['filter', df], ['hose', dh], ['coupling', dc]].sort(function (a, b) { return b[1] - a[1]; });
+        g('t52-big').textContent = q ? spans[0][0] + ', ' + spans[0][1].toFixed(2) + ' bar' : 'none at rest';
+        var X = [70, 250, 430, 560], Y = function (p) { return 150 - p / 7 * 130; };
+        var h = '<path class="s-line" d="M50 12 V150 H580" style="stroke-width:1"/>';
+        [0, 2, 4, 6].forEach(function (p) { h += '<text class="t t-small" x="44" y="' + (Y(p) + 4) + '" text-anchor="end">' + p + '</text>'; });
+        h += '<text class="t t-small" x="4" y="12">bar</text>';
+        h += '<path class="s-red" d="M50 ' + Y(NEED) + ' H580" style="stroke-width:1;stroke-dasharray:3 3"/><text class="t t-small t-red" x="578" y="' + (Y(NEED) - 4) + '" text-anchor="end">tool needs 5.0</text>';
+        h += '<path class="s-line" fill="none" d="M' + X[0] + ' ' + Y(SET) + ' H' + X[3] + '" style="stroke-width:1.5;stroke-dasharray:6 4"/><text class="t t-small" x="' + X[0] + '" y="' + (Y(SET) - 8) + '">at rest: 6.0 everywhere</text>';
+        var pts = [[X[0], p1], [X[1], p2], [X[2], p2 - dh], [X[3], p3]];
+        h += '<path class="s-blue" fill="none" d="M' + pts.map(function (p) { return p[0] + ' ' + Y(Math.max(0, p[1])).toFixed(1); }).join(' L') + '" style="stroke-width:2.5"/>';
+        [['P1', 0], ['P2', 1], ['P3', 3]].forEach(function (l) { var p = pts[l[1]]; h += '<circle class="f-blue s-blue" cx="' + p[0] + '" cy="' + Y(Math.max(0, p[1])).toFixed(1) + '" r="5"/><text class="t t-small t-bold" x="' + p[0] + '" y="166" text-anchor="middle">' + l[0] + '</text>'; });
+        h += '<text class="t t-small" x="' + ((X[1] + X[2]) / 2) + '" y="166" text-anchor="middle">hose</text><text class="t t-small" x="' + ((X[0] + X[1]) / 2) + '" y="166" text-anchor="middle">filter</text><text class="t t-small" x="' + ((X[2] + X[3]) / 2) + '" y="166" text-anchor="middle">coupling</text>';
+        g('t52-g').innerHTML = h;
+        var v;
+        if (!q) v = 'At rest every gauge reads 6.0 bar, whatever the condition of the filter, hose or coupling. A static reading cannot find a restriction.';
+        else if (p3 >= NEED) v = 'The tool inlet holds ' + p3.toFixed(2) + ' bar at ' + q + ' L/min, above the 5.0 bar it needs. The largest drop is the ' + spans[0][0] + '.';
+        else v = 'The tool inlet sags to ' + p3.toFixed(2) + ' bar at ' + q + ' L/min, below the 5.0 bar it needs, though every gauge read 6.0 at rest. The ' + spans[0][0] + ' takes the largest share (' + spans[0][1].toFixed(2) + ' bar); fix that first, then measure again under the same demand.';
+        if (q && q <= 150 && p3 < NEED) v += ' Even at this lower demand it is short.';
+        g('t52-v').textContent = v;
+      }
+      g('t52-q').addEventListener('input', upd);
+      ['t52-f', 't52-h', 't52-c'].forEach(function (id) { g(id).addEventListener('change', upd); });
+      g('t52-rest').addEventListener('click', function () { g('t52-q').value = 0; upd(); });
+      g('t52-run').addEventListener('click', function () { g('t52-q').value = 200; upd(); });
+      upd();
+    })();
+    </script>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>The regulator outlet reads 6.0 bar, the filter outlet 5.5 bar and the tool inlet 4.0 bar during one run. Where is the largest loss?</summary><div class="answer"><p>Between the filter outlet and the tool inlet: <strong>1.5 bar</strong>, in the hose and fittings. Localise within that span next.</p></div></details>
+    <details class="quiz"><summary>With the tool off, every gauge reads 6.0 bar. What does that prove?</summary><div class="answer"><p>Only that the line can hold pressure with no flow. It says <strong>nothing about delivery</strong>; a narrow passage shows only under demand.</p></div></details>
+    <details class="quiz"><summary>In the simplified model, a restriction drops 0.5 bar at 100 L/min. About how much at 200 L/min?</summary><div class="answer"><p>About <strong>2 bar</strong>: the drop grows with the square of the flow, so double the flow gives four times the drop.</p></div></details>
+    <details class="quiz"><summary>A tool starves only when the machine next to it cycles. What do you measure?</summary><div class="answer"><p>Pressure <strong>upstream of the shared branch</strong> and at the tool, at the same moment, while the other machine cycles.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can explain why a static gauge reading can look normal while delivery fails.</span></li>
+      <li><input type="checkbox"><span>I place gauges either side of each suspect part and read them under the same demand.</span></li>
+      <li><input type="checkbox"><span>I can work out each span’s drop and say which to localise first.</span></li>
+      <li><input type="checkbox"><span>I check the tool’s required pressure, flow and air quality before blaming the tool.</span></li>
+    </ul>
   </main>
 </div>
 <script src="../assets/toc.js?v=20261201-books"></script>
