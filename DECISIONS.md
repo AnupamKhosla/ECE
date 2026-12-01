@@ -123,9 +123,9 @@ contradicting it. Goals are in [GOALS.md](GOALS.md).
   service work of this kind is what he now asks about.
 - The job is still to be chosen among BMS and its neighbours (automation, instrumentation and similar), from the SEEK
   data and outside sources (docs/career-target-analysis.md).
-- 1 Dec night, after the live SEEK and Reddit check: the owner holds Australian permanent residency and accepts an
-  adult apprenticeship at about A$51k a year: "yes. i dont mind any apprenticship if it is easier to get into say hvac
-  than electrician". So a licensed trade through an adult apprenticeship (refrigeration and air conditioning,
+- 1 Dec night, after the live SEEK and Reddit check: the owner's work rights allow an Australian apprenticeship, and he
+  accepts an adult apprenticeship at about A$51k a year: "i dont mind any apprenticship if it is easier to get into
+  say hvac than electrician". So a licensed trade through an adult apprenticeship (refrigeration and air conditioning,
   electrical or another that leads to BMS) is now in the plan, alongside newcomer service jobs. Which trade: the one
   that is easiest to get into, from live adverts.
 
@@ -149,3 +149,26 @@ contradicting it. Goals are in [GOALS.md](GOALS.md).
 - So: work without stopping until 18:30 IST, and push finished work to main (live) at least once an hour; nothing
   half-done is left unpushed for long. The asks for this run are in docs/FEATURES.md (1 Dec: power tools, household
   electricity and relays, HVAC for BMS, board repair, welding to production).
+
+## Pathway book: the apprenticeship route into BMS, researched in depth (owner, 2026-12-02)
+
+- The owner, 2 Dec (night): "record all ofthis info ionour codebase, then start working non stop. what you will do is
+  create a new book on pathway. you will research deeply on reddit other websites aussie data, companies website places
+  where you get info about apprenticship. our idea is still making my previous career useful, like in hvac I heard it
+  is technical knowledge and ninvolevs electrician too yeah? find out if i can truly make a living out of these. and
+  then after you finish this, write books or info whatever can help me get these apprenticships, like if I showcase
+  hands on work and projects in hvac or bms related stuff may be they get impressed and let me in in electrcican or
+  some similar trade? mechnical and fitter would be the completly opposite of what i am."
+- So: a new book, "Pathway", in two halves. First the research: which apprenticeship (HVAC and refrigeration,
+  electrical, a BMS or instrumentation apprenticeship), how each works, how much electrical and technical work each has,
+  whether it pays a real living, and whether an electrical licence or a BMS apprenticeship leads into BMS. Then the
+  help: how to get taken on, and hands-on projects in HVAC and BMS to show employers.
+- Ruled out by the owner: mechanical fitter and similar mechanical trades ("completly opposite of what i am"), even
+  though they were the least crowded first-year adverts on 1 Dec.
+- The route should use his IT and electronics background, and its pay has to be weighed against an early-retirement
+  goal he gave (by 40).
+- Work rule, same as before: work without stopping, deploy to the live sites about every hour.
+- Privacy: the repository is public, so personal details (work-rights status, age, personal goals beyond what the
+  book needs) are kept out of the repo and the book; the book is written for any adult career changer with an IT or
+  engineering background.
+

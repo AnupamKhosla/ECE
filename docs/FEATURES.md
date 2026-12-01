@@ -764,11 +764,28 @@
 
 ## Find apprenticeship adverts that pay at least minimum wage and lead to a licence (owner, 2026-12-01) — Asked: 2×
 - Owner, 1 Dec night: "can you find on seek, if theier are advertismeents for apprenticpships which make me earn at
-  least min wage and eventually get license. I am aussie PR. ... i dont mind any apprenticship if it is easier to get
+  least min wage and eventually get license. ... i dont mind any apprenticship if it is easier to get
   into say hvac than electrician".
 - Status: answered 1 Dec night from live SEEK; findings in docs/career-target-analysis.md, "Apprenticeship adverts
   on SEEK". Waiting for his choice of trade.
 - Owner again, 1 Dec night (2nd ask): "this can't be right. am I limited to an emplyer ... find the trade which gives me
   best cahnces to get apprenticepship. resaerch online if adults are gotten into electrical aprenticeships easily".
   Answered the same night: "Which trade is easiest to enter" in docs/career-target-analysis.md.
+
+## Pathway book: apprenticeship research and help getting in (owner, 2026-12-02) — Asked: 1×
+- Owner, 2 Dec (night): "create a new book on pathway. you will research deeply on reddit other websites aussie data,
+  companies website places where you get info about apprenticship. our idea is still making my previous career useful,
+  like in hvac I heard it is technical knowledge and ninvolevs electrician too yeah? find out if i can truly make a
+  living out of these. and then after you finish this, write books or info whatever can help me get these
+  apprenticships, like if I showcase hands on work and projects in hvac or bms related stuff may be they get impressed
+  and let me in in electrcican or some similar trade? ... so may be with electric livcesnse i get into bms? or a bms
+  apprentice i dont know."
+- What is asked:
+  1. Deep research: Reddit, other websites, Australian data, company websites, apprenticeship bodies.
+  2. Does HVAC involve electrical work and real technical knowledge?
+  3. Can a person truly make a living from these trades (and retire early)?
+  4. Electrical licence into BMS, or a BMS apprenticeship: which works?
+  5. Then books or guides that help get the apprenticeship, including hands-on HVAC and BMS projects to show employers.
+  6. Not mechanical fitter or similar mechanical trades.
+- Status: started 2 Dec; book "Pathway" in tutorial/assets/toc.js.
 

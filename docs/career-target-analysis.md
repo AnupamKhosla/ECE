@@ -460,8 +460,8 @@ For the owner's second ask on what to choose (docs/FEATURES.md, "Is BMS the fina
 ## Live check on SEEK and Reddit (1 Dec, night, about 30 minutes)
 
 The owner, 1 Dec night: "you need to visit seek.com.au reddit and other places and do peorper resaerch first ... don't
-rely on our seek racker spend some 20-30 mins in fresh browser". His background (same message): IT work, an old
-electronics degree from India, strong school maths, physics and chemistry, physically capable. He found a graduate
+rely on our seek racker spend some 20-30 mins in fresh browser". His background: IT work and an older electronics
+degree, strong school science, physically fit. He found a graduate
 mechatronics advert at about 500 applicants.
 
 Method: SEEK in Claude in Chrome, All Melbourne VIC; applicant counts from the owner's own Chrome extension on each
@@ -539,8 +539,8 @@ Official sources checked the same night for the owner's Gemini answer:
 
 ## Apprenticeship adverts on SEEK (1 Dec, night)
 
-For the owner's ask (docs/FEATURES.md, "Find apprenticeship adverts that pay at least minimum wage"). He is an
-Australian permanent resident and accepts an adult apprenticeship (DECISIONS.md, "Career direction").
+For the owner's ask (docs/FEATURES.md, "Find apprenticeship adverts that pay at least minimum wage"). His work
+rights allow an apprenticeship and he accepts an adult one (DECISIONS.md, "Career direction").
 
 SEEK "adult apprentice", All Melbourne VIC: 104 results; on page 1 (32) about 13 electrical, 5 air-conditioning or
 refrigeration, the rest carpentry, cabinet making, plumbing and others. Applicant counts from the owner's extension:
