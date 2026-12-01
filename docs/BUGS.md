@@ -127,3 +127,14 @@ a higher priority.
   (foundation/capacitor-package-comparison.jpg, Aka, CC BY-SA 3.0), since the catalogue test needs a local photo.
   No page uses cap.jpg now; the file is left in place.
 
+## C24 makes field service sound like an electrician's apprenticeship (owner, 2026-12-01) — Reported: 1×
+- Owner, 1 Dec night, on P101 and a Limitless Recruitment field service advert: "the descriptio you are giving sounds
+  like electritian apprentice kinda thing, it is more like going to place and learning from expert senrior guy with
+  me", and earlier "one person can't be expert in all machines, it llooks more like on job training or learnign a lot
+  of commericially used products".
+- Found: C24 lists skills and licences but never says how a newcomer learns the job: riding along with a senior
+  technician, then the maker's product courses, on one employer's product range. It also does not separate the
+  licensed kind (industrial machinery, A-grade licence asked) from the kind that takes newcomers (extra-low-voltage
+  and plug-in equipment).
+- Status: open; part of the Field Service book rework proposed 1 Dec, waiting for the owner's go.
+

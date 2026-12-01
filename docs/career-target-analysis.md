@@ -420,3 +420,40 @@ BMS, mostly as apprentices on instrumentation or electronics certificates, progr
 service technician is an electrician or refrigeration mechanic, and people without a licence say their options feel
 narrower. For the owner, the engineer, programming, commissioning and integration roles fit better than a pure
 service technician role; the 230 V work is not his to do.
+
+## Field service and BMS entry (1 Dec, night)
+
+For the owner's second ask on what to choose (docs/FEATURES.md, "Is BMS the final target", Asked: 2×).
+
+- Reddit could not be read this time: web search refuses reddit.com, a direct read returned 403 "Blocked", and the
+  chess-ai bridge used in the morning was not running. The morning's 17 threads (section above) stand.
+- The owner's example advert, SEEK 95968050 (Limitless Recruitment, field service technician on automated glass
+  machinery, Beckhoff/TwinCAT): asks for an A-grade electrician licence (Certificate III Electrotechnology), pneumatics
+  and hydraulics, 30–50% interstate travel; base plus ute, over A$150k; 71 applicants when checked 1 Dec 22:57. Field
+  service on industrial machinery is electrician and fitter work; it is not the kind that takes newcomers.
+- Newcomer field service adverts found by web search are on plug-in and extra-low-voltage products: Toshiba trainee
+  customer service technician, multifunction printers, "servicing experience not essential", driver's licence
+  (https://au.jooble.org/jdp/-3383177902103441341); a Konica Minolta-linked office print technician, full training
+  provided; nbn trainee customer field technician, 12 months
+  (https://work180.com/en-au/for-women/employer/nbn/job/483301/trainee-customer-field-technician-adelaide); Hitachi
+  Energy junior field service technician with mentoring by senior HV specialists
+  (https://www.themuse.com/jobs/hitachienergy/junior-field-service-technician-b78291).
+- How newcomers learn: ride-alongs with senior technicians through the first year, then supervised parts of jobs, then
+  whole jobs (https://www.smartservice.com/blog/develop-field-service-technicians,
+  https://www.servicefusion.com/blog/how-to-onboard-new-field-technicians); Caterpillar's engine field service trainee
+  works under an assigned senior technician (https://dealertechjobs.caterpillar.com/job/379/engine_field_service_trainee_epg).
+  Vendor and trade-press sources, not first-hand accounts.
+- BMS entry seen in adverts: a Johnson Controls BMS trainee program in Sydney for qualified HVAC technicians, three
+  months of maker training (https://apply.johnsoncontrols.com/johnsoncontrols/johnson-controls/job-bms-trainee/518471);
+  EC Controls asks for a trade or an engineering degree plus 2 years
+  (https://applynow.net.au/jobs/ECG6-bms-service-technicians); job boards show Siemens and Johnson Controls service
+  roles asking for an electrical licence.
+- Graduate and integrator adverts in the owner's 1 Dec "plc scada" Melbourne search (132 results): Mescada "Control
+  System/OT Engineer - New Graduate"; Macquarrie Corporation graduate mechatronics engineer, A$80–90k; Independent
+  Automation "BMS Project Engineer" (Platinum Tridium integrator, in-house and third-party training); Johnson Controls
+  "Project Engineer - BMS" (on-the-job and cross-training). SEEK's search matches loosely, which is why a PLC or field
+  technician search also returns BMS adverts.
+- Software developers moving into controls: the usual entry point named is a systems integrator
+  (https://industrialmonitordirect.com/blogs/knowledgebase/software-developer-to-industrial-control-engineer-career-transition,
+  a low-authority source).
+
