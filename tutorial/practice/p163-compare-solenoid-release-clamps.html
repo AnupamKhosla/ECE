@@ -26,10 +26,16 @@
     <p class="course-video"><b>Watch.</b> Observe how the probe changes a fast edge. Keep that effect separate from the clamp’s effect on the solenoid voltage. <a href="https://www.youtube.com/watch?v=zodpCuxwn_o">w2aew · Oscilloscope probe ground lead length and signal quality</a>.</p>
 
     <h2>Predict the off-state current path</h2>
-    <p>Download <a href="../assets/labs/coil-release/coil-release.cir" download>the ngspice circuit</a>. It has two separate 100 mH, 80 Ω windings and identical low-side switches, both fed by an ideal 12 V rail. Trace conventional current from the rail through the winding and switch before turn-off. When the switch opens, the winding current still flows toward the switching node. It returns to the rail through the clamp.</p>
+    <p>Download <a href="../assets/labs/coil-release/coil-release.cir" download>the ngspice circuit</a>. It has two separate 100 mH, 80 Ω windings and identical low-side switches, both fed by an ideal 12 V rail. Trace conventional current from the rail through the winding and switch before turn-off. When the switch opens, the winding current still flows toward the switching node. It returns to the rail through the <a href="../theory/t06-magnetism-inductors.html#the-relay-coil-kick-and-the-flyback-diode">clamp</a>.</p>
     <pre><code>Freewheel branch     switch node → diode forward → +12 V rail
 Faster branch        switch node → diode forward → Zener in breakdown → +12 V rail</code></pre>
-    <p>In the second branch the clamp sits across the whole winding and the switch node rises by roughly the clamp voltage above the rail. The <a href="../theory/t75-zener-diodes-voltage-boost.html#identify-the-diode">Zener diode</a> conducts in reverse when the switch opens. The ordinary series diode blocks current from the rail through the clamp when the switch is on. Use the netlist to locate its anode and both cathodes. The winding energy is approximately ½LI², about 1.12 mJ just before turn-off in this simulation. The winding and clamp dissipate it as current decays. <a href="https://www.ti.com/document-viewer/lit/html/SNVAA45">Texas Instruments · Inductive load discharge paths</a>.</p>
+    <p>In the second branch the clamp sits across the whole winding and the switch node rises by roughly the clamp voltage above the rail. The <a href="../theory/t75-zener-diodes-voltage-boost.html#identify-the-diode">Zener diode</a> conducts in reverse when the switch opens. The ordinary series diode blocks current from the rail through the clamp when the switch is on. Use the netlist to locate its anode and both cathodes. The <a href="../theory/t06-magnetism-inductors.html#energy-stored-in-the-magnetic-field">winding energy</a> is approximately ½LI², about 1.12 mJ just before turn-off in this simulation. The winding and clamp dissipate it as current decays. <a href="https://www.ti.com/document-viewer/lit/html/SNVAA45">Texas Instruments · Inductive load discharge paths</a>.</p>
+    <figure>
+      <svg viewBox="0 0 760 300" role="img" aria-label="The two branches of the netlist after the switch opens. In each, the 12 volt rail feeds an 80 ohm, 100 millihenry winding to the drain, and an open switch goes from the drain to ground. Left: a freewheel diode from the drain up to the rail; the decaying current circulates through the winding and the diode, and the drain sits about 0.7 volts above the rail, about 12.7 volts. Right: a series diode from the drain up to a clamp node, then a 12 volt Zener from the clamp node up to the rail, conducting in breakdown; the drain sits about 12.9 volts above the rail, about 24.9 volts. Each winding carries about 150 milliamps before turn-off and stores about 1.12 millijoules.">
+        <text class="t t-bold" x="30" y="18">Freewheel diode</text><path class="s-line" d="M30 50 H300" style="stroke-width:2"/><text class="t t-small t-bold" x="30" y="42">+12 V rail</text><path class="s-line" d="M100 50 V64 M100 104 V112 M100 168 V214" style="stroke-width:1.4"/><rect class="f-wash s-line" x="91" y="64" width="18" height="40" style="stroke-width:1.2"/><text class="t t-small" x="84" y="88" text-anchor="end">80 Ω</text><path class="s-line" d="M100 112 a7 7 0 0 1 0 14 a7 7 0 0 1 0 14 a7 7 0 0 1 0 14 a7 7 0 0 1 0 14" style="stroke-width:1.6;fill:none"/><text class="t t-small" x="84" y="144" text-anchor="end">100 mH</text><circle class="f-ink" cx="100" cy="190" r="3.2"/><text class="t t-small t-bold" x="90" y="194" text-anchor="end">drain</text><path class="s-line" d="M114 216 L100 238 M100 238 V254 M88 254 H112 M92 259 H108 M96 264 H104" style="stroke-width:1.4;fill:none"/><circle class="f-ink" cx="100" cy="214" r="2.5"/><text class="t t-small" x="84" y="236" text-anchor="end">switch, open</text><path class="s-line" d="M100 190 H240 V182" style="stroke-width:1.4"/><path class="s-line" d="M240 182 V126.0 M240 106.0 V50" style="stroke-width:1.4"/><path class="f-ink" d="M230 126.0 H250 L240 108.0 Z"/><path class="s-line" d="M230 106.0 H250" style="stroke-width:2"/><text class="t t-small" x="258" y="120">diode</text><path class="s-red" d="M114 64 V176 H224 V64 Z" style="stroke-width:1.4;fill:none;stroke-dasharray:5 3"/><path class="f-red" d="M109 112 L114 122 L119 112 Z M219 122 L224 112 L229 122 Z M165.0 171 L175.0 176 L165.0 181 Z M175.0 59 L165.0 64 L175.0 69 Z"/><text class="t t-small t-red" x="170.0" y="112" text-anchor="middle">current after</text><text class="t t-small t-red" x="170.0" y="127" text-anchor="middle">turn-off</text><text class="t t-small t-bold t-red" x="126" y="230">drain ≈ 12 + 0.7 ≈ 12.7 V</text><text class="t t-small t-red" x="126" y="246">while the current decays</text><text class="t t-bold" x="410" y="18">Diode plus Zener</text><path class="s-line" d="M410 50 H680" style="stroke-width:2"/><text class="t t-small t-bold" x="410" y="42">+12 V rail</text><path class="s-line" d="M480 50 V64 M480 104 V112 M480 168 V214" style="stroke-width:1.4"/><rect class="f-wash s-line" x="471" y="64" width="18" height="40" style="stroke-width:1.2"/><text class="t t-small" x="464" y="88" text-anchor="end">80 Ω</text><path class="s-line" d="M480 112 a7 7 0 0 1 0 14 a7 7 0 0 1 0 14 a7 7 0 0 1 0 14 a7 7 0 0 1 0 14" style="stroke-width:1.6;fill:none"/><text class="t t-small" x="464" y="144" text-anchor="end">100 mH</text><circle class="f-ink" cx="480" cy="190" r="3.2"/><text class="t t-small t-bold" x="470" y="194" text-anchor="end">drain</text><path class="s-line" d="M494 216 L480 238 M480 238 V254 M468 254 H492 M472 259 H488 M476 264 H484" style="stroke-width:1.4;fill:none"/><circle class="f-ink" cx="480" cy="214" r="2.5"/><text class="t t-small" x="464" y="236" text-anchor="end">switch, open</text><path class="s-line" d="M480 190 H620 V182" style="stroke-width:1.4"/><path class="s-line" d="M620 182 V171.0 M620 151.0 V140" style="stroke-width:1.4"/><path class="f-ink" d="M610 171.0 H630 L620 153.0 Z"/><path class="s-line" d="M610 151.0 H630" style="stroke-width:2"/><circle class="f-ink" cx="620" cy="140" r="3"/><text class="t t-small" x="638" y="165">series diode</text><text class="t t-small" x="638" y="144">clamp node</text><path class="s-line" d="M620 50 V85.0 M620 105.0 V140" style="stroke-width:1.4"/><path class="f-ink" d="M610 85.0 H630 L620 103.0 Z"/><path class="s-line" d="M606 101.0 L610 105.0 H630 L634 109.0" style="stroke-width:2;fill:none"/><text class="t t-small" x="638" y="99">Zener, 12 V</text><path class="s-red" d="M494 64 V176 H604 V64 Z" style="stroke-width:1.4;fill:none;stroke-dasharray:5 3"/><path class="f-red" d="M489 112 L494 122 L499 112 Z M599 122 L604 112 L609 122 Z M545.0 171 L555.0 176 L545.0 181 Z M555.0 59 L545.0 64 L555.0 69 Z"/><text class="t t-small t-red" x="550.0" y="112" text-anchor="middle">current after</text><text class="t t-small t-red" x="550.0" y="127" text-anchor="middle">turn-off</text><text class="t t-small t-bold t-red" x="506" y="230">drain ≈ 12 + 12.9 ≈ 24.9 V</text><text class="t t-small t-red" x="506" y="246">while the current decays</text><text class="t t-small" x="380" y="290" text-anchor="middle">Each winding: 100 mH and 80 Ω, about 150 mA before turn-off, ½LI² ≈ 1.12 mJ to dissipate.</text>
+      </svg>
+      <figcaption>Figure 1. The off-state current path in each branch of the netlist, with the drain voltage while the current decays. Drawn for explanation.</figcaption>
+    </figure>
 
     <h2>Measure current threshold and switch voltage</h2>
     <pre><code>ngspice -b coil-release.cir</code></pre>
@@ -38,7 +44,7 @@ Faster branch        switch node → diode forward → Zener in breakdown → +1
       <img src="../assets/labs/coil-release/coil-release.png" width="1260" height="772" loading="lazy" decoding="async" alt="Both currents begin at 150 mA. The Zener branch crosses 30 mA near 0.61 milliseconds at a switch peak near 25 volts. The freewheel branch crosses near 1.78 milliseconds at a peak near 12.7 volts.">
       <figcaption>Nominal transient from the downloadable netlist. The modeled 100 pF at each switch node interacts with the coil when the clamp stops conducting. The residual oscillation depends heavily on the assumed parasitics and damping.</figcaption>
     </figure>
-    <p>Approximate the decay while the clamp can be treated as a constant voltage <var>V</var><sub>c</sub> opposing current. The loop gives <var>L</var> d<var>I</var>/d<var>t</var> + <var>R</var><var>I</var> = −<var>V</var><sub>c</sub>. The time to <var>I</var><sub>th</sub> is <var>L</var>/<var>R</var> × ln[(<var>I</var><sub>0</sub> + <var>V</var><sub>c</sub>/<var>R</var>)/(<var>I</var><sub>th</sub> + <var>V</var><sub>c</sub>/<var>R</var>)]. Use 0.7 V or 12.9 V for a first estimate. The simulator uses current-dependent diode voltages. <a href="https://ngspice.sourceforge.io/docs/ngspice-42-manual.pdf">ngspice 42 · Transient measurements</a>.</p>
+    <p><a href="../theory/t06-magnetism-inductors.html#rl-circuits-and-the-time-constant">Approximate the decay</a> while the clamp can be treated as a constant voltage <var>V</var><sub>c</sub> opposing current. The loop gives <var>L</var> d<var>I</var>/d<var>t</var> + <var>R</var><var>I</var> = −<var>V</var><sub>c</sub>. The time to <var>I</var><sub>th</sub> is <var>L</var>/<var>R</var> × ln[(<var>I</var><sub>0</sub> + <var>V</var><sub>c</sub>/<var>R</var>)/(<var>I</var><sub>th</sub> + <var>V</var><sub>c</sub>/<var>R</var>)]. Use 0.7 V or 12.9 V for a first estimate. The simulator uses current-dependent diode voltages. <a href="https://ngspice.sourceforge.io/docs/ngspice-42-manual.pdf">ngspice 42 · Transient measurements</a>.</p>
 
     <h2>Re-run at a supply and winding corner</h2>
     <p>Copy the netlist and set the first parameters to <code>supply=13.2 resistance=70 inductance=120m</code>. Predict which curve changes most. For this exercise, the model has a 1.00 ms threshold deadline and a 25.0 V peak limit. Record each branch’s disposition at nominal and corner conditions.</p>
@@ -50,9 +56,108 @@ Faster branch        switch node → diode forward → Zener in breakdown → +1
       </table></div>
       <p>The freewheel branch misses the time limit both times. The faster branch passes both nominal model limits with only 0.03 V of modeled voltage headroom. It exceeds the voltage limit at the tested corner. The corner begins near 188 mA and stores about 2.13 mJ.</p>
     </div></details>
+    <div class="widget" id="p163-w">
+      <span class="label">Interactive · Release time and switch voltage with a constant clamp</span>
+      <p style="margin:.2em 0 .4em"><button type="button" id="p163-n">Nominal 12.0 V, 80 Ω, 100 mH</button> <button type="button" id="p163-k">Corner 13.2 V, 70 Ω, 120 mH</button></p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.3em 1em;align-items:end">
+        <label>Supply, V <input type="number" id="p163-v" value="12" min="0" step="0.1" style="display:block;max-width:none"></label>
+        <label>Winding resistance, Ω <input type="number" id="p163-r" value="80" min="0" step="1" style="display:block;max-width:none"></label>
+        <label>Inductance, mH <input type="number" id="p163-l" value="100" min="0" step="5" style="display:block;max-width:none"></label>
+        <label>Release threshold, mA <input type="number" id="p163-i" value="30" min="0" step="5" style="display:block;max-width:none"></label>
+        <label>Deadline, ms <input type="number" id="p163-d" value="1.0" min="0" step="0.05" style="display:block;max-width:none"></label>
+        <label>Peak limit, V <input type="number" id="p163-p" value="25.0" min="0" step="0.5" style="display:block;max-width:none"></label>
+        <label>Freewheel clamp, V <input type="number" id="p163-cf" value="0.7" min="0" step="0.1" style="display:block;max-width:none"></label>
+        <label>Diode plus Zener clamp, V <input type="number" id="p163-cz" value="12.9" min="0" step="0.1" style="display:block;max-width:none"></label>
+      </div>
+      <svg id="p163-g" viewBox="0 0 640 250" role="img" aria-label="Coil current against time after turn-off for both clamps, with the release threshold and the deadline marked." style="margin-top:.6em"></svg>
+      <div class="table-wrap"><table style="font-size:.95em">
+        <thead><tr><th scope="col">Branch</th><th scope="col">Time to threshold</th><th scope="col">Drain peak</th><th scope="col">Disposition</th></tr></thead>
+        <tbody><tr><th scope="row">Freewheel</th><td id="p163-t1">–</td><td id="p163-p1">–</td><td id="p163-x1">–</td></tr>
+        <tr><th scope="row">Diode plus Zener</th><td id="p163-t2">–</td><td id="p163-p2">–</td><td id="p163-x2">–</td></tr></tbody>
+      </table></div>
+      <div class="readings">
+        <div><small>Current at turn-off, with the 0.05 Ω switch</small><span class="out" id="p163-o1">–</span></div>
+        <div><small>Time constant L/R</small><span class="out" id="p163-o2">–</span></div>
+        <div><small>Stored energy ½LI²</small><span class="out" id="p163-o3">–</span></div>
+        <div><small>Clamp window for both limits</small><span class="out" id="p163-o4">–</span></div>
+      </div>
+      <p id="p163-vd"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var IDS = ['p163-v', 'p163-r', 'p163-l', 'p163-i', 'p163-d', 'p163-p', 'p163-cf', 'p163-cz'];
+      var SPICE = { '12,80,100': [1.781, 12.71, 0.610, 24.97], '13.2,70,120': [2.773, 13.92, 0.951, 26.21] };
+      function n(id) { return parseFloat(g(id).value); }
+      function fm(x, d) { return x.toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+      function tx(x, y, t, c, a) { return '<text class="t t-small' + (c ? ' ' + c : '') + '" x="' + x + '" y="' + y + '"' + (a ? ' text-anchor="' + a + '"' : '') + '>' + t + '</text>'; }
+      function upd() {
+        var v = IDS.map(n), V = v[0], R = v[1], L = v[2] / 1000, Ith = v[3] / 1000, D = v[4], PL = v[5], C = [v[6], v[7]];
+        if (v.some(isNaN) || R <= 0 || L <= 0) { g('p163-vd').textContent = 'Enter all the values; resistance and inductance must be above zero.'; return; }
+        var I0 = V / (R + 0.05), tau = L / R;
+        function tth(c) { var a = c / R; return I0 <= Ith ? 0 : tau * Math.log((I0 + a) / (Ith + a)) * 1000; }
+        function cur(c, t) { var a = c / R, i = (I0 + a) * Math.exp(-t / 1000 / tau) - a; return i > 0 ? i : 0; }
+        var T = C.map(tth), P = C.map(function (c) { return V + c; });
+        g('p163-o1').textContent = fm(I0 * 1000, 1) + ' mA';
+        g('p163-o2').textContent = fm(tau * 1000, 3) + ' ms';
+        g('p163-o3').textContent = fm(0.5 * L * I0 * I0 * 1000, 2) + ' mJ';
+        var k = Math.exp(D / 1000 / tau), amin = (I0 - Ith * k) / (k - 1), cmin = Math.max(0, amin * R), cmax = PL - V;
+        g('p163-o4').textContent = cmin <= cmax ? fm(cmin, 1) + '–' + fm(cmax, 1) + ' V' : 'none';
+        g('p163-o4').style.color = cmin <= cmax ? 'var(--green)' : 'var(--red)';
+        [0, 1].forEach(function (b) {
+          var okT = T[b] <= D, okP = P[b] <= PL;
+          g('p163-t' + (b + 1)).textContent = fm(T[b], 3) + ' ms'; g('p163-t' + (b + 1)).style.color = okT ? 'var(--green)' : 'var(--red)';
+          g('p163-p' + (b + 1)).textContent = fm(P[b], 2) + ' V'; g('p163-p' + (b + 1)).style.color = okP ? 'var(--green)' : 'var(--red)';
+          g('p163-x' + (b + 1)).textContent = okT && okP ? 'passes both, ' + fm(PL - P[b], 2) + ' V headroom' : (okT ? '' : 'misses the deadline') + (!okT && !okP ? ' and ' : '') + (okP ? '' : 'exceeds the peak limit');
+        });
+        var tmax = Math.max(3, Math.ceil(Math.max(T[0], T[1], D) * 1.15 + 0.2)), ymax = Math.max(0.05, Math.ceil(I0 * 1000 / 50) * 0.05);
+        var X0 = 56, X1 = 620, Y0 = 16, Y1 = 214, sx = function (t) { return X0 + t / tmax * (X1 - X0); }, sy = function (i) { return Y1 - i / ymax * (Y1 - Y0); };
+        var o = '<path class="s-line" d="M' + X0 + ' ' + Y1 + ' H' + X1 + ' M' + X0 + ' ' + Y1 + ' V' + Y0 + '" style="stroke-width:1"/>';
+        for (var t = 0; t <= tmax; t += (tmax > 4 ? 1 : 0.5)) o += '<path class="s-line" d="M' + sx(t).toFixed(1) + ' ' + Y1 + ' V' + (Y1 + 4) + '" style="stroke-width:1"/>' + tx(sx(t).toFixed(1), Y1 + 17, fm(t, t % 1 ? 1 : 0), '', 'middle');
+        for (var i = 0; i <= ymax + 1e-9; i += 0.05) o += '<path class="s-line" d="M' + (X0 - 4) + ' ' + sy(i).toFixed(1) + ' H' + X0 + '" style="stroke-width:1"/>' + tx(X0 - 8, (sy(i) + 4).toFixed(1), fm(i * 1000, 0), '', 'end');
+        o += tx(X1, Y1 + 32, 'ms after turn-off', '', 'end') + tx(X0, Y0 - 4, 'coil current, mA');
+        o += '<path class="s-line" d="M' + X0 + ' ' + sy(Ith).toFixed(1) + ' H' + X1 + '" style="stroke-width:1;stroke-dasharray:3 3"/>' + tx(X1, (sy(Ith) - 5).toFixed(1), 'threshold ' + fm(Ith * 1000, 0) + ' mA', '', 'end');
+        o += '<path class="s-red" d="M' + sx(D).toFixed(1) + ' ' + Y0 + ' V' + Y1 + '" style="stroke-width:1.2;stroke-dasharray:4 3"/>' + tx((sx(D) + 5).toFixed(1), Y0 + 10, 'deadline ' + fm(D, 2) + ' ms', 't-red');
+        ['s-line', 's-blue'].forEach(function (cls, b) {
+          var pts = []; for (var k2 = 0; k2 <= 200; k2++) { var tt = tmax * k2 / 200; pts.push(sx(tt).toFixed(1) + ',' + sy(cur(C[b], tt)).toFixed(1)); }
+          o += '<polyline class="' + cls + '" points="' + pts.join(' ') + '" style="fill:none;stroke-width:' + (b ? 2.2 : 2.2) + (b ? '' : ';stroke-opacity:.7') + '"/>';
+          o += '<circle class="' + (b ? 'f-blue' : 'f-ink') + '" cx="' + sx(T[b]).toFixed(1) + '" cy="' + sy(Ith).toFixed(1) + '" r="3.5"/>';
+        });
+        var lx = X1 - 190; o += '<path class="s-line" d="M' + lx + ' 40 H' + (lx + 20) + '" style="stroke-width:2.2;stroke-opacity:.7"/>' + tx(lx + 26, 44, 'freewheel diode') + '<path class="s-blue" d="M' + lx + ' 58 H' + (lx + 20) + '" style="stroke-width:2.2"/>' + tx(lx + 26, 62, 'diode plus Zener', 't-blue');
+        g('p163-g').innerHTML = o;
+        var t2 = 'Constant-clamp estimate: freewheel ' + fm(T[0], 3) + ' ms and ' + fm(P[0], 1) + ' V; diode plus Zener ' + fm(T[1], 3) + ' ms and ' + fm(P[1], 1) + ' V. ';
+        t2 += cmin <= cmax ? 'Any clamp from ' + fm(cmin, 1) + ' to ' + fm(cmax, 1) + ' V meets both the ' + fm(D, 2) + ' ms deadline and the ' + fm(PL, 1) + ' V limit here. ' : 'No clamp voltage meets both limits here: the deadline needs at least ' + fm(cmin, 1) + ' V, and the peak limit allows at most ' + fm(cmax, 1) + ' V. Change the switch rating, the coil or the requirement. ';
+        var key = [V, R, v[2]].join(',');
+        if (SPICE[key] && Ith === 0.03 && C[0] === 0.7 && C[1] === 12.9) { var q = SPICE[key]; t2 += 'ngspice 42 gives ' + fm(q[0], 3) + ' ms, ' + fm(q[1], 2) + ' V and ' + fm(q[2], 3) + ' ms, ' + fm(q[3], 2) + ' V; its diode voltages rise with current.'; }
+        else t2 += 'Check any new design point in the simulator.';
+        g('p163-vd').textContent = t2;
+      }
+      function set(a) { ['p163-v', 'p163-r', 'p163-l'].forEach(function (id, i) { g(id).value = a[i]; }); g('p163-i').value = 30; g('p163-d').value = 1.0; g('p163-p').value = 25.0; g('p163-cf').value = 0.7; g('p163-cz').value = 12.9; upd(); }
+      g('p163-n').addEventListener('click', function () { set([12, 80, 100]); });
+      g('p163-k').addEventListener('click', function () { set([13.2, 70, 120]); });
+      IDS.forEach(function (id) { g(id).addEventListener('input', upd); }); upd();
+    })();
+    </script>
 
     <h2>Connect electrical release to station proof</h2>
     <p>In a station, a current crossing can explain a delayed valve. The actual valve must move, air must flow, and the tool or part must reach its verified position. Specify what you would timestamp on one capture of the command, coil current and independent destination signal. Use the actual driver’s repetitive stress limits, clamp tolerance, harness effects and duty cycle to define its electrical test. The model uses an ideal switch and a fixed inductance and has no armature, pneumatic load or receiver latency.</p>
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>Estimate the freewheel time to 30 mA at nominal with a constant 0.7 V clamp.</summary><div class="answer"><p>τ = 0.1 ÷ 80 = 1.25 ms; ln[(0.150 + 0.00875) ÷ (0.030 + 0.00875)] = ln 4.10 = 1.41; <strong>about 1.76 ms</strong>. ngspice gives 1.781 ms.</p></div></details>
+    <details class="quiz"><summary>The supply rises at the corner. Why does the release take longer, not shorter?</summary><div class="answer"><p>L/R rises from 1.25 ms to <strong>1.71 ms</strong>, and the current at turn-off rises from 150 mA to about 188 mA, so there is further to fall.</p></div></details>
+    <details class="quiz"><summary>At the corner, can any constant clamp voltage meet both the 1.00 ms deadline and the 25.0 V limit?</summary><div class="answer"><p><strong>No.</strong> The deadline needs at least about 11.9 V of clamp. The peak limit allows at most 25.0 − 13.2 = 11.8 V. Change the switch rating, the coil or the requirement.</p></div></details>
+    <details class="quiz"><summary>Why does the series diode sit in the Zener branch?</summary><div class="answer"><p>When the switch is on, the drain is near 0 V, so the Zener alone would be forward biased from the rail to the drain. <strong>The series diode blocks that current</strong> and lets the branch conduct only when the drain rises above the rail.</p></div></details>
+    <details class="quiz"><summary>What three signals would you timestamp on one capture to prove a release in the station?</summary><div class="answer"><p>The <strong>command</strong>, the <strong>coil current</strong> crossing its threshold and an <strong>independent destination signal</strong>, such as a cylinder end switch or part sensor.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I trace the off-state current path through each clamp.</span></li>
+      <li><input type="checkbox"><span>I calculate the current at turn-off and the stored energy of a winding.</span></li>
+      <li><input type="checkbox"><span>I estimate the time to a release threshold with a constant clamp voltage.</span></li>
+      <li><input type="checkbox"><span>I estimate the switch peak as supply plus clamp voltage.</span></li>
+      <li><input type="checkbox"><span>I re-run at a supply and winding corner and record each disposition.</span></li>
+      <li><input type="checkbox"><span>I keep electrical release and verified mechanical release as separate evidence.</span></li>
+    </ul>
+
     <a class="crosslink" href="p147-gripper-and-vacuum-diagnostics.html">P147 · Follow the release command through to part proof</a>
   </main>
 </div>
