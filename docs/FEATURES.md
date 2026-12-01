@@ -493,6 +493,11 @@
   capacitor 20% low), why only a magnetic pan heats, a fault table, the cold tests for the IGBT, bridge, resonant
   capacitor and gate drive, and a first power-up through a 100 W lamp limiter (529 Ω hot, 0.43 A at most). Links
   household repair to the Welding book's IGBT pages. Calculated; nothing tested. P201 and W04 link to it.
+- Done 1 Dec: P220 "Repair an LED bulb: the capacitor dropper, the constant-current driver and the dead LED"
+  (Part L, after P219): the dropper circuit (Figure 1), capacitor codes (105 = 1 µF), I = 4fC(Vpeak − Vstring) giving
+  50.6 mA for 24 LEDs at 72 V and only 1.2% more with one LED bridged, the constant-current chip (one bridged LED adds
+  0.09 W at 30 mA), finding the dead LED from a 5 mA current-limited supply, and why these boards are live. Calculated;
+  nothing tested. P201 and P219 link to it.
 
 ## More HVAC that helps in a BMS job (owner, 2026-12-01) — Asked: 1×
 - Owner, 1 Dec: "things about hvac which may help me in bms job".

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P220 · Repair an LED bulb: the capacitor dropper, the constant-current driver and the dead LED</title>
+<meta name="description">Inside a household LED bulb or batten: the two common drivers, a capacitor dropper and a constant-current chip; why one open LED darkens the whole string and how to find it; what bridging a dead LED does to the current; reading a capacitor's code; and why these boards are live at mains voltage.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-orange">
+</head>
+<body class="book-practice">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Practice Library › Part L · Power tools, household wiring and motor starters</div>
+    <span class="eyebrow">Practice · P220</span>
+    <h1>Repair an LED bulb: the capacitor dropper, the constant-current driver and the dead LED</h1>
+    <p class="lede">A dead LED bulb or batten is the cheapest circuit board you will ever repair, and the best one to practise on. Inside is a small driver and a string of LEDs in series. Most of the time a single LED has failed open and the whole string has gone dark; sometimes the driver's capacitor has dried out. Both are found with a meter and a current-limited supply.</p>
+    <div class="meta"><span><b>Time</b> 1½ hours</span><span><b>Kit</b> a multimeter with capacitance, a bench supply with a current limit (or an LED tester), a fine soldering iron or a small hot plate, a 1 MΩ resistor for discharging, dead bulbs to practise on</span><span><b>Before this</b> <a href="p201-repair-any-circuit-board.html">P201 · repair any circuit board</a>, <a href="p205-test-and-tag-plug-in-equipment.html">P205 · test and tag</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <div class="callout warn"><p><b>Before you start.</b> The drivers in cheap bulbs are not isolated: with the bulb in a holder, the LEDs and every part on the board are at mains voltage, even with the switch off if the switch is in the neutral. Work only with the bulb out of its holder, discharge the capacitors through a 1 MΩ resistor, and test the LED string from a current-limited bench supply, never from the mains.</p></div>
+
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Inside_of_chaina_led_bulb_%28lamp%29IMG_0548.JPG/960px-Inside_of_chaina_led_bulb_%28lamp%29IMG_0548.JPG" width="960" height="720" loading="lazy" decoding="async" alt="Two opened LED bulbs with round boards of white surface-mount LEDs and a small driver board hanging from one of them">
+        <figcaption>Two cheap LED bulbs opened: each round board carries a ring of white surface-mount LEDs in series, and the small driver board hanging below one of them is a capacitor-dropper supply, as its photographer describes it.<br><small>Photo by Kottakkalnet. <a href="https://commons.wikimedia.org/wiki/File:Inside_of_chaina_led_bulb_(lamp)IMG_0548.JPG">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <img src="../assets/photos/led.jpg" width="280" height="340" loading="lazy" decoding="async" alt="Small through-hole LEDs in several colours, each with two leads">
+        <figcaption>Through-hole LEDs. Bulbs use flat surface-mount LEDs instead, but the rule is the same: an LED is a diode, it conducts one way, and in a series string one that fails open stops them all.<br><small>Photo by Elmepi. <a href="https://commons.wikimedia.org/wiki/File:LED_Rainbow_Pack_-_5mm_PTH_12903-01_new_aranged.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>.</small></figcaption>
+      </figure>
+    </div>
+    <p><b>Built or calculated?</b> Calculated with labelled example values; no bulb was repaired or tested for this page.</p>
+
+    <h2 id="dropper">Driver 1: the capacitor dropper</h2>
+    <figure>
+      <svg viewBox="0 0 860 270" role="img" aria-label="A capacitor-dropper LED driver. Live passes through a fuse resistor and a 1 microfarad dropper capacitor with a 1 megohm bleed resistor across it, into a bridge rectifier; neutral goes to the bridge's other input. The bridge's plus and minus outputs feed a smoothing capacitor and a string of 24 LEDs in series.">
+        <text class="t t-small t-bold" x="40" y="70" text-anchor="end">L</text><path class="s-line" d="M50 66 H90"/><rect class="f-panel s-line" x="90" y="56" width="60" height="20" rx="3"/><text class="t t-small" x="120" y="94" text-anchor="middle">fuse resistor</text><path class="s-line" d="M150 66 H200 M200 50 V82 M210 50 V82 M210 66 H300"/><text class="t t-small t-bold" x="205" y="30" text-anchor="middle">dropper capacitor</text><text class="t t-small" x="205" y="44" text-anchor="middle">1 µF (marked 105)</text><path class="s-thin" d="M180 66 V112 H190 M230 112 H240 V66"/><rect class="f-panel s-line" x="190" y="104" width="40" height="16" rx="2"/><text class="t t-small" x="210" y="138" text-anchor="middle">bleed resistor, 1 MΩ</text><rect class="f-accent-soft s-line" x="300" y="46" width="80" height="80" rx="5"/><text class="t t-small t-bold" x="340" y="90" text-anchor="middle">bridge</text><text class="t t-small t-bold" x="40" y="164" text-anchor="end">N</text><path class="s-line" d="M50 160 H340 V126"/><path class="s-line" d="M380 66 H640"/><text class="t t-small t-bold" x="430" y="58" text-anchor="middle">+</text><path class="s-line" d="M380 110 H440 V214 H640"/><text class="t t-small t-bold" x="452" y="206" text-anchor="middle">−</text><path class="s-line" d="M480 66 V128 M465 128 H495 M465 138 H495 M480 138 V214"/><text class="t t-small" x="503" y="126" text-anchor="start">smoothing</text><text class="t t-small" x="503" y="142" text-anchor="start">capacitor</text><polygon class="f-accent-soft s-line" points="630,80 650,80 640,94"/><path class="s-line" d="M630 94 H650"/><polygon class="f-accent-soft s-line" points="630,108 650,108 640,122"/><path class="s-line" d="M630 122 H650"/><polygon class="f-accent-soft s-line" points="630,158 650,158 640,172"/><path class="s-line" d="M630 172 H650"/><polygon class="f-accent-soft s-line" points="630,186 650,186 640,200"/><path class="s-line" d="M630 200 H650"/><path class="s-line" d="M640 66 V80 M640 94 V108 M640 122 V136 M640 172 V158 M640 172 V158 M640 200 V214"/><path class="s-line" d="M640 172 V186"/><text class="t t-small t-bold" x="640" y="152" text-anchor="middle">⋮</text><text class="t t-small t-bold" x="664" y="112" text-anchor="start">LED string: 24 LEDs</text><text class="t t-small" x="664" y="128" text-anchor="start">about 3 V each, 72 V</text><text class="t t-small" x="664" y="170" text-anchor="start">one open LED stops</text><text class="t t-small" x="664" y="186" text-anchor="start">the whole string</text><text class="t t-small" x="430" y="250" text-anchor="middle">Nothing here is isolated from the mains: the LEDs themselves sit at mains voltage.</text>
+      </svg>
+      <figcaption>Figure 1. A capacitor-dropper LED driver, drawn for this lesson with example values.</figcaption>
+    </figure>
+    <p>The dropper capacitor limits the current without wasting power as heat (<a href="../theory/t05-capacitors-fields.html#why-a-capacitor-blocks-dc-and-passes-ac">why a capacitor passes AC</a>). Its code gives its value: <b>105</b> means 10 followed by 5 zeros picofarads, 1 µF; <b>474</b> is 0.47 µF. Each half-cycle it swings from one side to the other and pushes a fixed charge through the bridge, so the average LED current is about <b>I = 4 f C (V<sub>peak</sub> − V<sub>string</sub>)</b>.</p>
+    <p>Example: 1 µF, a peak of 230 × √2 = 325 V and 24 LEDs at about 3 V each (72 V): 4 × 50 × 1 µF × (325 − 72) = <b>50.7 mA</b>, and 72 V × 50.7 mA = 3.6 W in the LEDs. A 0.47 µF dropper gives 23.8 mA. If the dropper dries out and loses capacitance, the bulb goes dim; a capacitance reading against its code tells you.</p>
+    <p><b>Bridging a dead LED:</b> with one LED shorted out, the string is 69 V and the current rises only to 51.3 mA (1.2% more), because the dropper, not the LEDs, sets it. That is why a solder bridge across one dead LED is a working repair on a dropper bulb; a replacement LED of the same type is better.</p>
+
+    <h2 id="cc">Driver 2: the constant-current chip</h2>
+    <p>Better bulbs and battens use a small chip in series with a longer LED string whose voltage is close to the rectified peak. The chip holds the current at a value set by one or two small resistors beside it, often marked R<sub>s</sub>; read the chip's datasheet for the formula. Bridging a dead LED there leaves the current the same and the chip takes the extra voltage: at 30 mA, one 3 V LED adds 0.09 W of heat in the chip, which is usually fine for one LED but not for several. Some battens and panels use a switching driver with a transformer; that is a small power supply (<a href="p201-repair-any-circuit-board.html#method">P201's method</a>).</p>
+
+    <h2 id="find">Find the dead LED</h2>
+    <ol class="steps">
+      <li><p><b>Look:</b> a failed LED often shows a black or brown dot on its yellow face. Check the driver for a bulging electrolytic capacitor or a burnt fuse resistor.</p></li>
+      <li><p><b>Discharge and measure the driver:</b> discharge the capacitors through 1 MΩ, then read the dropper's capacitance against its code and the fuse resistor's continuity. With the example's 1 MΩ bleed resistor across 1 µF, the time constant is 1 s, so the dropper is safe a few seconds after removal if that resistor is intact; check it.</p></li>
+      <li><p><b>Test each LED from a bench supply:</b> set the current limit to about 5 mA and raise the voltage slowly across one LED. A good one lights. A multimeter's diode test lights a single-chip white LED faintly (about 3 V), but many bulb LEDs hold two or more chips in series and need 6 V, 9 V or more; the current-limited supply finds those.</p></li>
+      <li><p><b>Test the string:</b> across the whole string, still at about 5 mA, the voltage at which it lights should be close to the number of LEDs times the voltage of one. If nothing lights, the dead LED is the one that does not light on its own.</p></li>
+      <li><p><b>Replace or bridge:</b> replace the LED with the same size and voltage, using a hot plate or a fine iron on the aluminium board, or bridge it as above. Then run the bulb for an hour and feel the base: hot is normal, too hot to hold is not.</p></li>
+    </ol>
+
+    <div class="widget" id="p220-w">
+      <span class="label">Try it: the capacitor-dropper bulb</span>
+      <label>Dropper <input type="number" id="p220-c" min="0.1" max="4.7" step="0.01" value="1.0" style="width:5em"> µF</label>
+      <label>LEDs in the string <input type="number" id="p220-n" min="1" max="100" step="1" value="24" style="width:5em"> </label>
+      <label>Voltage of each LED <input type="number" id="p220-vl" min="2.5" max="20" step="0.1" value="3.0" style="width:5em"> V</label>
+      <label>LEDs bridged <input type="number" id="p220-k" min="0" max="10" step="1" value="1" style="width:5em"> </label>
+      <label>Bleed resistor <input type="number" id="p220-r" min="0.1" max="10" step="0.1" value="1.0" style="width:5em"> MΩ</label>
+      <div class="readings">
+        <div><small>LED current</small><span class="out" id="p220-i">–</span></div>
+        <div><small>After bridging</small><span class="out" id="p220-b">–</span></div>
+        <div><small>Discharge</small><span class="out" id="p220-t">–</span></div>
+      </div>
+      <p class="note">Calculated: I = 4 f C (V<sub>peak</sub> − V<sub>string</sub>) at 230 V, 50 Hz, with ideal diodes and a large smoothing capacitor.</p>
+    </div>
+    
+<script>
+(() => {
+  const g = id => document.getElementById(id);
+  function run() {
+    const c = +g('p220-c').value * 1e-6, n = +g('p220-n').value, vl = +g('p220-vl').value, k = +g('p220-k').value, r = +g('p220-r').value * 1e6;
+    const vpk = 230 * Math.SQRT2, vs = n * vl, vs2 = (n - k) * vl;
+    const i1 = 4 * 50 * c * (vpk - vs), i2 = 4 * 50 * c * (vpk - vs2);
+    g('p220-i').textContent = vs >= vpk ? 'string voltage too high: no current' : (i1 * 1000).toFixed(1) + ' mA, ' + (vs * i1).toFixed(2) + ' W in the LEDs';
+    g('p220-b').textContent = k > 0 ? (i2 * 1000).toFixed(1) + ' mA after bridging ' + k + ' LED' + (k > 1 ? 's' : '') + ' (' + ((i2 / i1 - 1) * 100).toFixed(1) + '% more)' : 'none bridged';
+    g('p220-t').textContent = 'time constant ' + (r * c).toFixed(1) + ' s; below 1% of its charge after ' + (r * c * 4.6).toFixed(1) + ' s';
+  }
+  document.querySelectorAll('#p220-w input').forEach(e => e.addEventListener('input', run));
+  run();
+})();
+</script>
+
+
+    <h2 id="video">Watch</h2>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=y-XCK4ePKpA">Post-mortem analysis/repair of dead LED bulb with capacitive dropper · Taste The Code</a><br>A dead capacitor-dropper bulb taken apart and analysed. Match its parts to Figure 1 and watch how the failed part is found.</p>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=lBTUL14b-xg">How to Repair a Broken LED Bulb at Home | Easy DIY Fix for Dead LEDs · DatXPert</a><br>A bulb repaired by finding its dead LEDs. Watch how the dead LED is found, and remember the warning above: test from a current-limited supply, not from the mains.</p>
+
+    <h2 id="final-check">Final checks</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Check</th><th scope="col">Pass if (example limits)</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Dropper capacitance</th><td>Within about 10% of its code</td></tr>
+        <tr><th scope="row">Bleed resistor</th><td>Present and close to its value</td></tr>
+        <tr><th scope="row">Every LED</th><td>Lights at about 5 mA from the bench supply</td></tr>
+        <tr><th scope="row">Assembled bulb</th><td>Full brightness, no flicker; the base is hot but can be held after an hour</td></tr>
+        <tr><th scope="row">Nothing exposed</th><td>The cover and base are back on before it goes into a holder</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="check-yourself">Check yourself</h2>
+    <details class="quiz"><summary>A dropper capacitor is marked 684. What is its value?</summary><div class="answer"><p>68 followed by 4 zeros pF = 680 000 pF = <strong>0.68 µF</strong>.</p></div></details>
+    <details class="quiz"><summary>With the lesson's 24-LED string, what current does a 0.68 µF dropper give?</summary><div class="answer"><p>4 × 50 × 0.68 µF × (325 − 72) ≈ <strong>34.4 mA</strong>.</p></div></details>
+    <details class="quiz"><summary>A bulb is dead. Every LED lights from the bench supply. Where do you look next?</summary><div class="answer"><p>The <strong>driver</strong>: the fuse resistor, the dropper's capacitance, the bridge and the smoothing capacitor.</p></div></details>
+    <details class="quiz"><summary>Why must you never test the LEDs with the bulb in its holder, even switched off?</summary><div class="answer"><p>The board is <strong>not isolated</strong>, and if the switch breaks the neutral the LEDs are still at mains voltage.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can tell a capacitor-dropper driver from a constant-current chip driver.</span></li>
+      <li><input type="checkbox"><span>I can read a capacitor's code and work out a dropper's LED current.</span></li>
+      <li><input type="checkbox"><span>I can find a dead LED safely with a current-limited supply.</span></li>
+      <li><input type="checkbox"><span>I can judge when bridging a dead LED is acceptable.</span></li>
+    </ul>
+    <a class="crosslink" href="p201-repair-any-circuit-board.html">P201 · Repair any circuit board</a>
+    <a class="crosslink" href="p219-repair-an-induction-cooktop.html">P219 · A bigger mains board: the induction cooktop</a>
+    <a class="crosslink" href="../theory/t05-capacitors-fields.html">T05 · Capacitors</a>
+  </main>
+</div>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-draw"></script>
+</body>
+</html>
