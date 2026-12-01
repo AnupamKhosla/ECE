@@ -685,8 +685,10 @@
   - Done 1 Dec night: Automation Part 4 "Process control loops", P227 a free PID tuning lab (tank_pid.py, standard-
     library Python: bump test, lambda and SIMC tuning, five tunings compared, wrong action and valve stiction found
     from trends and a valve travel test). Tested on this Mac.
-  - Next, in the crosswalk's order: flow and level measurement, analogue PLC programs, cascade and feedforward on the
-    P227 simulator, hazardous areas and gas detection (theory), instrument tubing.
+  - Done 1 Dec night: T76 flow and level measurement (theory, Part 11) and P228 check a DP flow and a DP level loop
+    (Automation Part 3; dp_check.py, standard-library Python: square-root scaling, wet-leg LRV/URV, four faults).
+  - Next, in the crosswalk's order: analogue PLC programs, cascade and feedforward on the P227 simulator, hazardous
+    areas and gas detection (theory), instrument tubing.
 
 ## Do BMS jobs take people without an electrical or HVAC licence? (owner, question, 2026-12-01) — Asked: 2×
 - Owner, 1 Dec: "It just makes be worried that are you sure BMS allow non electric or non hvac license people".

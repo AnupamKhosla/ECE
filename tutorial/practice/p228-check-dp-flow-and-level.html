@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P228 · Check a DP flow and a DP level loop: square roots, wet legs and density</title>
+<meta name="description" content="Work the two calculations instrument technicians meet most on DP transmitters: square-root flow scaling and a closed-tank level with a wet leg. A free script gives every number, then shows what a double square root, an open equalising valve, a drained wet leg and a density change do to the reading.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-orange">
+</head>
+<body class="book-auto">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Automation and Instrumentation › Part 3 · Instruments and sensors</div>
+    <span class="eyebrow">Automation · P228</span>
+    <h1>Check a DP flow and a DP level loop: square roots, wet legs and density</h1>
+    <p class="lede">A differential-pressure (DP) transmitter measures flow across an orifice plate and level in a closed tank, and both need a calculation before the number on the screen means anything. These are the two calculations an instrument technician is most often asked to check, in interviews and on site. A free script works every number; you work them by hand first, then use it to see what four common faults do to the reading.</p>
+    <div class="meta"><span><b>Time</b> 90 minutes</span><span><b>Kit</b> a computer with Python 3 (nothing to install), a calculator, paper. Optional on site or at a training rig: a DP transmitter, a hand pump and a loop calibrator</span><span><b>Before this</b> <a href="../theory/t76-flow-and-level-measurement.html">T76 · flow and level measurement</a>, <a href="p196-instrument-loop-check.html">P196 · loop-check an instrument</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <img src="../assets/photos/pressure.jpg" width="390" height="500" loading="lazy" decoding="async" alt="Industrial pressure transmitter with process fitting and housing">
+        <figcaption>A gauge pressure transmitter, one process port. The DP transmitter in this lesson has two, H and L, usually on a flange below the housing with a three- or five-valve manifold bolted to it; the difference that matters is that it measures H minus L, which can be negative.<br><small>Photo by Bro37. <a href="https://commons.wikimedia.org/wiki/File:Druckmessumformer.jpg">Original photo</a> · Public domain.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <img src="../assets/photos/commercial/water-manometer.jpg" width="680" height="907" loading="lazy" decoding="async" alt="Wall-mounted transparent U-tube differential manometer with a vertical scale">
+        <figcaption>A U-tube manometer shows a pressure difference as a height of liquid: the same relation, ρ × g × h, that this lesson's level calculation uses. 1 m of water is 9.81 kPa.<br><small>Photo by Neurotronix. <a href="https://commons.wikimedia.org/wiki/File:Man%C3%B3metro_diferencial_1.JPG">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</small></figcaption>
+      </figure>
+    </div>
+    <p><b>Built or tested?</b> Calculated. Every number on this page comes from <code>dp_check.py</code>, run on 1 Dec 2026 with Python 3.14.7, and the formulas were checked by hand. No transmitter, orifice plate or tank was used.</p>
+
+    <h2 id="setup">Set up</h2>
+    <p>Download <a href="../assets/labs/dp-check/dp_check.py" download>dp_check.py</a> into a folder and open a terminal there (on Windows type <code>py</code> instead of <code>python3</code>). It takes 1 m of water as 9.81 kPa. Work each answer by hand before you run the script.</p>
+
+    <h2 id="flow">Part 1: an orifice-plate flow loop</h2>
+    <p>The <a href="../theory/t76-flow-and-level-measurement.html#dp-flow">orifice plate</a> was sized so that 40 m³/h gives 25 kPa. The DP transmitter is ranged 0–25 kPa = <a href="../theory/t16-signals-noise-loops.html#t16-loop">4–20 mA</a>, linear in DP, and the PLC takes the square root.</p>
+    <p><b>By hand first:</b> the loop reads 8.00 mA. What is the DP, and what is the flow? (8 mA is 25 % of the 16 mA span, so 6.25 kPa; flow = 40 × √0.25 = 20 m³/h, half the range, not a quarter.)</p>
+    <pre><code>python3 dp_check.py flow</code></pre>
+    <pre><code>DP transmitter 0-25 kPa = 4-20 mA (linear in DP); flow range 0-40 m3/h
+flow = q_max x sqrt(DP / dp_max): the square root must be taken exactly once
+
+ true flow  DP kPa     mA | root once root twice  no root equaliser open
+------------------------------------------------------------------------
+    0.0 m3/h    0.00   4.00 |       0.0        0.0      0.0            0.0
+    4.0 m3/h    0.25   4.16 |       4.0       12.6      0.4            0.0
+   10.0 m3/h    1.56   5.00 |      10.0       20.0      2.5            0.0
+   20.0 m3/h    6.25   8.00 |      20.0       28.3     10.0            0.0
+   30.0 m3/h   14.06  13.00 |      30.0       34.6     22.5            0.0
+   40.0 m3/h   25.00  20.00 |      40.0       40.0     40.0            0.0</code></pre>
+    <p><b>Reading it:</b></p>
+    <ul>
+      <li><b>Root twice</b> (the transmitter was set to square-root output and the PLC still takes the root): every reading is high, worst at low flow, where 4 m³/h shows as 12.6. Both are right at 0 and 100 %, so a two-point check at the ends will never find it; always check a mid-range point.</li>
+      <li><b>No root:</b> every reading is low, again correct only at the ends.</li>
+      <li><b>Equaliser open:</b> the manifold's equalising valve joins H to L, so the DP is zero whatever the flow. After any work on the transmitter, the manifold is returned in order: equaliser closed, then the isolating valves opened.</li>
+      <li><b>Low flow:</b> at 4 m³/h (10 %) the transmitter sees 0.25 kPa, 1 % of its range. A zero error of 0.25 kPa would show as 4 m³/h of flow that is not there; that is why systems apply a low-flow cutoff.</li>
+    </ul>
+
+    <h2 id="level">Part 2: a closed tank with a wet leg</h2>
+    <figure>
+      <svg viewBox="0 0 860 340" role="img" aria-label="A closed tank holding liquid of specific gravity 0.9. The lower tapping is at the bottom; the measuring range is 0 to 2 metres above it; the upper tapping is 2.5 metres above the lower one, in the vapour space. A DP transmitter is mounted 0.5 metres below the lower tapping. Its H port, on the right, connects to the lower tapping through a line full of process liquid. Its L port, on the left, connects to the upper tapping through a wet leg 3.0 metres tall, filled with a liquid of specific gravity 1.0.">
+        <rect class="f-panel s-line" x="380" y="40" width="190" height="220" rx="6"/>
+        <rect class="f-blue" x="382" y="150" width="186" height="108" opacity="0.35"/>
+        <text class="t t-small t-bold" x="475" y="200" text-anchor="middle">liquid, SG 0.9</text>
+        <text class="t t-small" x="475" y="72" text-anchor="middle">vapour, at pressure</text>
+        <path class="s-line" d="M380 240 H250 V276"/>
+        <path class="s-blue" fill="none" stroke-width="5" d="M380 60 H210 V276"/>
+        <rect class="f-panel s-line" x="180" y="276" width="100" height="34" rx="4"/>
+        <text class="t t-small t-bold" x="230" y="298" text-anchor="middle">DP transmitter</text>
+        <text class="t t-small t-bold" x="202" y="270" text-anchor="end">L</text>
+        <text class="t t-small t-bold" x="258" y="270" text-anchor="start">H</text>
+        <text class="t t-small" x="200" y="150" text-anchor="end">wet leg, SG 1.0</text>
+        <text class="t t-small" x="200" y="168" text-anchor="end">3.0 m tall</text>
+        <path class="s-thin" d="M600 240 V96 M594 240 H606 M594 96 H606"/>
+        <text class="t t-small" x="612" y="172" text-anchor="start">range 0–2 m</text>
+        <path class="s-thin" d="M690 240 V60 M684 240 H696 M684 60 H696"/>
+        <text class="t t-small" x="702" y="152" text-anchor="start">2.5 m to the</text>
+        <text class="t t-small" x="702" y="168" text-anchor="start">upper tapping</text>
+        <path class="s-thin" d="M310 240 V276 M304 240 H316 M304 276 H316"/>
+        <text class="t t-small" x="322" y="262" text-anchor="start">0.5 m</text>
+        <path class="s-thin s-dash" d="M380 96 H600"/>
+        <text class="t t-small" x="560" y="114" text-anchor="end">URV level</text>
+        <text class="t t-small" x="300" y="232" text-anchor="middle">lower tapping</text>
+        <text class="t t-small" x="320" y="52" text-anchor="middle">upper tapping</text>
+      </svg>
+      <figcaption>Figure 1. The closed tank of Part 2, drawn for this lesson; heights to scale, widths not.</figcaption>
+    </figure>
+    <p>The vapour above the liquid pushes equally on both sides, so it cancels. What is left: the H side feels the liquid above the lower tapping plus the 0.5 m of process liquid in its line; the L side feels the 3.0 m wet leg (<a href="../theory/t76-flow-and-level-measurement.html#dp-level">T76 · hydrostatic and DP level</a>).</p>
+    <p class="formula">DP = 9.81 × (0.9 × (level + 0.5) − 1.0 × 3.0) kPa</p>
+    <p><b>By hand first:</b> the LRV is the DP at level 0 and the URV at level 2 m. (LRV = 9.81 × (0.45 − 3.0) = −25.02 kPa; URV = 9.81 × (2.25 − 3.0) = −7.36 kPa; span 17.66 kPa, which is 9.81 × 0.9 × 2.)</p>
+    <pre><code>python3 dp_check.py level</code></pre>
+    <pre><code>closed tank: liquid SG 0.9, range 0-2 m above the lower tapping
+transmitter 0.5 m below the lower tapping; upper tapping 2.5 m above it
+wet leg: 3 m of fill liquid, SG 1.0, on the low-pressure side
+
+DP = 9.81 x (0.9 x (level + 0.5) - 1.0 x 3)  kPa
+LRV (level 0) = -25.02 kPa    URV (level 2 m) = -7.36 kPa    span = 17.66 kPa
+
+  level 0.00 m  DP  -25.02 kPa    4.00 mA
+  level 0.50 m  DP  -20.60 kPa    8.00 mA
+  level 1.00 m  DP  -16.19 kPa   12.00 mA
+  level 1.50 m  DP  -11.77 kPa   16.00 mA
+  level 2.00 m  DP   -7.36 kPa   20.00 mA
+
+fault: wet leg 0.2 m short of fill, true level 1 m: DP -14.22 kPa, shows 1.222 m (+11.1 % of span)
+fault: liquid is now SG 1.0 (calibrated for 0.9), true level 1 m: DP -14.71 kPa, shows 1.167 m (+8.3 % of span)
+       and at a true 2 m it shows 2.278 m (+13.9 % of span)</code></pre>
+    <p><b>Reading it:</b></p>
+    <ul>
+      <li><b>Both range values are negative.</b> With a wet leg the L side always carries the bigger head, so the DP is below zero over the whole range. That is normal; a transmitter ranged 0 to 17.66 kPa here would read under-range at every level.</li>
+      <li><b>A drained wet leg reads high:</b> 0.2 m of fill missing takes 1.96 kPa off the L side, which the transmitter reads as 0.22 m more level. A leg that slowly loses fill makes the level creep upward over weeks.</li>
+      <li><b>A denser liquid reads high, and not evenly:</b> 8.3 % of span at 1 m but 13.9 % at 2 m, because the error grows with the height of liquid, including the 0.5 m in the H line. Recalculate the range when the product changes.</li>
+    </ul>
+    <p>Try your own: <code>python3 dp_check.py level --sg 1.0 --below 0 --top 3 --leg-sg 0.95</code>, and check the LRV and URV by hand before you look.</p>
+
+    <h2 id="bench">On a rig or on site: calibrate the level transmitter to its range</h2>
+    <p>With the operators' permission, the transmitter isolated by its manifold and its loop in manual or bypassed (<a href="p196-instrument-loop-check.html">P196</a>):</p>
+    <ol>
+      <li>Close both isolating valves, open the equaliser, vent both sides. Check zero: the transmitter should read its DP as 0 kPa.</li>
+      <li>A negative DP is applied as pressure on the <b>L</b> port with H vented. Connect the hand pump and reference gauge to L.</li>
+      <li>Apply 25.02 kPa to L (DP −25.02): expect 4.00 mA. Then 20.60, 16.19, 11.77 and 7.36 kPa: expect 8, 12, 16 and 20 mA. Then come back down through the same points.</li>
+      <li>Accept if every point is within the site's tolerance (often ±0.25 % of span, 0.04 mA); otherwise trim zero and span per the manufacturer's manual and repeat. Record as-found and as-left.</li>
+      <li>Return the manifold: equaliser closed first, then both isolating valves opened. Check the live reading against a sight glass or dip, then return the loop to service.</li>
+    </ol>
+    <p>The same steps on the flow transmitter use 0, 6.25, 14.06 and 25 kPa on the H port for 4, 8, 13 and 20 mA.</p>
+
+    <h2 id="show-it">Show it to an employer</h2>
+    <p>Keep your hand workings for both parts, the script's output, and one line for each fault on how you would find it on site. Interviewers for instrument roles often ask for an LRV and URV on a wet-leg tank; being able to do it on a whiteboard, and to say why a two-point check misses a double square root, is strong evidence.</p>
+
+    <h2 id="video">Watch</h2>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=QJHG4BtTMx8">Closed Tank Level Measurement using Differential Pressure Transmitter · Calibration Academy</a><br>A calibration training channel's walk through closed-tank DP level. Watch for the manifold and the wet-leg formula, and compare its worked numbers with Part 2.</p>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=im3zumwDC8A">Calculate LRV and URV for a differential pressure transmitter · Calibration Academy</a><br>Worked LRV and URV examples. Watch for which side each head is counted on, then redo one of its examples with dp_check.py's options.</p>
+
+    <h2 id="final-check">Final checks</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Check</th><th scope="col">Pass if</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Flow by hand</th><td>8.00 mA gives 6.25 kPa and 20 m³/h</td></tr>
+        <tr><th scope="row">Flow faults</th><td>You can name the fault for 28.3 m³/h shown at a true 20, and for 0 shown at any flow</td></tr>
+        <tr><th scope="row">Level by hand</th><td>LRV −25.02 kPa, URV −7.36 kPa, 12 mA at 1.00 m</td></tr>
+        <tr><th scope="row">Level faults</th><td>A 0.2 m short wet leg reads +11.1 % of span; SG 1.0 in place of 0.9 reads +8.3 % at 1 m</td></tr>
+        <tr><th scope="row">Your own tank</th><td>Your hand LRV and URV match the script within 0.01 kPa</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="check-yourself">Check yourself</h2>
+    <details class="quiz"><summary>A flow loop was calibrated at 4 mA and 20 mA only, and passed. Why might it still read wrong?</summary><div class="answer"><p>A <strong>double or missing square root</strong> is correct at 0 and 100 %; only a mid-range point shows it.</p></div></details>
+    <details class="quiz"><summary>On a wet-leg tank, the level reads 3 % high and creeps up a little each week. First suspect?</summary><div class="answer"><p>The <strong>wet leg losing fill</strong> (a leak or evaporation): less head on L means more DP.</p></div></details>
+    <details class="quiz"><summary>How do you apply −10 kPa DP to a transmitter on the bench?</summary><div class="answer"><p>Apply <strong>10 kPa to the L port</strong> with the H port vented.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can convert between mA, DP and flow on a square-law meter.</span></li>
+      <li><input type="checkbox"><span>I can calculate LRV and URV for a closed tank with a wet leg and a suppressed transmitter.</span></li>
+      <li><input type="checkbox"><span>I can predict which way a drained leg or a density change moves the reading.</span></li>
+      <li><input type="checkbox"><span>I can describe the manifold sequence and a five-point calibration.</span></li>
+    </ul>
+    <a class="crosslink" href="../theory/t76-flow-and-level-measurement.html">T76 · Flow and level measurement</a>
+    <a class="crosslink" href="p37-current-loop-calibration.html">P37 · Calibrate a 4–20 mA pressure input</a>
+    <a class="crosslink" href="p196-instrument-loop-check.html">P196 · Loop-check an instrument</a>
+  </main>
+</div>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-draw"></script>
+</body>
+</html>

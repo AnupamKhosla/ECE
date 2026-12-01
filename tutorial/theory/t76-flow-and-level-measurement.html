@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>T76 · Flow and level measurement: how the common instruments work</title>
+<meta name="description" content="How differential-pressure, magnetic, vortex, Coriolis, ultrasonic and thermal flowmeters work, how hydrostatic, DP, radar, ultrasonic, float and capacitance level instruments work, what each needs and how each fails.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-orange">
+</head>
+<body class="book-theory">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Theory Book › Part 11 · Commercial field equipment</div>
+    <span class="eyebrow">Theory · T76</span>
+    <h1>Flow and level measurement: how the common instruments work</h1>
+    <p class="lede">Flow and level are two of the four measurements every process plant runs on (with pressure and temperature), and two units of Australia's Certificate IV in Instrumentation and Control. Each instrument turns a different piece of physics into a 4–20 mA signal, so each needs different conditions and fails in its own way. Knowing the physics tells you what to check when the reading looks wrong.</p>
+    <div class="meta"><span><b>Reading</b> 40 min</span><span><b>Before this</b> <a href="t18-sensor-physics.html">T18 sensor physics</a> · <a href="t16-signals-noise-loops.html#t16-loop">T16 4–20 mA loops</a></span><span><b>Bench exercise</b> <a href="../practice/p228-check-dp-flow-and-level.html">P228 · check a DP flow and a DP level loop</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <img src="../assets/photos/commercial/water-manometer.jpg" width="680" height="907" loading="lazy" decoding="async" alt="Wall-mounted transparent U-tube differential manometer with a vertical scale">
+        <figcaption>A U-tube manometer: a pressure difference shown as a difference in liquid height. Hydrostatic level and differential-pressure flow both rest on this same relation between pressure and the height of a liquid.<br><small>Photo by Neurotronix. <a href="https://commons.wikimedia.org/wiki/File:Man%C3%B3metro_diferencial_1.JPG">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <img src="../assets/photos/pressure.jpg" width="390" height="500" loading="lazy" decoding="async" alt="Industrial pressure transmitter with process fitting and housing">
+        <figcaption>A gauge pressure transmitter with one process port. A differential-pressure (DP) transmitter has two, marked H and L, and measures the difference between them; it is the transmitter behind orifice-plate flow and closed-tank level.<br><small>Photo by Bro37. <a href="https://commons.wikimedia.org/wiki/File:Druckmessumformer.jpg">Original photo</a> · Public domain.</small></figcaption>
+      </figure>
+    </div>
+
+    <h2>What a flowmeter actually measures</h2>
+    <p>Volume flow Q is the fluid's average velocity times the pipe's inside area: Q = v × A. Mass flow is volume flow times density: ṁ = ρ × Q. Most meters sense velocity, or something that grows with it, and assume the pipe is full and the velocity profile is the one they were calibrated with. That is why flowmeters ask for straight pipe before and after them: a bend or a part-open valve just upstream skews the profile, and the meter reads it as a different flow. Only the Coriolis meter measures mass directly.</p>
+
+    <h2 id="dp-flow">Differential-pressure flow: orifice plates, venturis and pitot tubes</h2>
+    <p>Squeeze the flow through a restriction and it speeds up; by Bernoulli's principle its pressure drops. A DP transmitter measures the drop across the restriction, through two impulse lines and a three- or five-valve manifold. The drop grows with the <b>square</b> of the flow:</p>
+    <p class="formula">ΔP ∝ Q² &nbsp;so&nbsp; Q = Qmax × √(ΔP ÷ ΔPmax)</p>
+    <figure>
+      <svg viewBox="0 0 860 280" role="img" aria-label="Differential pressure against flow for an orifice plate. The curve is a parabola: 10 percent flow gives 1 percent of the DP range, 50 percent flow gives 25 percent, and 100 percent flow gives 100 percent."><rect class="f-panel s-thin" x="80" y="30" width="680" height="200"/><path class="s-thin" d="M80 230.0 H760"/><text class="t t-small" x="72" y="234.0" text-anchor="end">0 %</text><path class="s-thin" d="M80 180.0 H760"/><text class="t t-small" x="72" y="184.0" text-anchor="end">25 %</text><path class="s-thin" d="M80 130.0 H760"/><text class="t t-small" x="72" y="134.0" text-anchor="end">50 %</text><path class="s-thin" d="M80 80.0 H760"/><text class="t t-small" x="72" y="84.0" text-anchor="end">75 %</text><path class="s-thin" d="M80 30.0 H760"/><text class="t t-small" x="72" y="34.0" text-anchor="end">100 %</text><text class="t t-small" x="80.0" y="248" text-anchor="middle">0 %</text><text class="t t-small" x="148.0" y="248" text-anchor="middle">10 %</text><text class="t t-small" x="250.0" y="248" text-anchor="middle">25 %</text><text class="t t-small" x="420.0" y="248" text-anchor="middle">50 %</text><text class="t t-small" x="590.0" y="248" text-anchor="middle">75 %</text><text class="t t-small" x="760.0" y="248" text-anchor="middle">100 %</text><polyline class="s-line" fill="none" points="80.0,230.0 114.0,229.5 148.0,228.0 182.0,225.5 216.0,222.0 250.0,217.5 284.0,212.0 318.0,205.5 352.0,198.0 386.0,189.5 420.0,180.0 454.0,169.5 488.0,158.0 522.0,145.5 556.0,132.0 590.0,117.5 624.0,102.0 658.0,85.5 692.0,68.0 726.0,49.5 760.0,30.0"/><circle class="f-accent" cx="148.0" cy="228.0" r="5"/><circle class="f-accent" cx="420.0" cy="180.0" r="5"/><text class="t t-small t-bold" x="156.0" y="204" text-anchor="start">10 % flow = 1 % DP</text><text class="t t-small t-bold" x="410.0" y="168.0" text-anchor="end">50 % flow = 25 % DP</text><text class="t t-small" x="420.0" y="270" text-anchor="middle">flow, % of range (DP in % of the transmitter range on the left)</text></svg>
+      <figcaption>Figure 1. Differential pressure against flow for a square-law meter, calculated from the formula above.</figcaption>
+    </figure>
+    <ul>
+      <li><b>The square root is taken once:</b> in the transmitter (set to square-root output) or in the PLC or DCS, never both and never neither. Doubling it reads high; leaving it out reads low except at 0 and 100 %. <a href="../practice/p228-check-dp-flow-and-level.html">P228</a> works the numbers.</li>
+      <li><b>Turndown is poor:</b> at 10 % flow the DP is only 1 % of range, where a small zero error is a large flow error. A single orifice and transmitter are usually trusted over about 3 or 4 to 1, and systems add a low-flow cutoff so noise around zero does not show as flow.</li>
+      <li><b>Kinds:</b> the orifice plate is cheap and standardised (ISO 5167) but loses the most pressure for good; a venturi recovers most of it; an averaging pitot tube is pushed into an existing pipe.</li>
+      <li><b>What fails:</b> a blocked or leaking impulse line, gas trapped in a liquid line or liquid in a gas line, a manifold's equalising valve left open (DP = 0, flow reads zero), a worn or wrongly fitted plate (the bevel facing the wrong way), and density different from the design.</li>
+    </ul>
+
+    <h2 id="magnetic">Magnetic flowmeters</h2>
+    <p>A conductive liquid moving through a magnetic field is a conductor moving through a field, so a voltage appears across it (<a href="t06-magnetism-inductors.html">Faraday's law</a>). Coils in the meter body make the field, two electrodes in the pipe wall pick up the voltage, and the voltage is proportional to the average velocity: E = k × B × D × v, with D the pipe's inside diameter.</p>
+    <ul>
+      <li><b>Needs:</b> a conductive liquid (typically at least about 5 µS/cm; demineralised water is too pure for most meters), a full pipe, and good earthing of the liquid to the meter (earthing rings on plastic or lined pipe).</li>
+      <li><b>Gives:</b> no moving parts, no pressure loss, slurries and dirty water accepted; the usual meter for water and wastewater.</li>
+      <li><b>What fails:</b> a part-full pipe (most meters have empty-pipe detection), electrode coating, poor earthing (a noisy, wandering reading), and a damaged liner.</li>
+    </ul>
+
+    <h2>Vortex flowmeters</h2>
+    <p>A blunt bar across the pipe sheds swirls alternately from each side, like a flag flapping in the wind. The shedding frequency is proportional to velocity (f = St × v ÷ d, where the Strouhal number St stays nearly constant over the meter's range), so the meter counts vortices with a pressure or strain sensor.</p>
+    <ul>
+      <li><b>Gives:</b> steam, gases and clean liquids, no moving parts.</li>
+      <li><b>Limits:</b> below a minimum velocity the shedding stops being regular and the meter cuts off to zero; pipe vibration can be counted as flow.</li>
+    </ul>
+
+    <h2>Coriolis flowmeters</h2>
+    <p>The fluid runs through one or two tubes that the meter keeps vibrating. Mass moving along a vibrating tube twists it slightly (the Coriolis effect), so sensors at the inlet and outlet see a time shift between their vibrations that is proportional to <b>mass flow</b>. The vibration frequency also gives the fluid's density.</p>
+    <ul>
+      <li><b>Gives:</b> the most accurate meter in common use (about ±0.1 % of rate on liquids is typical), mass and density in one instrument; used for custody transfer, dosing and batching.</li>
+      <li><b>Limits:</b> price and size in large pipes; gas bubbles in a liquid upset it; it should be mounted free of pipe stress.</li>
+    </ul>
+
+    <h2>Ultrasonic, thermal, turbine and positive-displacement meters</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Meter</th><th scope="col">Principle</th><th scope="col">Good for</th><th scope="col">Watch for</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Transit-time ultrasonic</th><td>Sound travels faster with the flow than against it; the time difference gives velocity</td><td>Clean liquids; clamp-on versions measure without cutting the pipe</td><td>Bubbles and solids; pipe wall and lining data must be entered correctly for clamp-on</td></tr>
+        <tr><th scope="row">Doppler ultrasonic</th><td>Frequency shift of sound reflected from particles or bubbles</td><td>Dirty liquids and slurries</td><td>Needs reflectors in the flow; less accurate</td></tr>
+        <tr><th scope="row">Thermal mass</th><td>Flow carries heat away from a heated sensor</td><td>Gas mass flow, compressed air</td><td>Calibrated for one gas; dirt on the sensor</td></tr>
+        <tr><th scope="row">Turbine</th><td>A rotor spins with the flow; pulses per litre</td><td>Clean, low-viscosity liquids and gases</td><td>Bearing wear; viscosity changes</td></tr>
+        <tr><th scope="row">Positive displacement</th><td>Fills and empties chambers of known volume</td><td>Viscous liquids, fuel and water metering</td><td>Moving parts wear; dirt jams it</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="dp-level">Hydrostatic and DP level</h2>
+    <p>A liquid's pressure at depth is its density times g times the height above: P = ρ × g × h. For water 1 m gives 9.81 kPa. A pressure transmitter at the bottom of an open tank therefore reads level: h = P ÷ (ρ × g).</p>
+    <ul>
+      <li><b>Density matters:</b> the reading is height times density. Calibrated for a liquid of specific gravity (SG) 0.9, it reads about 11 % high if the liquid becomes SG 1.0.</li>
+      <li><b>Closed tanks</b> have gas pressure above the liquid, which would read as level. A DP transmitter takes the bottom tapping on its H side and the top of the tank on its L side, so the gas pressure cancels. The low-side line is either kept empty (a <i>dry leg</i>, for gas that will not condense) or deliberately filled with a known liquid (a <i>wet leg</i>, for vapour that would condense in it anyway). A wet leg puts a fixed pressure on the L side, so the transmitter's range does not start at zero: the lower range value (LRV) and upper range value (URV) are calculated from the leg's height and density (zero elevation). A transmitter mounted below the lower tapping sees an extra head on its H side (zero suppression).</li>
+      <li><b>Bubblers</b> blow a small, steady air flow through a dip tube; the air pressure needed equals the liquid's head at the tube's end. Used for corrosive or dirty liquids, with only the tube in the liquid.</li>
+      <li><b>What fails:</b> a wet leg that has partly drained or evaporated (reads high), a dry leg that has filled with condensate (reads low), wrong SG, a blocked tapping, a transmitter replaced without its LRV and URV.</li>
+    </ul>
+
+    <h2>Radar, ultrasonic and other level instruments</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Instrument</th><th scope="col">Principle</th><th scope="col">Good for</th><th scope="col">Watch for</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Non-contact radar</th><td>Times a microwave echo from the surface (often 26 or 80 GHz)</td><td>Most liquids; unaffected by density, temperature or pressure</td><td>Liquids with a low dielectric constant reflect weakly; foam; echoes from ladders and agitators must be mapped out</td></tr>
+        <tr><th scope="row">Guided-wave radar</th><td>A pulse runs down a rod or cable and reflects at the surface</td><td>Foam, vapour, small tanks; also the interface between two liquids</td><td>Build-up on the probe; the probe must reach the range</td></tr>
+        <tr><th scope="row">Ultrasonic</th><td>Times a sound echo from the surface</td><td>Water, open channels, sumps</td><td>Speed of sound changes about 0.18 % per °C (the instrument compensates with its own sensor); foam, vapour and wind; a blind zone near the sensor</td></tr>
+        <tr><th scope="row">Float and displacer</th><td>Buoyancy (Archimedes): a float rides the surface, a displacer feels a force</td><td>Simple, local indication; magnetic level gauges with a switch chain</td><td>Sticking, density change for displacers</td></tr>
+        <tr><th scope="row">Capacitance</th><td>The liquid changes the capacitance between a probe and the tank</td><td>Point and continuous level in small vessels</td><td>Coating, changes in the liquid's dielectric</td></tr>
+        <tr><th scope="row">Point level switches</th><td>Vibrating fork damped by liquid, float switch, conductive probes</td><td>High and low alarms, pump protection</td><td>Build-up on forks; a float switch that sticks; a switch the trip relies on must be proof-tested</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Density</h2>
+    <p>Density is measured with a Coriolis meter (from its tube frequency), with two pressure tappings a known height apart (the DP between them is ρ × g × height), or with vibrating-element densitometers. Radiometric (gamma) density and level gauges exist on difficult vessels; working with them needs a radiation licence and the site's procedures.</p>
+
+    <h2>Try it: where the square root goes</h2>
+    <div class="widget" id="t76-w">
+      <span class="label">A DP flow loop: transmitter 0–25 kPa = 4–20 mA, flow 0–40 m³/h</span>
+      <label>True flow, m³/h <input type="range" id="t76-q" min="0" max="40" step="1" value="10"></label>
+      <label>Square root taken <select id="t76-r"><option value="1">once (correct)</option><option value="2">twice</option><option value="0">not at all</option></select></label>
+      <div class="readings">
+        <div><small>True flow</small><span class="out" id="t76-tq">–</span></div>
+        <div><small>DP</small><span class="out" id="t76-dp">–</span></div>
+        <div><small>Loop current</small><span class="out" id="t76-ma">–</span></div>
+        <div><small>Displayed flow</small><span class="out" id="t76-show">–</span></div>
+      </div>
+      <p class="note">The transmitter here is linear in DP; "once" means the PLC takes the root. The numbers match P228's script.</p>
+    </div>
+<script>
+(() => {
+  const g = id => document.getElementById(id);
+  function run() {
+    const q = +g('t76-q').value, mode = +g('t76-r').value;
+    const dpf = (q / 40) ** 2;
+    const shown = mode === 1 ? 40 * Math.sqrt(dpf) : mode === 2 ? 40 * Math.sqrt(Math.sqrt(dpf)) : 40 * dpf;
+    g('t76-tq').textContent = q.toFixed(0) + ' m³/h';
+    g('t76-dp').textContent = (25 * dpf).toFixed(2) + ' kPa';
+    g('t76-ma').textContent = (4 + 16 * dpf).toFixed(2) + ' mA';
+    g('t76-show').textContent = shown.toFixed(1) + ' m³/h';
+  }
+  ['t76-q', 't76-r'].forEach(id => g(id).addEventListener('input', run));
+  run();
+})();
+</script>
+
+    <h2>When a flow or level reading looks wrong</h2>
+    <ol>
+      <li>Compare with an independent reading: a sight glass or dip for level, a second meter, a pump curve, or a tank filling or emptying over a timed interval for flow.</li>
+      <li>Loop-check the signal before the instrument (<a href="../practice/p196-instrument-loop-check.html">P196</a>): the right mA for the displayed value, the right range in the PLC.</li>
+      <li>Then the instrument's own conditions from the sections above: full pipe, conductivity, impulse lines and manifold, legs, density, echoes.</li>
+      <li>Only then the instrument's electronics. Record what you found and what you changed.</li>
+    </ol>
+
+    <h2 id="video">Watch</h2>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=D999KDUj_QU">How a Magnetic Flow Meter Works · RealPars</a><br>An industrial training channel on the magnetic flowmeter. Watch for where the coils and electrodes sit, and why the liquid must conduct and fill the pipe.</p>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=JRKlR4YgMHw">How an Ultrasonic Flow Meter Works · RealPars</a><br>Watch for the difference between transit-time and Doppler meters, and which liquid each needs.</p>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>An orifice-plate loop reads 28 m³/h when the true flow is 20 m³/h (range 0–40). Likely cause?</summary><div class="answer"><p>The square root is taken <strong>twice</strong>: √(√0.25) × 40 = 28.3 m³/h.</p></div></details>
+    <details class="quiz"><summary>Why can a magnetic flowmeter not measure demineralised water?</summary><div class="answer"><p>It needs a <strong>conductive liquid</strong> to carry the induced voltage to the electrodes; very pure water conducts too little.</p></div></details>
+    <details class="quiz"><summary>A closed-tank DP level with a wet leg reads high and creeps higher over weeks. What do you check?</summary><div class="answer"><p>The <strong>wet leg</strong>: losing fill liquid lowers the pressure on the L side, so the DP and the level reading rise.</p></div></details>
+    <details class="quiz"><summary>Which meter measures mass flow directly?</summary><div class="answer"><p>The <strong>Coriolis</strong> meter; it also gives density.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can explain why DP flow needs a square root and what happens if it is taken twice or not at all.</span></li>
+      <li><input type="checkbox"><span>I can say what a magnetic, vortex, Coriolis and ultrasonic meter each need to read correctly.</span></li>
+      <li><input type="checkbox"><span>I can calculate level from hydrostatic pressure and explain dry and wet legs.</span></li>
+      <li><input type="checkbox"><span>I can choose an independent check for a flow or level reading.</span></li>
+    </ul>
+    <a class="crosslink" href="../practice/p228-check-dp-flow-and-level.html">P228 · Check a DP flow and a DP level loop</a>
+    <a class="crosslink" href="../practice/p37-current-loop-calibration.html">P37 · Calibrate a 4–20 mA pressure input</a>
+    <a class="crosslink" href="../practice/p227-free-pid-tuning-lab.html">P227 · A free process-control lab</a>
+  </main>
+</div>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-draw"></script>
+</body>
+</html>

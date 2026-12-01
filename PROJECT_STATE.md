@@ -81,6 +81,9 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
 - Automation Part 4 "Process control loops" (1 Dec): P227 a free PID tuning lab. The simulator is
   `tutorial/assets/labs/tank-pid/tank_pid.py` (standard library only, served for download); its figures come from
   real runs via `tmp/tank_figs.py`, and the page is built by `tmp/build_p227.py` from `tmp/p227_body.html`.
+- Flow and level (1 Dec): T76 theory (built by `tmp/build_t76.py` from `tmp/t76_body.html`, which draws the square-law
+  figure) and P228, whose numbers come from `tutorial/assets/labs/dp-check/dp_check.py` (standard library, served for
+  download). Calculated only; no meter or transmitter was used.
 - `docs/uee42220-crosswalk.md` (1 Dec): every UEE42220 Instrumentation and Control unit against our chapters, with
   the gaps in priority order.
 - Fixed 1 Dec: 25 pages built on 30 Nov–1 Dec (P206–P226, W20–W22, C26) had `<meta name="description">` without

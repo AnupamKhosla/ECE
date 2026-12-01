@@ -45,8 +45,8 @@ Status: **covered** (a chapter teaches it with an exercise), **partial** (theory
 | UEEIC0047 | Use instrumentation drawings, specifications, standards and equipment manuals | C10, P196, P22 | partial: no P&ID and instrument-datasheet reading exercise |
 | UEEIC0043 | Solve problems in temperature measurement components and systems | T18 (thermocouple, RTD), P68 probe, P193 | partial: no thermocouple bench exercise |
 | UEEIC0041 | Solve problems in pressure measurement components and systems | P37 4–20 mA pressure input, P77, T52 | covered |
-| UEEIC0039 | Solve problems in flow measurement components and systems | C10 mentions; P70 low-flow alarm | gap: DP, magnetic, vortex and Coriolis flowmeters |
-| UEEIC0038 | Solve problems in density/level measurement components and systems | C10 mentions; P227 uses a level loop | gap: level and density instruments |
+| UEEIC0039 | Solve problems in flow measurement components and systems | C10 mentions; P70 low-flow alarm; T76 how each flowmeter works and fails; P228 DP flow square-root checks | partly covered (1 Dec): calculated, no meter on a bench |
+| UEEIC0038 | Solve problems in density/level measurement components and systems | C10 mentions; P227 uses a level loop; T76 level and density instruments; P228 wet-leg LRV/URV, faults and a five-point calibration | partly covered (1 Dec): calculated, no transmitter on a bench |
 | UEEIC0031 | Set up and configure human-machine interface (HMI) and industrial networks | P14, P207, P19, P226, P40 | partial: no HMI screen build |
 
 ## TAFE NSW specialty units (32)
@@ -70,8 +70,7 @@ course), BSBOPS203, ICTICT214, UEECO0002, UEECO0015, UEECD0035, UEECO0017, UEECO
 
 ## Next, by value to an instrument-technician job
 
-1. Flow and level measurement (UEEIC0039, UEEIC0038): one lesson on how each common meter works, what fails, and a
-   simulator or bench check for each.
+1. Done 1 Dec: flow and level measurement (UEEIC0039, UEEIC0038), T76 theory and P228 DP checks with dp_check.py.
 2. Analogue PLC programming (UEEIC0015): scale a 4–20 mA input and run a PID block in a free PLC runtime (OpenPLC).
 3. Advanced loops (UEEIC0030): cascade and feedforward on the P227 simulator.
 4. Hazardous areas and gas detection: theory chapter, labelled as theory, with what the units and site work require.

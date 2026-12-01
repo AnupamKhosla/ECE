@@ -139,9 +139,10 @@ window.TOC = {
           { n: "T40", file: "theory/t40-pcb-layout-and-emc.html", title: "PCB return paths, decoupling and EMC", d: "Why current follows real loops, how edges couple into other circuits, and what layout choices make boards easier to test." },
           { n: "T41", file: "theory/t41-embedded-boot-and-debug.html", title: "Microcontroller boot, symbols and debug interfaces", d: "Distinguish ROM boot, firmware startup, USB, UART and SWD faults using observable boundaries." }
         ]},
-        { title: "Part 11 · Commercial field equipment", blurb: "Pressure, airflow, actuator commands, energy measurement and industrial device data.", chapters: [
+        { title: "Part 11 · Commercial field equipment", blurb: "Pressure, airflow, flow and level, actuator commands, energy measurement and industrial device data.", chapters: [
           { n: "T45", file: "theory/t45-commercial-hvac-device-signals.html", title: "Commercial HVAC devices, signals and independent proof", d: "Differential pressure, VAV airflow from velocity pressure, two-position, floating and 2–10 V actuators, fan proof methods and CO₂ drift." },
-          { n: "T46", file: "theory/t46-commercial-power-and-device-data.html", title: "Commercial power measurement, 24 V distribution and smart sensor data", d: "CT scaling, energy metering, selective branch protection and IO-Link process data, identities and validity." }
+          { n: "T46", file: "theory/t46-commercial-power-and-device-data.html", title: "Commercial power measurement, 24 V distribution and smart sensor data", d: "CT scaling, energy metering, selective branch protection and IO-Link process data, identities and validity." },
+          { n: "T76", file: "theory/t76-flow-and-level-measurement.html", title: "Flow and level measurement: how the common instruments work", d: "DP, magnetic, vortex, Coriolis, ultrasonic and thermal flowmeters; hydrostatic, DP, radar, ultrasonic, float and capacitance level; what each needs and how each fails." }
         ]},
         { title: "Part 12 · Device service and failure analysis", blurb: "How audio, haptics, liquid exposure, memory, storage and LCD construction shape diagnostic tests.", chapters: [
           { n: "T47", file: "theory/t47-phone-acoustics-and-haptics.html", title: "Phone microphones, speakers and haptics", d: "MEMS microphone ports, seals, audio routing, speaker enclosures and ERM or LRA haptic drives." },
@@ -293,11 +294,12 @@ window.TOC = {
           { n: "P41", file: "practice/p41-drive-and-condition-checks.html", title: "Diagnose a drive trip and trend motor condition", d: "Read a simulated drive trip, separate load from electrical causes and build a repeatable vibration record." },
           { n: "P196", file: "practice/p196-instrument-loop-check.html", title: "Loop-check an instrument from the field to the PLC", d: "Prove a 4–20 mA transmitter, its cable, the input card and the scaled value with a loop calibrator and a check sheet." }
         ]},
-        { title: "Part 3 · Instruments and sensors", blurb: "Load cells, IO-Link, photoelectric sensors and pneumatic actuators.", chapters: [
+        { title: "Part 3 · Instruments and sensors", blurb: "Load cells, IO-Link, photoelectric sensors, pneumatic actuators, and DP flow and level transmitters.", chapters: [
           { n: "P51", file: "practice/p51-load-cell-data-acquisition.html", title: "Calibrate a load cell and test for drift", d: "Wire a bridge amplifier, fit a two-point scale, and check accuracy with a reference weight you did not fit." },
           { n: "P82", file: "practice/p82-io-link-sensor-replacement.html", title: "Replace an IO-Link sensor and verify its data", d: "Identify a sensor, select its IODD, check parameter storage and prove live data and validity." },
           { n: "P89", file: "practice/p89-photoelectric-sensor-alignment.html", title: "Find why a photoelectric sensor misses a carton", d: "Compare opposed, retroreflective and diffuse sensing, then separate optical, output and counter faults." },
-          { n: "P56", file: "practice/p56-electropneumatic-sequence.html", title: "Diagnose a pneumatic actuator from command to position", d: "Map a directional valve and cylinder, then separate logic, valve, air and feedback faults." }
+          { n: "P56", file: "practice/p56-electropneumatic-sequence.html", title: "Diagnose a pneumatic actuator from command to position", d: "Map a directional valve and cylinder, then separate logic, valve, air and feedback faults." },
+          { n: "P228", file: "practice/p228-check-dp-flow-and-level.html", title: "Check a DP flow and a DP level loop: square roots, wet legs and density", d: "Work square-root flow scaling and a wet-leg tank's LRV and URV by hand, then see what four common faults do to the reading." }
         ]},
         { title: "Part 4 · Process control loops", blurb: "Bump-test, tune and fault-find a process loop on a free simulator.", chapters: [
           { n: "P227", file: "practice/p227-free-pid-tuning-lab.html", title: "A free process-control lab: tune a level loop on a simulated tank", d: "Bump-test a simulated tank, calculate lambda tuning, compare five tunings, then find a reversed action and a sticky valve from the trend." }
