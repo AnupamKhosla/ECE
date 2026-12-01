@@ -11,9 +11,10 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
 - Check a deploy with `gh run list --repo AnupamKhosla/ECE --limit 5`. Twice on 1 Dec a run failed at deploy-pages
   with "No artifacts named github-pages" although the upload step had passed (a GitHub-side hiccup). The fix both
   times: `gh run rerun <run id> --repo AnupamKhosla/ECE` (or the next push).
-- Each run (1 Dec) warns that actions/checkout@v4, configure-pages@v5, upload-pages-artifact@v3 and deploy-pages@v4
-  target the deprecated Node.js 20 and are forced onto Node.js 24. Deploys still succeed; move the workflow to the
-  actions' Node 24 releases when convenient and watch the next run.
+- Since 1 Dec 12:20 IST the workflow uses checkout@v7, configure-pages@v6, upload-pages-artifact@v5 and
+  deploy-pages@v5, all on Node.js 24 (read from each release's action.yml); before that, every run warned about
+  Node.js 20. upload-pages-artifact v4 and later leave dotfiles out of the artifact; the site has none, and the old
+  `.nojekyll` line was dropped because an Actions deploy runs no Jekyll.
 - Local preview: `python3 -m http.server 8765 --bind 127.0.0.1 --directory tutorial`. On localhost the page script
   checks for file changes every 8 s and reloads.
 
