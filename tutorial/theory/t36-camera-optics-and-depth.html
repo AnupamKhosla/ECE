@@ -21,6 +21,12 @@
 
     <h2>A pixel to millimetre conversion has conditions</h2>
     <p>In an ideal pinhole model, x in the image is proportional to fX/Z. The same object takes fewer pixels as it moves away. A scale marked at the table plane cannot describe a raised workpiece accurately unless the geometry is accounted for. Intrinsics describe the camera’s projection and distortion. Extrinsics describe the position and orientation relative to another frame.</p>
+    <figure>
+      <svg viewBox="0 0 700 266" role="img" aria-label="Side view of a pinhole camera above a table. The same part sits once on the table at depth Z1 and once raised on a block at a smaller depth Z2. Rays from the edges of each part pass through the lens centre to the image plane; the raised part's image is about Z1 divided by Z2 times wider, so a scale set on the table plane over-reads it by that factor.">
+        <path class="s-line" d="M110 220 H620" style="stroke-width:2"/><text class="t t-small" x="620" y="236" text-anchor="end">table plane</text><rect class="f-grey s-line" x="430" y="150" width="100" height="70" style="stroke-width:1"/><text class="t t-small" x="480" y="190" text-anchor="middle">block</text><rect class="f-blue s-blue" x="180" y="210" width="80" height="10" style="fill-opacity:.5"/><rect class="f-red s-red" x="440" y="140" width="80" height="10" style="fill-opacity:.5"/><path class="s-blue" d="M180 210 L406.7 10 M260 210 L380.0 10" style="stroke-width:1.2"/><path class="s-red" d="M440 140 L293.8 10 M520 140 L243.8 10" style="stroke-width:1.2"/><path class="s-line" d="M220 10 H430" style="stroke-width:1.5"/><path class="s-blue" d="M380.0 10 H406.7" style="stroke-width:5"/><path class="s-red" d="M243.8 10 H293.8" style="stroke-width:5"/><text class="t t-small" x="440" y="14">image plane</text><circle class="f-ink" cx="350" cy="60" r="4"/><text class="t t-small" x="360" y="64">lens centre</text><path class="s-line" d="M140 60 V210 M134 60 H146 M134 210 H146" style="stroke-width:1"/><text class="t t-small t-bold t-blue" x="132" y="140" text-anchor="end">Z₁</text><path class="s-line" d="M640 60 V140 M634 60 H646 M634 140 H646" style="stroke-width:1"/><text class="t t-small t-bold t-red" x="650" y="104">Z₂</text><text class="t t-small t-bold t-blue" x="220" y="236" text-anchor="middle">part on the table</text><text class="t t-small t-bold t-red" x="502" y="128">same part, raised</text><text class="t t-small" x="20" y="258">The raised part spans 1.9× as many pixels, Z₁ ÷ Z₂. A scale set on the table plane over-reads it by that factor.</text>
+      </svg>
+      <figcaption>Figure 1. Why a pixel-to-millimetre scale belongs to one plane. The image is drawn above the lens centre to keep the geometry simple; a real image is inverted behind the lens. Drawn for explanation, not to scale.</figcaption>
+    </figure>
     <div class="photo-pair">
       <figure class="course-photo">
         <img src="../assets/photos/labs/visioncamera.jpg" width="960" height="640" loading="lazy" decoding="async" alt="IDS uEye industrial camera with an open threaded lens mount and a visible image sensor">
@@ -41,6 +47,62 @@
     <p class="course-video"><b>Watch on YouTube</b> · Look for what happens to depth when the relative camera geometry moves or is corrected. <a href="https://www.youtube.com/watch?v=GoEtPvwqMS8">Dynamic Calibration: Keeping Stereo Depth Accurate · Luxonis</a>.</p>
     <p><b>Example.</b> f = 600 px and B = 75 mm produce 750 mm at disparity 60 px and 1,500 mm at 30 px. One extra disparity pixel changes the results by about 12 mm and 48 mm respectively.</p>
 
+    <h2 id="stereo-calc">Try the depth numbers</h2>
+    <p>Set the camera pair and the disparity you measure. The curve is depth against disparity for this pair, and the red bars show how far one pixel of disparity error moves the answer. The defaults are the worked example above.</p>
+    <div class="widget" id="t36-w">
+      <span class="label">Interactive · Stereo depth and its one-pixel error</span>
+      <svg viewBox="0 0 600 170" id="t36-g" role="img" aria-label="Depth against disparity for the chosen camera pair, with the current point and its one-pixel error band." style="width:100%;height:auto;margin:6px 0"></svg>
+      <label>Disparity d <span class="out" id="t36-do">–</span><input type="range" id="t36-d" min="5" max="120" step="1" value="60"></label>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.4em 1em">
+        <label>Focal length f, px <input type="number" id="t36-f" value="600" step="10" min="1"></label>
+        <label>Baseline B, mm <input type="number" id="t36-b" value="75" step="5" min="1"></label>
+        <label>Image column u, px <input type="number" id="t36-u" value="400" step="10"></label>
+        <label>Principal point c<sub>x</sub>, px <input type="number" id="t36-cx" value="320" step="10"></label>
+      </div>
+      <div class="readings">
+        <div><small>Depth Z</small><span class="out" id="t36-z">–</span></div>
+        <div><small>One pixel more</small><span class="out" id="t36-zp">–</span></div>
+        <div><small>One pixel less</small><span class="out" id="t36-zm">–</span></div>
+        <div><small>X at column u</small><span class="out" id="t36-x">–</span></div>
+      </div>
+      <p id="t36-v"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function upd() {
+        var d = +g('t36-d').value, f = parseFloat(g('t36-f').value), B = parseFloat(g('t36-b').value), u = parseFloat(g('t36-u').value), cx = parseFloat(g('t36-cx').value);
+        g('t36-do').textContent = d + ' px';
+        if ([f, B, u, cx].some(isNaN) || f <= 0 || B <= 0) { g('t36-v').textContent = 'Enter a focal length and a baseline above zero.'; return; }
+        var fB = f * B, Z = fB / d, Zp = fB / (d + 1), Zm = fB / (d - 1), dz = fB / (d * d), X = (u - cx) * Z / f;
+        g('t36-z').textContent = Math.round(Z) + ' mm'; g('t36-zp').textContent = Math.round(Zp) + ' mm (\u2212' + Math.round(Z - Zp) + ')';
+        g('t36-zm').textContent = Math.round(Zm) + ' mm (+' + Math.round(Zm - Z) + ')'; g('t36-x').textContent = X.toFixed(1) + ' mm';
+        var top = Math.max(1000, Math.ceil(2.2 * Z / 500) * 500), dmin = Math.max(5, fB / top);
+        var Xd = function (q) { return 70 + (q - 5) / 115 * 500; }, Yz = function (z) { return 150 - Math.min(z, top) / top * 134; };
+        var h = '<path class="s-line" d="M70 12 V150 H570" style="stroke-width:1"/>';
+        for (var k = 0; k <= 4; k++) { var zz = top * k / 4; h += '<text class="t t-small" x="64" y="' + (Yz(zz) + 4).toFixed(1) + '" text-anchor="end">' + Math.round(zz) + '</text>'; }
+        h += '<text class="t t-small" x="78" y="14">Z, mm</text>';
+        [5, 20, 40, 60, 80, 100, 120].forEach(function (q) { h += '<text class="t t-small" x="' + Xd(q).toFixed(1) + '" y="164" text-anchor="middle">' + q + '</text>'; });
+        h += '<text class="t t-small" x="570" y="150" text-anchor="end" dy="-4">disparity, px</text>';
+        var pts = [];
+        for (var q = dmin; q <= 120.01; q += 0.5) pts.push(Xd(q).toFixed(1) + ' ' + Yz(fB / q).toFixed(1));
+        h += '<path class="s-blue" fill="none" d="M' + pts.join(' L') + '" style="stroke-width:2.5"/>';
+        h += '<path class="s-red" d="M' + Xd(d - 1).toFixed(1) + ' ' + Yz(Zm).toFixed(1) + ' H70 M' + Xd(d + 1).toFixed(1) + ' ' + Yz(Zp).toFixed(1) + ' H70" style="stroke-width:1;stroke-dasharray:3 3"/>';
+        h += '<path class="s-red" d="M74 ' + Yz(Zm).toFixed(1) + ' V' + Yz(Zp).toFixed(1) + '" style="stroke-width:5"/>';
+        h += '<circle class="f-blue s-blue" cx="' + Xd(d).toFixed(1) + '" cy="' + Yz(Z).toFixed(1) + '" r="5"/>';
+        g('t36-g').innerHTML = h;
+        var pc = dz / Z * 100;
+        var v = 'At ' + d + ' px the depth is ' + Math.round(Z) + ' mm, and one pixel of disparity error moves it by about ' + Math.round(dz) + ' mm (' + pc.toFixed(1) + ' %).';
+        v += pc > 3 ? ' That is a large share: work closer, widen the baseline or use a longer focal length, then check against a known target.' : ' Check that against a known target at the same distance before a robot uses it.';
+        v += ' The point at column ' + u + ' is ' + Math.abs(X).toFixed(1) + ' mm from the optical axis; the depth error alone moves it by about ' + (Math.abs(X) / Z * dz).toFixed(1) + ' mm.';
+        g('t36-v').textContent = v;
+      }
+      g('t36-d').addEventListener('input', upd);
+      ['t36-f', 't36-b', 't36-u', 't36-cx'].forEach(function (id) { g(id).addEventListener('input', upd); }); upd();
+    })();
+    </script>
+
+
     <h2>The camera and the robot need a common frame</h2>
     <p>A detection gives image coordinates, or under calibration a point in the camera’s coordinate frame. Transform it into the robot’s frame before interpreting it as a target position. Lighting on reflective surfaces can produce wrong or missing depth. Time can also separate a camera image from the robot pose it should be paired with. Test known targets across distance and lighting first. <a href="https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html">OpenCV calibration and geometry</a>.</p>
     <p>For an undistorted, rectified pinhole model with principal point (c<sub>x</sub>, c<sub>y</sub>) and focal lengths f<sub>x</sub>, f<sub>y</sub> in pixels, a point with axial depth Z back-projects to X = (u − c<sub>x</sub>)Z/f<sub>x</sub> and Y = (v − c<sub>y</sub>)Z/f<sub>y</sub>. Use the optical frame convention from the camera model. With u = 400 px, c<sub>x</sub> = 320 px, f<sub>x</sub> = 600 px and Z = 750 mm, X = 100 mm. At that bearing, a 12 mm error in depth alone shifts X by about 1.6 mm. If the camera interface returns distance along the ray, convert it to axial depth before using these formulas.</p>
@@ -48,6 +110,29 @@
 
     <h2>Exposure has a time and a duration</h2>
     <p>For constant sideways motion in a calibrated image region, blur travel in pixels equals target speed × exposure duration × image scale. At 400 mm/s, 2 ms and 4 px/mm, travel is 3.2 px. A global exposure pairs all rows with the same interval. In a rolling shutter, two rows have different exposure midpoints, so shortening their integration reduces blur and the time difference can still distort shape. Check the trigger-to-exposure delay and the meaning of any image timestamp before pairing frames with an encoder. <a href="../practice/p176-test-machine-vision-on-a-moving-belt.html">P176 · Reproduce blur and rolling-shutter shear</a>.</p>
+    <figure>
+      <svg viewBox="0 0 700 202" role="img" aria-label="Left: a global shutter exposes all eight rows during the same interval, so a bar moving sideways is captured upright. Right: a rolling shutter starts each row a little later than the one above, so the same moving bar is captured leaning.">
+        <text class="t t-small t-bold" x="60" y="24">global shutter</text><text class="t t-small t-bold" x="380" y="24">rolling shutter</text><text class="t t-small" x="52" y="49" text-anchor="end">row 1</text><text class="t t-small" x="52" y="161" text-anchor="end">row 8</text><rect class="f-blue s-blue" x="60" y="40" width="70" height="10" style="fill-opacity:.55;stroke-width:1"/><rect class="f-blue s-blue" x="380" y="40" width="70" height="10" style="fill-opacity:.55;stroke-width:1"/><rect class="f-blue s-blue" x="60" y="56" width="70" height="10" style="fill-opacity:.55;stroke-width:1"/><rect class="f-blue s-blue" x="398" y="56" width="70" height="10" style="fill-opacity:.55;stroke-width:1"/><rect class="f-blue s-blue" x="60" y="72" width="70" height="10" style="fill-opacity:.55;stroke-width:1"/><rect class="f-blue s-blue" x="416" y="72" width="70" height="10" style="fill-opacity:.55;stroke-width:1"/><rect class="f-blue s-blue" x="60" y="88" width="70" height="10" style="fill-opacity:.55;stroke-width:1"/><rect class="f-blue s-blue" x="434" y="88" width="70" height="10" style="fill-opacity:.55;stroke-width:1"/><rect class="f-blue s-blue" x="60" y="104" width="70" height="10" style="fill-opacity:.55;stroke-width:1"/><rect class="f-blue s-blue" x="452" y="104" width="70" height="10" style="fill-opacity:.55;stroke-width:1"/><rect class="f-blue s-blue" x="60" y="120" width="70" height="10" style="fill-opacity:.55;stroke-width:1"/><rect class="f-blue s-blue" x="470" y="120" width="70" height="10" style="fill-opacity:.55;stroke-width:1"/><rect class="f-blue s-blue" x="60" y="136" width="70" height="10" style="fill-opacity:.55;stroke-width:1"/><rect class="f-blue s-blue" x="488" y="136" width="70" height="10" style="fill-opacity:.55;stroke-width:1"/><rect class="f-blue s-blue" x="60" y="152" width="70" height="10" style="fill-opacity:.55;stroke-width:1"/><rect class="f-blue s-blue" x="506" y="152" width="70" height="10" style="fill-opacity:.55;stroke-width:1"/><path class="s-line" d="M60 174 H300 M380 174 H600" style="stroke-width:1"/><text class="t t-small" x="304" y="178">time</text><text class="t t-small" x="604" y="178">time</text><rect class="f-ink" x="220" y="40" width="30" height="122"/><path class="f-ink" d="M620 40 H650 L686 162 H656 Z"/><path class="s-line" d="M214 32 H262" style="stroke-width:1.5"/><path class="f-ink" d="M268 32 l-8 -4 v8 z"/><text class="t t-small" x="240" y="24" text-anchor="middle">moving bar</text><path class="s-line" d="M614 32 H662" style="stroke-width:1.5"/><path class="f-ink" d="M668 32 l-8 -4 v8 z"/><text class="t t-small" x="640" y="24" text-anchor="middle">moving bar</text><text class="t t-small" x="60" y="194">all rows share one exposure: the bar stays upright</text><text class="t t-small" x="380" y="194">rows start in turn: the bar leans</text>
+      </svg>
+      <figcaption>Figure 2. Exposure timing by row. A shorter exposure narrows each bar and reduces blur in both cases, but the rolling shutter’s row-to-row delay still shears a moving edge. Drawn for explanation.</figcaption>
+    </figure>
+
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>f = 800 px, B = 60 mm and the disparity is 40 px. What is the depth?</summary><div class="answer"><p>Z = 800 × 60 ÷ 40 = <strong>1,200 mm</strong>.</p></div></details>
+    <details class="quiz"><summary>For the same pair, how much does one pixel of disparity error move that depth?</summary><div class="answer"><p>About fB ÷ d² = 48,000 ÷ 1,600 = <strong>30 mm</strong>, 2.5 % of the depth.</p></div></details>
+    <details class="quiz"><summary>A scale of 4 px/mm was set on the table, 500 mm below the camera. A 20 mm feature sits on top of a 50 mm high part. What does the table scale report?</summary><div class="answer"><p>The feature is at 450 mm, so it spans 4 × 500 ÷ 450 ≈ 4.44 px/mm. The table scale reports 20 × 4.44 ÷ 4 ≈ <strong>22.2 mm</strong>, 11 % too big.</p></div></details>
+    <details class="quiz"><summary>A part moves at 250 mm/s, the exposure is 4 ms and the image scale is 3 px/mm. How far does it blur?</summary><div class="answer"><p>250 × 0.004 × 3 = <strong>3 px</strong>.</p></div></details>
+    <details class="quiz"><summary>The robot moves at 0.5 m/s and the image is paired with a pose taken 20 ms later. How large can the error be?</summary><div class="answer"><p>0.5 × 0.020 = <strong>10 mm</strong> along the direction of motion, even with a perfect calibration.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can explain why a pixel-to-millimetre scale holds for one plane only.</span></li>
+      <li><input type="checkbox"><span>I can work out stereo depth and its one-pixel error from f, B and d.</span></li>
+      <li><input type="checkbox"><span>I can back-project an image column to X with the principal point and focal length.</span></li>
+      <li><input type="checkbox"><span>I check a calibration against an independent target where the part is handled.</span></li>
+      <li><input type="checkbox"><span>I can estimate motion blur and timing error and tell a rolling from a global shutter.</span></li>
+    </ul>
 
     <h2>Related lessons</h2>
     <ul>
