@@ -50,17 +50,44 @@
     users call it clearly better for thinking and writing.
   - Status: answered.
 
-## Free web address(es) for the ECE site, with backups (owner, 2026-11-27) — Asked: 2×
+## Free web address(es) for the ECE site, with backups (owner, 2026-11-27) — Asked: 3× (highest open ask)
 - Owner, 26–27 Nov: "I also want my ece project have some easy name to open it." Then, 27 Nov, after the domain
   decisions for crimeWiki, musicsheets and liveradio (several free backup addresses each, and a top-menu banner on
   backups saying "this is a mirror of <main address>"): "note we need for ece project too".
+- Owner, 1 Dec ~19:15 IST (3rd ask, to the liveradio session while another session works on the course): "Can you get
+  a free doma for it loke ece-bms.web.app or just ece.web.app or ece.pages.dev aomething nice. Use my cloidlare and
+  firebase etc and see what free names you can get". The names are examples; BMS is not the chosen job (GOALS.md 2),
+  so the name should fit the whole course ("ECE Workbench").
+- Owner, 1 Dec ~19:35 IST, same thread: "Ece.github.io would be nice too" (a `<name>.github.io` address needs a GitHub
+  user or organisation of that name; the repo's site then lives in its `<name>.github.io` repo).
+  Checked 1 Dec ~19:40 IST (`gh api users/<name>`): taken: ece (a user since 2021), ecelab, ece-lab, ecelabs, ecehub,
+  ecebook. Free: ecebench, ece-bench, eceworkbench, ece-workbench, ece101, learnece, ececourse, ece-course, ecetutor,
+  eceguide, ece-basics. Waiting (owner): pick one and create the free organisation on github.com (an account step:
+  sign-in and GitHub's terms are the owner's). Then a repo `<name>.github.io` in it with its own workflow that copies
+  the public AnupamKhosla/ECE main on a schedule and publishes it with GitHub's own token, so no key is needed.
 - Plan: ECE gets the same setup: one main free address and several free backups (Firebase `.web.app`, GitHub Pages,
   Vercel and similar), each backup showing the mirror banner and pointing Google at the main address.
 - Names checked 27 Nov: Firebase `.web.app` free: ecebench, eceworkbench, ece-workbench, ecelabs ("ece" alone is too
   short; Firebase needs 6+ characters). GitHub: organisations `ecebench` and `eceworkbench` free (gives
   ecebench.github.io), `ecelab` taken. Cloudflare Pages: ecelab.pages.dev free, ece.pages.dev taken.
-- Status: todo. Waiting for the owner to pick the name and create the Firebase project / GitHub organisation himself.
-  Full notes: ~/Desktop/Projects/MASTER_PLAN.md, "Domains".
+- Status (27 Nov): todo. Waiting for the owner to pick the name and create the Firebase project / GitHub organisation
+  himself. Full notes: ~/Desktop/Projects/MASTER_PLAN.md, "Domains".
+- Names checked 1 Dec ~19:20 IST (tmp/check-free-names.py: Firebase's own site check with validateOnly, which makes
+  nothing; a pages.dev name nobody holds has no DNS record). Held by others: ece (both hosts), and on Firebase ece-hub,
+  learn-ece, ece-school, ece-learn. Free on both: ecelab, ece-lab, ecelabs, ecebench, ece-bench, eceworkbench,
+  ece-workbench, ece-bms, ecehub, ece101, learnece, ececourse, ece-course, ecetutor, eceguide, ecebook, eceacademy,
+  ece-workshop, ece-basics and more.
+- Done 1 Dec ~19:25 IST, name **ecelab** (short, easy to type, fits a bench course): Cloudflare Pages project `ecelab`
+  → https://ecelab.pages.dev; Google Cloud project `ecelab-site` (no billing account, Firebase Spark) with sites
+  `ecelab` → https://ecelab.web.app (+ ecelab.firebaseapp.com) and its default `ecelab-site.web.app`. The project ID
+  "ecelab" was taken in Google Cloud; the site name was free. Published by `python3 scripts/deploy-mirrors.py`
+  (tutorial/ of origin/main; PROJECT_STATE.md "Site and deploy"). Live and tested ~19:45: both web.app sites.
+  Waiting (owner): ecelab.pages.dev has no upload yet because Wrangler's Cloudflare login on this Mac disappeared;
+  it needs `! npx wrangler login`, then `python3 scripts/deploy-mirrors.py --only pages`.
+- Open (owner's yes needed): the new copies update only when that script runs. Updating them on every push needs a
+  GitHub Actions step with a Cloudflare token (Pages edit only) stored as a repo secret, and keyless Google sign-in for
+  Firebase; both create credentials. Until then GitHub Pages stays the main address. Also still to do from the 27 Nov
+  plan: the "this is a mirror of <main>" line and canonical links on the copies, once a main is chosen.
 
 ## Course opens at https://anupamkhosla.github.io/ECE/ (owner, 2026-11-28) — Asked: 1×
 - Owner: "https://anupamkhosla.github.io/ECE/tutorial/ should work at https://anupamkhosla.github.io/ECE/".

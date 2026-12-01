@@ -8,6 +8,19 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
 - Live at https://anupamkhosla.github.io/ECE/ from the public repo AnupamKhosla/ECE. Every push to `main` runs
   `.github/workflows/pages.yml`, which copies `tutorial/` to the site root, drops `_template.html`, and writes small
   redirect pages so old `/ECE/tutorial/...` addresses still work. GitHub Pages is free for a public repo.
+- Free copies since 1 Dec ~19:30 IST (owner's ask, docs/FEATURES.md "Free web address(es)"): https://ecelab.pages.dev
+  (Cloudflare Pages project `ecelab`, direct upload, free plan: unlimited bandwidth), https://ecelab.web.app,
+  ecelab.firebaseapp.com and https://ecelab-site.web.app (Firebase Hosting, Google Cloud project `ecelab-site`, no
+  billing account, so Spark: 10 GB stored, 360 MB a day served, then it stops for the day). They do NOT update on push:
+  run `python3 scripts/deploy-mirrors.py` (publishes tutorial/ of origin/main, adds a 404.html; needs the gcloud and
+  Wrangler logins on this Mac). The pages use relative links only, so the copies need nothing from github.io. GitHub
+  Pages stays the main address until the copies update on every push (owner's yes needed for the credentials).
+  New Pages projects: since the evening of 1 Dec, Wrangler hands `pages project create` to Cloudflare's Workers-based
+  Pages, which failed; `--force` made a regular one (deploy-mirrors.py --setup).
+  State 1 Dec ~19:45 IST: both web.app sites live and tested (github.io made unresolvable: home, chapter search,
+  chapters, photos, 404). ecelab.pages.dev exists but has no upload yet: Wrangler's Cloudflare login on this Mac was
+  gone by 19:34 (it had made the project at 19:19). After `npx wrangler login` (the owner's browser approval), run
+  `python3 scripts/deploy-mirrors.py --only pages`.
 - Check a deploy with `gh run list --repo AnupamKhosla/ECE --limit 5`. Three times on 1 Dec a run failed at
   deploy-pages with "No artifacts named github-pages" although the upload step had passed (a GitHub-side hiccup), and
   each failure emailed the owner. Since 1 Dec 15:20 IST pages.yml retries the deploy itself, after 20 s and 60 s, so a
