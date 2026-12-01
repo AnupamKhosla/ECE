@@ -356,3 +356,67 @@ Backup plan, in order (the session's reading of the data above; the owner decide
    32–62 applicants.
 4. Plan D, the long route: a traineeship or adult apprenticeship (electrical, or refrigeration and air conditioning).
    Licensed trades have the fewest applicants (Melbourne electrician adverts: median 10) but it takes years.
+
+## BMS without an electrical licence: what people in the trade say (Reddit, read 1 Dec)
+
+The owner, 1 Dec: "Check redsit etc spefici of aussie companies allow bms without locense get me anecdotal evidence".
+Read 1 Dec on old.reddit.com through the chess-ai DevTools bridge (one background tab, closed after): 17 threads
+from r/AusElectricians and r/BuildingAutomation, chosen by searching "BMS", "controls tech licence", "instrumentation
+no licence" and "Australia". Anonymous posts, paraphrased here; none can be checked, scores were small (1–22), and
+r/AusElectricians is mostly electricians, so it leans towards the licence. Scripts: `tmp/reddit_search.py`,
+`tmp/reddit_read.py`; texts in `tmp/reddit/` (gitignored).
+
+People working in Australian BMS without an electrical licence (first-hand):
+- A 23-year-old with 2.5 years in BMS on a Certificate III in Electronics and Communications apprenticeship, not
+  electrical (r/AusElectricians, Sep 2026, "2.5 years of experience in BMS Industry change over to electrical"). A
+  reply says BMS firms usually put apprentices through Certificate III Instrumentation and Control, that Honeywell is
+  the tier-1 firm it knows offering the electronics Certificate III, and that tier-2 firms usually use
+  electrotechnology. The same reply claims $100–150k base plus car under tier-1 agreements and growth from data centres.
+- A former BMS technician who did it for two years with only an instrumentation Certificate III, then started an
+  electrician apprenticeship because there was little else open to him with that certificate alone (r/AusElectricians,
+  Jul 2024, "BMS vs Fire panel tech/electrician").
+- A second-year BMS/HVAC apprentice who came from two years of residential work says firms will train newcomers, and
+  that knowing HVAC parts, sensors, DDC controllers, BACnet and Modbus sets an applicant apart (same thread).
+- Someone half a year into BMS in Australia (Niagara, Schneider EBO, Distech, BACnet, Modbus) asking which Engineers
+  Australia occupation fits for a migration skills assessment; the one reply says there is none specific, and
+  mechanical engineers do building services (r/BuildingAutomation, May 2026).
+- A Melbourne BMS technician who came from instrumentation and industrial control with no BMS experience
+  (r/BuildingAutomation, Oct 2024, "Can an electrician transition into becoming a BMS technician").
+
+What the same people say about who gets hired:
+- Most BMS technicians are electricians or refrigeration mechanics, some with both trades; commercial HVAC and
+  function-block programming are the wanted skills; Niagara N4 training videos are suggested (r/AusElectricians,
+  Sep 2024, "BMS technician career change", Melbourne). One BMS employee says entry-level jobs are rare: firms take a
+  strong apprentice or tradesperson and see how they go. Suggested self-study: an Arduino starter kit and function
+  blocks.
+- Others: a refrigeration mechanic can learn BMS; "anyone can do BMS" (r/AusElectricians, Dec 2024, "BMS vs
+  Industrial"). BMS signals are mostly 0/2–10 V rather than 4–20 mA, and the logic is function blocks (same thread).
+- A downvoted comment says automation pay is a race to the bottom because anyone can legally do it; others say PLC
+  programming has no formal qualification (r/AusElectricians, Jul 2024).
+
+Against, mostly industrial and PLC work rather than BMS:
+- Opening PLC cabinets means exposure to 230 V, so most firms want a licence; a commenter says Queensland rules from
+  2025 stop unlicensed people working near open live panels (not checked). Certificate IV or diploma courses alone
+  rarely get a controls job; without a licence you compete with engineers and electricians and must sell yourself well,
+  though several electronics technicians made the move (r/AusElectricians, Jul 2025, "Best options for starting in
+  PLCs/Automation").
+- An American instrument technician in Perth found oil and gas adverts all wanting an electrical licence; replies say
+  Australia licenses electrical work rather than electricians, that HVAC, communications and security trades hold
+  restricted licences for disconnect and reconnect, and that his best bets were electronics, workshop repair and
+  calibration jobs (r/AusElectricians, Oct 2023).
+- A Queensland firm wanted its commissioning engineers to get restricted licences for disconnect, reconnect and panel
+  access (r/AusElectricians, Sep 2024).
+- Regional control-systems pay: an immigrant engineer said to be under $100k; a Perth control technician on $100k plus
+  car, later $140k as an engineer, who says new graduates and new migrants push entry pay down (r/AusElectricians, May
+  2026).
+
+Whirlpool (web search summary, older posts): extra-low-voltage work generally needs no licence; building management is
+named among specialist service fields where you need not be an electrician; more service jobs are asking for a
+licence. Threads: https://forums.whirlpool.net.au/archive/3pxj78j1, https://forums.whirlpool.net.au/archive/2535373,
+https://forums.whirlpool.net.au/archive/36yz72y8.
+
+Reading (session's, 1 Dec): the accounts agree with the advert counts above. Unlicensed people do work in Australian
+BMS, mostly as apprentices on instrumentation or electronics certificates, programmers and engineers. The usual
+service technician is an electrician or refrigeration mechanic, and people without a licence say their options feel
+narrower. For the owner, the engineer, programming, commissioning and integration roles fit better than a pure
+service technician role; the 230 V work is not his to do.
