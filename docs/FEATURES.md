@@ -699,6 +699,10 @@
     PV) and analog_scan.py, a standard-library model run against noise, a cable break and two classic mistakes. Not
     compiled on a PLC: no PLC runtime was installed. Still to do: compile it and a PID block in OpenPLC or the
     CODESYS soft PLC, then instrument tubing.
+  - Done 1 Dec night: P231 instrument tubing and compression fittings (Automation Part 3): a dimensioned 600 x 300 mm
+    test board, parts table with Swagelok part numbers checked on its product pages and Australian suppliers, tools
+    with same-page photo previews, order of work, a temperature-corrected pressure-hold calculator and final checks.
+    Labelled not built. Remaining crosswalk work: compile P230's block and a PID block in a free PLC runtime.
 
 ## Do BMS jobs take people without an electrical or HVAC licence? (owner, question, 2026-12-01) — Asked: 2×
 - Owner, 1 Dec: "It just makes be worried that are you sure BMS allow non electric or non hvac license people".

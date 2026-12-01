@@ -77,4 +77,5 @@ course), BSBOPS203, ICTICT214, UEECO0002, UEECO0015, UEECD0035, UEECO0017, UEECO
    do: compile it and a PID block in a free runtime (OpenPLC or the CODESYS soft PLC) once one can run on this Mac.
 3. Done 1 Dec: advanced loops (UEEIC0030), P229 cascade and feedforward on tank_cascade.py, plus a T31 section.
 4. Done 1 Dec: T77 hazardous areas and gas detection (theory only): zones, Ex markings, IS entity check, detectors.
-5. Instrument tubing and compression fittings (UEEIC0023): a cheap bench exercise.
+5. Done 1 Dec: P231 instrument tubing (UEEIC0023): a 1/4 in copper test board with ten two-ferrule joints, gap
+   gauge, soap test and a temperature-corrected 500 kPa hold; Swagelok part numbers and Australian suppliers. Not built.

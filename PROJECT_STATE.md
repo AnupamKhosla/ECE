@@ -84,6 +84,9 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
 - P230 PLC analogue-input block (1 Dec, Automation Part 2): model `tutorial/assets/labs/analog-plc/analog_scan.py`
   (standard library, served for download), page built by `tmp/build_p230.py` from `tmp/p230_body.html` (the trend is
   drawn from real runs). The Structured Text block was not compiled on a PLC; the page says so.
+- P231 instrument tubing (1 Dec, Automation Part 3): hand-written HTML; not built. Supplier facts checked 1 Dec:
+  Swagelok part numbers on products.swagelok.com, copper coil at Ricambi and Arncliffe Babylon, gauge RS 231-0191; no
+  Australian stockist found for a 1/4 NPT Schrader fill valve (the page says so).
 - T77 hazardous areas and gas detection (1 Dec): theory only, hand-written HTML (no build script); photos are
   comparable equipment from the library, labelled as such.
 - P229 cascade and feedforward (1 Dec): simulator `tutorial/assets/labs/tank-pid/tank_cascade.py` (P227's tank plus a
