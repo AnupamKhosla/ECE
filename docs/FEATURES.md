@@ -157,7 +157,7 @@
   enthalpy changeover in numbers in C03. Run ended 1 Dec 13:00 IST with everything committed and live; the 12:57 IST
   live sweep found 319 pages and 322 local assets all 200, internal links 0 issues (6,223 references), 20 tests pass.
 
-## Is BMS the final target, or what should the ultimate goal be? (owner, question, 2026-11-30) — Asked: 2× (30 Nov, 1 Dec)
+## Is BMS the final target, or what should the ultimate goal be? (owner, question, 2026-11-30) — Asked: 3× (30 Nov, 1 Dec twice)
 - Owner, 30 Nov: "you also need to tell me if BMS is our final target or what should be my ultimater goal? you may go
   thorugh all the data from seek tracker we already have and thinikg it fresh through new light, like i dont know if
   total applicatn ocunt is betetr paramater becausew we dont know same eople applying diff jobs, so we just with
@@ -182,6 +182,10 @@
 - Owner again, 1 Dec night (2nd ask): "tell me if I can even enter BMS or what to do, I cant just find what to
   chooese, can you sreasaerch on reddit or elsewhere what peoprle are suggesting nowadays". Answered in chat the same
   night; sources in docs/career-target-analysis.md, "Field service and BMS entry (1 Dec, night)". Waiting for his choice.
+- Owner again, 1 Dec night (3rd ask): "you need to visit seek.com.au reddit and other places and do peorper
+  resaerch first otherwise we are wasting our time ... spend some 20-30 mins in fresh browser and make your analysys
+  there". Done the same night: live SEEK with his applicant-count extension and 12 Reddit threads, in
+  docs/career-target-analysis.md, "Live check on SEEK and Reddit". Waiting for his choice and his work rights.
 
 ## Check job data like this SEEK advert too, or give search keywords (owner, 2026-12-01) — Asked: 1×
 - Owner, 1 Dec 15:05 IST, during the power-tools and welding run, sending

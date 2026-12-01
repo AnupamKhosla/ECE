@@ -457,3 +457,83 @@ For the owner's second ask on what to choose (docs/FEATURES.md, "Is BMS the fina
   (https://industrialmonitordirect.com/blogs/knowledgebase/software-developer-to-industrial-control-engineer-career-transition,
   a low-authority source).
 
+## Live check on SEEK and Reddit (1 Dec, night, about 30 minutes)
+
+The owner, 1 Dec night: "you need to visit seek.com.au reddit and other places and do peorper resaerch first ... don't
+rely on our seek racker spend some 20-30 mins in fresh browser". His background (same message): IT work, an old
+electronics degree from India, strong school maths, physics and chemistry, physically capable. He found a graduate
+mechatronics advert at about 500 applicants.
+
+Method: SEEK in Claude in Chrome, All Melbourne VIC; applicant counts from the owner's own Chrome extension on each
+advert page (read only; nothing applied for or saved). Reddit through the chess-ai bridge, 12 threads saved in
+tmp/reddit/ (gitignored). Notes: tmp/seek_live_1dec.md.
+
+Searches (results; how many on page 1 were real matches): field service technician 917 (32 of 32 service titles);
+trainee technician 104 (about 12 of 30 technical trainee roles, the rest pest control, mechanics and so on); BMS
+technician 115 (about 12 of 30 BMS, the rest HVAC, field service, data centre); fire technician 68 (about 15 of 30);
+security technician 279; IT field technician 317.
+
+| Advert (Melbourne) | Newcomers? | Age | Applicants |
+| --- | --- | --- | ---: |
+| Macquarrie graduate mechatronics engineer (owner's check) | graduate | 23d | ~500 |
+| Choice Metering graduate / junior technical systems engineer | yes | 15d | 418 |
+| Invotec L1 field services IT technician | some IT experience | 26d | 322 |
+| Fire extinguisher technician (private) | yes | 21d | 289 |
+| AWS data centre network installation technician | 2 yrs hardware/cabling | 15d | 263 |
+| TFS IT technicians (POS, EFTPOS) | IT field experience | 7d | 257 |
+| Diebold Nixdorf field service technician (ATMs), structured training | yes | 28d | 212 |
+| Restart The Heart AED field service rep, 3 days training | yes | 11d | 156 |
+| MEGT printer technician traineeship, 24 months, Cert IV IT | yes | 27d | 79 |
+| PROFOUND service engineer – BMS, "experience helpful but not essential" | yes | 22d | 76 |
+| Limitless field service technician, glass machinery | A-grade licence | 13d | 71 |
+| ASI Solutions field service technician (desktop hardware) | IT hardware experience | 15d | 61 |
+| Inject field service technician | CNC regarded | 4d | 56 |
+| Scent Australia field service technician, full training | yes | 1d | 53 |
+| Shimadzu X-ray field service technician | medical equipment experience | 15d | 48 |
+| Willach pharmacy automation field service technician | 3 yrs | 5d | 40 |
+| Vicom RF calibration trainee (NATA lab) | recent electronics graduate | 7d | 37 |
+| ADT security technician (commercial) | commercial security experience | 21d | 30 |
+| United Safety fire technician | electrical trade desired | 8d | 29 |
+| Spot On warehouse field service technician | 2 yrs, forklifts | 25d | 29 |
+| Workforce Extensions pump field service technicians | trade or substantial hands-on | 25d | 22 |
+| Fire service technician (Narre Warren) | Cert III fire protection, 2 yrs | 19d | 21 |
+| Cortrols BMS service and small projects technician | Victorian restricted electrical licence | 6d | 10 |
+| Arena BMS controls technician, A$120–130k | 5 yrs, restricted licence minimum | 20d | 7 |
+
+Reading: the owner's view holds. An advert open to newcomers draws 50–500 applicants in every field, graduate and IT
+ones the most. An advert behind a ticket (licence, Certificate III, 1–5 years) draws 7–70. The few newcomer adverts
+under 80 were a printer traineeship, a BMS service engineer, a scent-equipment technician on its first day and an RF
+calibration trainee.
+
+Reddit, read 1 Dec night (anonymous posts, paraphrased):
+- Electrical apprenticeships are very hard to get, worse for mature age; the market is "flooded with applications",
+  and "who you know" matters (r/AusElectricians, Apr–Nov 2026: "I am 39 and want to be an electrical apprentice", "How
+  hard is it really to get an apprenticeship after 21", "Women mature age apprenticeship Victoria - no offers").
+- Advice given there: do a Certificate II pre-apprenticeship and the White Card; use group training organisations
+  (AGA, NECA, Ai Group, MEGT); phone or walk in after applying, small firms often don't advertise; one says to leave
+  the university degree off the CV; take solar or any electrical start, then move after a year; large companies
+  (Western Power named) take older apprentices; consider refrigeration (fridgie), lineworker or cable jointer.
+- An employer: a mature apprentice with trade experience is worth the extra ~$10 an hour; one just turned 21 with no
+  trade experience is hard to place.
+- Someone who did a refrigeration apprenticeship at about 30: good work on the BMS and controls side, good job
+  security ("Changing Fields", Oct 2026).
+- An Australian EE student asking about field service without a licence was told: a Certificate III in electronics
+  and communications, or a graduate job then a sideways move; Siemens healthcare hires often; a construction recruiter
+  says raw graduates get site engineer roles (r/AskAnAustralian, Jun 2026).
+- OEM field service (UPS, Siemens): pay above standard, OEM training valued everywhere, much travel
+  ("How is it working for an OEM?", Jun 2026). Industrial service is easier on the body than construction.
+- New field service engineers often come from the users of the equipment (for example lab staff), and connections
+  help (r/FieldService, May 2026; mostly US).
+
+Official sources checked the same night for the owner's Gemini answer:
+- Adult apprentice (21 or over) in electrical contracting, from 1 July 2026: A$25.87 an hour in the first year, per a
+  third-party award guide (https://www.rosterelf.com/guides/award-rates/electrical); the award is MA000025
+  (https://awards.fairwork.gov.au/MA000025.html). Not confirmed from Fair Work's own pay guide.
+- Extra-low voltage in Victoria is 50 V AC or 120 V ripple-free DC; ESV requires a licensed electrician above it
+  (https://www.energysafe.vic.gov.au/industry-guidance/electrical/installations-and-infrastructure/large-scale-solar-farms).
+- The restricted electrical worker's licence covers disconnect and reconnect only; ESV names a Certificate III, VBA
+  registration or a refrigerant handling licence as the basis, plus an RTO course and an assessment
+  (https://www.energysafe.vic.gov.au/licensing-coes/electrical-licences/restricted-electrical-workers-licence).
+- Apprenticeship incentives: citizenship or residency status is a primary eligibility requirement (DEWR Australian
+  Apprenticeships Incentive System FAQs, April 2026, on dewr.gov.au).
+
