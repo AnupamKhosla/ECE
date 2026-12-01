@@ -511,6 +511,10 @@
   P222): the speed switch picking field-winding taps (Figure 1; ideally speed × 1/√(fraction of turns), so a 70% tap is
   about 20% faster), the thermal overload protector and its reset, the dead tests for switch, brushes, field and armature,
   and a worn coupler versus an electrical fault. Calculated; nothing tested. P197 and P221 link to it.
+- Done 1 Dec: P224 "Repair an electric iron: cord, thermostat, thermal fuse and element" (Part L, after P223): the
+  series circuit with the neon across the element (Figure 1; 1000 W = 52.9 Ω; neon 1.1 mA through 150 kΩ), the bimetal
+  thermostat's duty cycle, the crimped one-shot thermal fuse, the dead tests in order, and the earth and insulation checks.
+  Calculated; nothing tested. P215 links to it.
 
 ## More HVAC that helps in a BMS job (owner, 2026-12-01) — Asked: 1×
 - Owner, 1 Dec: "things about hvac which may help me in bms job".
