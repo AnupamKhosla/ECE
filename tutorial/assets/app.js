@@ -485,10 +485,30 @@
     document.body.appendChild(js);
   }
 
+  // Wide drawings (500+ viewBox units) in figures and widgets get a sideways scroller, so on a phone their labels
+  // stay readable instead of shrinking to 6-7 px (style.css .svg-scroll). Photo annotation overlays are left alone.
+  function wrapWideDrawings() {
+    var svgs = document.querySelectorAll("main figure svg[viewBox], main .widget svg[viewBox]");
+    Array.prototype.forEach.call(svgs, function (svg) {
+      var parent = svg.parentNode;
+      if (!parent || !parent.closest || parent.closest("svg") || svg.closest(".photo-annotation")) return;
+      if (parent.classList.contains("svg-scroll")) return;
+      var w = parseFloat((svg.getAttribute("viewBox") || "").trim().split(/[\s,]+/)[2]);
+      if (!(w >= 500)) return;
+      var attr = parseFloat(svg.getAttribute("width"));
+      if (attr && attr < 500 && !/%/.test(svg.getAttribute("width"))) return;
+      var box = document.createElement("div");
+      box.className = "svg-scroll";
+      parent.insertBefore(box, svg);
+      box.appendChild(svg);
+    });
+  }
+
   buildSide();
   setupSearch();
   setupPartCards();
   loadImagePreview();
+  wrapWideDrawings();
   var topSwitch = document.getElementById("theme-top");
   if (topSwitch) topSwitch.appendChild(themeSwitch());
   paintTheme();

@@ -23,10 +23,21 @@ a higher priority.
   that added these pages (5ed278b); how it arose is not recorded. Links to the P155 lesson were left unchanged.
 - Fixed and live on 1 Dec: every percentile use reads P95 again.
 
-## Widget drawings are too small to read on a phone (found while checking W04 and W10, 2026-12-01) — open
+## Most inline photos could not be enlarged (found in an audit, 2026-12-01) — fixed
+- Not reported by the owner; found on 1 Dec at 11:10 IST while checking the AGENTS.md rule "Make them enlargeable on
+  the same page". 505 of 626 inline photos, on 285 pages, sat in a `<figure>` with no preview link, and most pages
+  did not load `image-preview.js`.
+- Fixed and live on 1 Dec (7c4b66f): any figure photo that is not already a link opens wide in the same dialog, with
+  its caption and credit link; app.js loads the script where a page does not. Inline `<svg>` drawings are not covered.
+
+## Widget drawings are too small to read on a phone (found while checking W04 and W10, 2026-12-01) — fixed
 - Not reported by the owner; found on 1 Dec at 11:10 IST by loading W10 and W04 in a 390 px wide frame. The widget
   drawings shrink with the page, so their 12 px labels show at about 6–7 px. Nothing overflows the screen.
 - Scope: 154 of the site's 162 widget drawings, on 142 pages, are 500 or more units wide. The stylesheet has no
   narrow-screen rule for widget drawings (`img,svg{max-width:100%}` only).
-- To do: fix it once in `tutorial/assets/style.css` (for example a minimum drawing width inside a sideways-scrolling
-  widget, or larger label text on narrow screens), then check a sample of pages at phone width before deploying.
+- The same applied to 687 wide drawings in figures on 277 pages.
+- Fixed on 1 Dec at 11:25 IST, the way `theory/pn-junction-deep-dive.html` already handled its drawings: app.js wraps
+  each figure or widget drawing 500+ units wide in `.svg-scroll`. On screens up to 600 px the drawing keeps a 520 px
+  minimum width, so labels show at about 10 px, and scrolls sideways with a shadow at the edge that has more.
+  Photo annotation overlays are not wrapped. Checked in a 390 px frame on W10, T04 and P02 (light and dark) and
+  unchanged on desktop.
