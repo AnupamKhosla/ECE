@@ -433,6 +433,10 @@ window.TOC = {
           { n: "P136", file: "practice/p136-build-a-workbench-blower-and-particle-filter.html", title: "Build a low-voltage bench blower and particle-filter prototype", d: "Measure installed airflow, compare restrictions, and work out what it would take to sell a serviceable unit in India." },
           { n: "P180", file: "practice/p180-fit-a-blower-shaft-and-bearings.html", title: "Make and align a blower shaft and bearing fixture", d: "Bore the bearing seats, turn inner-ring spacers and measure shaft runout and endplay by hand." },
           { n: "P181", file: "practice/p181-inspect-a-blower-motor-and-hand-wind-a-field-coil.html", title: "Inspect a corded blower motor and hand-wind a field coil", d: "Identify the Bosch donor parts, record the winding layout, make a removable former and test a 60-turn practice coil." }
+        ]},
+        { title: "Part L · Power tools, household wiring and motor starters", blurb: "What is inside corded and cordless tools, how a house is wired, and the relays and contactors an electrician uses.", chapters: [
+          { n: "P197", file: "practice/p197-inside-a-corded-power-tool.html", title: "Inside a corded power tool: trigger switch, universal motor and brushes", d: "The variable-speed trigger and its triac, the reversing switch, brushes and armature; test each part with the plug out and match symptoms to parts." },
+          { n: "P198", file: "practice/p198-inside-a-cordless-power-tool.html", title: "Inside a cordless power tool: battery pack, trigger and brushless motor", d: "Read a pack's numbers, see how PWM, brake and reverse work, compare brushed and brushless motors, and split a fault between pack, trigger and motor." }
         ]}
       ]
     },

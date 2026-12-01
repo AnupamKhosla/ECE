@@ -400,7 +400,11 @@
 - Owner, 1 Dec 14:20 IST: "add chapters about electroncis used in power tools, e.g. the switch main btn of drill
   machin, how does it look internally, then dc powered machines etc etc."
 - Found 1 Dec: no chapter on power tools; only the blower builds (P135, P181) touch a universal motor.
-- Status: planned for 1 Dec afternoon: a corded-tool chapter and a cordless-tool chapter.
+- Done 1 Dec: Practice Library Part L. P197 "Inside a corded power tool" (wiring of a variable-speed drill, the
+  universal motor, the trigger's triac phase control and full-speed bypass with a computed waveform widget, X2
+  capacitor, double insulation, plug-out tests of cord, switch, field, brushes and armature, a symptom table, three
+  videos). P198 "Inside a cordless power tool" (pack numbers 5S2P = 18 V, 72 Wh with a pack calculator, protection,
+  PWM trigger, brake and reverse, brushed against brushless, other DC machines, a symptom table, a safe load check).
 
 ## Household electricity, basic electrician practice and relays (owner, 2026-12-01) — Asked: 1×
 - Owner, 1 Dec: "house hold electricity, relays, stuff used in practical basic electrician".

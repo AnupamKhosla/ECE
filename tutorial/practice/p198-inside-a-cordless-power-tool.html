@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P198 · Inside a cordless power tool: battery pack, trigger and brushless motor</title>
+<meta name="description" content="What is inside a cordless drill and other DC machines: the lithium-ion pack and its protection, the MOSFET trigger with PWM speed control, brake and reverse, brushed and brushless motors, and how to find which of them has failed.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-orange">
+</head>
+<body class="book-practice">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Practice Library › Part L · Power tools, household wiring and motor starters</div>
+    <span class="eyebrow">Practice · P198</span>
+    <h1>Inside a cordless power tool: battery pack, trigger and brushless motor</h1>
+    <p class="lede">A cordless drill is three things that clip together: a lithium-ion pack, a trigger that chops the pack voltage to set the speed, and a DC motor, brushed or brushless. The same three make up e-scooters, battery mowers and most other DC machines. Learn each one, the numbers on the pack, and how to tell which part has failed.</p>
+    <div class="meta"><span><b>Time</b> 1.5 hours</span><span><b>Kit</b> a multimeter; a cordless tool and its pack; for the optional step, a 22 Ω 50 W resistor as a load</span><span><b>Before this</b> <a href="p197-inside-a-corded-power-tool.html">P197, the corded tool</a>, <a href="../theory/t28-lithium-batteries.html">lithium-ion cells and packs</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <div class="callout warn"><span class="label">Safety</span><p>A tool pack can deliver tens of amps into a short: enough to melt a screwdriver tip and start a fire. Never short the pack's terminals, never pierce or crush a pack, and do not open, charge or use a pack that is swollen, hot, dented or has been dropped hard; put it in a metal tin outside and take it to a battery recycler (<a href="../theory/t28-lithium-batteries.html#swelling-heat-and-safe-handling">swelling, heat and safe handling</a>). Take the pack off the tool before opening the tool.</p></div>
+
+    <h2 id="you-will">What you will be able to do</h2>
+    <ul>
+      <li>read a pack's label and work out its cells, voltages, capacity and energy;</li>
+      <li>explain how the trigger sets speed with PWM, and how the brake and reverse work;</li>
+      <li>tell a brushed tool from a brushless one, and say what the controller of each does;</li>
+      <li>decide whether a dead tool's fault is in the pack, the contacts, the trigger or the motor.</li>
+    </ul>
+
+    <h2 id="the-parts">The three parts</h2>
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <img src="../assets/photos/pack.jpg" width="960" height="720" loading="lazy" decoding="async" alt="Battery monitoring electronics wired to a lithium-ion pack">
+        <figcaption>Inside a lithium-ion pack: the protection and monitoring board sits between the cell groups and the output terminals, with a thin wire to each series junction so it can see every group's voltage.<br><small>Photo by Oldobelix, resized. <a href="https://commons.wikimedia.org/wiki/File:Lithium_Ionen_Akku_%C3%9Cberwachungselektronik.jpg">Original photo</a> · Public domain.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Contacts_on_DeWalt_20V_Max_battery.jpg/960px-Contacts_on_DeWalt_20V_Max_battery.jpg" width="960" height="592" loading="lazy" decoding="async" alt="The terminal block of a DeWalt 20V Max battery with the large power contacts and several small signal contacts">
+        <figcaption>A tool pack's terminals: two large contacts carry the motor current; the small ones carry signals such as a temperature sensor and cell readings for the charger.<br><small>Photo by DragonLord. <a href="https://commons.wikimedia.org/wiki/File:Contacts_on_DeWalt_20V_Max_battery.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</small></figcaption>
+      </figure>
+    </div>
+    <figure class="course-photo">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/Torque_control.JPG/960px-Torque_control.JPG" width="960" height="685" loading="lazy" decoding="async" alt="The front of a cordless drill-driver showing the numbered torque control ring and the two-speed gear switch on top">
+      <figcaption>The controls you can see: the numbered torque (clutch) ring and the two-speed gear switch on top. The trigger, the forward-reverse lever and the electronics are in the handle below.<br><small>Photo by Gisling. <a href="https://commons.wikimedia.org/wiki/File:Torque_control.JPG">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</small></figcaption>
+    </figure>
+
+    <h2 id="pack">The battery pack: read the numbers</h2>
+    <p>A tool pack is a box of cylindrical lithium-ion cells (18650 or 21700 size) in <b>series</b> groups for voltage and <b>parallel</b> cells per group for capacity, plus a protection board. Each cell is 3.6 V nominal, about 4.2 V full and about 3.0 V empty (indicative; the exact limits depend on the cell chemistry). The common "18 V" pack, sold by some brands as "20 V max", is <b>five groups in series</b> (5S):</p>
+    <div class="formula">5 × 3.6 V = 18 V nominal · 5 × 4.2 V = 21 V full · 5 × 3.0 V = 15 V empty<small>A 4 Ah pack built from 2 Ah cells has two cells in each group (5S2P): 2 × 2 Ah = 4 Ah, and 18 V × 4 Ah = 72 Wh of energy.</small></div>
+    <p>A drill under heavy load can draw 30 A or more (indicative). In a 5S2P pack that is 15 A per cell, which is why tool packs use high-drain cells and why a "bigger" pack with more parallel cells runs cooler as well as longer. Older packs used nickel-cadmium cells at 1.2 V each, so an old 18 V pack has 15 cells in series.</p>
+    <p>The <b>protection</b> watches every series group, the current and the temperature (<a href="../theory/t28-lithium-batteries.html#protection-what-cuts-the-pack-off">what cuts the pack off</a>). Some brands put the cut-off switch in the pack; others send the cell information through the small contacts and let the tool's controller stop the motor. Either way the tool stops before any group falls below its minimum, and the charger refuses a pack whose temperature sensor reads open or whose lowest group is too low to charge safely.</p>
+
+    <div class="widget" id="p198-w">
+      <span class="label">Try it: work out a pack</span>
+      <label>Groups in series <input type="range" id="p198-s" min="1" max="10" value="5"> <span class="out" id="p198-sv">5S</span></label>
+      <label>Cells per group <input type="range" id="p198-p" min="1" max="3" value="2"> <span class="out" id="p198-pv">2P</span></label>
+      <label>Cell capacity <select id="p198-c"><option>1.5</option><option selected>2.0</option><option>2.5</option><option>3.0</option><option>4.0</option><option>5.0</option></select> Ah</label>
+      <label>Tool current <input type="range" id="p198-i" min="2" max="60" value="30"> <span class="out" id="p198-iv">30 A</span></label>
+      <div class="readings">
+        <div><small>Nominal · full · empty</small><span class="out" id="p198-v">–</span></div>
+        <div><small>Capacity · energy</small><span class="out" id="p198-e">–</span></div>
+        <div><small>Current in each cell</small><span class="out" id="p198-pc">–</span></div>
+        <div><small>Runtime at that current</small><span class="out" id="p198-rt">–</span></div>
+      </div>
+      <p class="note">Calculated with 3.6 V nominal, 4.2 V full and 3.0 V empty per cell. Runtime assumes the full rated capacity, which a cell only gives at low current; at high current, and in a cold pack, expect less. Compare the current in each cell with the cell's datasheet continuous rating.</p>
+    </div>
+    <script>
+    (() => {
+      const g = id => document.getElementById(id);
+      function calc() {
+        const S = +g('p198-s').value, P = +g('p198-p').value, c = +g('p198-c').value, I = +g('p198-i').value;
+        const ah = P * c;
+        g('p198-sv').textContent = S + 'S'; g('p198-pv').textContent = P + 'P'; g('p198-iv').textContent = I + ' A';
+        g('p198-v').textContent = (S * 3.6).toFixed(1) + ' · ' + (S * 4.2).toFixed(1) + ' · ' + (S * 3.0).toFixed(1) + ' V';
+        g('p198-e').textContent = ah.toFixed(1) + ' Ah · ' + (S * 3.6 * ah).toFixed(0) + ' Wh';
+        g('p198-pc').textContent = (I / P).toFixed(1) + ' A';
+        g('p198-rt').textContent = (ah / I * 60).toFixed(0) + ' min';
+      }
+      ['p198-s', 'p198-p', 'p198-c', 'p198-i'].forEach(id => g(id).addEventListener('input', calc)); calc();
+    })();
+    </script>
+
+    <h2 id="trigger">The trigger: PWM, brake and reverse</h2>
+    <p>On DC there is no zero crossing for a triac to use, so a cordless trigger switches the motor on and off a few thousand times a second with a <a href="p08-transistor-switches.html">MOSFET</a>. This is <b>PWM</b>, the same idea as on your <a href="p09-555-timer.html">555 bench circuit</a>: the motor's inductance smooths the current, and it behaves as if fed the average voltage, duty × pack voltage. Half trigger on an 18 V pack gives about 50% duty, so roughly 9 V. A diode across the motor (or the second MOSFET of a half-bridge) carries the current while the switch is off, as in <a href="p109-inductive-load-switch-and-flyback.html">P109's relay coil</a>. Most brushed triggers add a <b>bypass contact</b> at full travel, for the same reason as a corded trigger: the MOSFET rests and runs cool.</p>
+    <ul>
+      <li><b>Brake.</b> Release the trigger and a contact connects the motor's two terminals together. The spinning motor is now a generator into a short circuit, so it stops in a fraction of a second. A tool that coasts to a stop has a worn brake contact.</li>
+      <li><b>Reverse.</b> A drill's motor has permanent magnets, so reversing the voltage on it reverses the rotation (unlike the corded universal motor). The forward-reverse lever swaps the two motor wires; in the middle it locks the trigger.</li>
+      <li><b>Clutch and gears.</b> The numbered torque ring is a mechanical slipping clutch in the gearbox, not electronics, on most brushed drills. Brushless tools often add an electronic clutch that cuts the current instead.</li>
+    </ul>
+
+    <h2 id="brushless">Brushed and brushless motors</h2>
+    <figure class="course-photo">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Floppy_drive_spindle_motor_open.jpg/960px-Floppy_drive_spindle_motor_open.jpg" width="960" height="720" loading="lazy" decoding="async" alt="A small brushless motor taken apart: the stator with twelve wound poles on a board, and the rotor cup with its ring magnet">
+      <figcaption>A brushless motor taken apart: the wound stator is fixed, and the magnet ring turns around it. There are no brushes; the electronics switch the coils. A tool's brushless motor is larger and usually has the magnets inside the windings, but the idea is the same.<br><small>Photo by Sebastian Koppehel. <a href="https://commons.wikimedia.org/wiki/File:Floppy_drive_spindle_motor_open.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</small></figcaption>
+    </figure>
+    <p>A <b>brushed</b> tool has a permanent-magnet DC motor with brushes and a commutator, as in P197 but with magnets in place of field coils. The trigger is the whole controller. A <b>brushless</b> tool turns the motor inside out: the coils are fixed and the magnets spin, so something must switch the current from coil to coil in step with the rotor. That is a three-phase bridge of six MOSFETs run by a microcontroller, which reads the rotor position from three Hall sensors (or from the coils' own voltages) and steps the current round, as in a <a href="../theory/t19-motors-vsds.html#bldc-and-ec-fans">BLDC fan</a>. The trigger is now only a sensor that tells the microcontroller how fast to go.</p>
+    <p>No brushes means no carbon dust, no brush wear and less heat, so brushless tools run longer on the same pack. The cost is a controller with many more parts, and a fault in it usually means replacing the controller board as one module. Many brushless tools report faults by flashing an LED in a pattern given in the manual.</p>
+
+    <h2 id="other-dc">Other DC machines are built the same way</h2>
+    <p>An e-scooter, an e-bike, a battery lawn mower, a cordless vacuum and a 12 V car compressor are the same three blocks at different sizes: a pack with protection, a controller (PWM for brushed motors, a three-phase bridge for brushless), and a motor. Their faults sort the same way too, so the questions below work for all of them.</p>
+
+    <h2 id="faults">Which part has failed?</h2>
+    <p>Start with a pack you know is good, ideally a second one, because it splits the problem in half at once (the same <a href="p21-fault-finding.html">half-split</a> as on a board).</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Symptom</th><th scope="col">Most likely</th><th scope="col">Check first</th></tr></thead>
+      <tbody>
+        <tr><td>Dead with this pack, works with another</td><td>Pack: protection tripped, a dead cell group, or worn contacts</td><td>Pack voltage at its terminals; then its fuel gauge; try the charger</td></tr>
+        <tr><td>Dead with every pack</td><td>Tool contacts bent or dirty, trigger, brushes (brushed), controller (brushless)</td><td>Voltage at the tool's terminals with a pack in; then at the trigger's output with the trigger pulled</td></tr>
+        <tr><td>Runs, then cuts out under load and restarts after a rest</td><td>A weak cell group sagging below the cut-off, or the pack or tool overheating</td><td>Pack voltage under a load: a healthy 18 V pack stays well above 15 V</td></tr>
+        <tr><td>Charger refuses the pack or flashes a fault</td><td>A group too low to charge, an open temperature sensor, a hot pack</td><td>Let a hot pack cool. Never bypass the charger's refusal; a deeply discharged lithium group can be unsafe</td></tr>
+        <tr><td>Runs flat out and the trigger does nothing, or will not stop</td><td>Shorted trigger MOSFET</td><td>Remove the pack at once; replace the trigger switch</td></tr>
+        <tr><td>Coasts to a stop instead of braking</td><td>Worn brake contact in the trigger</td><td>Replace the trigger switch</td></tr>
+        <tr><td>Brushless tool flashes its LED and will not run</td><td>A fault the controller has detected: overheating, a low pack, a stalled rotor, a sensor fault</td><td>Read the code in the manual before opening anything</td></tr>
+      </tbody>
+    </table></div>
+    <p>Rebuilding a pack with new cells is specialist work: the cells are joined by spot-welded nickel strip (soldering a cell overheats it), all cells must be new, matched and of the same type, and the protection board must be kept and reconnected group by group. For most repairs, a new pack of the brand's own type is the safe answer.</p>
+
+    <h2 id="video">Watch it done</h2>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=XlpRYh2HOe8">Brush vs. brushless tools: what's the difference? · The Honest Carpenter</a><br>Watch the cut-away motors: where the brushes and commutator are in a brushed tool, and where the controller board sits in a brushless one. Then see a brushed cordless drill opened down to its brushes: <a href="https://www.youtube.com/watch?v=T4vQOWBqVeg">Metabo SB 18 LTX Impuls cordless drill teardown · Chris Conquer DIY</a>; watch how the trigger module, motor and gearbox come apart.</p>
+
+    <h2 id="bench">Optional bench check: load a pack</h2>
+    <p>With a charged pack, measure the voltage at its terminals with no load, then with a 22 Ω 50 W resistor connected through clip leads for ten seconds: about 0.8 A on 18 V, and under 21 W even on a full 21 V pack. A healthy pack drops a few tenths of a volt; a pack with a weak group drops much more and recovers slowly. This light load does not prove the pack can deliver 30 A, but a pack that fails it is certainly bad. The resistor gets warm; keep it off anything that can burn.</p>
+    <p>Built or calculated? The numbers and the widget are calculated; this page's bench check has not been run for the course.</p>
+
+    <h2 id="final-check">Final check</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Task</th><th scope="col">Pass if</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Read a pack</th><td>From its label: series groups, nominal, full and empty voltage, capacity and Wh</td></tr>
+        <tr><th scope="row">Explain the trigger</th><td>PWM average voltage, the bypass contact, the brake and the reverse, in your own words</td></tr>
+        <tr><th scope="row">Brushed or brushless</th><td>Say which your tool is and what part does the commutation</td></tr>
+        <tr><th scope="row">Diagnose</th><td>For each row of the fault table, the first measurement and what it would show</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="check-yourself">Check yourself</h2>
+    <details class="quiz"><summary>A pack label says 18 V, 5.0 Ah, and it holds ten cells. How are they arranged, and how much energy does it store?</summary><div class="answer"><p>18 V ÷ 3.6 V = 5 groups in series, so ten cells means two per group: <strong>5S2P</strong> of 2.5 Ah cells. Energy = 18 V × 5 Ah = <strong>90 Wh</strong>.</p></div></details>
+    <details class="quiz"><summary>The drill works with your second pack but not with the first, which shows full on its gauge. What do you check?</summary><div class="answer"><p>The fault is in the first pack. Measure its terminal voltage: 0 V with a full gauge points to the protection having cut off (for example after a short or a deep discharge) or a broken internal joint; a normal voltage points to its contacts or its signal contacts. Do not open or force-charge it.</p></div></details>
+    <details class="quiz"><summary>Why does a cordless drill reverse when you swap its motor wires, when a corded drill does not?</summary><div class="answer"><p>The cordless motor's field comes from <strong>permanent magnets</strong>, so reversing the armature current alone reverses the force. In a universal motor the field coils are in series with the armature, so both reverse together.</p></div></details>
+    <details class="quiz"><summary>At 60% trigger the MOSFET runs at 60% duty on an 18 V pack. What average voltage does the motor see?</summary><div class="answer"><p>0.6 × 18 = about <strong>10.8 V</strong>. Under load the pack voltage sags, so the average falls with it.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can read a tool pack's label and work out its cells, voltages and energy.</span></li>
+      <li><input type="checkbox"><span>I can explain PWM speed control, the brake and the reverse in a cordless trigger.</span></li>
+      <li><input type="checkbox"><span>I can tell a brushed tool from a brushless one and say what each controller does.</span></li>
+      <li><input type="checkbox"><span>I can split a dead cordless tool's fault between the pack, the contacts, the trigger and the motor.</span></li>
+    </ul>
+  </main>
+</div>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-draw"></script>
+</body>
+</html>
