@@ -721,3 +721,13 @@ Sources read on 2 Dec; the Pathway book (C27–C35) is built from these.
   MA000036 (adult apprentice, plumbing and mechanical services, clause E.3.1: $27.53/h in years 1-3, $28.93 in year 4,
   allowances included); otherwise the Manufacturing award or, on a construction site, the Building and Construction
   award. C27, C30 and C35 now cite the awards instead of RosterElf.
+- NECA Education & Careers, read 2 Dec (night): "Electro-start" pre-apprenticeship, UEE22025 Certificate II in
+  Electrotechnology (Career Start), 11 weeks full time (4 days a week), Carlton North, subsidised by the industry,
+  includes CPCWHS1001 (the White Card unit); graduates may apply for a NECA apprenticeship; entry by a mandatory
+  four-hour pre-training review (ACSF literacy and numeracy plus a maths aptitude test), BYO laptop; no upcoming
+  intakes listed on 2 Dec (https://necaeducation.com.au/course/uee22025/). 22682VIC is still current (to 31 Dec 2029).
+  NECA's pre-selection assessment sample topics: squares and roots, fractions, order of operations, percentages,
+  ratios, transposition, Pythagoras, trigonometry (https://necaeducation.com.au/neca-pre-selection-resources/). C27
+  and C34 updated. Still open: whether Electrician (General) is a New Energy occupation for the KAP payment; the
+  answer is in DEWR's priority list, which is published only as a PDF/DOCX download (not fetched without the owner's
+  yes).
