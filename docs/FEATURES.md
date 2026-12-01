@@ -507,6 +507,10 @@
   2828 V peak, 5657 V doubled with no load), 3.6 J in a 0.9 µF capacitor and its 41 s bleed-down, the discharge steps, the
   dead tests for every HV part, and a 1 L water test of the heating power (12 K in 60 s = 837 W). Calculated; nothing
   tested. P201 and P219 link to it.
+- Done 1 Dec: P223 "Repair a mixer grinder: overload protector, speed switch, brushes and coupler" (Part L, after
+  P222): the speed switch picking field-winding taps (Figure 1; ideally speed × 1/√(fraction of turns), so a 70% tap is
+  about 20% faster), the thermal overload protector and its reset, the dead tests for switch, brushes, field and armature,
+  and a worn coupler versus an electrical fault. Calculated; nothing tested. P197 and P221 link to it.
 
 ## More HVAC that helps in a BMS job (owner, 2026-12-01) — Asked: 1×
 - Owner, 1 Dec: "things about hvac which may help me in bms job".
