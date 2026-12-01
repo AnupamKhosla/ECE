@@ -225,8 +225,13 @@
   a checklist). Also done 1 Dec: T20, T22, T75 and T33; robotics practice P154, P153, P179, P28, P42, P44, P47 and
   P57 (P57's controller runs the simulator's decision() and matches all ten worksheet rows); P53, P49, P169, P93,
   P27, P30, P58, P61 and P62 (drawings, a simulator, calculator or trainer each, questions and checklists). Widget
-  text inputs now share the number-input style (21 pages). Next: P147, P151, P171, P174, then C16, C18–C20 and
-  R04–R05.
+  text inputs now share the number-input style (21 pages). Also done 1 Dec: P147 (grip and vacuum calculator,
+  gripper case trainer), P151 (TCP drawing, blend and clearance trainer), P171 (WAL drawing, restore gate trainer),
+  P174 (QoS matching simulator from check_qos.py), P137 (proof chains, route planner from each lab's stated time),
+  C16 (case record builder, quote calculator), C18 (role-family chart, advert sorter), C19 (gap-check drawing,
+  pilot tally, rupee job calculator), C20 (route drawing, fit check against the six open adverts) and R04
+  (hold-point drawing, W03 worked example that fills the sheet). Next: R05, then the robotics practicals that
+  still have no drawing or widget (P141, P143, P145, P148, P149, P152, P155, P160–P162, P177).
 
 ## A beginner tutorial to follow from the start, with clickable parts (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov, after starting P01 as a first-time reader: P01 says "Start with a meter and one AA or AAA cell. Add a
