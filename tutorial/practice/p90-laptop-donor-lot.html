@@ -65,6 +65,75 @@
     <h2>Work out a lot price from testable yield</h2>
     <p>Use values you can substantiate for the condition and warranty you will actually sell. For the practice case, your fictional eight-laptop lot yields three whole units at ₹2,300 each and two parts at ₹450 each. Revenue is ₹7,800. Allow ₹600 for pickup, ₹1,000 for materials and testing, ₹1,750 for your time, ₹1,000 for returns, and ₹1,400 for your desired margin. The purchase ceiling under that scenario is <b>₹2,050</b>. Count each unit only once. A unit sold whole cannot also produce a saleable screen in the same calculation.</p>
     <details><summary>One whole unit fails its final test. What changes?</summary><p>If that unit has zero assessed salvage value, forecast revenue falls to ₹5,500. Keeping the same allowances gives ₹5,500 − ₹5,750 = <b>−₹250</b>. Even a free lot would fall short of the margin under those assumptions. Estimate another downside case with the actual parts you can test.</p></details>
+    <div class="widget" id="p90-w">
+      <span class="label">Interactive · Purchase ceiling for a donor lot</span>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.3em 1em;align-items:end">
+        <label>Laptops in the lot <input type="number" id="p90-n" value="8" min="0" step="1" style="display:block;max-width:none;width:100%"></label>
+        <label>Whole units sold <input type="number" id="p90-u" value="3" min="0" step="1" style="display:block;max-width:none;width:100%"></label>
+        <label>Price per unit, ₹ <input type="number" id="p90-up" value="2300" min="0" step="50" style="display:block;max-width:none;width:100%"></label>
+        <label>Parts sold <input type="number" id="p90-p" value="2" min="0" step="1" style="display:block;max-width:none;width:100%"></label>
+        <label>Price per part, ₹ <input type="number" id="p90-pp" value="450" min="0" step="50" style="display:block;max-width:none;width:100%"></label>
+        <label>Pickup, ₹ <input type="number" id="p90-c1" value="600" min="0" step="50" style="display:block;max-width:none;width:100%"></label>
+        <label>Materials and testing, ₹ <input type="number" id="p90-c2" value="1000" min="0" step="50" style="display:block;max-width:none;width:100%"></label>
+        <label>Your time, ₹ <input type="number" id="p90-c3" value="1750" min="0" step="50" style="display:block;max-width:none;width:100%"></label>
+        <label>Returns allowance, ₹ <input type="number" id="p90-c4" value="1000" min="0" step="50" style="display:block;max-width:none;width:100%"></label>
+        <label>Desired margin, ₹ <input type="number" id="p90-c5" value="1400" min="0" step="50" style="display:block;max-width:none;width:100%"></label>
+      </div>
+      <div class="lab-controls"><button type="button" id="p90-b0">Practice case</button> <button type="button" id="p90-b1">One whole unit fails</button></div>
+      <div class="readings" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+        <div><small>Revenue</small><span class="out" id="p90-o1">–</span></div>
+        <div><small>Costs and margin</small><span class="out" id="p90-o2">–</span></div>
+        <div><small>Purchase ceiling</small><span class="out" id="p90-o3">–</span></div>
+        <div><small>Per laptop</small><span class="out" id="p90-o4">–</span></div>
+      </div>
+      <p id="p90-v" role="status"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function fm(x, d) { var r = +x.toFixed(d); if (r === 0) r = 0; return r.toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d }).replace('-', '−'); }
+      var IDS = ['p90-n', 'p90-u', 'p90-up', 'p90-p', 'p90-pp', 'p90-c1', 'p90-c2', 'p90-c3', 'p90-c4', 'p90-c5'];
+      var v = function (id) { var x = parseFloat(g(id).value); return isFinite(x) && x > 0 ? x : 0; };
+      function rs(x) { return (x < 0 ? '−₹' : '₹') + fm(Math.abs(x), 0); }
+      function calc() {
+        var rev = v('p90-u') * v('p90-up') + v('p90-p') * v('p90-pp');
+        var cost = v('p90-c1') + v('p90-c2') + v('p90-c3') + v('p90-c4') + v('p90-c5');
+        var ceil = rev - cost, n = v('p90-n');
+        g('p90-o1').textContent = rs(rev);
+        g('p90-o2').textContent = rs(cost);
+        g('p90-o3').textContent = rs(ceil);
+        g('p90-o3').style.color = ceil > 0 ? 'var(--green)' : 'var(--red)';
+        g('p90-o4').textContent = n > 0 && ceil > 0 ? rs(ceil / n) : '–';
+        var over = v('p90-u') + v('p90-p') > 0 && v('p90-u') > n;
+        g('p90-v').textContent = (over ? 'More whole units than laptops: count each unit once. ' : '') + (ceil > 0
+          ? 'Offer at most ' + rs(ceil) + ' for the lot' + (n > 0 ? ', about ' + rs(ceil / n) + ' per laptop' : '') + '. Every yield and price must be one you can test and sell.'
+          : 'Even a free lot misses your margin by ' + rs(-ceil) + ' under these assumptions. Walk away or find tested value you have not counted.');
+      }
+      function preset(units) { var d = [8, units, 2300, 2, 450, 600, 1000, 1750, 1000, 1400]; IDS.forEach(function (id, i) { g(id).value = d[i]; }); calc(); }
+      IDS.forEach(function (id) { g(id).addEventListener('input', calc); });
+      g('p90-b0').addEventListener('click', function () { preset(3); });
+      g('p90-b1').addEventListener('click', function () { preset(2); });
+      calc();
+    })();
+    </script>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>What revenue do three units at ₹2,300 and two parts at ₹450 give?</summary><div class="answer"><p>3 × 2,300 + 2 × 450 = <strong>₹7,800</strong>.</p></div></details>
+    <details class="quiz"><summary>What is the purchase ceiling in the practice case?</summary><div class="answer"><p>Costs and margin add to ₹5,750, so ₹7,800 − ₹5,750 = <strong>₹2,050</strong>, about ₹256 per laptop.</p></div></details>
+    <details class="quiz"><summary>One whole unit fails its final test and has no salvage value. What happens to the ceiling?</summary><div class="answer"><p>Revenue falls to ₹5,500, so the ceiling is <strong>−₹250</strong>. Even a free lot misses the margin.</p></div></details>
+    <details class="quiz"><summary>Why can a unit sold whole not also count its screen as a part?</summary><div class="answer"><p>The screen is <strong>sold once</strong>, inside the whole unit. Counting it twice inflates revenue.</p></div></details>
+    <details class="quiz"><summary>Why does a part that works in your reference host prove only part of its value?</summary><div class="answer"><p>One host proves <strong>only the combinations it supports</strong>. A buyer’s different model may not accept it.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I ask for model, revision, proof of sale, known faults and the drive decision.</span></li>
+      <li><input type="checkbox"><span>I set battery-damaged and wet units aside before powering anything.</span></li>
+      <li><input type="checkbox"><span>I prove a reference host with known-good parts first.</span></li>
+      <li><input type="checkbox"><span>I give each harvested part an ID and a logged test result.</span></li>
+      <li><input type="checkbox"><span>I price a lot from tested yield and count each unit once.</span></li>
+      <li><input type="checkbox"><span>I work a downside case before making an offer.</span></li>
+    </ul>
+
     <div class="callout good"><span class="label">Keep this evidence</span><p>Record one observed condition, one untested claim, the comparison that distinguishes them and the evidence needed before sale. Keep a line for the part that cannot be qualified economically. <a href="../career/c16-repair-work-portfolio.html">C16 · Repair and shop records</a>.</p></div>
   </main>
 </div>

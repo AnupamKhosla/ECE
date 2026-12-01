@@ -64,6 +64,61 @@
     <p>Indian retail examples checked 20 November 2026 illustrate the range for exact parts. Storage Hub's 31 October list shows a Crucial 8 GB DDR4-3200 SO-DIMM at ₹5,499. MDComputers displayed ₹12,699 for a Crucial 16 GB DDR4-3200 SO-DIMM, model CB16GS3200. These are retailer asking prices from two different capacities. Quote the exact compatible part, stock, delivery and warranty for the job. <a href="https://storagehub.in/laptop-ram-upgrade/">Storage Hub dated price list</a> · <a href="https://mdcomputers.in/product/crucial-en/crucial-ram-cb16gs3200">MDComputers 16 GB listing</a>.</p>
     <p>Price a tested used donor, new stock and a repair attempt separately. Include diagnosis, parts, hands-on time, equipment or referral cost, test time and a provision for a return. High replacement cost makes a documented contact, passive component or joint repair worth evaluating. A burnt laminate or an unidentified fault still has poor repair evidence. Agree who pays for a failed attempt before working on a customer's part.</p>
     <div class="callout try"><span class="label">Worked example with fictional quotes</span><p>A tested used replacement costs ₹3,200. A proven board-component repair attempt costs ₹1,700 including testing, payable even if it fails. A failed attempt still requires the ₹3,200 replacement. At a 70% chance of success the average cost is ₹2,660. At 40% it becomes ₹3,620. The break-even chance is about 53%. Use your own recorded outcomes for the same fault class. An unproven diagnosis gives you little basis for estimating it.</p></div>
+    <div class="widget" id="p92-w">
+      <span class="label">Interactive · Repair attempt or replacement?</span>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.3em 1em;align-items:end">
+        <label>Tested replacement, ₹ <input type="number" id="p92-r" value="3200" min="0" step="50" style="display:block;max-width:none;width:100%"></label>
+        <label>Repair attempt, ₹ (paid even if it fails) <input type="number" id="p92-a" value="1700" min="0" step="50" style="display:block;max-width:none;width:100%"></label>
+        <label>Chance the repair succeeds, % <input type="range" id="p92-p" min="0" max="100" value="70" style="display:block;width:100%"></label>
+      </div>
+      <svg id="p92-g" viewBox="0 0 560 210" role="img" aria-label="Average cost of trying a repair falls as the chance of success rises. It crosses the replacement price at the break-even chance." style="margin-top:.6em"></svg>
+      <div class="readings" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+        <div><small>Average cost of trying</small><span class="out" id="p92-o1">–</span></div>
+        <div><small>Cost of replacing</small><span class="out" id="p92-o2">–</span></div>
+        <div><small>Break-even chance</small><span class="out" id="p92-o3">–</span></div>
+      </div>
+      <p id="p92-v" role="status"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function fm(x, d) { var r = +x.toFixed(d); if (r === 0) r = 0; return r.toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d }).replace('-', '−'); }
+      var NS = 'http://www.w3.org/2000/svg';
+      function el(n, a, t) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (t) e.textContent = t; return e; }
+      var v = function (id) { var x = parseFloat(g(id).value); return isFinite(x) && x > 0 ? x : 0; };
+      function calc() {
+        var R = v('p92-r'), A = v('p92-a'), p = +g('p92-p').value / 100;
+        var E = A + (1 - p) * R, be = R > 0 ? A / R : 1;
+        g('p92-o1').textContent = '₹' + fm(E, 0) + ' at ' + fm(p * 100, 0) + '%';
+        g('p92-o2').textContent = '₹' + fm(R, 0);
+        g('p92-o3').textContent = be <= 1 ? fm(be * 100, 0) + '%' : 'never';
+        g('p92-o1').style.color = E < R ? 'var(--green)' : 'var(--red)';
+        g('p92-v').textContent = be > 1 ? 'The attempt alone costs more than a tested replacement, so replace.' : E < R
+          ? 'Trying saves about ₹' + fm(R - E, 0) + ' on average, if ' + fm(p * 100, 0) + '% comes from your own records for this fault class.'
+          : 'Replacing is cheaper on average. The chance would need to exceed ' + fm(be * 100, 0) + '% to justify trying.';
+        var svg = g('p92-g'); while (svg.firstChild) svg.removeChild(svg.firstChild);
+        var X0 = 70, X1 = 530, Y0 = 170, Y1 = 20, M = Math.max(A + R, R, 1) * 1.05;
+        var X = function (q) { return X0 + q * (X1 - X0); }, Y = function (c) { return Y0 - c / M * (Y0 - Y1); };
+        svg.appendChild(el('path', { d: 'M' + X0 + ' ' + Y1 + 'V' + Y0 + 'H' + X1, 'class': 's-line', fill: 'none' }));
+        [0, 25, 50, 75, 100].forEach(function (q) { svg.appendChild(el('text', { x: X(q / 100), y: Y0 + 16, 'class': 't-small', 'text-anchor': 'middle' }, q + '%')); });
+        svg.appendChild(el('text', { x: (X0 + X1) / 2, y: Y0 + 34, 'class': 't-small', 'text-anchor': 'middle' }, 'chance the repair succeeds'));
+        svg.appendChild(el('text', { x: X0 - 6, y: Y(R) + 4, 'class': 't-small', 'text-anchor': 'end' }, '₹' + fm(R, 0)));
+        svg.appendChild(el('text', { x: X0 - 6, y: Y(A + R) + 4, 'class': 't-small', 'text-anchor': 'end' }, '₹' + fm(A + R, 0)));
+        svg.appendChild(el('line', { x1: X0, y1: Y(R), x2: X1, y2: Y(R), 'class': 's-blue', 'stroke-dasharray': '6 4' }));
+        svg.appendChild(el('text', { x: X1, y: Y(R) - 6, 'class': 't-small t-blue', 'text-anchor': 'end' }, 'replace'));
+        svg.appendChild(el('line', { x1: X0, y1: Y(A + R), x2: X1, y2: Y(A), 'class': 's-red', 'stroke-width': 2 }));
+        svg.appendChild(el('text', { x: X(0.04), y: Y(A + R) - 6, 'class': 't-small t-red' }, 'try a repair first'));
+        if (be <= 1) {
+          svg.appendChild(el('line', { x1: X(be), y1: Y(R), x2: X(be), y2: Y0, 'class': 's-line', 'stroke-dasharray': '2 3' }));
+          svg.appendChild(el('text', { x: X(be) + 4, y: Y0 - 6, 'class': 't-small' }, 'break-even ' + fm(be * 100, 0) + '%'));
+        }
+        svg.appendChild(el('circle', { cx: X(p), cy: Y(E), r: 5, 'class': (E < R ? 'f-green' : 'f-red') + ' s-line' }));
+      }
+      ['p92-r', 'p92-a', 'p92-p'].forEach(function (id) { g(id).addEventListener('input', calc); });
+      calc();
+    })();
+    </script>
+
 
     <h2>Practise an inspection without risking a second board</h2>
     <ol class="steps">
@@ -74,6 +129,23 @@
     <h3>Rehearse one confirmed component replacement</h3>
     <p>On a documented SMD practice kit, identify a 1 kΩ chip resistor with accessible pads and an isolated circuit path. Build or buy the kit for this exercise. With the kit unpowered, compare the resistor’s reading with a verified loose spare. Follow P26 to remove and replace that part. Inspect both pads for wetting and adjacent bridges. Compare the final reading with the reference in the same circuit state. Write which conclusions would change if that resistor were in parallel with other parts. Transfer the measurement and inspection method to the condemned SO-DIMM. Its parts still need independent identification before replacement.</p>
     <details><summary>What if the laptop reports the right size but fails addresses near the middle?</summary><p>Capacity enumeration proves the host could identify and train enough of the module to report it. The failure might come from a cell, a whole data lane, timings, or a supply path. Diagnose using the slot/module swap and the board evidence. The error address alone cannot tell you which visible black package to remove.</p></details>
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>With a ₹3,200 replacement and a ₹1,700 attempt, what is the average cost of trying at 70%?</summary><div class="answer"><p>1,700 + 0.3 × 3,200 = <strong>₹2,660</strong>, less than replacing.</p></div></details>
+    <details class="quiz"><summary>What success chance makes trying and replacing cost the same?</summary><div class="answer"><p>1,700 ÷ 3,200 ≈ <strong>53%</strong>. Below that, replace.</p></div></details>
+    <details class="quiz"><summary>Setup shows the wrong capacity. Can editing the SPD repair the module?</summary><div class="answer"><p><strong>No</strong>. The SPD only describes the module. It cannot repair a DRAM fault or an untrained rank.</p></div></details>
+    <details class="quiz"><summary>Why can a soldering iron not fix one failed DRAM cell?</summary><div class="answer"><p>The cell is <strong>inside the silicon</strong>. Rework reaches only packages and board joints.</p></div></details>
+    <details class="quiz"><summary>A cold resistance reading on the suspect module’s rail is low. Is the rail shorted?</summary><div class="answer"><p><strong>Not necessarily</strong>. Many parts share a rail. Compare the same node on a matching good module.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I tell edge contacts, support parts, the SPD and DRAM packages apart.</span></li>
+      <li><input type="checkbox"><span>I inspect a condemned module under angled light before any rework.</span></li>
+      <li><input type="checkbox"><span>I identify a part by designator, footprint and board revision.</span></li>
+      <li><input type="checkbox"><span>I compare cold readings with a matching good module.</span></li>
+      <li><input type="checkbox"><span>I price repair against a tested replacement using my own success rate.</span></li>
+      <li><input type="checkbox"><span>I retest any repaired module with the P91 matrix before release.</span></li>
+    </ul>
+
     <div class="callout good"><span class="label">Release decision</span><p>Document the symptom, part identification, comparison and the reason for replacing, repairing or rejecting it. After any actual repair, retest in a compatible host at normal settings with the <a href="p91-test-used-laptop-ram.html">P91 matrix</a>. Burning, repeated errors or unresolved instability make the part unsuitable for sale as working memory.</p></div>
   </main>
 </div>

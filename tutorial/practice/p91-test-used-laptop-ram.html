@@ -58,6 +58,65 @@
         <tr><th scope="row">Several approved modules fail in a host with soldered RAM.</th><td>Results also exercise the permanent memory and shared paths.</td><td>Run the OEM test for the documented base-memory configuration, then assess the board or refer.</td></tr>
       </tbody>
     </table></div>
+    <div class="widget" id="p91-w">
+      <span class="label">Interactive · Read your swap matrix</span>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Module</th><th scope="col">Slot 1 alone</th><th scope="col">Slot 2 alone</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">A, known good</th><td><select id="p91-a1" style="max-width:none"><option value="p" selected>passes</option><option value="e">errors</option></select></td><td><select id="p91-a2" style="max-width:none"><option value="p" selected>passes</option><option value="e">errors</option></select></td></tr>
+          <tr><th scope="row">B, suspect</th><td><select id="p91-b1" style="max-width:none"><option value="p">passes</option><option value="e" selected>errors</option></select></td><td><select id="p91-b2" style="max-width:none"><option value="p">passes</option><option value="e" selected>errors</option></select></td></tr>
+        </tbody>
+      </table></div>
+      <label>A and B together, if the model supports it <select id="p91-ab" style="display:block;margin-top:4px;max-width:none"><option value="n">not tested</option><option value="p">passes</option><option value="e">errors</option></select></label>
+      <div class="readings" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+        <div><small>The fault follows</small><span class="out" id="p91-o1">–</span></div>
+        <div><small>Release B?</small><span class="out" id="p91-o2">–</span></div>
+      </div>
+      <p id="p91-v" role="status"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var IDS = ['p91-a1', 'p91-a2', 'p91-b1', 'p91-b2', 'p91-ab'];
+      function calc() {
+        var a1 = g('p91-a1').value === 'p', a2 = g('p91-a2').value === 'p', b1 = g('p91-b1').value === 'p', b2 = g('p91-b2').value === 'p', ab = g('p91-ab').value;
+        var follows, release = 'No', text;
+        if (!a1 && !a2) { follows = 'The host'; release = 'Not yet'; text = 'The known-good module fails in both slots, so the host is not proved. Fix or replace the reference before judging B.'; }
+        else if (a1 && a2 && !b1 && !b2) { follows = 'Module B'; text = 'A passes both slots and B fails both. B is the main suspect. Confirm it in a second compatible host and keep it out of service.'; }
+        else if (a1 !== a2 && b1 === a1 && b2 === a2) { follows = 'Slot ' + (a1 ? 2 : 1); release = 'Not yet'; text = 'Both modules pass one slot and fail the other. The fault follows slot ' + (a1 ? 2 : 1) + ': confirm that slot may be used alone, then inspect the socket and its path.'; }
+        else if (a1 && a2 && b1 && b2) {
+          if (ab === 'e') { follows = 'The pairing'; text = 'Each module passes alone but the pair fails. Check supported pairing, stock settings and memory training, then compare a known-good matched pair.'; }
+          else { follows = 'Nothing yet'; release = ab === 'p' ? 'After repeats' : 'Not yet'; text = 'No fault reproduced. Repeat with cold starts and a longer run before releasing B' + (ab === 'n' ? ', and test the supported pair.' : '.'); }
+        }
+        else if (a1 && a2) { follows = 'Module B, intermittently'; text = 'B fails in one slot only while A passes both. Treat B as marginal: repeat the failing run, then confirm in a second host. One reproducible error holds the part.'; }
+        else { follows = 'Unclear'; text = 'The results do not follow one part. Repeat each run, check seating and settings, and try a second known-good host.'; }
+        g('p91-o1').textContent = follows;
+        g('p91-o2').textContent = release;
+        g('p91-o2').style.color = release === 'No' ? 'var(--red)' : release === 'After repeats' ? 'var(--green)' : '';
+        g('p91-v').textContent = text;
+      }
+      IDS.forEach(function (id) { g(id).addEventListener('change', calc); });
+      calc();
+    })();
+    </script>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>A passes in both slots and B errors in both. What next?</summary><div class="answer"><p>B is the main suspect. <strong>Confirm it in a second compatible host</strong> and keep it out of service.</p></div></details>
+    <details class="quiz"><summary>A and B pass in slot 1 and both error in slot 2. What has failed?</summary><div class="answer"><p>Something on <strong>the slot 2 path</strong>: socket, signal trace, solder joint or controller channel.</p></div></details>
+    <details class="quiz"><summary>Each module passes alone, but the pair fails. What do you check?</summary><div class="answer"><p><strong>Supported pairing</strong>, stock settings and memory training, then a known-good matched pair.</p></div></details>
+    <details class="quiz"><summary>After a RAM swap the laptop shows nothing for a long time. Is it dead?</summary><div class="answer"><p>Not yet. It may be <strong>retraining memory</strong>. Wait the time the maker specifies.</p></div></details>
+    <details class="quiz"><summary>One full test pass shows no errors. Can you sell the module?</summary><div class="answer"><p><strong>Not yet</strong>. Repeat with cold starts and a longer run. One reproducible error holds the part.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I check the generation, capacity and slot rules for the exact model.</span></li>
+      <li><input type="checkbox"><span>I prove a known-good module in the host first.</span></li>
+      <li><input type="checkbox"><span>I change one module or one slot at a time, with power isolated.</span></li>
+      <li><input type="checkbox"><span>I boot the memory test from a spare USB drive, not the customer’s drive.</span></li>
+      <li><input type="checkbox"><span>I record host, slot, module, capacity, passes, errors and resets.</span></li>
+      <li><input type="checkbox"><span>I release used RAM only after a repeatable pass.</span></li>
+    </ul>
+
     <div class="callout good"><span class="label">Keep this evidence</span><p>For each swap, record <b>host / slot / module / detected capacity / stock settings / passes / errors / restart behaviour</b>. Preserve the failing condition and one independent comparison. Promote only supported parts that pass your repeatable release test. See <a href="https://www.memtest86.com/troubleshooting.htm">PassMark’s guide to distinguishing memory faults</a> and <a href="p92-inspect-repair-damaged-ram.html">P92 for a cold inspection and repair decision</a>.</p></div>
   </main>
 </div>
