@@ -30,6 +30,12 @@
     <pre><code>python3 restore_drill.py run-01 station-events.csv post-backup-events.csv &gt; restore-log.csv
 python3 journal.py report run-01/restored/journal.sqlite</code></pre>
     <p>The release record expects <code>CELL4-R12</code>, PLC program <code>PLC-P09</code>, robot program <code>ROBOT-P14</code>, fixture <code>FIXTURE-V3</code> and camera transform <code>CAM-CELL4-FIXTURE3-C17</code>. These are fixed in the teaching script as if they came from a commissioning sign-off. The independent production record expects <code>PART-042</code> and <code>PART-043</code> through event <code>robot-205</code> at backup. It expects <code>PART-044</code> as well through <code>robot-206</code> afterward.</p>
+    <figure>
+      <svg viewBox="0 0 700 232" role="img" aria-label="The live journal in WAL mode keeps events up to fixture-302 and PART-042 in the main file, and later commits up to robot-205 with PART-043 in the WAL file. Copying only the main file gives last event fixture-302 and only PART-042: the integrity check passes but the cutoff check holds. The SQLite backup API gives a snapshot through robot-205 with PART-042 and PART-043. Applying the later events plc-005 to robot-206 adds PART-044 and matches the production record.">
+        <text class="t t-small t-bold" x="20" y="18">Live station at backup (WAL mode)</text><rect class="f-panel s-line" x="20" y="28" width="200" height="66" rx="6" style="stroke-width:1.3"/><text class="t t-small t-bold" x="30" y="46">main file journal.sqlite</text><text class="t t-small" x="30" y="64">events to fixture-302</text><text class="t t-small t-green" x="30" y="79">good: PART-042</text><rect class="f-amber s-line" x="20" y="102" width="200" height="66" rx="6" style="stroke-width:1.3;fill-opacity:.35"/><text class="t t-small t-bold" x="30" y="120">journal.sqlite-wal</text><text class="t t-small" x="30" y="138">commits to robot-205</text><text class="t t-small t-green" x="30" y="153">good: PART-043</text><text class="t t-small" x="20" y="186">Both files hold committed data.</text><path class="s-line" d="M232 60 L322 60" style="stroke-width:1.6"/><path class="f-line" d="M330 60 l-9 -5 v10 Z"/><text class="t t-small" x="281" y="52" text-anchor="middle">file copy</text><text class="t t-small" x="281" y="76" text-anchor="middle">main file only</text><rect class="f-panel s-line" x="338" y="28" width="160" height="66" rx="6" style="stroke-width:1.3"/><text class="t t-small t-bold" x="348" y="46">Main file only</text><text class="t t-small t-red" x="348" y="64">last: fixture-302</text><text class="t t-small" x="348" y="79">good: PART-042</text><text class="t t-small" x="418" y="110" text-anchor="middle">integrity check: ok</text><text class="t t-small t-red t-bold" x="418" y="124" text-anchor="middle">cutoff check: hold</text><path class="s-line" d="M232 160 L322 160" style="stroke-width:1.6"/><path class="f-line" d="M330 160 l-9 -5 v10 Z"/><text class="t t-small" x="281" y="152" text-anchor="middle">backup API</text><text class="t t-small" x="281" y="176" text-anchor="middle">reads both</text><rect class="f-panel s-line" x="338" y="140" width="160" height="66" rx="6" style="stroke-width:1.3"/><text class="t t-small t-bold" x="348" y="158">Snapshot</text><text class="t t-small t-green" x="348" y="176">last: robot-205</text><text class="t t-small" x="348" y="191">good: 042, 043</text><path class="s-line" d="M506 172 L522 172" style="stroke-width:1.6"/><path class="f-line" d="M530 172 l-9 -5 v10 Z"/><rect class="f-panel s-line" x="534" y="140" width="150" height="66" rx="6" style="stroke-width:1.3"/><text class="t t-small t-bold" x="544" y="158">+ later events</text><text class="t t-small" x="544" y="176">plc-005 … robot-206</text><text class="t t-small t-green" x="544" y="191">good: 042, 043, 044</text><text class="t t-small" x="609" y="224" text-anchor="middle">matches production</text>
+      </svg>
+      <figcaption>Figure 1. Why a plain file copy of a live SQLite journal is not a backup. The copy opens and passes its integrity check, yet misses the committed history still in the write-ahead log (WAL). Drawn for explanation from the drill’s own events.</figcaption>
+    </figure>
 
     <h2>Explain each gate decision</h2>
     <div class="table-wrap"><table>
@@ -43,7 +49,70 @@ python3 journal.py report run-01/restored/journal.sqlite</code></pre>
         <tr><th scope="row">Apply the ordered suffix twice</th><td>Three expected good serials and the current cutoff. Each of the four repeated deliveries returned a stored outcome without adding another part.</td><td>Ready for offline checks.</td></tr>
       </tbody>
     </table></div>
-    <p>The deliberately incomplete copy is made with the source connection still open. The first good part was checkpointed to the main file, while later commits still sit in the WAL. The supported snapshot captures those later committed records. The exercise matches the last recorded event ID and the exact set of good serials, because matching counts alone would accept a swapped serial. <a href="../assets/labs/station-restore/observed-restore.csv" download>Observed restore decisions</a> · <a href="https://www.sqlite.org/backup.html">SQLite backup operation</a>.</p>
+    <p>The deliberately incomplete copy is made with the source connection still open. The first good part was checkpointed to the main file, while later commits still sit in the <a href="../theory/t72-robot-cell-backup-and-recovery.html#reconcile-newer-state-when-rolling-back-a-configuration">WAL</a>. The supported snapshot captures those later committed records. The exercise matches the last recorded event ID and the exact set of good serials, because matching counts alone would accept a swapped serial. <a href="../assets/labs/station-restore/observed-restore.csv" download>Observed restore decisions</a> · <a href="https://www.sqlite.org/backup.html">SQLite backup operation</a>.</p>
+    <p>Rehearse the gate order before running the script. Choose how the bundle was made and what was applied after the restore. The gates follow <code>check_bundle()</code> and the reconciliation in <code>restore_drill.py</code>, using the drill’s events.</p>
+    <div class="widget" id="p171-w">
+      <span class="label">Interactive · Restore gates, in order</span>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.4em 1em">
+        <label>Journal copied by <select id="p171-cp"><option value="api">SQLite backup API</option><option value="file">copying the main file only</option></select></label>
+        <label>Configuration in the bundle <select id="p171-cf"><option value="ok">as approved</option><option value="bytes">camera transform edited after the manifest</option><option value="rehash">wrong transform, manifest rewritten</option></select></label>
+        <label>Events applied after restore <select id="p171-sx"><option value="none">none</option><option value="once" selected>suffix once</option><option value="twice">suffix twice</option><option value="nofinal">suffix without robot-206</option><option value="swap">suffix naming PART-045</option></select></label>
+        <label style="align-self:end"><input type="checkbox" id="p171-cnt"> Weak check: counts only</label>
+      </div>
+      <ol id="p171-gates" style="margin:.6em 0 .2em 1.2em;padding:0"></ol>
+      <div class="readings">
+        <div><small>Restored last event</small><span class="out" id="p171-le">–</span></div>
+        <div><small>Good serials</small><span class="out" id="p171-gs">–</span></div>
+        <div><small>Decision</small><span class="out" id="p171-dc">–</span></div>
+      </div>
+      <p id="p171-v"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var CURRENT = { last: 'robot-206', parts: ['PART-042', 'PART-043', 'PART-044'] };
+      function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+      function upd() {
+        var cp = g('p171-cp').value, cf = g('p171-cf').value, sx = g('p171-sx').value, weak = g('p171-cnt').checked;
+        var st = cp === 'file' ? { last: 'fixture-302', parts: ['PART-042'] } : { last: 'robot-205', parts: ['PART-042', 'PART-043'] };
+        var gates = [], stop = null;
+        function gate(name, ok, why) { if (stop) { gates.push([name, 'skip', 'not reached']); return; } gates.push([name, ok ? 'pass' : 'hold', why]); if (!ok) stop = name; }
+        gate('SQLite integrity and foreign keys', true, 'ok, even for a main-file-only copy');
+        gate('File hashes against the manifest', cf !== 'bytes', cf === 'bytes' ? 'bundle hash mismatch: configuration.json changed after the manifest' : 'both files match');
+        gate('Configuration against the release record', cf === 'ok', cf === 'ok' ? 'CELL4-R12, PLC-P09, ROBOT-P14, FIXTURE-V3, CAM-CELL4-FIXTURE3-C17' : 'commissioned identity mismatch for camera_transform (CAM-CELL3-…)');
+        gate('Restored history against the backup cutoff', cp === 'api', cp === 'api' ? 'robot-205 with PART-042 and PART-043' : 'last event fixture-302 with only PART-042: the WAL commits are missing');
+        var note = '';
+        if (!stop) {
+          if (sx === 'once' || sx === 'twice') { st = { last: 'robot-206', parts: CURRENT.parts.slice() }; if (sx === 'twice') note = ' The second delivery of all 4 events returned their stored outcomes and added nothing.'; }
+          else if (sx === 'nofinal') st = { last: 'fixture-306', parts: ['PART-042', 'PART-043'] };
+          else if (sx === 'swap') st = { last: 'robot-206', parts: ['PART-042', 'PART-043', 'PART-045'] };
+          var sameSet = st.parts.join() === CURRENT.parts.join(), sameLast = st.last === CURRENT.last;
+          var ok = weak ? st.parts.length === CURRENT.parts.length : sameSet && sameLast;
+          var why;
+          if (weak) why = st.parts.length + ' good parts against ' + CURRENT.parts.length + (ok && !sameSet ? ': passes, but the set is wrong' : '');
+          else if (ok) why = 'robot-206 with PART-042, PART-043 and PART-044.' + note;
+          else if (sx === 'none') why = 'behind production: robot-205 and two parts, not robot-206 and three';
+          else if (sx === 'nofinal') why = 'last event fixture-306, not robot-206; PART-044 has inspection and placement but no robot result, so it is not committed';
+          else why = 'robot-206 and three parts, but PART-045 is not PART-044';
+          gate('Journal against the independent production record', ok, why);
+        } else gate('Journal against the independent production record', true, '');
+        g('p171-gates').innerHTML = gates.map(function (x) {
+          var c = x[1] === 'pass' ? 'var(--green)' : x[1] === 'hold' ? 'var(--red)' : 'inherit';
+          return '<li style="margin:.15em 0"><b>' + esc(x[0]) + '</b>: <span style="font-weight:600;color:' + c + '">' + x[1] + '</span>' + (x[2] ? ' – ' + esc(x[2]) : '') + '</li>';
+        }).join('');
+        var reached = gates.filter(function (x) { return x[1] !== 'skip'; }).length;
+        g('p171-le').textContent = reached >= 4 ? st.last : '–';
+        g('p171-gs').textContent = reached >= 4 ? st.parts.map(function (p) { return p.slice(5); }).join(', ') : '–';
+        g('p171-dc').textContent = stop ? 'hold' : 'offline checks';
+        var v;
+        if (stop) v = 'Hold at “' + stop + '”. Fix the cause and restore again into a new folder; never edit the journal to fit the record.';
+        else if (weak && sx === 'swap') v = 'Ready by count, but wrong: the counts match while PART-045 stands where PART-044 should be. This is why the drill compares the last event and the exact set of serials.';
+        else v = 'Ready for offline checks: the release readback, an independent I/O check, the fixture reference and link-loss recovery. The restore says nothing yet about motion, tool calibration or safeguarding.';
+        g('p171-v').textContent = v;
+      }
+      ['p171-cp', 'p171-cf', 'p171-sx', 'p171-cnt'].forEach(function (id) { g(id).addEventListener('change', upd); }); upd();
+    })();
+    </script>
 
     <h2>Use the restore evidence in service</h2>
     <ol>
@@ -52,6 +121,23 @@ python3 journal.py report run-01/restored/journal.sqlite</code></pre>
       <li>Draft the first four offline checks for the approved configuration. Include a readback of the selected release, independent I/O check, known fixture reference at separate orientations and link-loss recovery. Record who approves each physical check.</li>
       <li>Report the backup cutoff, latest recovered cutoff, uncertain units, elapsed restore time and conditions still open. A clean SQLite restore does not exercise physical motion, tool calibration or safeguarding.</li>
     </ol>
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>The copied journal opens and passes its integrity check. Why can it still be the wrong backup?</summary><div class="answer"><p>Integrity says the file is <strong>consistent</strong>, not <strong>complete</strong>. Committed history in the WAL was never copied.</p></div></details>
+    <details class="quiz"><summary>All file hashes match the manifest, but the bundle holds another cell’s camera transform. Which gate holds?</summary><div class="answer"><p>The <strong>configuration against the release record</strong>. A manifest only proves the files did not change after it was written.</p></div></details>
+    <details class="quiz"><summary>The restored journal has three good parts and production expects three. Is that enough?</summary><div class="answer"><p>No. Compare the <strong>last event</strong> and the <strong>exact serials</strong>; a swapped serial keeps the count.</p></div></details>
+    <details class="quiz"><summary>Why does applying the later events twice not add a fourth part?</summary><div class="answer"><p>Each event ID is stored with its outcome. A repeat returns the <strong>stored outcome</strong> instead of being applied again.</p></div></details>
+    <details class="quiz"><summary>The final robot event is missing from the later events. What do you do?</summary><div class="answer"><p>Hold. Record the missing evidence and who checks the fixture and part. Never <strong>invent a receipt</strong> to fit a counter.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I back up a live SQLite journal with its backup API, not a file copy.</span></li>
+      <li><input type="checkbox"><span>I check hashes, then the configuration against the release record.</span></li>
+      <li><input type="checkbox"><span>I compare the restored cutoff with the backup’s and with production’s.</span></li>
+      <li><input type="checkbox"><span>I replay later events and show that repeats change nothing.</span></li>
+      <li><input type="checkbox"><span>I list what a restore does not prove before any motion test.</span></li>
+    </ul>
+    <div class="callout why"><span class="label">Why it works</span><p><a href="../theory/t72-robot-cell-backup-and-recovery.html">T72 · Robot cell backup and recovery</a><br><a href="../theory/t66-robot-station-identity-and-durable-completion.html#journal">T66 · Replay messages into a commit journal</a></p></div>
+
     <a class="crosslink" href="p146-robot-cell-acceptance.html">Practice P146 · Put the tested restore in a handover packet</a>
   </main>
 </div>
