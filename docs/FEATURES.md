@@ -304,7 +304,9 @@
   P186 → P187) jumped several lessons ahead in the book; they now say "Later in this book", and P185 says how to
   rebuild P184's divider. P00's route map follows the new Part 4 order. P06 read 1 Dec: the AC LED build gives
   hole positions and a diode-test check before the source is connected, and the bridge build points to P182's hole
-  layout. Next: P07 onward.
+  layout. P07, P185, P186 and P108 read 1 Dec: no gap found. P08 read 1 Dec: its MOSFET test uses an ESP32's 3V3
+  pin before the microcontroller lessons; it now says no program is needed and an Arduino Uno's 3.3V pin also works.
+  Next: P09 onward.
 
 ## Does the course cover buck converters? Check for missing core topics (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov: "Do we have buck converter topic in our books? If you missed this meaning you would have missed many
