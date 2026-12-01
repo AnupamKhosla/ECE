@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W13 · Design an inverter stick welding set, stage by stage</title>
+<meta name="description" content="Work out every stage of a 120 A, 230 V inverter stick welding set with numbers: input filter and rectifier, inrush limit, DC bus, a two-switch forward stage with IGBTs, the ferrite transformer, output diodes and choke, control, protection, losses, heatsinks and the fan.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-orange">
+</head>
+<body class="book-welding">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Welding Equipment › Part E · Design your own sets and make them in a batch</div>
+    <span class="eyebrow">Welding · W13</span>
+    <h1>Design an inverter stick welding set, stage by stage</h1>
+    <p class="lede">W09 specified a 120 A, 230 V stick welding set and left the power design to an engineer. This lesson makes you that engineer: it works every stage with numbers, from the mains filter to the output sockets, shows how each number follows from the specification, and ends with the limits a design review checks. Repairing sets gets easier too, because you will know why each part is the size it is.</p>
+    <div class="meta"><span><b>Time</b> 4–6 hours of design work</span><span><b>Kit</b> calculator or spreadsheet, the datasheets of your chosen parts, the W12 trainer</span><span><b>Before this</b> <a href="w09-build-a-shop-made-stick-welding-set.html">the W09 specification</a>, <a href="w12-hand-wind-a-ferrite-transformer.html">winding a ferrite transformer (W12)</a>, <a href="../theory/t21-switching-converters-control.html">switching converters (T21)</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <div class="callout warn"><span class="label">Design on paper, prove at low voltage</span><p>This lesson is design work. Everything you build from it is first powered from a current-limited bench supply at 48 V or less. A welding set's primary side runs at up to 358 V DC and stores 174 J in its bus capacitors. Run it from the mains only with a trained mentor, through an isolating transformer and a lamp limiter, with differential probes (<a href="w06-repair-return-to-service.html#plan-the-first-power-up-with-your-mentor">first power-up, W06</a>). A set you sell must be qualified first (<a href="w10-qualify-and-sell-a-stick-welding-set.html">W10</a>).</p></div>
+
+    <h2 id="spec">The specification</h2>
+    <p>The numbers come from W09. A stick welding set is a <b>current source</b>: you set the current, and the arc decides the voltage. The conventional load line U = 20 + 0.04 × I gives the voltage used for ratings: at 120 A it is 24.8 V, so the rated output is 2,976 W. Real arcs run longer and shorter than that, so the design also gives up to 32 V at the transformer's secondary (30 V at the sockets) at full current.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Item</th><th scope="col">Design value</th><th scope="col">Why it matters</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Mains</th><td>230 V ±10% (207–253 V), 50 Hz, single phase</td><td>Sets the DC bus range: 293 to 358 V at the peaks</td></tr>
+        <tr><th scope="row">Output</th><td>10–120 A DC, 24.8 V conventional, up to 30 V at 120 A</td><td>Sets the turns ratio and the output parts</td></tr>
+        <tr><th scope="row">Duty</th><td>35% at 120 A at 40 °C ambient (3.5 minutes on in every 10)</td><td>Sets heatsinks and fan; the same heat continuously is about 120 × √0.35 = 71 A</td></tr>
+        <tr><th scope="row">Switching</th><td>40 kHz</td><td>Above hearing, low enough for IGBT switching losses</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <img src="../assets/photos/ferrite-transformer-pc-psu.jpg" width="1425" height="960" loading="lazy" decoding="async" alt="Several views of a commercial ferrite transformer removed from a computer power supply, showing the core halves, the taped winding and the pins">
+        <figcaption>A ferrite transformer from a computer power supply. The welding set's transformer is the same idea at about 3 kW: two stacked E-cores, a primary of twisted wires and a secondary of copper foil, with tape between them.<br><small>Photograph by Hans Haase. <a href="https://commons.wikimedia.org/wiki/File:Main_Transformer_PW-0003-Y_of_a_PC_PSU_IMG11710.jpg">Original photograph</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <img src="../assets/photos/igbt.jpg" width="960" height="458" loading="lazy" decoding="async" alt="An Infineon power IGBT module with several screw terminals">
+        <figcaption>An IGBT module. A set of this size can use discrete IGBTs or a module. Compare the mounting, the thermal resistance and the switching energies in the datasheets, not the current on the label.<br><small>Photo by Leonrosenbaum, resized. <a href="https://commons.wikimedia.org/wiki/File:Infineon_IGBT-Modul.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>.</small></figcaption>
+      </figure>
+    </div>
+
+    <h2 id="stages">The stages and their numbers</h2>
+    <figure>
+      <svg viewBox="0 0 900 318" role="img" aria-label="Block diagram of the welding set. Top row from the mains: EMI filter, bridge rectifier, inrush limit, DC bus, two IGBT switches, transformer, output diodes and choke, then the sockets. Bottom row: thermal switches, auxiliary supply fed from the bus, gate drive transformer feeding the switches, controller, and current sensing fed from the output.">
+        <defs><marker id="w13-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="f-ink" d="M0,0 L8,4 L0,8z"/></marker></defs>
+        <rect class="f-panel s-line" x="20" y="30" width="110" height="90" rx="6"/><text class="t t-small t-bold" x="75" y="52" text-anchor="middle">1 EMI filter</text><text class="t t-small" x="75" y="70" text-anchor="middle">X2 capacitors,</text><text class="t t-small" x="75" y="88" text-anchor="middle">common-mode</text><text class="t t-small" x="75" y="106" text-anchor="middle">choke, Y caps</text><rect class="f-panel s-line" x="145" y="30" width="110" height="90" rx="6"/><text class="t t-small t-bold" x="200" y="52" text-anchor="middle">2 Bridge</text><text class="t t-small" x="200" y="70" text-anchor="middle">35 A, 1000 V</text><text class="t t-small" x="200" y="88" text-anchor="middle">≈ 22 W</text><rect class="f-panel s-line" x="270" y="30" width="110" height="90" rx="6"/><text class="t t-small t-bold" x="325" y="52" text-anchor="middle">3 Inrush limit</text><text class="t t-small" x="325" y="70" text-anchor="middle">22 Ω + relay</text><text class="t t-small" x="325" y="88" text-anchor="middle">174 J pulse</text><rect class="f-panel s-line" x="395" y="30" width="110" height="90" rx="6"/><text class="t t-small t-bold" x="450" y="52" text-anchor="middle">4 DC bus</text><text class="t t-small" x="450" y="70" text-anchor="middle">4 × 680 µF</text><text class="t t-small" x="450" y="88" text-anchor="middle">250–358 V</text><rect class="f-panel s-line" x="520" y="30" width="110" height="90" rx="6"/><text class="t t-small t-bold" x="575" y="52" text-anchor="middle">5 Switches</text><text class="t t-small" x="575" y="70" text-anchor="middle">2 IGBTs, 600 V</text><text class="t t-small" x="575" y="88" text-anchor="middle">40 kHz, ≈ 87 W</text><rect class="f-panel s-line" x="645" y="30" width="110" height="90" rx="6"/><text class="t t-small t-bold" x="700" y="52" text-anchor="middle">6 Transformer</text><text class="t t-small" x="700" y="70" text-anchor="middle">16 : 5 turns</text><text class="t t-small" x="700" y="88" text-anchor="middle">2 × E65, ≈ 38 W</text><rect class="f-panel s-line" x="770" y="30" width="110" height="90" rx="6"/><text class="t t-small t-bold" x="825" y="52" text-anchor="middle">7 Output</text><text class="t t-small" x="825" y="70" text-anchor="middle">D3, D4 200 V</text><text class="t t-small" x="825" y="88" text-anchor="middle">20 µH, ≈ 169 W</text><path class="s-line" d="M130 75 H143" marker-end="url(#w13-arrow)"/><path class="s-line" d="M255 75 H268" marker-end="url(#w13-arrow)"/><path class="s-line" d="M380 75 H393" marker-end="url(#w13-arrow)"/><path class="s-line" d="M505 75 H518" marker-end="url(#w13-arrow)"/><path class="s-line" d="M630 75 H643" marker-end="url(#w13-arrow)"/><path class="s-line" d="M755 75 H768" marker-end="url(#w13-arrow)"/><rect class="f-panel s-line" x="145" y="190" width="235" height="80" rx="6"/><text class="t t-small t-bold" x="262" y="212" text-anchor="middle">Thermal switches</text><text class="t t-small" x="262" y="230" text-anchor="middle">on both heatsinks, fan</text><text class="t t-small" x="262" y="248" text-anchor="middle">stop the output when hot</text><rect class="f-panel s-line" x="395" y="190" width="110" height="80" rx="6"/><text class="t t-small t-bold" x="450" y="212" text-anchor="middle">Aux supply</text><text class="t t-small" x="450" y="230" text-anchor="middle">flyback from the</text><text class="t t-small" x="450" y="248" text-anchor="middle">bus: 15 V, 24 V</text><rect class="f-panel s-line" x="520" y="190" width="110" height="80" rx="6"/><text class="t t-small t-bold" x="575" y="212" text-anchor="middle">Gate drive</text><text class="t t-small" x="575" y="230" text-anchor="middle">transformer, two</text><text class="t t-small" x="575" y="248" text-anchor="middle">isolated outputs</text><rect class="f-panel s-line" x="645" y="190" width="110" height="80" rx="6"/><text class="t t-small t-bold" x="700" y="212" text-anchor="middle">Controller</text><text class="t t-small" x="700" y="230" text-anchor="middle">current loop, hot</text><text class="t t-small" x="700" y="248" text-anchor="middle">start, arc force,</text><text class="t t-small" x="700" y="266" text-anchor="middle">anti-stick</text><rect class="f-panel s-line" x="770" y="190" width="110" height="80" rx="6"/><text class="t t-small t-bold" x="825" y="212" text-anchor="middle">Current sense</text><text class="t t-small" x="825" y="230" text-anchor="middle">Hall or shunt,</text><text class="t t-small" x="825" y="248" text-anchor="middle">plus primary CT</text><path class="s-line" d="M450 120 V187" marker-end="url(#w13-arrow)"/><path class="s-line" d="M825 120 V187" marker-end="url(#w13-arrow)"/><path class="s-line" d="M770 230 H758" marker-end="url(#w13-arrow)"/><path class="s-line" d="M645 230 H633" marker-end="url(#w13-arrow)"/><path class="s-line" d="M575 190 V123" marker-end="url(#w13-arrow)"/><path class="s-line" d="M450 270 V290 H700 V273" marker-end="url(#w13-arrow)"/><path class="s-line" d="M262 270 V306 H730 V273" marker-end="url(#w13-arrow)"/><text class="t t-small" x="575" y="286" text-anchor="middle">15 V supply</text><text class="t t-small" x="575" y="302" text-anchor="middle">over-temperature</text><text class="t t-small t-bold" x="20" y="20">230 V in</text><text class="t t-small t-bold" x="880" y="20" text-anchor="end">to the output sockets</text>
+      </svg>
+      <figcaption>Figure 1. The design as a chain of stages, with the values worked on this page. Power flows along the top row; the bottom row measures, decides and drives. Calculated, not built.</figcaption>
+    </figure>
+
+    <h2 id="topology">Choose the topology</h2>
+    <p>Three <a href="../theory/t21-switching-converters-control.html#the-three-basic-dc-dc-converters">isolated converter</a> shapes are used in welding sets:</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Topology</th><th scope="col">For it</th><th scope="col">Against it</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Two-switch forward</th><td>Each switch sees only the bus voltage; the two switches are in series with the winding, so they cannot short the bus together; one gate transformer drives both</td><td>Duty must stay below 0.5 so the core can reset; the core is used in one direction only, so it is bigger</td></tr>
+        <tr><th scope="row">Half bridge</th><td>Two switches, core used in both directions</td><td>Needs dead time; a capacitor divider carries the full current</td></tr>
+        <tr><th scope="row">Full bridge</th><td>Core used in both directions, best for large sets</td><td>Four switches and drivers; a short through one leg if the dead time fails; needs care to stop the flux drifting</td></tr>
+      </tbody>
+    </table></div>
+    <p>This design uses the <b>two-switch forward</b>, as ST's welding reference design does (<a href="w09-build-a-shop-made-stick-welding-set.html#work-the-inverter-calculations-before-ordering-a-board">W09</a>). It is the most forgiving for a first design: a gate fault cannot short the bus through the switches.</p>
+    <figure>
+      <svg viewBox="0 0 900 425" role="img" aria-label="Schematic of the two-switch forward power stage. Q1 connects the positive bus to node A, Q2 connects node B to the negative bus, and the primary winding Lp runs from A to B. Reset diode D1 runs from the negative bus to A and D2 from B to the positive bus. The secondary Ls feeds forward diode D3, freewheel diode D4 and output choke Lo, with a current sensor in the negative output.">
+        
+<path class="s-line" d="M200 50 H600 M200 50 V110 M200 160 V300 H330 M280 200 V235 M280 255 V300 M280 200 H520 M400 50 V118 M400 130 V200 M520 200 V215 M520 265 V300 M470 300 H600 V185 M600 165 V50"/>
+<path class="s-line" d="M384 118 H416 M384 130 H416 M271 255 H289 M591 165 H609"/>
+<path class="f-ink" d="M271 235 H289 L280 255 Z M591 185 H609 L600 165 Z"/>
+<rect class="f-panel s-line" x="186" y="110" width="28" height="50"/><rect class="f-panel s-line" x="506" y="215" width="28" height="50"/>
+<path class="s-thin" d="M168 135 H186 M488 240 H506"/>
+<text class="t t-small t-bold" x="200" y="140" text-anchor="middle">Q1</text><text class="t t-small t-bold" x="520" y="245" text-anchor="middle">Q2</text>
+<text class="t t-small" x="164" y="139" text-anchor="end">gate</text><text class="t t-small" x="484" y="244" text-anchor="end">gate</text>
+<text class="t t-small t-bold" x="294" y="250">D1</text><text class="t t-small t-bold" x="208" y="292">A</text><text class="t t-small t-bold" x="608" y="296">B</text><text class="t t-small t-bold" x="614" y="180">D2</text>
+<text class="t t-small t-bold" x="200" y="38">+ bus, 250–358 V</text><text class="t t-small" x="440" y="216">− bus</text>
+<text class="t t-small t-bold" x="424" y="116">C bus</text><text class="t t-small" x="424" y="132">4 × 680 µF, 400 V</text><text class="t t-small" x="424" y="148">+ 2 µF film</text>
+<path class="s-line" d="M330 300 a17.5 17.5 0 0 1 35.0 0 a17.5 17.5 0 0 1 35.0 0 a17.5 17.5 0 0 1 35.0 0 a17.5 17.5 0 0 1 35.0 0"/>
+<path class="s-thin" d="M330 310 H470 M330 315 H470"/>
+<path class="s-line" d="M345 325 a17.5 17.5 0 0 0 35.0 0 a17.5 17.5 0 0 0 35.0 0 a17.5 17.5 0 0 0 35.0 0"/>
+<path class="s-line" d="M450 325 V350 H560 M580 350 H690 M345 325 V395 H845 M640 395 V383 M640 365 V350 M790 350 H845"/>
+<path class="s-line" d="M690 350 a12.5 12.5 0 0 1 25.0 0 a12.5 12.5 0 0 1 25.0 0 a12.5 12.5 0 0 1 25.0 0 a12.5 12.5 0 0 1 25.0 0"/>
+<path class="s-thin" d="M690 330 H790"/>
+<path class="f-ink" d="M560 341 V359 L580 350 Z M631 383 H649 L640 365 Z"/>
+<path class="s-line" d="M580 341 V359 M631 365 H649"/>
+<circle class="f-ink" cx="280" cy="300" r="3.5"/><circle class="f-ink" cx="520" cy="300" r="3.5"/><circle class="f-ink" cx="400" cy="50" r="3.5"/><circle class="f-ink" cx="400" cy="200" r="3.5"/><circle class="f-ink" cx="640" cy="350" r="3.5"/><circle class="f-ink" cx="640" cy="395" r="3.5"/>
+<circle class="f-ink" cx="324" cy="287" r="3"/><circle class="f-ink" cx="460" cy="336" r="3"/>
+<text class="t t-small t-bold" x="400" y="272" text-anchor="middle">Lp, 16 turns</text>
+<text class="t t-small t-bold" x="397" y="372" text-anchor="middle">Ls, 5 turns</text>
+<text class="t t-small" x="322" y="318" text-anchor="end">2 × E65/32/27, N97</text>
+<text class="t t-small t-bold" x="570" y="334" text-anchor="middle">D3 forward</text>
+<text class="t t-small t-bold" x="654" y="384">D4 freewheel</text>
+<text class="t t-small t-bold" x="740" y="322" text-anchor="middle">Lo, 20 µH</text>
+<rect class="f-panel s-thin" x="740" y="386" width="56" height="18"/><text class="t t-small" x="768" y="399" text-anchor="middle">I sense</text>
+<circle class="f-panel s-line" cx="850" cy="350" r="5"/><circle class="f-panel s-line" cx="850" cy="395" r="5"/>
+<text class="t t-small t-bold" x="862" y="354">+</text><text class="t t-small t-bold" x="862" y="399">−</text>
+<text class="t t-small" x="850" y="376" text-anchor="middle">out</text>
+
+      </svg>
+      <figcaption>Figure 2. The power stage. Q1 and Q2 switch on together and the bus drives current from A to B through Lp; Ls (dots mark the ends that are positive together) drives current through D3 and Lo to the output. When both switches turn off, the magnetising current flows on through D1 and D2 back into the bus, which resets the core at the same voltage, so the off-time must be at least the on-time. D4 carries the choke current while the switches are off. Redrawn from the standard topology; calculated, not built.</figcaption>
+    </figure>
+
+    <h2 id="input">Input: filter, rectifier and inrush limit</h2>
+    <p><b>Input power.</b> With the losses worked out below (371 W), the input at full output is 3,347 W and the efficiency 89%. The mains current depends on the power factor, which for a rectifier feeding capacitors without power-factor correction is poor because current flows only near the voltage peaks: at 0.9 it is 16.2 A, at 0.7 it is 20.8 A. Measure it on the first unit (W10) before choosing the plug, cord and breaker.</p>
+    <ul>
+      <li><b>EMI filter:</b> X2 capacitors across the line, a common-mode choke rated above the input current, and Y capacitors to earth. Keep the Y capacitance small: it sets the earth leakage current. The filter keeps the 40 kHz switching noise out of the mains.</li>
+      <li><b>Bridge rectifier:</b> a 35 A, 1000 V single-phase bridge on the heatsink. Its loss is two diode drops times the DC current: 2 × 1.0 V × 11.2 A ≈ 22 W.</li>
+      <li><b>Inrush limit:</b> empty bus capacitors look like a short circuit. A 22 Ω wire-wound resistor in series limits the first peak to 358 ÷ 22 = 16.3 A; the time constant is 22 Ω × 2.72 mF = 60 ms, so after about 0.3 s (5 time constants) the controller closes a relay across it. The resistor must survive the 174 J it absorbs at each switch-on (the same energy as ends up in the capacitors), and the controller must not start switching until the relay has closed, or the resistor burns.</li>
+    </ul>
+
+    <h2 id="bus">The DC bus</h2>
+    <p>The capacitors supply the converter between the mains peaks, 100 times a second, and the voltage sags between them. A conservative estimate of the sag: ΔV = I ÷ (2 × f × C).</p>
+    <div class="formula">C = I<sub>DC</sub> ÷ (2 × 50 × ΔV) = 11.2 ÷ (100 × 45) = 2.48 mF<small>For a sag of 45 V at full load. Four 680 µF, 400 V, 105 °C capacitors give 2.72 mF and a sag of 41 V, so at low mains the bus falls to 293 − 41 ≈ 252 V. That trough is the 250 V the transformer is designed for.</small></div>
+    <p>Check the capacitors' ripple-current rating as well as their capacitance. The switches draw 37.5 A pulses for 29% of each cycle: 20.0 A RMS, of which 17 A is high-frequency current the capacitors must carry, plus the 100 Hz current. Heat from ripple current ages them (<a href="../theory/t23-capacitor-thermal-failure.html">capacitor heating</a>). Put a 1–2 µF polypropylene film capacitor right across the switches as well, so the fast edges have a short loop.</p>
+
+    <h2 id="switches">Switches and gate drive</h2>
+    <ul>
+      <li><b>Voltage:</b> in a two-switch forward the reset diodes clamp each switch to the bus, 358 V at high mains, plus the overshoot from wiring inductance. 600 V <a href="../theory/t20-igbt-physics.html">IGBTs</a> leave room for overshoot and mains surges; keep the measured peak below 480 V (80% of rating).</li>
+      <li><b>Current:</b> the primary current is the output current times the turns ratio: 120 × 5/16 = 37.5 A, plus 0.63 A of magnetising current and the choke ripple reflected through. Choose IGBTs rated at least 50 A at 100 °C case, with a short-circuit rating.</li>
+      <li><b>Losses:</b> conduction is about 2 × V<sub>CE(sat)</sub> × I × duty = 39 W; switching is (E<sub>on</sub> + E<sub>off</sub>) × f for each switch. At 40 kHz every 1 mJ per cycle is 40 W, so read those energies from the datasheet at your current, voltage, gate resistor and temperature (<a href="../theory/t20-igbt-physics.html#losses-heat-has-more-than-one-source">IGBT losses</a>).</li>
+      <li><b>Gate drive:</b> Q1's emitter moves with node A, so its gate needs an isolated drive. Because both switches turn on and off together, one small gate-drive transformer with two isolated secondaries drives both: +15 V on, 0 V or negative off, through gate resistors of about 10–22 Ω, with 10 kΩ from gate to emitter and an 18 V zener pair to clamp spikes (<a href="../theory/t21-switching-converters-control.html#why-the-gate-needs-a-driver">why the gate needs a driver</a>). The same duty limit below 0.5 also resets the gate transformer.</li>
+      <li><b>Reset diodes D1, D2:</b> 600 V ultrafast. They carry the magnetising current and return the leakage energy to the bus at every turn-off.</li>
+    </ul>
+
+    <h2 id="transformer">The transformer</h2>
+    <p>The <a href="../theory/t08-transformers.html#switch-mode-supplies-why-the-transformer-got-tiny">high-frequency transformer</a> sets the turns ratio, isolates the output from the mains, and must not saturate. Work it in this order:</p>
+    <ol class="steps">
+      <li><p><b>Turns ratio from the worst case.</b> At low mains the bus troughs at 250 V, and the duty may reach 0.42 (below 0.5, with margin for reset). The secondary must still give 32 V, so the ratio Ns/Np must be at least 32 ÷ (250 × 0.42) = 0.305.</p></li>
+      <li><p><b>Primary turns from the flux.</b> Each pulse puts V × t volt-seconds on the primary, and the flux swing is ΔB = V × t ÷ (Np × A<sub>e</sub>). TDK gives N97 ferrite a saturation flux of 330 mT at 100 °C, and a forward converter's flux starts each pulse from the core's remanence, not from zero, so aim for a swing of about half that. With two E65/32/27 sets stacked (A<sub>e</sub> = 2 × 535 = 1,070 mm²) and a target of 0.16 T: Np = 250 × 0.42 × 25 µs ÷ (0.16 T × 1,070 mm²) → 16 turns.</p></li>
+      <li><p><b>Secondary turns:</b> 16 × 0.305 = 4.88 → round up to 5. The ratio is now 5/16 = 0.3125, the duty at low mains 0.41, and the real flux swing 0.150 T.</p></li>
+      <li><p><b>Check the transient.</b> If the controller ever reaches its duty limit at high mains, for example when the arc breaks, the swing would be 358 × 0.42 × 25 µs ÷ (16 × 1,070 mm²) = 0.22 T, too close to saturation once remanence is added. So the controller limits the volt-seconds: the maximum duty falls as the bus rises (D<sub>max</sub> = 105 V ÷ V<sub>bus</sub>). Saturation shorts the primary through the switches in microseconds (<a href="../theory/t06-magnetism-inductors.html#cores-ferrite-and-saturation">ferrite and saturation</a>).</p></li>
+      <li><p><b>Copper.</b> Skin depth in copper at 40 kHz is 0.33 mm (at 20 °C), so use many thin conductors. Primary: 16 turns of 17 twisted 0.5 mm enamelled wires (3.3 mm²), carrying 20.0 A RMS. Secondary: 5 turns of 36 × 0.3 mm copper foil (10.8 mm²), carrying 64 A RMS. Together they fill 25% of the former's 435 mm² winding area, which leaves room for tape and margins. The DC copper loss, from TDK's 246 mm mean turn length and copper at 100 °C, is 21 W.</p></li>
+      <li><p><b>Magnetising current.</b> The stacked sets have an inductance factor of about 2 × 7,900 nH, so Lp = 15.8 µH × 16² = 4.04 mH and the magnetising current peaks at 0.63 A, small beside the 37.5 A load current. A low measured Lp means a gap or a cracked core.</p></li>
+      <li><p><b>Insulation.</b> The output is touched by the welder, so the insulation between primary and secondary must be reinforced: layers of tape that each withstand the test voltage, margins at the ends for creepage, and sleeved leads. Take the distances and the test voltage from IEC 60974-1 (IS 16593 Part 1 in India) for your working voltage, and test every unit (W14).</p></li>
+    </ol>
+    <figure>
+      <svg viewBox="0 0 900 300" role="img" aria-label="Cross-section of the winding on one side of the core window. On the former tube: two layers of eight primary turns, three layers of tape, five turns of copper foil and an outer tape, between 3 mm margin tapes at each flange.">
+        
+<rect class="f-panel s-line" x="108" y="118" width="12" height="124"/><rect class="f-panel s-line" x="540" y="118" width="12" height="124"/>
+<rect class="f-panel s-line" x="120" y="230" width="420" height="10"/>
+<rect class="f-accent-soft s-thin" x="120" y="146" width="30" height="84"/><rect class="f-accent-soft s-thin" x="510" y="146" width="30" height="84"/>
+<circle class="f-accent-soft s-thin" cx="172.5" cy="217" r="13"/><circle class="f-accent-soft s-thin" cx="217.5" cy="217" r="13"/><circle class="f-accent-soft s-thin" cx="262.5" cy="217" r="13"/><circle class="f-accent-soft s-thin" cx="307.5" cy="217" r="13"/><circle class="f-accent-soft s-thin" cx="352.5" cy="217" r="13"/><circle class="f-accent-soft s-thin" cx="397.5" cy="217" r="13"/><circle class="f-accent-soft s-thin" cx="442.5" cy="217" r="13"/><circle class="f-accent-soft s-thin" cx="487.5" cy="217" r="13"/><circle class="f-accent-soft s-thin" cx="172.5" cy="189" r="13"/><circle class="f-accent-soft s-thin" cx="217.5" cy="189" r="13"/><circle class="f-accent-soft s-thin" cx="262.5" cy="189" r="13"/><circle class="f-accent-soft s-thin" cx="307.5" cy="189" r="13"/><circle class="f-accent-soft s-thin" cx="352.5" cy="189" r="13"/><circle class="f-accent-soft s-thin" cx="397.5" cy="189" r="13"/><circle class="f-accent-soft s-thin" cx="442.5" cy="189" r="13"/><circle class="f-accent-soft s-thin" cx="487.5" cy="189" r="13"/>
+<path class="s-thin" d="M150 203 H510"/>
+<rect class="f-ink" x="150" y="170" width="360" height="5"/>
+<rect class="f-accent" x="150" y="165.5" width="360" height="2.6"/><rect class="f-accent" x="150" y="161.9" width="360" height="2.6"/><rect class="f-accent" x="150" y="158.3" width="360" height="2.6"/><rect class="f-accent" x="150" y="154.7" width="360" height="2.6"/><rect class="f-accent" x="150" y="151.1" width="360" height="2.6"/>
+<rect class="f-ink" x="150" y="146" width="360" height="3"/>
+<path class="s-thin s-dash" d="M120 129 H540"/>
+<text class="t t-small" x="330" y="141" text-anchor="middle">space limit, about 10 mm above the tube</text>
+<path class="s-thin" d="M150 100 H510 M150 93 V107 M510 93 V107 M120 262 H540 M120 255 V269 M540 255 V269"/>
+<text class="t t-small" x="330" y="89" text-anchor="middle">36 mm: foil width and primary spread</text>
+<text class="t t-small" x="135" y="112" text-anchor="middle">3</text><text class="t t-small" x="525" y="112" text-anchor="middle">3</text>
+<text class="t t-small" x="330" y="284" text-anchor="middle">about 42 mm between the flanges (read from TDK's coil-former drawing)</text>
+<text class="t t-small" x="100" y="186" text-anchor="end">margin tape,</text><text class="t t-small" x="100" y="201" text-anchor="end">3 mm each side</text>
+<path class="s-thin s-dash" d="M556 147 H586 M556 160 H586 M556 172 H586 M556 196 H586 M556 235 H586"/>
+<text class="t t-small" x="592" y="151">outer tape</text>
+<text class="t t-small" x="592" y="164">secondary: 5 turns of copper foil, 36 × 0.3 mm</text>
+<text class="t t-small" x="592" y="177">3 layers of PET tape between windings</text>
+<text class="t t-small" x="592" y="200">primary: 16 turns, 2 layers of 8;</text>
+<text class="t t-small" x="592" y="215">each turn 17 × 0.5 mm wires, twisted</text>
+<text class="t t-small" x="592" y="239">former tube, TDK B66388A</text>
+
+      </svg>
+      <figcaption>Figure 3. Winding drawing, one side of the core window, at 10 px per mm except the tape, which is drawn thicker. The windings use about 7.4 mm of the 10 mm available. Calculated, not built; wind a sample by the W12 method and measure it before ordering a batch.</figcaption>
+    </figure>
+
+    <div class="widget" id="w13-w">
+      <span class="label">Try it: size the transformer</span>
+      <label>Core <select id="w13-core"><option value="e42">E42/21/20 N97 (A<sub>e</sub> 234 mm²), the W12 trainer core</option><option value="e65">E65/32/27 N97 (535 mm²)</option><option value="e65x2" selected>2 × E65/32/27 N97 stacked (1,070 mm²)</option></select></label>
+      <label>Switching frequency <input type="range" id="w13-f" min="20" max="100" step="5" value="40"> <span id="w13-fv"></span></label>
+      <label>Flux swing target <input type="range" id="w13-b" min="0.10" max="0.25" step="0.01" value="0.16"> <span id="w13-bv"></span></label>
+      <label>Secondary volts at full current <input type="range" id="w13-v" min="26" max="40" step="1" value="32"> <span id="w13-vv"></span></label>
+      <label>Bus trough at low mains <input type="range" id="w13-vt" min="220" max="290" step="5" value="250"> <span id="w13-vtv"></span></label>
+      <label>Highest regulated duty <input type="range" id="w13-d" min="0.30" max="0.48" step="0.01" value="0.42"> <span id="w13-dv"></span></label>
+      <div class="readings">
+        <div><small>Turns Np : Ns</small><span class="out" id="w13-turns">–</span></div>
+        <div><small>Duty at low mains</small><span class="out" id="w13-duty">–</span></div>
+        <div><small>Flux swing</small><span class="out" id="w13-db">–</span></div>
+        <div><small>Swing if duty hits its limit at 253 V</small><span class="out" id="w13-dbt">–</span></div>
+        <div><small>Unregulated no-load voltage</small><span class="out" id="w13-ocv">–</span></div>
+        <div><small>Primary current at 120 A</small><span class="out" id="w13-ip">–</span></div>
+        <div><small>Magnetising current</small><span class="out" id="w13-im">–</span></div>
+      </div>
+      <p class="note" id="w13-warn"></p>
+      <p class="note">Calculated from the formulas above with TDK's A<sub>e</sub> and inductance factors; the trainer core is there to show why a 3 kW set needs a bigger one.</p>
+    </div>
+    
+<script>
+(() => {
+  const g = id => document.getElementById(id);
+  const CORES = { e42: [234e-6, 5400e-9], e65: [535e-6, 7900e-9], e65x2: [1070e-6, 15800e-9] };
+  const ids = ['w13-core', 'w13-f', 'w13-b', 'w13-v', 'w13-vt', 'w13-d'];
+  function run() {
+    const [ae, al] = CORES[g('w13-core').value];
+    const f = +g('w13-f').value * 1000, bt = +g('w13-b').value, vsec = +g('w13-v').value, vt = +g('w13-vt').value, dmax = +g('w13-d').value;
+    g('w13-fv').textContent = (f / 1000) + ' kHz'; g('w13-bv').textContent = bt.toFixed(2) + ' T';
+    g('w13-vv').textContent = vsec + ' V'; g('w13-vtv').textContent = vt + ' V'; g('w13-dv').textContent = dmax.toFixed(2);
+    const T = 1 / f, np = Math.ceil(vt * dmax * T / (bt * ae) - 1e-9);
+    const ns = Math.ceil(np * vsec / (vt * dmax) - 1e-9), n = ns / np;
+    const d = vsec / (vt * n), vsx = vsec / n * T, db = vsx / (np * ae), dbt = 357.8 * dmax * T / (np * ae);
+    const lm = al * np * np, im = vsx / lm;
+    g('w13-turns').textContent = np + ' : ' + ns;
+    g('w13-duty').textContent = d.toFixed(2);
+    g('w13-db').textContent = db.toFixed(3) + ' T';
+    g('w13-dbt').textContent = dbt.toFixed(2) + ' T';
+    g('w13-ocv').textContent = (357.8 * n).toFixed(0) + ' V';
+    g('w13-ip').textContent = (120 * n).toFixed(1) + ' A';
+    g('w13-im').textContent = im.toFixed(2) + ' A';
+    const warn = [];
+    if (d > 0.45) warn.push('Duty above 0.45 leaves too little off-time to reset the core: use more secondary turns.');
+    if (dbt > 0.3) warn.push('If the duty ever reaches its limit at high mains, the core approaches saturation (N97: 0.33 T at 100 °C). Clamp the volt-seconds or add turns.');
+    if (np > 40) warn.push('Over 40 primary turns: the copper will not fit at this current. Use a bigger core or a higher frequency.');
+    if (f > 60000) warn.push('Above about 60 kHz, IGBT switching loss grows quickly: check E_on + E_off × f.');
+    g('w13-warn').textContent = warn.length ? warn.join(' ') : 'No warnings at these settings.';
+  }
+  ids.forEach(id => g(id).addEventListener('input', run));
+  run();
+})();
+</script>
+
+
+    <h2 id="output">Output rectifier and choke</h2>
+    <ul>
+      <li><b>Diode voltage.</b> With no load and the duty at its limit, the secondary would reach the bus times the ratio: 358 × 0.3125 = 112 V, plus ringing from leakage inductance. Use 200 V ultrafast diodes, put an RC snubber across each, and keep the measured peak below 160 V (<a href="../theory/t22-power-rectifiers-recovery.html#parasitic-inductance-and-the-snubber">snubbers</a>).</li>
+      <li><b>Diode current.</b> D3 conducts while the switches are on and D4 while they are off, so together they always carry the output current. At 120 A and 0.286 duty, D3 averages 34 A and D4 86 A. When the rod sticks, the output is near 0 V, the duty is nearly zero and D4 carries almost all the current, so rate the D4 position for the full current with parallel devices. Their loss, about 1.2 V × 120 A = 144 W, is the largest in the set; the output diodes get their own heatsink in the coolest air (<a href="../theory/t22-power-rectifiers-recovery.html#stored-carriers-and-reverse-recovery">reverse recovery</a>).</li>
+      <li><b>Choke.</b> During the off-time the choke has the output voltage across it, so its ripple is ΔI = V × t<sub>off</sub> ÷ L. For 20% ripple (24 A) at the rated point: L = 26.8 V × 17.85 µs ÷ 24 A = 19.9 µH, so use 20 µH. At a 140 A current limit plus half the ripple it stores ½ × L × I² = ½ × 20 µH × 152² = 0.23 J, which sets the core size: choose a gapped ferrite or iron-powder core rated for that energy at 100 °C from the maker's selection chart, and check that L holds at 152 A. Below about 12 A the current becomes discontinuous and a small arc is harder to hold; sets use a larger or a "swinging" choke for that.</li>
+    </ul>
+
+    <h2 id="control">Control and protection</h2>
+    <p>The controller is a <a href="../theory/t21-switching-converters-control.html#from-a-knob-to-regulated-welding-current">current loop</a>: it compares the measured output current with the knob setting and adjusts the duty, pulse by pulse (<a href="../theory/t31-feedback-control.html">feedback control</a>). Many sets use an analogue PWM controller; the set in the Haseeb Electronics video series uses a UC3846 current-mode controller. A microcontroller can add the welding functions in software.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Function</th><th scope="col">How</th><th scope="col">Starting value to tune with a welder</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Current setting</th><td>Potentiometer to the loop's set point; output current from a Hall sensor or shunt</td><td>10–120 A</td></tr>
+        <tr><th scope="row">Pulse-by-pulse limit</th><td>Primary current transformer, 1:100, into 10 Ω: 37.5 A gives 3.75 V; a comparator ends the pulse above 4.5 V (45 A)</td><td>45 A primary</td></tr>
+        <tr><th scope="row">Hot start</th><td>Extra current for a short time after the arc strikes, to heat the rod end</td><td>+30% for 0.3 s</td></tr>
+        <tr><th scope="row">Arc force</th><td>Extra current when the arc voltage falls (the rod is close to the pool), to stop it sticking</td><td>Below 18 V, add up to 40%</td></tr>
+        <tr><th scope="row">Anti-stick</th><td>If the output stays near 0 V, drop to a low current so the rod can be freed</td><td>Below 8 V for 0.5 s → 20 A</td></tr>
+        <tr><th scope="row">No-load voltage</th><td>A voltage loop holds the open-circuit voltage at a set value below the 112 V the transformer could give; a VRD lowers it further when idle</td><td>The limit in IEC 60974-1 for your declared use</td></tr>
+        <tr><th scope="row">Volt-second clamp</th><td>Maximum duty scaled to the bus voltage</td><td>D<sub>max</sub> = 105 V ÷ V<sub>bus</sub></td></tr>
+        <tr><th scope="row">Start sequence</th><td>Auxiliary supply up, bus charged through the resistor, relay closed, then soft start</td><td>Relay at 90% of bus; PWM 0.1 s later</td></tr>
+        <tr><th scope="row">Thermal and supply faults</th><td>Thermal switches on both heatsinks; bus under- and over-voltage; fan running</td><td>Stop above 80 °C heatsink; restart when cooled</td></tr>
+      </tbody>
+    </table></div>
+    <p>The <a href="../theory/t21-switching-converters-control.html#auxiliary-supply-and-startup-sequence">auxiliary supply</a> is a small flyback converter from the bus giving 15 V for the controller and gate drive and 24 V for the fan.</p>
+
+    <h2 id="losses">Losses, heatsinks and the fan</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Where</th><th scope="col">Loss at 120 A</th><th scope="col">Basis</th></tr></thead>
+      <tbody><tr><th scope="row">Input bridge</th><td>22 W</td><td>2 diodes × about 1.0 V (assumed; read the datasheet) × 11.2 A average</td></tr><tr><th scope="row">IGBTs, conduction</th><td>39 W</td><td>2 in series × 1.8 V (assumed V<sub>CE(sat)</sub> hot) × 37.5 A × duty 0.286</td></tr><tr><th scope="row">IGBTs, switching</th><td>48 W</td><td>E<sub>on</sub> + E<sub>off</sub> of 0.6 mJ per switch per cycle (assumed; read the datasheet at your current, voltage, gate resistor and 125 °C) × 2 × 40,000</td></tr><tr><th scope="row">Transformer</th><td>38 W</td><td>copper 21 W calculated from wire and foil size, × 1.5 for high-frequency effects; core under 2 × 6.3 W (TDK at 100 mT, 100 kHz), less at 40 kHz</td></tr><tr><th scope="row">Output diodes and snubbers</th><td>154 W</td><td>1.2 V (assumed) × 120 A, as D3 or D4 always carries the output current; snubbers about 10 W</td></tr><tr><th scope="row">Output choke</th><td>15 W</td><td>allowance; calculate from your winding</td></tr><tr><th scope="row">Auxiliary supply, fan, control</th><td>25 W</td><td>allowance</td></tr><tr><th scope="row">Filter, capacitors, relay, wiring, sensor</th><td>30 W</td><td>allowance</td></tr>
+        <tr><th scope="row">Total</th><td>371 W</td><td>Efficiency 2,976 ÷ 3,347 = 89%; W09 assumed 85%</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li><b>Output-diode heatsink:</b> 154 W with the heatsink at most 85 °C in 45 °C air inside the case needs (85 − 45) ÷ 154 = 0.26 K/W: a finned tunnel heatsink with forced air. Then check each diode's junction: T<sub>j</sub> = T<sub>heatsink</sub> + P × (R<sub>th,j-c</sub> + R<sub>th,c-s</sub>), below the datasheet limit with margin.</li>
+      <li><b>IGBT heatsink:</b> about 89 W with the reset diodes, and the bridge's 22 W on the same or a third heatsink.</li>
+      <li><b>Airflow:</b> carrying 371 W away with a 15 °C rise needs Q = P ÷ (ρ × c × ΔT) = 371 ÷ (1.2 × 1005 × 15) = 74 m³/h (43 CFM). A fan delivers much less than its free-air rating through heatsinks and grilles, so choose one rated for about twice that and measure the airflow in the case.</li>
+      <li><b>Duty cycle:</b> heatsinks take minutes to warm, so the 35% rating is proved by test, not by calculation: run the W10 load test in a 40 °C room and record the temperatures at the end of each 3.5-minute on period.</li>
+    </ul>
+
+    <h2 id="bom">Specification bill of materials: buy or make</h2>
+    <p>Part numbers are given where this page's numbers came from the part's own data sheet; the rest are procurement specifications to send with the W09 request for quotation.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Qty</th><th scope="col">Part</th><th scope="col">Specification</th><th scope="col">Buy or make</th></tr></thead>
+      <tbody>
+        <tr><td>4</td><th scope="row">Ferrite core halves</th><td>TDK <b>B66387G0000X197</b>, E65/32/27, N97, ungapped (two sets, stacked). <a href="https://www.digikey.in/en/products/detail/tdk/B66387G0000X197/22595443">DigiKey India</a> · <a href="https://www.tdk-electronics.tdk.com/inf/80/db/fer/e_65_32_27.pdf">TDK data sheet</a></td><td>Buy</td></tr>
+        <tr><td>1</td><th scope="row">Coil former</th><td>TDK <b>B66388A2000T001</b>, for two stacked E65/32/27 sets, 155 °C. <a href="https://www.digikey.in/en/products/detail/tdk/B66388A2000T001/3914878">DigiKey India</a></td><td>Buy</td></tr>
+        <tr><td>1</td><th scope="row">Main transformer</th><td>16 : 5 turns, Figure 3; enamelled wire 0.5 mm grade 2, copper foil 0.3 mm, PET tape, PTFE sleeving</td><td>Make: wind in-house (W12 method)</td></tr>
+        <tr><td>1</td><th scope="row">Output choke</th><td>20 µH at 152 A, core sized for 0.23 J at 100 °C</td><td>Make, or buy wound to your drawing</td></tr>
+        <tr><td>2 (+2 spare)</td><th scope="row">IGBTs Q1, Q2</th><td>600 V, ≥ 50 A at 100 °C case, short-circuit rated; E<sub>on</sub>, E<sub>off</sub> stated at about 40 A</td><td>Buy</td></tr>
+        <tr><td>2</td><th scope="row">Reset diodes D1, D2</th><td>600 V ultrafast, 8 A class</td><td>Buy</td></tr>
+        <tr><td>as needed</td><th scope="row">Output diodes D3, D4</th><td>200 V ultrafast in parallel: D3 position ≥ 60 A average, D4 position ≥ 140 A average; with RC snubbers</td><td>Buy</td></tr>
+        <tr><td>1</td><th scope="row">Bridge rectifier</th><td>35 A, 1000 V, single phase, heatsink-mounted</td><td>Buy</td></tr>
+        <tr><td>4 + 2</td><th scope="row">Bus capacitors</th><td>680 µF, 400 V, 105 °C electrolytic, ripple rating checked; plus 1 µF, 630 V polypropylene film</td><td>Buy</td></tr>
+        <tr><td>1 + 1</td><th scope="row">Inrush resistor and relay</th><td>22 Ω wire-wound, rated for a 174 J pulse; relay contacts 30 A, 250 V AC, 24 V coil</td><td>Buy</td></tr>
+        <tr><td>1 set</td><th scope="row">EMI filter parts</th><td>X2 capacitors, common-mode choke above 25 A, Y capacitors (leakage checked)</td><td>Buy</td></tr>
+        <tr><td>1 + 1</td><th scope="row">Current sensors</th><td>Output Hall sensor 200 A (or shunt), primary current transformer 1:100</td><td>Buy; CT may be wound in-house</td></tr>
+        <tr><td>1</td><th scope="row">Gate-drive transformer</th><td>1 primary, 2 isolated secondaries, insulation for the bus voltage</td><td>Make or buy wound</td></tr>
+        <tr><td>3</td><th scope="row">Heatsinks</th><td>Output diodes ≤ 0.26 K/W with forced air; IGBTs and bridge sized from their losses</td><td>Buy extrusion, machine in-house</td></tr>
+        <tr><td>1</td><th scope="row">Fan</th><td>24 V DC, about 148 m³/h free air, with guard</td><td>Buy</td></tr>
+        <tr><td>1</td><th scope="row">Control and power PCBs</th><td>Your schematic and layout (<a href="../theory/t40-pcb-layout-and-emc.html">layout and EMC</a>)</td><td>Design in-house, fabricate at a PCB house</td></tr>
+        <tr><td>1</td><th scope="row">Case, harness, sockets, cord</th><td>From W09's drawings and BOM</td><td>Make case and harness; buy the rest</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="order">Order of design and proof</h2>
+    <ol class="steps">
+      <li><p>Freeze the specification and the duty-test conditions (W09).</p></li>
+      <li><p>Choose the topology and work the bus envelope (this page).</p></li>
+      <li><p>Size the transformer, wind a sample by the W12 method, and measure Lp, the ratio and the leakage inductance.</p></li>
+      <li><p>Choose the semiconductors from their datasheets, redo the loss table with their numbers, then size heatsinks and the fan.</p></li>
+      <li><p>Draw the schematic and lay out the PCBs, keeping the switching loops small.</p></li>
+      <li><p>Bring the power stage up from a 48 V current-limited bench supply as the bus: check the gate timing, the duty limit, the transformer's polarity, the reset waveform and the diode voltages with a scope. The secondary then gives at most 48 × 0.42 × 0.3125 ≈ 6.3 V, enough to test the current loop into a 1 Ω, 100 W resistor at a few amperes.</p></li>
+      <li><p>With a mentor, raise the bus from the mains through an isolating transformer, a variac and a lamp limiter, watching the switch and diode voltages at each step.</p></li>
+      <li><p>Load-bank tests at 60, 85 and 120 A, the duty test, protection tests and welding trials (W10).</p></li>
+      <li><p>Freeze the BOM, drawings and test limits for production.</p></li>
+    </ol>
+
+    <h2 id="video">Watch it</h2>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=GWhrfFw_OvQ">INGCO IGBT inverter welding machine: what's inside, how it works · LuxterMoonTv</a><br>Find each stage of Figure 1 in a real set: the mains filter, the bridge and bus capacitors, the IGBTs on their heatsink, the ferrite transformer, the output diodes on a second heatsink, the choke, the fan and the control board. Then watch <a href="https://www.youtube.com/watch?v=bO2Inr9qJUU">the output rectifier circuit explained, part 2 (Haseeb Electronics)</a> for how the output diodes and their snubbers are laid out and tested.</p>
+
+    <h2 id="final-check">Final check: design-review limits</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Check</th><th scope="col">Limit</th><th scope="col">This design</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Duty at low mains, full output</th><td>≤ 0.42</td><td>0.41</td></tr>
+        <tr><th scope="row">Flux swing, normal</th><td>≤ 0.16 T</td><td>0.150 T</td></tr>
+        <tr><th scope="row">Flux swing, worst transient</th><td>clamped by D<sub>max</sub> = 105 V ÷ V<sub>bus</sub></td><td>0.22 T without the clamp</td></tr>
+        <tr><th scope="row">IGBT peak voltage, measured</th><td>≤ 480 V (80% of 600 V)</td><td>bus 358 V + overshoot: measure</td></tr>
+        <tr><th scope="row">Output diode peak, measured</th><td>≤ 160 V (80% of 200 V)</td><td>112 V + ringing: measure</td></tr>
+        <tr><th scope="row">Bus sag at full load, low mains</th><td>≤ 45 V</td><td>41 V</td></tr>
+        <tr><th scope="row">Transformer hot spot</th><td>≤ 120 °C (former rated 155 °C)</td><td>measure in the duty test</td></tr>
+        <tr><th scope="row">Heatsinks at the end of the 35% cycle, 40 °C room</th><td>≤ 85 °C</td><td>measure in the duty test</td></tr>
+        <tr><th scope="row">Efficiency at 120 A</th><td>≥ 85% (W09's assumption)</td><td>89% calculated</td></tr>
+        <tr><th scope="row">No-load voltage and insulation</th><td>The limits in IEC 60974-1 / IS 16593 Part 1 for your declared use</td><td>From the qualification lab (W10)</td></tr>
+      </tbody>
+    </table></div>
+    <p>Built or calculated? Calculated. This design has not been built or tested in this course. Values marked "assumed" are typical datasheet figures to replace with your parts' numbers, and every limit above is proved on the first unit.</p>
+
+    <h2 id="check-yourself">Check yourself</h2>
+    <details class="quiz"><summary>Why must the duty of a two-switch forward stay below 0.5?</summary><div class="answer"><p>After each pulse the core must <strong>reset</strong>. The reset diodes put the bus voltage back across the winding in the other direction, so resetting takes as long as the pulse did. If the on-time were longer than the off-time, the flux would climb a little every cycle until the core saturated.</p></div></details>
+    <details class="quiz"><summary>The mains rises from 230 V to 253 V while you weld. What happens to the duty and to the flux swing?</summary><div class="answer"><p>The current loop <strong>shortens the duty</strong> so that bus voltage × on-time, the volt-seconds, stays what the output needs. The flux swing therefore stays the same. Only a transient at the duty limit raises it, which is why the maximum duty is scaled down as the bus rises.</p></div></details>
+    <details class="quiz"><summary>Why is the freewheel diode D4 rated for the full output current, when it normally carries only about 70% of it on average?</summary><div class="answer"><p>When the rod <strong>sticks</strong> the output is close to 0 V, so the duty falls almost to zero and D4 carries the current nearly all the time. It must survive that until anti-stick or the operator frees the rod.</p></div></details>
+    <details class="quiz"><summary>A set is rated 120 A at 35% duty. About what current could it give continuously?</summary><div class="answer"><p>About <strong>120 × √0.35 ≈ 71 A</strong>, if the heating goes with the square of the current. Real sets state a 100% figure from their own test, which may differ.</p></div></details>
+    <details class="quiz"><summary>Which loss is the largest in this design, and what does that mean for the layout?</summary><div class="answer"><p>The <strong>output diodes</strong>, about 1.2 V × 120 A ≈ 144 W, because they carry the whole welding current. They get their own heatsink, in the coolest air from the fan, and their temperature is the first thing to watch in the duty test.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can work out the bus range, ripple and inrush from the mains limits.</span></li>
+      <li><input type="checkbox"><span>I can size a forward-converter transformer from volt-seconds and check it for saturation.</span></li>
+      <li><input type="checkbox"><span>I can choose switch and diode ratings with margin and estimate their losses.</span></li>
+      <li><input type="checkbox"><span>I can size the output choke, heatsinks and airflow.</span></li>
+      <li><input type="checkbox"><span>I can list the control functions of a stick set and how each is made.</span></li>
+    </ul>
+    <a class="crosslink" href="w10-qualify-and-sell-a-stick-welding-set.html">W10 · Prove the design on a load bank before selling it</a>
+  </main>
+</div>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-draw"></script>
+</body>
+</html>

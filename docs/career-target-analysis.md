@@ -339,7 +339,7 @@ contigency plan". Search SEEK in Melbourne. The keyword search matches loosely, 
 | --- | --- |
 | A: BMS and building controls | BMS technician, BMS engineer, building management system, building automation, building controls, BMCS, controls technician, HVAC controls, DDC, Niagara, Tridium, BACnet, energy management system, building services technician |
 | B: neighbours that train newcomers | fire technician, fire alarm technician, fire detection, fire systems technician, EWIS; security technician, CCTV technician, access control technician, electronic security, intercom; field service technician, service technician, maintenance technician, equipment technician, electronics technician, test and tag |
-| C: automation and testing | PLC technician, automation technician, instrument technician, electrical technician, SCADA, commissioning technician, test technician, calibration technician |
+| C: automation and testing | PLC technician, automation technician, instrument technician, electrical technician, SCADA, commissioning technician, test technician, calibration technician; added 1 Dec from the owner's example advert (95774068, "Control Systems Technician"): control systems technician, controls technician, SCADA technician, E&I technician, electrical and instrumentation, OT technician, industrial automation, Ignition, Citect |
 | D: energy | solar technician, battery technician, EV charger technician, metering technician |
 
 Add "trainee", "training provided" or "no experience" to any of them to find the adverts that take newcomers.

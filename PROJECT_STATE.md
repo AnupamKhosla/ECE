@@ -38,6 +38,8 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
   from the P23 panel; theory pages T09, T19, T28, T34 and T74 link back to them.
 - Foundation P201 (1 Dec), after P188: a general board-repair method that the laptop, welding and power-tool
   lessons build on.
+- Welding Part E (1 Dec): W13 designs W09's 120 A inverter set stage by stage with numbers (calculated, not built);
+  W14 (production line) follows.
 - Bench circuits not yet built for the course say so on the page ("Built or calculated?"), with what was calculated.
 - Foundation is read in catalogue order, so a lesson's "Before this" may only name earlier Foundation lessons (Theory
   links are fine). `tests/catalogue.test.mjs` fails otherwise (1 Dec). On 1 Dec P109 and P110, which need the scope,

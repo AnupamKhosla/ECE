@@ -488,6 +488,9 @@ window.TOC = {
           { n: "W10", file: "welding/w10-qualify-and-sell-a-stick-welding-set.html", title: "Qualify and sell a stick welding set in India", d: "Load-test, qualify and cost a manual pilot with evidence for every serial number." },
           { n: "W11", file: "welding/w11-make-and-test-welding-leads.html", title: "Make and test a welding lead set", d: "Cut 25 mm² copper, fit the holder and work clamp, and screen milliohm resistance on a bench jig." },
           { n: "W12", file: "welding/w12-hand-wind-a-ferrite-transformer.html", title: "Hand-wind and test a ferrite transformer", d: "Wind a 24-to-12-turn trainer, then measure inductance, ratio and polarity on a low-voltage bench." }
+        ]},
+        { title: "Part E · Design your own sets and make them in a batch", blurb: "Work out every stage of an inverter set with numbers, then turn one proven design into a small production line.", chapters: [
+          { n: "W13", file: "welding/w13-design-an-inverter-stick-welding-set.html", title: "Design an inverter stick welding set, stage by stage", d: "Bus, inrush, two-switch forward stage, transformer, output diodes and choke, control, losses and cooling, each with numbers." }
         ]}
       ]
     },

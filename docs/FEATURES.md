@@ -146,6 +146,16 @@
   read the adverts that mention programming to see whether software experience is accepted in place of controls
   experience.
 
+## Check job data like this SEEK advert too, or give search keywords (owner, 2026-12-01) — Asked: 1×
+- Owner, 1 Dec 15:05 IST, during the power-tools and welding run, sending
+  https://au.seek.com/job/95774068: "check these kinda of jobs data too", then "or give me keywords to search for".
+- Answered 1 Dec 15:10 IST. The advert is "Control Systems Technician (Casual)", Beyond Electrical Engineering,
+  Melbourne. It asks for an A-grade electrical licence, 5+ years of control-systems work, PLC/SCADA fault finding and
+  programming (Siemens, Rockwell, Schneider, Ignition, Citect), IP networking and a driver's licence. The saved data
+  already covers this kind as "PLC / SCADA / automation" (docs/career-target-analysis.md, findings 1 and 3 and the
+  Victoria table). Keywords for this kind were added to plan C there.
+- Status: waiting for the owner. A fresh SEEK run for this kind would be done in seek_flutter and needs his go.
+
 ## How do the three books divide one topic? (owner, question, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov: "foundation book is good. but the confusiuon is theory and practicle then will have same topics
   repeated? like in foundation book you goona explain same say led with battery circuit. i am confuesd. that is the
@@ -442,4 +452,10 @@
   create my own produciton likne of custom welding machines, I could repair em and so on."
 - Found 1 Dec: W00–W12 (repair, a shop-made DC stick set, selling in India, leads, ferrite transformer). Missing:
   inverter design with numbers for every stage, and production (jigs, test station, burn-in, QC, costing).
-- Status: planned for 1 Dec afternoon.
+- Done 1 Dec: W13 "Design an inverter stick welding set, stage by stage" (new Welding Part E): W09's 120 A set worked
+  through in numbers. It covers the bus (4 × 680 µF, 41 V sag, 252 V trough), the inrush limit (22 Ω, 174 J), a
+  two-switch forward stage at 40 kHz, and the transformer: two stacked TDK E65/32/27 N97 sets, 16:5 turns, a 0.150 T
+  swing, a volt-second clamp, and the copper checked against TDK's 435 mm² former. Then the output diodes and the
+  20 µH choke, control and protection, a 371 W loss table (89%), heatsinks and airflow, a buy-or-make BOM, the order
+  of proof, a transformer-sizing widget and three figures. TDK data were read from its October 2024 data sheet.
+- Next: W14, from one proven set to a small production line.
