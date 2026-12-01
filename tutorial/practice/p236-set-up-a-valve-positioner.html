@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P236 · Set up a valve positioner and prove the valve's travel: linkage, auto-calibration, stroke and step tests</title>
+<meta name="description" content="Set up a smart positioner on an air-to-open control valve: check the nameplates, square the feedback lever, set the air supply, run the auto-calibration, then prove the travel with a five-point stroke test read on the yoke scale and a small-step test. A working bench on this page holds five valves with a slipped linkage, a short span, tight packing and low supply to find.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-orange">
+</head>
+<body class="book-auto">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Automation and Instrumentation › Part 4 · Process control loops</div>
+    <span class="eyebrow">Automation · P236</span>
+    <h1>Set up a valve positioner and prove the valve's travel: linkage, auto-calibration, stroke and step tests</h1>
+    <p class="lede">A control valve's positioner turns the controller's 4–20 mA into a stem position. It measures the stem through a feedback lever and adjusts the air in the actuator until the stem is where the signal asks. If the positioner is set up badly, the loop is tuned around a valve that is not where everyone thinks it is. On this page you set up a positioner in the order a technician works on site, then prove the valve's travel on a bench that holds five valves. Four of them have a fault the positioner's own display does not show.</p>
+    <div class="meta"><span><b>Time</b> 1½ hours</span><span><b>Kit</b> a browser (the bench runs on this page); Python 3 for the step test</span><span><b>Before this</b> <a href="p231-instrument-tubing-and-compression-fittings.html">P231 · instrument tubing</a>, <a href="p227-free-pid-tuning-lab.html">P227 · a sticky valve on a trend</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <img src="../assets/photos/commercial/needle-valve-actuator.jpg" width="960" height="720" loading="lazy" decoding="async" alt="A small valve with an electric actuator mounted on a pipe assembly">
+        <figcaption>Comparable equipment: a small valve with an electric actuator. The difference that matters: an electric actuator controls its own position inside its housing. The valve in this lesson is moved by air against a spring, which sets its fail position, and a separate positioner bolted to its yoke controls the air.<br><small>Photo by Ie edits. <a href="https://commons.wikimedia.org/wiki/File:Automated_needle_valve_with_electric_actuator.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <img src="../assets/photos/shop-labs/air-filter-regulator-cutaway.jpg" width="500" height="783" loading="lazy" decoding="async" alt="Cutaway photograph of a compressed-air filter regulator showing two pipe ports, an adjustment screw and a spring">
+        <figcaption>A filter regulator, cut open. One like it feeds the positioner: it cleans the instrument air and sets the supply pressure that the actuator's nameplate asks for. Too little supply is one of the faults on the bench below.<br><small>Photo from Museo Nazionale della Scienza e della Tecnologia Leonardo da Vinci, Milan. <a href="https://commons.wikimedia.org/wiki/File:Filtro_riduttore_di_pressione_per_aria_compressa_-_Museo_scienza_tecnologia_Milano_10921_dia.jpg">Original photograph</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</small></figcaption>
+      </figure>
+    </div>
+    <p><b>Built or tested?</b> Simulated. The valve, actuator and positioner on this page are a model in <a href="../assets/labs/valve/positioner_check.py">positioner_check.py</a>, run with Python 3 on 1 Dec 2026, and the same model in JavaScript in your browser. No real valve or positioner was set up for this lesson. The videos below show the same work on real positioners.</p>
+
+    <h2 id="what">What the positioner does</h2>
+    <figure>
+      <svg viewBox="0 0 860 470" role="img" aria-label="Drawing of the bench. A globe valve on a pipe, with a yoke above it and a spring-and-diaphragm actuator on top. A travel scale on the yoke shows 0, 50 and 100 percent against a pointer on the stem connector. The positioner is bolted to the yoke; its feedback lever is clamped to the stem connector and is square to the stem at 50 percent travel. The positioner's output air goes to the actuator below the diaphragm. A filter regulator with a gauge set to 140 kilopascals feeds the positioner's supply port. A loop calibrator sources 4 to 20 milliamps into the positioner's signal terminals.">
+        <path class="s-line" d="M40 365 H560 M40 405 H560"/>
+        <ellipse class="f-panel s-line" cx="300" cy="385" rx="66" ry="44"/>
+        <text class="t t-small" x="300" y="390" text-anchor="middle">globe valve</text>
+        <rect class="f-panel s-line" x="284" y="300" width="32" height="42"/>
+        <path class="s-line" d="M258 300 V196 H342 V300 M258 300 H342"/>
+        <path class="s-line" d="M300 148 V342"/>
+        <rect class="f-accent" x="290" y="246" width="20" height="14"/>
+        <path class="s-thin" d="M236 222 H250 M240 238 H250 M236 254 H250 M240 270 H250 M236 286 H250"/>
+        <text class="t t-small" x="230" y="226" text-anchor="end">100</text><text class="t t-small" x="230" y="258" text-anchor="end">50</text><text class="t t-small" x="230" y="290" text-anchor="end">0 %</text>
+        <path class="s-line" d="M290 253 H252"/>
+        <text class="t t-small t-bold" x="150" y="330" text-anchor="middle">travel scale on</text><text class="t t-small t-bold" x="150" y="346" text-anchor="middle">the yoke: read this</text>
+        <rect class="f-panel s-line" x="200" y="96" width="200" height="100" rx="18"/>
+        <path class="s-dash s-line" d="M206 150 H394"/>
+        <path class="s-thin" d="M208 104 l14 8 -14 8 14 8 -14 8 14 8 M378 104 l14 8 -14 8 14 8 -14 8 14 8"/>
+        <text class="t t-small" x="300" y="122" text-anchor="middle">spring pushes the</text><text class="t t-small" x="300" y="138" text-anchor="middle">stem down: shut</text>
+        <text class="t t-small" x="300" y="178" text-anchor="middle">air under the diaphragm lifts it</text>
+        <text class="t t-small t-bold" x="300" y="84" text-anchor="middle">actuator: spring range 20–100 kPa, air-to-open, fails shut</text>
+        <rect class="f-wash s-line" x="470" y="214" width="140" height="84" rx="6"/>
+        <text class="t t-small t-bold" x="540" y="240" text-anchor="middle">positioner</text><text class="t t-small" x="540" y="258" text-anchor="middle">4–20 mA in,</text><text class="t t-small" x="540" y="274" text-anchor="middle">air out</text>
+        <path class="s-line" d="M342 290 H470"/>
+        <path class="s-red s-line" d="M310 253 H470"/>
+        <text class="t t-small t-red" x="350" y="230">feedback lever,</text><text class="t t-small t-red" x="350" y="245">square at 50 %</text>
+        <path class="s-blue s-line" d="M540 214 V170 H400"/>
+        <text class="t t-small t-blue" x="550" y="190">output air,</text><text class="t t-small t-blue" x="550" y="205">0 to supply</text>
+        <rect class="f-panel s-line" x="680" y="226" width="80" height="64" rx="4"/>
+        <text class="t t-small" x="720" y="254" text-anchor="middle">filter</text><text class="t t-small" x="720" y="270" text-anchor="middle">regulator</text>
+        <circle class="f-panel s-line" cx="720" cy="196" r="20"/><path class="s-line" d="M720 196 L732 186"/>
+        <text class="t t-small t-bold" x="748" y="192">140 kPa</text>
+        <path class="s-blue s-line" d="M680 256 H610 M760 256 H850"/>
+        <text class="t t-small t-blue" x="806" y="246" text-anchor="middle">plant air</text>
+        <text class="t t-small t-blue" x="645" y="246" text-anchor="middle">supply</text>
+        <rect class="f-panel s-line" x="670" y="350" width="170" height="70" rx="6"/>
+        <text class="t t-small t-bold" x="755" y="378" text-anchor="middle">loop calibrator</text><text class="t t-small" x="755" y="396" text-anchor="middle">sources 4–20 mA</text>
+        <path class="s-line" d="M520 298 V372 H670 M560 298 V398 H670"/>
+        <text class="t t-small" x="615" y="366" text-anchor="middle">+</text><text class="t t-small" x="615" y="392" text-anchor="middle">−</text>
+        <text class="t t-small" x="40" y="450">Drawing, not to scale. The bench is a valve on the shop floor or a valve isolated and bypassed in the plant.</text>
+      </svg>
+      <figcaption>Figure 1. The bench: a valve, its positioner, the air supply and a milliamp source. The travel scale on the yoke is the independent reading. The positioner's own display only repeats what its feedback lever tells it.</figcaption>
+    </figure>
+    <p>The positioner is a small controller of its own. It turns the signal into a travel setpoint, compares it with the stem position from the feedback lever, and fills or vents the actuator until the two agree. The controller's output decides <em>where</em> the valve should be; the positioner makes it get there despite friction, process forces and air-supply changes. That works only if the positioner knows where the stem really is. A smart positioner's display, its HART reading and a feedback signal to the control system all come from that same lever. This is why every check below is read on the yoke's travel scale (<a href="../theory/t45-commercial-hvac-device-signals.html#separate-actuator-command-position-and-result">T45: command, position and result are three readings</a>; <a href="../theory/t42-pneumatic-force-and-feedback.html#read-positions-and-independent-sensors">T42: independent position sensing</a>).</p>
+
+    <h2 id="kit">Tools and readings</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Tool</th><th scope="col">Specification</th><th scope="col">Photo</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Loop calibrator</th><td>Sources 0–24 mA to 0.01 mA, and can drive the positioner's input voltage at 20 mA (on the positioner's datasheet; see the <a href="../theory/t16-signals-noise-loops.html#the-loop-voltage-budget">loop voltage budget</a>)</td><td><a class="preview-trigger" href="../assets/photos/meter.jpg" data-image-preview="Multimeter, for comparison" data-preview-note="Comparable equipment: a multimeter measures the loop current but cannot source it. A loop calibrator does both." data-preview-source="p236-meter-src" aria-haspopup="dialog">Meter</a></td></tr>
+        <tr><th scope="row">Filter regulator and gauge</th><td>Instrument air, set to the supply on the actuator's and positioner's nameplates and never above the actuator's maximum</td><td><a class="preview-trigger" href="../assets/photos/shop-labs/air-filter-regulator-cutaway.jpg" data-image-preview="Filter regulator, cutaway" data-preview-note="The adjustment screw on top sets the supply pressure." data-preview-source="p236-reg-src" aria-haspopup="dialog">Regulator</a></td></tr>
+        <tr><th scope="row">Travel reading</th><td>The yoke's travel scale; if there is none, a dial indicator on a magnetic base against the stem connector</td><td>–</td></tr>
+        <tr><th scope="row">Configuration</th><td>The positioner's local buttons, or a HART communicator for a HART positioner</td><td>–</td></tr>
+        <tr><th scope="row">Hand tools</th><td>Spanners and hex keys for the mounting kit; leak detector fluid for the tube fittings (<a href="p231-instrument-tubing-and-compression-fittings.html">P231</a>)</td><td>–</td></tr>
+        <tr><th scope="row">Documents</th><td>Valve datasheet, actuator and positioner nameplates, the loop drawing and the instrument index (<a href="p233-read-a-pid-index-and-datasheets.html">P233</a>), a stroke-test sheet</td><td>–</td></tr>
+      </tbody>
+    </table></div>
+    <p><small>Photo sources. <a id="p236-meter-src" href="https://commons.wikimedia.org/wiki/File:UT61D_digital_multimeter_front.jpg">Meter · Anselm Schüler, CC BY-SA 4.0</a> · <a id="p236-reg-src" href="https://commons.wikimedia.org/wiki/File:Filtro_riduttore_di_pressione_per_aria_compressa_-_Museo_scienza_tecnologia_Milano_10921_dia.jpg">Regulator · Museo Nazionale della Scienza e della Tecnologia, CC BY-SA 4.0</a>.</small></p>
+
+    <h2 id="safety">Before you touch it</h2>
+    <ul>
+      <li><b>The valve will travel end to end on its own.</b> The auto-calibration and the stroke test move it from shut to fully open. In the plant, the process must be isolated or on a bypass, under a permit, with the operator told. Otherwise do it on the bench.</li>
+      <li><b>Pinch points.</b> Keep fingers away from the stem connector, the feedback lever and the yoke whenever the positioner has both signal and air. It can move the stem at any moment.</li>
+      <li><b>Air.</b> Never set the supply above the actuator's maximum on its nameplate. Wear safety glasses, and vent the air before you undo a fitting.</li>
+      <li><b>Spring energy.</b> The actuator's spring is preloaded. Never open an actuator casing except by the maker's procedure.</li>
+    </ul>
+
+    <h2 id="order">Order of work</h2>
+    <ol class="steps">
+      <li><b>Read the nameplates against the datasheet:</b> stroke length, spring range (20–100 kPa here), fail action (air-to-open, fails shut), maximum supply, and the positioner's input (4–20 mA) and mounting kit. A disagreement stops the job until it is resolved.</li>
+      <li><b>Mount and square the linkage.</b> Bolt the positioner to the yoke with the kit for that valve. Clamp the feedback lever to the stem connector so that it is square to the stem at 50 % travel, with its pin at the mark for the stroke length if the lever has marks. Follow the mounting kit's instructions where they differ.</li>
+      <li><b>Connect the air.</b> Supply from the filter regulator to the positioner's supply port, output to the actuator, tube fittings leak-tested. Set the supply to the nameplate value: here 140 kPa, enough to stroke the 20–100 kPa spring fully with margin.</li>
+      <li><b>Connect the signal</b> from the loop calibrator to the positioner's terminals, with the right polarity, and set 12 mA.</li>
+      <li><b>Configure</b> the action (air-to-open), the characterisation (linear unless the loop's design asks for another), the tight shut-off cut-off (1 % here, which vents the actuator fully below 1 % of signal), and a split range if the valve has one (<a href="p234-ratio-and-split-range-control.html">P234</a>).</li>
+      <li><b>Run the auto-calibration</b> (also called initialisation or auto-stroke). The positioner drives the valve to both ends, stores where its lever reads shut and fully open, and sets its own control gains. Watch the whole stroke for jerks, stalls or noises.</li>
+      <li><b>Stroke test</b> at 4, 8, 12, 16 and 20 mA up, then back down, reading the yoke scale at each point. Record the positioner's own display beside it.</li>
+      <li><b>Step test</b> with small steps around mid-travel (below), to see whether the valve responds to the small changes a controller makes.</li>
+      <li><b>Prove the fail action:</b> at 50 %, remove the air supply, and then separately the milliamp signal. The valve must go shut each time. A fail-vent positioner, the common type, vents the actuator when it loses power; a fail-freeze positioner holds instead, so read the datasheet first.</li>
+      <li><b>Record as found and as left,</b> restore the air and signal, and hand the valve back.</li>
+    </ol>
+
+    <h2 id="bench">The bench: stroke-test five valves</h2>
+    <p>Each valve below has been mounted, connected and auto-calibrated, or so the job card says. Run the stroke test on each and decide whether it passes, and if not, what is wrong. The cut-off and characterisation settings are yours to change. This lesson's limits: every point within 1 % of travel on the yoke, up and down within 1 % of each other, and no hunting over 0.5 % while the signal is steady. A site's check sheet or the valve's specification sets its own limits, and those take priority.</p>
+    <div class="widget" id="p236-w">
+      <span class="label">Stroke test: 4–8–12–16–20 mA up and back down, 25 s per point</span>
+      <label>Valve on the bench <select id="p236-valve"><option value="0">Valve 1</option><option value="1">Valve 2</option><option value="2">Valve 3</option><option value="3">Valve 4</option><option value="4">Valve 5</option></select></label>
+      <label>Tight shut-off and full-open cut-off, % of signal <input type="number" id="p236-cut" value="1" min="0" max="5" step="0.5"></label>
+      <label>Characterisation <select id="p236-curve"><option value="linear">Linear</option><option value="eq">Equal percentage, 1:50</option></select></label>
+      <div class="readings">
+        <div><small>Supply gauge</small><span class="out" id="p236-sup">–</span></div>
+        <div><small>Worst error on the yoke</small><span class="out" id="p236-err">–</span></div>
+        <div><small>Worst up − down</small><span class="out" id="p236-hys">–</span></div>
+        <div><small>Worst hunting</small><span class="out" id="p236-hunt">–</span></div>
+      </div>
+      <div class="table-wrap"><table style="white-space:nowrap">
+        <thead><tr><th scope="col">Signal</th><th scope="col">Expected travel</th><th scope="col">Positioner shows</th><th scope="col">Yoke, going up</th><th scope="col">Yoke, coming down</th><th scope="col">Worst error</th><th scope="col">Up − down</th><th scope="col">Hunting</th></tr></thead>
+        <tbody id="p236-rows"></tbody>
+      </table></div>
+      <div id="p236-trace"></div>
+      <div class="lab-controls"><button type="button" id="p236-show">Show what is wrong with this valve</button></div>
+      <p class="note" id="p236-diag">Decide first, then check.</p>
+    </div>
+<script>
+(() => {
+  const DT = 0.01, SLO = 20, SHI = 100, VOL_TAU = 0.6, KP = 3, KI = 6, DB = 0.25;
+  const BENCH = ['linkage', 'none', 'packing', 'span', 'supply'];
+  const DIAG = {
+    none: 'Valve 2 is set up right. Every point is within 0.22 % on the yoke, up and down agree within 0.36 %, and it holds still. Sign the sheet.',
+    linkage: 'Valve 1: the feedback lever has slipped on the stem connector. The positioner\'s display agrees with the signal at every point, because it reads its own slipped lever; the yoke shows the stem about 4 % short through mid-travel. Clue: the display reads 4.0 % with the valve shut. The end points pass only because the cut-offs vent or fill the actuator fully. Fix: clamp the lever square to the stem at 50 % and run the auto-calibration again.',
+    packing: 'Valve 3: the gland packing is too tight. On average every point is on target, but at 50 % and 75 % the stem sticks, then jumps, about 0.9 % back and forth: stick-slip. Retuning the positioner only hides it. Fix the packing to the maker\'s instructions (adjust or replace), then stroke it again. Its step test is below.',
+    span: 'Valve 4: the stored span is about 5 % short of the real stroke, for example a calibration copied from another valve, or a stroke changed without a new auto-calibration. The error grows with travel: −1.4 % at 25 %, −3.6 % at 75 %. Clue: the display reads 105 % at full open. Fix: run the auto-calibration.',
+    supply: 'Valve 5: the supply is 90 kPa. The spring needs 100 kPa to reach full travel, so the valve stops at 87 % however hard the positioner tries. Everything else passes, which is why the 100 % point matters. Fix: set the regulator to the nameplate supply, then look for what pulled it down (a restriction, a dirty filter, a leak).'
+  };
+  const g = id => document.getElementById(id);
+  const target = (curve, ma) => { let s = Math.max(0, Math.min(100, (ma - 4) / 16 * 100)); if (curve === 'eq') s = (Math.pow(50, s / 100) - 1) / 49 * 100; return s; };
+  function valve(fault, cutoff, curve) {
+    return { fault, cutoff, curve, supply: fault === 'supply' ? 90 : 140, fs: fault === 'packing' ? 1.2 : 0.3, fk: fault === 'packing' ? 0.36 : 0.12, x: 0, p: 0, integ: 0 };
+  }
+  const sensed = v => v.fault === 'linkage' ? v.x + 4 : v.fault === 'span' ? v.x * 1.05 : v.x;
+  function step(v, ma) {
+    const s = (ma - 4) / 16 * 100; let pc;
+    if (s < v.cutoff) { pc = 0; v.integ = 0; }
+    else if (s > 100 - v.cutoff) { pc = v.supply; v.integ = v.supply; }
+    else {
+      const e = target(v.curve, ma) - sensed(v);
+      if (Math.abs(e) > DB) v.integ += KI * e * DT;
+      v.integ = Math.max(-20, Math.min(v.supply + 20, v.integ));
+      pc = v.integ + KP * e;
+    }
+    pc = Math.max(0, Math.min(v.supply, pc));
+    v.p += (pc - v.p) * DT / VOL_TAU;
+    const xf = (v.p - SLO) / (SHI - SLO) * 100;
+    if (xf - v.x > v.fs) v.x = xf - v.fk; else if (v.x - xf > v.fs) v.x = xf + v.fk;
+    v.x = Math.max(0, Math.min(100, v.x));
+  }
+  function settle(v, ma, seconds, trace) {
+    const n = Math.trunc(seconds / DT), last = n - Math.trunc(5 / DT);
+    let sx = 0, ss = 0, c = 0, mn = Infinity, mx = -Infinity;
+    for (let i = 0; i < n; i++) {
+      step(v, ma);
+      if (i % 50 === 0) trace.push([v.x, sensed(v), ma]);
+      if (i >= last) { sx += v.x; ss += sensed(v); c++; mn = Math.min(mn, v.x); mx = Math.max(mx, v.x); }
+    }
+    return [sx / c, mn, mx, ss / c];
+  }
+  const f2 = (n, sign) => (sign && n >= 0 ? '+' : '') + n.toFixed(2) + ' %';
+  function run() {
+    const fault = BENCH[+g('p236-valve').value], cutoff = Math.max(0, Math.min(5, parseFloat(g('p236-cut').value) || 0)), curve = g('p236-curve').value;
+    const v = valve(fault, cutoff, curve), trace = [], pts = [4, 8, 12, 16, 20], up = {}, down = {};
+    settle(v, 4, 10, trace);
+    pts.forEach(ma => { up[ma] = settle(v, ma, 25, trace); });
+    pts.slice().reverse().forEach(ma => { down[ma] = settle(v, ma, 25, trace); });
+    let wErr = 0, wHys = 0, wHunt = 0;
+    const expOf = ma => { const sig = (ma - 4) / 16 * 100; return sig < cutoff ? 0 : sig > 100 - cutoff ? 100 : target(curve, ma); };
+    g('p236-rows').innerHTML = pts.map(ma => {
+      const exp = expOf(ma), u = up[ma], d = down[ma], e1 = u[0] - exp, e2 = d[0] - exp;
+      const err = Math.abs(e2) > Math.abs(e1) ? e2 : e1, hys = u[0] - d[0], hunt = Math.max(u[2] - u[1], d[2] - d[1]);
+      wErr = Math.max(wErr, Math.abs(err)); wHys = Math.max(wHys, Math.abs(hys)); wHunt = Math.max(wHunt, hunt);
+      return `<tr><td>${ma} mA</td><td>${f2(exp)}</td><td>${f2(u[3])}</td><td>${f2(u[0])}</td><td>${f2(d[0])}</td><td>${f2(err, true)}</td><td>${f2(hys, true)}</td><td>${f2(hunt)}</td></tr>`;
+    }).join('');
+    const pf = (val, lim) => val.toFixed(2) + ' % ' + (val <= lim ? '(pass)' : '(FAIL)');
+    g('p236-sup').textContent = v.supply + ' kPa';
+    g('p236-err').textContent = pf(wErr, 1); g('p236-hys').textContent = pf(wHys, 1); g('p236-hunt').textContent = pf(wHunt, 0.5);
+    const X = i => 56 + i * 0.5 / 260 * 610, Y = p => 222 - p / 106 * 200;
+    let s = `<svg viewBox="0 0 680 262" role="img" aria-label="Stroke-test trace over 260 seconds: yoke travel, the positioner's own reading and the expected travel at each signal step." style="max-width:100%;height:auto">`;
+    [0, 25, 50, 75, 100].forEach(p => { s += `<path class="s-thin" d="M56 ${Y(p).toFixed(1)} H666" opacity="0.35"/><text class="t t-small" x="50" y="${(Y(p) + 4).toFixed(1)}" text-anchor="end">${p}</text>`; });
+    s += `<path class="s-line" d="M56 12 V222 H666"/>`;
+    for (let t = 0; t <= 260; t += 50) s += `<text class="t t-small" x="${(56 + t / 260 * 610).toFixed(1)}" y="240" text-anchor="middle">${t}</text>`;
+    s += `<text class="t t-small" x="361" y="256" text-anchor="middle">seconds</text><text class="t t-small" x="8" y="12">% travel</text>`;
+    const line = (fn, cls) => `<polyline class="${cls}" fill="none" points="${trace.map((r, i) => X(i).toFixed(1) + ',' + Y(Math.max(-2, Math.min(106, fn(r)))).toFixed(1)).join(' ')}"/>`;
+    s += line(r => expOf(r[2]), 's-thin s-dash') + line(r => r[1], 's-red') + line(r => r[0], 's-line');
+    s += `<text class="t t-small t-bold" x="72" y="30">— yoke travel</text><text class="t t-small t-red t-bold" x="190" y="30">— positioner's reading</text><text class="t t-small" x="360" y="30">- - expected</text></svg>`;
+    g('p236-trace').innerHTML = s;
+    g('p236-diag').textContent = 'Decide first, then check.';
+    g('p236-show').dataset.fault = fault;
+  }
+  g('p236-w').addEventListener('change', run);
+  g('p236-show').addEventListener('click', () => { g('p236-diag').textContent = DIAG[g('p236-show').dataset.fault]; });
+  run();
+})();
+</script>
+
+    <h2 id="results">What the five valves show</h2>
+    <p>From positioner_check.py with the 1 % cut-off and linear characterisation. The bench above gives the same figures.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Fault</th><th scope="col">Worst error on the yoke</th><th scope="col">Up − down</th><th scope="col">Hunting</th><th scope="col">What gives it away</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">None</th><td>0.22 %</td><td>0.36 %</td><td>0.18 %</td><td>Passes everything</td></tr>
+        <tr><th scope="row">Feedback lever slipped 4 %</th><td>−4.22 % at 8 mA</td><td>0.39 %</td><td>0.18 %</td><td>Display agrees with the signal; the yoke doesn't. Display reads 4 % when shut</td></tr>
+        <tr><th scope="row">Span 5 % short</th><td>−3.63 % at 16 mA</td><td>0.38 %</td><td>0.19 %</td><td>Error grows with travel; display reads 105 % fully open</td></tr>
+        <tr><th scope="row">Packing too tight</th><td>0.25 %</td><td>0.28 %</td><td>0.90 % at 16 mA</td><td>On target on average, but the stem never settles</td></tr>
+        <tr><th scope="row">Supply 90 kPa</th><td>−12.65 % at 20 mA</td><td>0.46 %</td><td>0.18 %</td><td>Fine everywhere except full open</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li><b>Checking only shut and fully open would pass the slipped lever and the short span.</b> With the cut-offs on, the positioner vents the actuator fully below 1 % and fills it fully above 99 %, so both ends land on the seat and the travel stop. Set the cut-off to 0 on the bench and the 20 mA point shows the error too: 96.15 % for the slipped lever, 95.38 % for the short span.</li>
+      <li><b>The positioner's display passes every valve except the low supply.</b> It shows what its lever reads. Only the yoke scale finds the lever and span faults.</li>
+      <li><b>Hunting is a mechanical fault until proved otherwise</b> (<a href="../theory/t31-feedback-control.html#problems-that-look-like-bad-tuning">T31: problems that look like bad tuning</a>). The same stick-slip, seen on a loop trend, is the sticky valve in <a href="p227-free-pid-tuning-lab.html">P227</a>.</li>
+    </ul>
+
+    <h2 id="step-test">The step test: does it answer small changes?</h2>
+    <p>A controller in automatic seldom asks for 25 % at a time. It asks for 0.5 or 1 %. The step test holds the signal at 50 %, then steps it up by 1, 2, 5 and 10 % and times the response. The time to reach 86.5 % of the step is called T86, the step response time in <a href="https://webstore.ansi.org/standards/isa/ansiisa7525012000r2010">ISA-75.25.01</a>, the standard for testing a control valve's step response. Run it with <code>python3 positioner_check.py step</code> and <code>python3 positioner_check.py step --fault packing</code>.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Step</th><th scope="col">Healthy: T86</th><th scope="col">Healthy: overshoot</th><th scope="col">Healthy: moved</th><th scope="col">Tight packing: overshoot</th><th scope="col">Tight packing: moved</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">1 %</th><td>0.72 s</td><td>3 %</td><td>0.94 %</td><td>84 %</td><td>1.45 %</td></tr>
+        <tr><th scope="row">2 %</th><td>0.30 s</td><td>0 %</td><td>1.96 %</td><td>33 %</td><td>2.65 %</td></tr>
+        <tr><th scope="row">5 %</th><td>0.29 s</td><td>0 %</td><td>4.98 %</td><td>17 %</td><td>5.40 %</td></tr>
+        <tr><th scope="row">10 %</th><td>0.28 s</td><td>1 %</td><td>9.92 %</td><td>13 %</td><td>10.44 %</td></tr>
+      </tbody>
+    </table></div>
+    <p>The healthy valve moves the size of every step, smoothly. The tight valve passed its stroke test on average, but on small steps it sticks and then jumps past: 84 % overshoot on a 1 % step. In a loop, every 1 % the controller asks for moves this valve about 1.45 %, and the next correction overshoots the other way. The model's times are short because its actuator is small. A large actuator takes seconds, and its T86 is a figure to record and compare with the valve's specification, not to judge against these.</p>
+
+    <h2 id="video">Watch</h2>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=Cui8Hw-X_6I">SEIMENS PS2 POSITIONER AUTO/MANUAL CALIBRATION I STROKE CHECK · Instrument Expert</a><br>A technician runs a smart positioner's automatic calibration and checks the stroke with a milliamp source. Watch for the valve travelling end to end on its own during initialisation: this is why the process has to be isolated first.</p>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=Zm1TMTt9rU4">Calibrating a Fisher™ 3582 Positioner - Zero and Span · Fisher Valves &amp; Instruments</a><br>Comparable equipment: the valve maker's own video of an older positioner set by hand with zero and span adjustments. The difference that matters: a smart positioner's auto-calibration finds zero and span itself, and you prove the result with the stroke test. Watch for the technician going back to zero after setting the span, because each adjustment moves the other.</p>
+
+    <h2 id="final-check">Final checks</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Check</th><th scope="col">Pass if</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Nameplates</th><td>Stroke, spring range, fail action and supply agree with the datasheet and the instrument index</td></tr>
+        <tr><th scope="row">Linkage</th><td>Lever square to the stem at 50 % travel; positioner display within 1 % of the yoke at every point</td></tr>
+        <tr><th scope="row">Supply</th><td>At the nameplate value (140 kPa here), not above the actuator's maximum; fittings leak-free</td></tr>
+        <tr><th scope="row">Stroke test</th><td>Every point within 1 % of travel on the yoke, up and down; up − down within 1 %; full shut and full open reached</td></tr>
+        <tr><th scope="row">Hunting</th><td>No more than 0.5 % movement while the signal is steady</td></tr>
+        <tr><th scope="row">Step test</th><td>Every step from 1 to 10 % settles within 0.2 % of travel of its size, with overshoot under 20 %; T86 recorded</td></tr>
+        <tr><th scope="row">Fail action</th><td>Shut on loss of air, and on loss of signal (fail-vent positioner)</td></tr>
+        <tr><th scope="row">Records</th><td>As found, as left, settings (action, characterisation, cut-offs), supply, date and your name</td></tr>
+      </tbody>
+    </table></div>
+    <p>The 1 %, 0.5 % and 0.2 % limits are this lesson's. Use the site's check sheet or the valve's specification where they set their own.</p>
+
+    <h2 id="show-it">Show it to an employer</h2>
+    <p>Keep your stroke-test sheets for the five valves, with your diagnosis of each and the fix you would make. Describe it as what it is: <i>"Stroke-tested five simulated positioner set-ups against the yoke scale and diagnosed a slipped feedback linkage, a short span, tight packing and low supply, which the positioner's own display did not show."</i></p>
+
+    <h2 id="check-yourself">Check yourself</h2>
+    <details class="quiz"><summary>The positioner's display matches the signal at all five points. Why is that not a pass?</summary><div class="answer"><p>The display reads the positioner's own <strong>feedback lever</strong>. A slipped lever or a wrong span moves the display and the stem apart. Only an independent reading, the yoke scale, proves the travel.</p></div></details>
+    <details class="quiz"><summary>Why can a valve pass at 4 mA and 20 mA but fail at 12 mA?</summary><div class="answer"><p>The <strong>cut-offs</strong> vent or fill the actuator fully near the ends, so the valve sits on its seat or its stop whatever the calibration. Mid-travel is where the positioner is actually positioning.</p></div></details>
+    <details class="quiz"><summary>A valve hunts 1 % at a steady signal. Should you lower the positioner's gain?</summary><div class="answer"><p>Not first. Hunting at a steady signal is usually <strong>friction (stick-slip)</strong>, from the packing or the trim. Fix the mechanical cause; lowering the gain only makes the valve slower on every change.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can check a valve's nameplates against its datasheet before setting it up.</span></li>
+      <li><input type="checkbox"><span>I can square a feedback lever and set a positioner's supply from the nameplates.</span></li>
+      <li><input type="checkbox"><span>I can run a five-point stroke test read on the yoke, up and down.</span></li>
+      <li><input type="checkbox"><span>I can tell a linkage, span, friction and supply fault apart from the stroke-test sheet.</span></li>
+      <li><input type="checkbox"><span>I can run a small-step test and record T86 and overshoot.</span></li>
+      <li><input type="checkbox"><span>I can prove a valve's fail action on loss of air and of signal.</span></li>
+    </ul>
+    <a class="crosslink" href="p227-free-pid-tuning-lab.html">P227 · A sticky valve on a loop trend</a>
+    <a class="crosslink" href="p234-ratio-and-split-range-control.html">P234 · Split-range positioners</a>
+    <a class="crosslink" href="p231-instrument-tubing-and-compression-fittings.html">P231 · Instrument tubing</a>
+    <a class="crosslink" href="p37-current-loop-calibration.html">P37 · Five-point up-and-down calibration of a 4–20 mA input</a>
+  </main>
+</div>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-draw"></script>
+</body>
+</html>

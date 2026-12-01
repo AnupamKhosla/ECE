@@ -717,6 +717,9 @@
   - Done 1 Dec night: P235 configure an HMI tag and its alarms (Automation Part 2; hmi_engine.js runs in the page and
     in Node): one hour of a tank replayed; the handover settings give 98 alarms with chattering and a flood, the fixed
     ones 4. A real HMI package (Ignition Maker Edition, FUXA) would need an install and the owner's yes.
+  - Done 1 Dec night: P236 set up a valve positioner (Automation Part 4; positioner_check.py and the same model in the
+    page): stroke test on the yoke scale finds a slipped lever, a short span, tight packing and low supply that the
+    positioner's own display hides; step test with T86.
 
 ## Do BMS jobs take people without an electrical or HVAC licence? (owner, question, 2026-12-01) — Asked: 2×
 - Owner, 1 Dec: "It just makes be worried that are you sure BMS allow non electric or non hvac license people".

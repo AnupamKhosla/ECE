@@ -99,6 +99,9 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
 - P235 HMI tag and alarms (1 Dec, Automation Part 2): `tutorial/assets/labs/hmi/hmi_engine.js` is loaded by the page
   with a script tag and also runs under Node (`require`), which is how the page's tables were produced. Fixed-seed
   scenario, so every run gives the same counts. No HMI package installed.
+- P236 valve positioner (1 Dec, Automation Part 4): `tutorial/assets/labs/valve/positioner_check.py` (stroke and step
+  commands, five faults) and a JavaScript copy of the same model inline in the page; both give identical stroke-test
+  figures (checked 1 Dec). Simulated only.
 - T77 hazardous areas and gas detection (1 Dec): theory only, hand-written HTML (no build script); photos are
   comparable equipment from the library, labelled as such.
 - P229 cascade and feedforward (1 Dec): simulator `tutorial/assets/labs/tank-pid/tank_cascade.py` (P227's tank plus a

@@ -33,7 +33,7 @@ Status: **covered** (a chapter teaches it with an exercise), **partial** (theory
 | UEEIC0020 | Fault find and repair analogue circuits and components in electronic control systems | P108, P186, T14, P21, P201 | covered |
 | UEECD0019 | Fabricate, assemble and dismantle utilities industry components | P23 DIN-rail panel | partial |
 | UEEIC0022 | Install instrumentation and control apparatus and associated equipment | P54 mount a sensor, P23 | partial |
-| UEEIC0021 | Find and rectify faults in process final control elements | P78 valve stroke, P56 pneumatic actuator, T42, **P227 stiction** | covered (positioner set-up still a gap) |
+| UEEIC0021 | Find and rectify faults in process final control elements | P78 valve stroke, P56 pneumatic actuator, T42, **P227 stiction**, **P236 (1 Dec)** positioner set-up, stroke and step tests | covered (1 Dec): positioner set-up simulated (positioner_check.py); no real valve set up |
 | UEEIC0030 | Set up and adjust advanced PID process control loops | T31 (cascade and feedforward section); P227; P229 cascade and feedforward on a simulator; **P234 (1 Dec)** ratio and split-range on ratio_split.py | covered (1 Dec): all on simulators, no plant |
 | UEEIC0029 | Set up and adjust PID control loops | T31, **P227 (1 Dec)** | covered |
 | UEERL0004 | Disconnect - reconnect electrical equipment connected to low voltage (LV) installation wiring | C11 | not for this course (licence: restricted electrical licence) |
@@ -86,4 +86,7 @@ course), BSBOPS203, ICTICT214, UEECO0002, UEECO0015, UEECD0035, UEECO0017, UEECO
 9. Done 1 Dec: P235 HMI tag and alarm configuration (UEEIC0031) on hmi_engine.js: range, deadband, on-delays,
    priorities, bad-signal suppression, counted against ISA-18.2/EEMUA 191 benchmarks. A real HMI package needs an
    install and the owner's yes.
-10. Still a gap: positioner set-up (UEEIC0021).
+10. Done 1 Dec: P236 positioner set-up (UEEIC0021): nameplates, linkage, supply, auto-calibration, five-point stroke
+    test on the yoke scale, small-step test (T86), fail action; five bench valves with linkage, span, packing and
+    supply faults.
+11. Still open: compiling P230's block and a PID block in a free PLC runtime (needs an install and the owner's yes).
