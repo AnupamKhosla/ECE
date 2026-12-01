@@ -33,12 +33,100 @@
     </div>
     <p class="course-video"><b>Watch on YouTube</b> · Follow an event on the optical trace and use its location to choose a follow-up check. <a href="https://www.youtube.com/watch?v=4jz7d_IvhF8">Reading an OTDR Trace · Corning Optical Communications</a>.</p>
 
+    <h2 id="budget">Build the loss budget, then compare the measurement</h2>
+    <p>A loss budget adds an allowance for everything the light passes through: the fibre’s loss per kilometre times its length, each mated connector pair and each splice. A measured loss above the budget fails acceptance. The allowances below are example values only: 0.40 dB/km of single-mode fibre, 0.75 dB per connector pair and 0.30 dB per splice. Enter the figures your job’s specification names. The default receive power is the −7 dBm from the first paragraph.</p>
+    <div class="widget" id="t39-w">
+      <span class="label">Interactive · Loss budget against a measured link</span>
+      <svg viewBox="0 0 600 190" id="t39-g" role="img" aria-label="Expected optical power along the link as a staircase: a slope for the fibre and a step at each connector and splice, with the measured receive power marked at the far end." style="width:100%;height:auto;margin:6px 0"></svg>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.4em 1em">
+        <label>Length, km <input type="number" id="t39-L" value="2.0" step="0.1" min="0.1"></label>
+        <label>Fibre loss, dB/km <input type="number" id="t39-a" value="0.40" step="0.05" min="0"></label>
+        <label>Connector pairs <input type="number" id="t39-nc" value="2" step="1" min="0" max="8"></label>
+        <label>dB per pair <input type="number" id="t39-lc" value="0.75" step="0.05" min="0"></label>
+        <label>Splices <input type="number" id="t39-ns" value="1" step="1" min="0" max="8"></label>
+        <label>dB per splice <input type="number" id="t39-ls" value="0.30" step="0.05" min="0"></label>
+        <label>Launch reference, dBm <input type="number" id="t39-p0" value="-4.0" step="0.1"></label>
+        <label>Measured receive, dBm <input type="number" id="t39-rx" value="-7.0" step="0.1"></label>
+      </div>
+      <div class="readings">
+        <div><small>Budget loss</small><span class="out" id="t39-b">–</span></div>
+        <div><small>Measured loss</small><span class="out" id="t39-m">–</span></div>
+        <div><small>Margin</small><span class="out" id="t39-mg">–</span></div>
+        <div><small>Result</small><span class="out" id="t39-r">–</span></div>
+      </div>
+      <p id="t39-v"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); }, ids = ['t39-L', 't39-a', 't39-nc', 't39-lc', 't39-ns', 't39-ls', 't39-p0', 't39-rx'];
+      function upd() {
+        var v = ids.map(function (id) { return parseFloat(g(id).value); });
+        var L = v[0], a = v[1], nc = Math.round(v[2]), lc = v[3], ns = Math.round(v[4]), ls = v[5], P0 = v[6], Rx = v[7];
+        if (v.some(isNaN) || L <= 0 || a < 0 || nc < 0 || ns < 0 || lc < 0 || ls < 0) {
+          g('t39-v').textContent = 'Enter a length above zero and losses of zero or more.';
+          ['t39-b', 't39-m', 't39-mg', 't39-r'].forEach(function (id) { g(id).textContent = '–'; }); g('t39-g').innerHTML = ''; return;
+        }
+        var ev = [], i;
+        for (i = 0; i < nc; i++) ev.push([nc === 1 ? 0 : L * i / (nc - 1), lc, 'C']);
+        for (i = 0; i < ns; i++) ev.push([L * (i + 1) / (ns + 1), ls, 'S']);
+        ev.sort(function (x, y) { return x[0] - y[0]; });
+        var p = P0, xp = 0, pts = [[0, P0]];
+        ev.forEach(function (e) { p -= a * (e[0] - xp); pts.push([e[0], p]); p -= e[1]; pts.push([e[0], p]); xp = e[0]; });
+        p -= a * (L - xp); pts.push([L, p]);
+        var budget = P0 - p, meas = P0 - Rx, margin = budget - meas, fibre = a * L;
+        g('t39-b').textContent = budget.toFixed(2) + ' dB'; g('t39-m').textContent = (meas < 0 ? '\u2212' : '') + Math.abs(meas).toFixed(2) + ' dB';
+        g('t39-mg').textContent = (margin >= 0 ? '+' : '\u2212') + Math.abs(margin).toFixed(2) + ' dB';
+        g('t39-r').textContent = meas < 0 ? 'check reference' : margin >= 0 ? 'pass' : 'fail';
+        var top = Math.max(P0, Rx) + 0.4, bot = Math.min(p, Rx) - 0.6;
+        var X = function (x) { return 70 + x / L * 480; }, Y = function (q) { return 16 + (top - q) / (top - bot) * 134; };
+        var h = '<path class="s-line" d="M60 10 V150 H560" style="stroke-width:1"/><text class="t t-small" x="4" y="14">dBm</text>';
+        var step = (top - bot) > 8 ? 2 : (top - bot) > 4 ? 1 : 0.5;
+        for (var q = Math.ceil(bot / step) * step; q <= top; q += step) h += '<text class="t t-small" x="54" y="' + (Y(q) + 4).toFixed(1) + '" text-anchor="end">' + (+q.toFixed(1)).toString().replace('-', '\u2212') + '</text><path class="s-line" d="M60 ' + Y(q).toFixed(1) + ' h-4" style="stroke-width:1"/>';
+        h += '<path class="s-blue" fill="none" d="M' + pts.map(function (t) { return X(t[0]).toFixed(1) + ' ' + Y(t[1]).toFixed(1); }).join(' L') + '" style="stroke-width:2.5"/>';
+        ev.forEach(function (e) { h += '<text class="t t-small t-bold" x="' + X(e[0]).toFixed(1) + '" y="166" text-anchor="middle">' + e[2] + '</text>'; });
+        h += '<text class="t t-small" x="70" y="184">0 km</text><text class="t t-small" x="550" y="184" text-anchor="end">' + L.toFixed(1) + ' km</text>';
+        h += '<text class="t t-small" x="310" y="184" text-anchor="middle">C connector pair · S splice · blue line: budget</text>';
+        h += '<circle class="f-red s-red" cx="' + X(L) + '" cy="' + Y(Rx).toFixed(1) + '" r="5"/><text class="t t-small t-red t-bold" x="' + (X(L) - 10) + '" y="' + (Y(Rx) + (Rx < p ? 16 : -8)).toFixed(1) + '" text-anchor="end">measured</text>';
+        g('t39-g').innerHTML = h;
+        var msg;
+        if (meas < 0) msg = 'The receive power is higher than the launch reference. No passive link adds light: check how the reference was set and that both meters use the same wavelength.';
+        else if (margin >= 0 && meas < fibre) msg = 'Pass, but the measured loss is below what the fibre alone should lose. Check the reference method before recording the result.';
+        else if (margin >= 0) msg = 'Pass with ' + margin.toFixed(2) + ' dB to spare. Record the wavelength, the reference method and both powers with the result.';
+        else msg = 'Fail by ' + (-margin).toFixed(2) + ' dB. Inspect and clean every connector, re-reference and retest. If it still fails, use the OTDR to find which event takes the extra loss.';
+        g('t39-v').textContent = msg;
+      }
+      ids.forEach(function (id) { g(id).addEventListener('input', upd); }); upd();
+    })();
+    </script>
+
     <h2>Work out distance from round-trip time</h2>
     <div class="formula">Distance = c × t ÷ (2n)<small>c is light speed in vacuum, n the group index used by the instrument, and t the round-trip time.</small></div>
     <p>For n = 1.468 and t = 10 μs, distance is about 1,021 m. Incorrect group index shifts reported distances. A large near-end reflection can hide a following event. A shorter pulse can improve separation at the cost of reach or dynamic range.</p>
 
     <h2>Interpret reflections and apparent gains</h2>
     <p>An interface such as a connector or open end can give a reflection. A splice may show as a step with little reflection. A splice can appear to gain power in one OTDR direction because the two fibres backscatter differently. Bidirectional comparison can improve the estimate when the procedure specifies it. Compare an end-to-end loss test to isolate whether the link really meets its budget. <a href="https://www.thefoa.org/tech/ref/testing/OTDR/OTDR.html">Fiber Optic Association reference</a>.</p>
+    <figure>
+      <svg viewBox="0 0 700 188" role="img" aria-label="An idealised OTDR trace of power against distance. A large launch reflection at the start, followed by a dead zone in which events are hidden. The trace then slopes down steadily, the slope being the fibre loss per kilometre. A connector shows as a spike with a step down; a splice as a step with little reflection; one event shows an apparent gain; the far end shows a large reflection followed by noise.">
+        <path class="s-line" d="M40 10 V160 H690" style="stroke-width:1"/><text class="t t-small" x="8" y="20">dB</text><text class="t t-small" x="690" y="178" text-anchor="end">distance from the instrument</text><path class="s-blue" fill="none" d="M50 158 L52 22 L60 24 C70 40 78 56 90 62 L230 70 L233 42 L238 44 L242 80 L380 88 L381 96 L500 103 L501 98 L600 104 L603 30 L608 32 L614 150 L620 146 L626 152 L632 147 L638 153 L644 148 L650 152 L656 149 L662 151 L668 148 L676 152 L684 149" style="stroke-width:2"/><path class="s-red" d="M50 170 H90" style="stroke-width:2"/><text class="t t-small t-red" x="50" y="182">dead zone</text><text class="t t-small t-bold" x="64" y="16">launch reflection: events here are hidden</text><text class="t t-small" x="150" y="88" text-anchor="middle">slope: fibre loss per km</text><text class="t t-small t-bold" x="236" y="34" text-anchor="middle">connector: spike and step</text><text class="t t-small t-bold" x="380" y="122" text-anchor="middle">splice: step, little reflection</text><text class="t t-small t-bold" x="500" y="84" text-anchor="middle">apparent gain</text><text class="t t-small t-bold" x="596" y="22" text-anchor="end">far end: big reflection</text><text class="t t-small" x="650" y="138" text-anchor="middle">noise</text>
+      </svg>
+      <figcaption>Figure 1. An idealised trace with the events this chapter describes. Real traces depend on the pulse width, wavelength and range settings, so compare like with like. Drawn for explanation.</figcaption>
+    </figure>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>The launch reference reads −4.0 dBm and the far end −6.6 dBm. What is the loss?</summary><div class="answer"><p>−4.0 − (−6.6) = <strong>2.6 dB</strong>.</p></div></details>
+    <details class="quiz"><summary>Budget a 3 km link at 0.4 dB/km with two connector pairs at 0.75 dB and two splices at 0.3 dB.</summary><div class="answer"><p>1.2 + 1.5 + 0.6 = <strong>3.3 dB</strong>.</p></div></details>
+    <details class="quiz"><summary>An event’s reflection returns after 20 μs. With n = 1.468, how far away is it?</summary><div class="answer"><p>299,792,458 × 20 × 10<sup>−6</sup> ÷ (2 × 1.468) ≈ <strong>2,042 m</strong>.</p></div></details>
+    <details class="quiz"><summary>The instrument is set to n = 1.460 but the fibre’s group index is 1.468. A break is really at 2,000 m. Where does the trace put it?</summary><div class="answer"><p>2,000 × 1.468 ÷ 1.460 ≈ <strong>2,011 m</strong>, about 11 m too far: enough to dig in the wrong place.</p></div></details>
+    <details class="quiz"><summary>A splice shows a 0.10 dB gain from end A and a 0.30 dB loss from end B. What is its loss?</summary><div class="answer"><p>Average the two directions: (−0.10 + 0.30) ÷ 2 = <strong>0.10 dB</strong>.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can turn a launch and a receive power in dBm into a loss in dB.</span></li>
+      <li><input type="checkbox"><span>I can build a loss budget from length, connectors and splices and compare it with a measurement.</span></li>
+      <li><input type="checkbox"><span>I can work out an event’s distance from round-trip time and group index.</span></li>
+      <li><input type="checkbox"><span>I can tell a connector, a splice, an apparent gain and the far end on a trace.</span></li>
+      <li><input type="checkbox"><span>I test from both ends before judging a splice that shows a gain.</span></li>
+    </ul>
 
     <h2>Related lessons</h2>
     <ul>
