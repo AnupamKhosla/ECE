@@ -720,6 +720,9 @@
   - Done 1 Dec night: P236 set up a valve positioner (Automation Part 4; positioner_check.py and the same model in the
     page): stroke test on the yoke scale finds a slipped lever, a short span, tight packing and low supply that the
     positioner's own display hides; step test with T86.
+  - Done 1 Dec night: P237 install a DP transmitter and work its three-valve manifold (Automation Part 3;
+    manifold_engine.js): steam legs, slopes, zero at line pressure, removal and return to service, with blow-through,
+    one-sided overpressure and live zero trim shown on the reading.
 
 ## Do BMS jobs take people without an electrical or HVAC licence? (owner, question, 2026-12-01) — Asked: 2×
 - Owner, 1 Dec: "It just makes be worried that are you sure BMS allow non electric or non hvac license people".

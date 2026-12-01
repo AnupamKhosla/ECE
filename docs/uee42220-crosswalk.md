@@ -32,7 +32,7 @@ Status: **covered** (a chapter teaches it with an exercise), **partial** (theory
 | UEECD0024 | Implement and monitor energy sector WHS policies and procedures | C13 | not for this course (workplace supervision) |
 | UEEIC0020 | Fault find and repair analogue circuits and components in electronic control systems | P108, P186, T14, P21, P201 | covered |
 | UEECD0019 | Fabricate, assemble and dismantle utilities industry components | P23 DIN-rail panel | partial |
-| UEEIC0022 | Install instrumentation and control apparatus and associated equipment | P54 mount a sensor, P23 | partial |
+| UEEIC0022 | Install instrumentation and control apparatus and associated equipment | P54 mount a sensor, P23, **P237 (1 Dec)** DP transmitter location, impulse-line slopes, condensate legs, manifold bolting and operation | partly covered (1 Dec): P237 simulated; no transmitter installed |
 | UEEIC0021 | Find and rectify faults in process final control elements | P78 valve stroke, P56 pneumatic actuator, T42, **P227 stiction**, **P236 (1 Dec)** positioner set-up, stroke and step tests | covered (1 Dec): positioner set-up simulated (positioner_check.py); no real valve set up |
 | UEEIC0030 | Set up and adjust advanced PID process control loops | T31 (cascade and feedforward section); P227; P229 cascade and feedforward on a simulator; **P234 (1 Dec)** ratio and split-range on ratio_split.py | covered (1 Dec): all on simulators, no plant |
 | UEEIC0029 | Set up and adjust PID control loops | T31, **P227 (1 Dec)** | covered |
@@ -89,4 +89,6 @@ course), BSBOPS203, ICTICT214, UEECO0002, UEECO0015, UEECD0035, UEECO0017, UEECO
 10. Done 1 Dec: P236 positioner set-up (UEEIC0021): nameplates, linkage, supply, auto-calibration, five-point stroke
     test on the yoke scale, small-step test (T86), fail action; five bench valves with linkage, span, packing and
     supply faults.
-11. Still open: compiling P230's block and a PID block in a free PLC runtime (needs an install and the owner's yes).
+11. Done 1 Dec: P237 DP transmitter installation and three-valve manifold (UEEIC0022, UEEIC0039) on
+    manifold_engine.js, with the Rosemount 3051 manual's zero-at-line-pressure sequence.
+12. Still open: compiling P230's block and a PID block in a free PLC runtime (needs an install and the owner's yes).

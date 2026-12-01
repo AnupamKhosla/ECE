@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P237 · Install a DP transmitter and work its three-valve manifold: impulse lines, condensate legs and a zero at line pressure</title>
+<meta name="description" content="Install a differential-pressure flow transmitter on a steam line: where it goes, how the impulse lines slope, why the condensate legs must stay full. Then work its three-valve manifold in the right order to check the zero at line pressure, take it out of service and put it back. A working manifold on this page shows what a blow-through, a one-sided overpressure or a live zero trim does to the reading.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-orange">
+</head>
+<body class="book-auto">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Automation and Instrumentation › Part 3 · Instruments and sensors</div>
+    <span class="eyebrow">Automation · P237</span>
+    <h1>Install a DP transmitter and work its three-valve manifold: impulse lines, condensate legs and a zero at line pressure</h1>
+    <p class="lede">A differential-pressure (DP) transmitter measures the small difference between two large pressures. On a steam line, that can be 16 kPa riding on 1000 kPa. The three-valve manifold bolted under it lets you isolate the transmitter, equalise its two sides and vent it. Worked in the wrong order, the manifold puts 1000 kPa on one side of a cell built to measure 25, or blows the water out of the impulse lines that keep steam away from the cell. On this page you install the transmitter on paper, then work a manifold that keeps score.</p>
+    <div class="meta"><span><b>Time</b> 1½ hours</span><span><b>Kit</b> a browser (the manifold runs on this page)</span><span><b>Before this</b> <a href="p228-check-dp-flow-and-level.html">P228 · DP flow and level checks</a>, <a href="p231-instrument-tubing-and-compression-fittings.html">P231 · instrument tubing</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <img src="../assets/photos/pressure.jpg" width="390" height="500" loading="lazy" decoding="async" alt="Industrial pressure transmitter with process fitting and housing">
+        <figcaption>Comparable equipment: a gauge pressure transmitter, with one process port. The difference that matters: a DP transmitter has two, H and L, on a flange under the housing, and the three-valve manifold bolts between that flange and the impulse lines.<br><small>Photo by Bro37. <a href="https://commons.wikimedia.org/wiki/File:Druckmessumformer.jpg">Original photo</a> · Public domain.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <img src="../assets/photos/commercial/water-manometer.jpg" width="680" height="907" loading="lazy" decoding="async" alt="Wall-mounted transparent U-tube differential manometer with a vertical scale">
+        <figcaption>A U-tube manometer shows why the condensate legs matter: a column of water presses on whatever is below it. Each 0.6 m leg in this lesson adds 5.89 kPa. While both legs are full the two add-ons cancel; empty one and the reading moves by 5.89 kPa.<br><small>Photo by Neurotronix. <a href="https://commons.wikimedia.org/wiki/File:Man%C3%B3metro_diferencial_1.JPG">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</small></figcaption>
+      </figure>
+    </div>
+    <p><b>Built or tested?</b> Simulated. The manifold, legs and transmitter on this page are a model in <a href="../assets/labs/manifold/manifold_engine.js">manifold_engine.js</a>, run in your browser and, for the results table, with Node.js 24.15.0 on 1 Dec 2026. The transmitter's limits are an invented datasheet for the exercise. No transmitter or manifold was installed for this lesson.</p>
+
+    <h2 id="install">Where the transmitter goes</h2>
+    <p>The impulse lines must hold only one fluid from the tap to the transmitter. A liquid line must not trap gas, a gas line must not collect liquid, and both lines must hold the same fluid at the same height, or their weights stop cancelling (<a href="../theory/t76-flow-and-level-measurement.html#dp-flow">T76: DP flow</a>).</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Service</th><th scope="col">Transmitter</th><th scope="col">Impulse lines</th><th scope="col">Why</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Gas</th><td>Above the taps</td><td>Slope up to the transmitter</td><td>Any liquid that condenses runs back to the pipe</td></tr>
+        <tr><th scope="row">Liquid</th><td>Below the taps</td><td>Slope down to the transmitter</td><td>Any gas bubble rises back to the pipe</td></tr>
+        <tr><th scope="row">Steam, and liquids above 121 °C</th><td>Below the pipe</td><td>Slope down; a condensate pot on each tap, both at the same height; legs filled with water before start-up</td><td>The water legs keep steam off the cell, and two equal legs weigh the same</td></tr>
+      </tbody>
+    </table></div>
+    <p>Horizontal runs slope at least 1 in per foot (83 mm per metre). The steam and 121 °C rules and the slope are from <a href="https://emerson.com/documents/automation/technical-note-rosemount-annubar-flow-meter-remote-mount-transmitter-installation-options-en-6112974.pdf">Emerson's technical note on remote-mount Annubar transmitters</a>. The slope directions follow ISO 2186, as quoted in <a href="https://emerson.com/documents/automation/engineering-guide-engineer-s-guide-to-dp-flow-measurement-en-6291778.pdf">Emerson's engineer's guide to DP flow</a>. Mount the transmitter on its bracket, on a pipe stand or a wall, so that the tubing carries no weight. Make up the tube fittings as in <a href="p231-instrument-tubing-and-compression-fittings.html">P231</a>.</p>
+    <p>The Rosemount 3051 manual adds three steps for the manifold itself (<a href="https://emerson.com/documents/automation/reference-manual-rosemount-3051-pressure-transmitter-en-76002.pdf">reference manual 00809-0100-4774</a>, July 2020, section 3.6):</p>
+    <ul>
+      <li>Do the bolts up finger-tight, then tighten them in steps in a cross pattern to the final torque.</li>
+      <li>Leak-check the assembly to the transmitter's maximum pressure.</li>
+      <li>Always zero-trim the transmitter and manifold together after installing them, to remove any shift from mounting.</li>
+    </ul>
+
+    <h2 id="manifold">The three valves, and the one rule</h2>
+    <p>The <b>high block (HB)</b> and <b>low block (LB)</b> join each impulse line to its side of the cell. The <b>equaliser (EQ)</b> joins the two sides of the cell to each other. Each side of the transmitter body also has a <b>vent</b>. In service, both blocks are open and the equaliser and vents are shut.</p>
+    <p><b>The rule:</b> work the valves so that the full line pressure never reaches one side of the cell alone (<a href="https://instrumentationtools.com/3-valve-manifold-operation">Instrumentation Tools, "3 valve manifold operation"</a>). On steam and wet-leg service there is a second rule: never have HB, LB and EQ all open at once, even for a moment (<a href="https://zeroinstrument.com/?p=87612">Just Measure it, "Purpose of the three-valve manifold operation sequence"</a>). With all three open, steam flows from the high tap to the low tap through the manifold and carries the water out of the high-side leg.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Job</th><th scope="col">Sequence</th><th scope="col">Source</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Check the zero at line pressure</th><td>1 Shut LB · 2 Open EQ · 3 Read the zero, trim if needed · 4 Shut EQ · 5 Open LB</td><td>Rosemount 3051 manual, section 3.6.4</td></tr>
+        <tr><th scope="row">Take out of service</th><td>1 Shut LB · 2 Open EQ · 3 Shut HB · 4 Vent the body, both sides, away from you: it still holds line pressure</td><td>Instrumentation Tools, as above</td></tr>
+        <tr><th scope="row">Put into service</th><td>1 Check every valve is shut, vents included · 2 Open EQ · 3 Open HB slowly and check both sides for leaks · 4 Shut EQ · 5 Open LB</td><td>Instrumentation Tools, as above</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="safety">Before you touch a steam meter</h2>
+    <ul>
+      <li><b>Permit and operator.</b> The flow reading goes wrong as soon as you start; the operator and any loop it feeds must be in manual or bypassed.</li>
+      <li><b>Steam burns.</b> Wear gloves and a face shield, stand to one side of every vent, and point vents away from people. A vent that keeps blowing means a block is passing or open.</li>
+      <li><b>Hot lines.</b> The impulse lines near the pipe are at steam temperature.</li>
+      <li><b>Refilling legs</b> is done through the pots with the root valves at the pipe shut, under the same permit.</li>
+    </ul>
+
+    <h2 id="work-it">Work the manifold</h2>
+    <p>Choose a job, then work the valves in the order you would on site. The model shows what each move does to the two sides of the cell, the legs and the reading. The true flow stays at 80 % (16.00 kPa) throughout. Press <b>Check my work</b> when you think the job is done.</p>
+    <div class="widget" id="p237-w">
+      <span class="label">FT-301 steam flow · three-valve manifold</span>
+      <label>Job <select id="p237-task" style="width:100%;max-width:36rem"></select></label>
+      <div id="p237-svg"></div>
+      <div class="lab-controls" id="p237-valves"></div>
+      <div class="lab-controls"><button type="button" id="p237-trim">Zero trim</button><button type="button" id="p237-refill">Refill the legs</button><button type="button" id="p237-reset">Start this job again</button><button type="button" id="p237-check">Check my work</button></div>
+      <div class="readings">
+        <div><small>Transmitter reads</small><span class="out" id="p237-dp">–</span></div>
+        <div><small>Output</small><span class="out" id="p237-ma">–</span></div>
+        <div><small>Flow shown (true 80.0 %)</small><span class="out" id="p237-flow">–</span></div>
+      </div>
+      <p class="note" id="p237-result">Work the valves, then check.</p>
+      <ol id="p237-log"></ol>
+    </div>
+<script src="../assets/labs/manifold/manifold_engine.js"></script>
+<script>
+(() => {
+  const M = window.ManifoldEngine, g = id => document.getElementById(id);
+  const SHORT = { HB: 'High block (HB)', LB: 'Low block (LB)', EQ: 'Equaliser (EQ)', VH: 'H vent', VL: 'L vent' };
+  const BAD = ['through', 'vent-live', 'overpressure', 'steam-cell', 'trim-live', 'refuse'];
+  let s;
+  g('p237-task').innerHTML = Object.keys(M.TASKS).map(k => `<option value="${k}">${M.TASKS[k].title}</option>`).join('');
+  g('p237-valves').innerHTML = M.VALVES.map(v => `<button type="button" data-valve="${v}"></button>`).join('');
+  const bowV = (x, y, open) => `<polygon points="${x - 9},${y - 11} ${x + 9},${y - 11} ${x},${y} ${x - 9},${y + 11} ${x + 9},${y + 11} ${x},${y}" fill="${open ? '#ffffff' : '#1a1a1a'}" stroke="#1a1a1a" stroke-width="1.5"/>`;
+  const bowH = (x, y, open) => `<polygon points="${x - 11},${y - 9} ${x - 11},${y + 9} ${x},${y} ${x + 11},${y - 9} ${x + 11},${y + 9} ${x},${y}" fill="${open ? '#ffffff' : '#1a1a1a'}" stroke="#1a1a1a" stroke-width="1.5"/>`;
+  const st = o => o ? 'open' : 'shut';
+  function draw() {
+    const v = s.v, r = M.reading(s);
+    const leg = (x, full, side) => full
+      ? `<path class="s-blue" d="M${x} 124 V250" style="stroke-width:6px"/><text class="t t-small t-blue" x="${side === 'H' ? x - 12 : x + 12}" y="200" text-anchor="${side === 'H' ? 'end' : 'start'}">${side} leg: water</text>`
+      : `<path class="s-red s-dash" d="M${x} 124 V250" style="stroke-width:3px"/><text class="t t-small t-red t-bold" x="${side === 'H' ? x - 12 : x + 12}" y="200" text-anchor="${side === 'H' ? 'end' : 'start'}">${side} leg: EMPTY, steam</text>`;
+    let o = `<svg viewBox="0 0 760 470" role="img" aria-label="Manifold state: high block ${st(v.HB)}, low block ${st(v.LB)}, equaliser ${st(v.EQ)}, high vent ${st(v.VH)}, low vent ${st(v.VL)}. High chamber ${s.ch.toFixed(1)} kilopascals, low chamber ${s.cl.toFixed(1)}. High leg ${s.legH ? 'full' : 'empty'}, low leg ${s.legL ? 'full' : 'empty'}. Transmitter reads ${r.dp.toFixed(2)} kilopascals." style="max-width:100%;height:auto">`;
+    o += '<rect class="f-panel s-line" x="40" y="30" width="680" height="40"/><path class="s-line" d="M380 20 V80" style="stroke-width:4px"/>';
+    o += '<text class="t t-small" x="380" y="14" text-anchor="middle">orifice plate</text><text class="t t-small t-bold" x="60" y="55">steam, 1000 kPa →</text>';
+    o += '<path class="s-line" d="M300 70 V100 M460 70 V100"/><rect class="f-panel s-line" x="285" y="100" width="30" height="24"/><rect class="f-panel s-line" x="445" y="100" width="30" height="24"/>';
+    o += '<text class="t t-small" x="380" y="108" text-anchor="middle">condensate pots,</text><text class="t t-small" x="380" y="122" text-anchor="middle">same height</text>';
+    o += leg(300, s.legH, 'H') + leg(460, s.legL, 'L');
+    o += '<text class="t t-small" x="40" y="160">Legs drop 0.6 m:</text><text class="t t-small" x="40" y="176">5.89 kPa of water each</text>';
+    o += '<rect class="f-panel s-line" x="270" y="250" width="220" height="70" rx="4"/><path class="s-thin" d="M300 285 H460 M300 250 V340 M460 250 V340"/>';
+    o += bowV(300, 285, v.HB) + bowV(460, 285, v.LB) + bowH(380, 285, v.EQ);
+    o += `<text class="t t-small t-bold" x="262" y="282" text-anchor="end">HB</text><text class="t t-small" x="262" y="297" text-anchor="end">${st(v.HB)}</text>`;
+    o += `<text class="t t-small t-bold" x="498" y="282">LB</text><text class="t t-small" x="498" y="297">${st(v.LB)}</text>`;
+    o += `<text class="t t-small t-bold" x="380" y="268" text-anchor="middle">EQ ${st(v.EQ)}</text>`;
+    o += '<rect class="f-wash s-line" x="270" y="340" width="220" height="80" rx="6"/><path class="s-line" d="M380 344 V416" style="stroke-width:3px"/>';
+    o += `<text class="t t-small t-bold" x="325" y="366" text-anchor="middle">H side</text><text class="t t-small" x="325" y="386" text-anchor="middle">${s.ch.toFixed(1)} kPa</text>`;
+    o += `<text class="t t-small t-bold" x="435" y="366" text-anchor="middle">L side</text><text class="t t-small" x="435" y="386" text-anchor="middle">${s.cl.toFixed(1)} kPa</text>`;
+    o += '<text class="t t-small" x="380" y="454" text-anchor="middle">transmitter body: diaphragm in the middle</text>';
+    o += '<path class="s-line" d="M270 400 H244 M490 400 H516"/>' + bowH(233, 400, v.VH) + bowH(527, 400, v.VL);
+    o += `<text class="t t-small" x="233" y="426" text-anchor="middle">H vent ${st(v.VH)}</text><text class="t t-small" x="527" y="426" text-anchor="middle">L vent ${st(v.VL)}</text>`;
+    if (s.on.ventH) o += '<text class="t t-small t-red t-bold" x="200" y="380" text-anchor="end">steam blowing</text>';
+    if (s.on.ventL) o += '<text class="t t-small t-red t-bold" x="560" y="380">steam blowing</text>';
+    if (s.on.through) o += '<text class="t t-small t-red t-bold" x="560" y="300">steam flowing H → L</text><text class="t t-small t-red t-bold" x="560" y="316">through the manifold</text>';
+    o += `<rect class="f-panel s-line" x="560" y="200" width="170" height="64" rx="6"/><text class="t t-small" x="645" y="222" text-anchor="middle">FT-301 display</text><text class="t t-bold" x="645" y="250" text-anchor="middle">${r.dp.toFixed(2)} kPa</text>`;
+    g('p237-svg').innerHTML = o + '</svg>';
+    M.VALVES.forEach(k => { const b = document.querySelector(`#p237-valves [data-valve="${k}"]`); b.textContent = `${SHORT[k]}: ${st(v[k])}`; b.setAttribute('aria-pressed', v[k] ? 'true' : 'false'); });
+    g('p237-dp').textContent = r.dp.toFixed(2) + ' kPa';
+    g('p237-ma').textContent = r.ma.toFixed(2) + ' mA';
+    g('p237-flow').textContent = r.flow.toFixed(1) + ' %';
+    g('p237-log').innerHTML = s.events.map(e => BAD.includes(e.kind) ? `<li><b>${e.text}</b></li>` : `<li>${e.text}</li>`).join('');
+  }
+  function start() { s = M.create(g('p237-task').value); g('p237-result').textContent = 'Work the valves, then check.'; draw(); }
+  g('p237-valves').addEventListener('click', e => { const k = e.target.dataset && e.target.dataset.valve; if (k) { M.act(s, k); draw(); } });
+  g('p237-trim').addEventListener('click', () => { M.act(s, 'trim'); draw(); });
+  g('p237-refill').addEventListener('click', () => { M.act(s, 'refill'); draw(); });
+  g('p237-reset').addEventListener('click', start);
+  g('p237-task').addEventListener('change', start);
+  g('p237-check').addEventListener('click', () => {
+    const c = M.check(s);
+    g('p237-result').textContent = c.pass ? 'Done right: no blow-through, no one-sided pressure, and the transmitter is where the job left it.' : 'Not yet: ' + c.problems.join(' ');
+  });
+  start();
+})();
+</script>
+
+    <h2 id="results">What each sequence does</h2>
+    <p>From <code>node manifold_engine.js</code> on 1 Dec 2026. The true differential is 16.00 kPa, 80.0 % flow, throughout.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Job and what was done</th><th scope="col">Reads afterwards</th><th scope="col">Flow shown</th><th scope="col">What went wrong</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Zero check, as the manual says</th><td>16.00 kPa</td><td>80.0 %</td><td>Nothing</td></tr>
+        <tr><th scope="row">Zero check, but EQ opened first with both blocks open</th><td>10.11 kPa</td><td>63.6 %</td><td>Blow-through: the high leg emptied and steam reached the cell. It reads 5.89 kPa low until the legs are refilled</td></tr>
+        <tr><th scope="row">Zero trim in service, without equalising</th><td>0.00 kPa</td><td>0.0 %</td><td>The real 16 kPa was trimmed away as if it were a zero error</td></tr>
+        <tr><th scope="row">Out of service, as above</th><td>0.00 kPa, vented</td><td>0.0 %</td><td>Nothing</td></tr>
+        <tr><th scope="row">Out of service: both blocks shut, then vented with EQ shut</th><td>0.90 kPa, vented</td><td>19.0 %</td><td>The H side vented first while the L side still held 1006 kPa: one-sided overpressure, zero shifted</td></tr>
+        <tr><th scope="row">Out of service: vented before isolating</th><td>0.90 kPa, vented</td><td>19.0 %</td><td>Live steam out of the vent, the H leg emptied, then one-sided overpressure</td></tr>
+        <tr><th scope="row">Into service, as above</th><td>16.00 kPa</td><td>80.0 %</td><td>Nothing</td></tr>
+        <tr><th scope="row">Into service: HB then LB with EQ shut</th><td>16.90 kPa</td><td>82.2 %</td><td>HB put 1022 kPa on H against 0 on L: zero shifted +0.90 kPa</td></tr>
+        <tr><th scope="row">Into service: LB opened while EQ and HB were open</th><td>10.11 kPa</td><td>63.6 %</td><td>All three open for a moment: blow-through, as in the second row</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li><b>An empty leg is a large, steady error, not a fault code.</b> The transmitter is healthy and reads correctly what it is given: 5.89 kPa less, because the high side lost its water. On a square-root flow it shows 63.6 % for 80 %.</li>
+      <li><b>A zero shift is worst at low flow.</b> The same +0.90 kPa reads 82.2 % for 80 % at full flow, but 19 % on a transmitter with no flow at all. That is why control systems add a low-flow cut-off (<a href="../theory/t76-flow-and-level-measurement.html#dp-flow">T76</a>), and why the zero is checked at line pressure.</li>
+      <li><b>Trimming is not checking.</b> A zero trim with the manifold not equalised writes the real flow into the transmitter as an offset. Check that both sides are joined, and to one side only, before you trim.</li>
+    </ul>
+
+    <h2 id="kit">Tools</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Tool</th><th scope="col">Specification</th><th scope="col">Photo</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Loop meter or HART communicator</th><td>Reads the 4–20 mA (to 0.01 mA) or the transmitter's digital value during the zero check</td><td><a class="preview-trigger" href="../assets/photos/meter.jpg" data-image-preview="Multimeter" data-preview-note="Its mA range reads the loop in series; a clamp meter or the HART value avoids opening the loop." data-preview-source="p237-meter-src" aria-haspopup="dialog">Meter</a></td></tr>
+        <tr><th scope="row">Spanners and a torque wrench</th><td>For the manifold bolts, to the torque in the transmitter manual, in a cross pattern</td><td>–</td></tr>
+        <tr><th scope="row">Leak detector fluid</th><td>For every tube fitting and the manifold flange</td><td>–</td></tr>
+        <tr><th scope="row">Water and a funnel</th><td>To fill the condensate legs through the pots before start-up</td><td>–</td></tr>
+        <tr><th scope="row">Protective equipment</th><td>Gloves and a face shield for steam; safety glasses</td><td>–</td></tr>
+      </tbody>
+    </table></div>
+    <p><small>Photo source. <a id="p237-meter-src" href="https://commons.wikimedia.org/wiki/File:UT61D_digital_multimeter_front.jpg">Meter · Anselm Schüler, CC BY-SA 4.0</a>.</small></p>
+
+    <h2 id="video">Watch</h2>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=xBCX38tpyVo">3 Valve Manifold for DP Transmitter | Removing DP Transmitter From Service Or Putting Into Service · Calibration Academy</a><br>A calibration training channel works a three-valve manifold on a real transmitter. Watch for the order of the three valves each way, and check it against the sequence table above.</p>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=9Bcdq10PA6E">Differential Pressure Transmitter Installation for Flow / Level Measurement · Calibration Academy</a><br>The same channel on where DP transmitters go. Watch for where the transmitter sits against the taps for each service, and compare it with the installation table.</p>
+
+    <h2 id="final-check">Final checks</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Check</th><th scope="col">Pass if</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Location</th><td>Steam: transmitter below the pipe; pots level with each other</td></tr>
+        <tr><th scope="row">Slopes</th><td>Every horizontal run falls at least 83 mm per metre towards the transmitter (steam and liquid)</td></tr>
+        <tr><th scope="row">Legs</th><td>Both full of water before the blocks are opened</td></tr>
+        <tr><th scope="row">Leaks</th><td>No bubbles at any fitting or the manifold flange at line pressure</td></tr>
+        <tr><th scope="row">Zero</th><td>Equalised at line pressure (LB shut, EQ open): within ±0.05 kPa, 0.2 % of the 25 kPa range, or trimmed to it</td></tr>
+        <tr><th scope="row">Left in service</th><td>HB and LB open; EQ and both vents shut; the reading agrees with the plant's other evidence of flow</td></tr>
+        <tr><th scope="row">Records</th><td>Zero as found and as left, the sequence used, the date and your name</td></tr>
+      </tbody>
+    </table></div>
+    <p>The ±0.05 kPa zero limit is this lesson's. Use the site's check sheet or the transmitter's specification where they set their own.</p>
+
+    <h2 id="show-it">Show it to an employer</h2>
+    <p>Write the three sequences from memory, each step with its reason. Keep your check-my-work results for all three jobs, and one wrong sequence with what it did to the reading. Describe it as what it is: <i>"Worked a simulated three-valve manifold on a steam DP flow transmitter: zero check at line pressure, removal and return to service, and the effect of a blow-through and a one-sided overpressure on the reading."</i></p>
+
+    <h2 id="check-yourself">Check yourself</h2>
+    <details class="quiz"><summary>For a zero check, why shut the low block before opening the equaliser?</summary><div class="answer"><p>With LB shut, the equaliser joins both sides of the cell to the <strong>high side only</strong>. Both sides see the same line pressure, and nothing flows between the two taps.</p></div></details>
+    <details class="quiz"><summary>A steam flow reading has been 20 % low since yesterday's zero check. The transmitter passes every test on the bench. What do you suspect?</summary><div class="answer"><p>An <strong>empty high-side condensate leg</strong>, from opening the equaliser while both blocks were open. Refill the legs; the reading comes back.</p></div></details>
+    <details class="quiz"><summary>A vented transmitter shows 19 % flow. What two things does that tell you?</summary><div class="answer"><p>The zero has moved (here by 0.90 kPa, after a <strong>one-sided overpressure</strong>), and on a square-root flow a small zero error near zero is a <strong>large flow error</strong>. Check and trim the zero at line pressure, and check the transmitter's datasheet for its overpressure limit.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can say where a DP transmitter goes for gas, liquid and steam, and why.</span></li>
+      <li><input type="checkbox"><span>I can set impulse-line slopes and fill condensate legs.</span></li>
+      <li><input type="checkbox"><span>I can check a zero at line pressure with a three-valve manifold.</span></li>
+      <li><input type="checkbox"><span>I can take a transmitter out of service and put it back without a blow-through or a one-sided pressure.</span></li>
+      <li><input type="checkbox"><span>I can explain why an empty leg or a zero shift changes the flow reading.</span></li>
+    </ul>
+    <a class="crosslink" href="p228-check-dp-flow-and-level.html">P228 · DP flow and level: square roots and wet legs</a>
+    <a class="crosslink" href="p231-instrument-tubing-and-compression-fittings.html">P231 · Instrument tubing</a>
+    <a class="crosslink" href="p236-set-up-a-valve-positioner.html">P236 · Set up the control valve</a>
+    <a class="crosslink" href="p233-read-a-pid-index-and-datasheets.html">P233 · Read the datasheet first</a>
+  </main>
+</div>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-draw"></script>
+</body>
+</html>
