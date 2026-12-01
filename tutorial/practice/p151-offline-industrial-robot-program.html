@@ -27,23 +27,138 @@
     </figure>
 
     <p class="course-video"><b>Watch.</b> Use ABB’s reachability and collision-checking demonstration to identify which simulated inputs must match the cell before export. <a href="https://www.abb.com/global/en/areas/robotics/products/software/robotstudio-suite/robotstudio-tutorials">ABB Robotics · RobotStudio tutorial videos</a>.</p>
-    <p>Define the active tool centre point in the virtual installation. Note the transform from flange to TCP and the frame used to specify each waypoint. Choose positions within the model’s demonstrated reach. Use a sketch showing the pick surface, approach and place surface. Keep a saved copy of the simulated installation and program together so the same program can be tested with the same tool and feature frames.</p>
+    <p>Define the active <a href="../theory/t33-robot-motion-and-feedback.html#chain-frames-before-adding-any-offsets">tool centre point</a> (TCP) in the virtual installation. Note the transform from flange to TCP and the frame used to specify each waypoint. Choose positions within the model’s demonstrated reach. Use a sketch showing the pick surface, approach and place surface. Keep a saved copy of the simulated installation and program together so the same program can be tested with the same tool and feature frames.</p>
+    <figure>
+      <svg viewBox="0 0 680 250" role="img" aria-label="Left: the configured tool centre point is 150 millimetres from the flange, matching the gripper, so the robot puts the fingertip point on the taught point and the fingertips stop 10 millimetres above the nest floor. Right: the installation says 140 millimetres but the real tool is 150 millimetres. The controller still puts its 140 millimetre point on the taught point, so the flange stops 10 millimetres low and the real fingertips hit the nest floor.">
+        <text class="t t-small t-bold" x="20" y="18">Configured TCP matches the tool</text><rect class="f-grey s-line" x="76" y="26" width="68" height="14" style="stroke-width:1.2;fill-opacity:.6"/><rect class="f-panel s-line" x="82" y="40" width="56" height="90" rx="3" style="stroke-width:1.2"/><rect class="f-panel s-line" x="84" y="130" width="10" height="60" style="stroke-width:1.2"/><rect class="f-panel s-line" x="126" y="130" width="10" height="60" style="stroke-width:1.2"/><rect class="f-wash s-line" x="94" y="160" width="32" height="40" style="stroke-width:1.2"/><path class="s-line" d="M40 200 H190" style="stroke-width:1.6"/><circle class="f-blue s-line" cx="110" cy="190" r="4" style="stroke-width:1"/><text class="t t-small t-blue" x="196" y="194">TCP on the</text><text class="t t-small t-blue" x="196" y="208">taught point</text><path class="s-line" d="M160 40 V190 M155 40 H165 M155 190 H165" style="stroke-width:1"/><text class="t t-small" x="168" y="119.0">150 mm</text><text class="t t-small" x="110" y="226" text-anchor="middle">Fingertips stop 10 mm</text><text class="t t-small" x="110" y="240" text-anchor="middle">above the nest floor.</text><path class="s-line" d="M340 10 V246" style="stroke-width:1;opacity:.35"/><text class="t t-small t-bold" x="360" y="18">Installation says 140 mm, real tool is 150 mm</text><rect class="f-grey s-line" x="416" y="36" width="68" height="14" style="stroke-width:1.2;fill-opacity:.6"/><rect class="f-panel s-line" x="422" y="50" width="56" height="90" rx="3" style="stroke-width:1.2"/><rect class="f-panel s-line" x="424" y="140" width="10" height="60" style="stroke-width:1.2"/><rect class="f-panel s-line" x="466" y="140" width="10" height="60" style="stroke-width:1.2"/><rect class="f-wash s-line" x="434" y="160" width="32" height="40" style="stroke-width:1.2"/><path class="s-line" d="M380 200 H530" style="stroke-width:1.6"/><circle class="f-blue s-line" cx="450" cy="190" r="4" style="stroke-width:1"/><path class="f-red" d="M424 200 l4 -9 l4 9 Z M468 200 l4 -9 l4 9 Z" style="fill-opacity:.8"/><path class="s-blue" d="M500 50 V190 M495 50 H505 M495 190 H505" style="stroke-width:1"/><text class="t t-small t-blue" x="508" y="124.0">140 mm</text><path class="s-red" d="M478 200 H560 M478 190 H560" style="stroke-width:1;stroke-dasharray:3 3"/><text class="t t-small t-red" x="566" y="194">real tips</text><text class="t t-small t-red" x="566" y="208">10 mm lower:</text><text class="t t-small t-red" x="566" y="222">they hit the</text><text class="t t-small t-red" x="566" y="236">nest floor</text><text class="t t-small" x="450" y="226" text-anchor="middle">The flange stops 10 mm low.</text>
+      </svg>
+      <figcaption>Figure 1. Why the program and its installation travel together. The waypoint is stored for the configured TCP; a wrong TCP length moves every pick by the same error. Drawn for explanation.</figcaption>
+    </figure>
 
     <h2>Teach a path with stopping points</h2>
     <div class="table-wrap"><table>
       <thead><tr><th scope="col">Segment</th><th scope="col">Move</th><th scope="col">What to observe</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Park to pick approach</th><td>MoveJ to the approach point</td><td>Inspect the whole arm sweep. Joint interpolation can curve the tool path.</td></tr>
+        <tr><th scope="row">Park to pick approach</th><td><a href="../theory/t69-robot-paths-collisions-and-planning-scenes.html#ask-separately-for-a-straight-move-and-for-a-detour">MoveJ</a> to the approach point</td><td>Inspect the whole arm sweep. Joint interpolation can curve the tool path.</td></tr>
         <tr><th scope="row">Approach to pick</th><td>MoveL into the fixture, zero blend at pick</td><td>Linear TCP travel into the part and an actual stopping point for contact.</td></tr>
         <tr><th scope="row">Pick to retreat</th><td>MoveL away along the insertion direction</td><td>Check clearance with the carried part envelope before transferring.</td></tr>
         <tr><th scope="row">Transfer and place</th><td>MoveJ between clear approach points. MoveL into and out of placement.</td><td>Retain the gripper load until release proof. Stop at the placement point.</td></tr>
       </tbody>
     </table></div>
     <p>Step through the sequence in the virtual controller. Compare the same two clear positions with MoveJ and MoveL and record where their TCP paths diverge. On the two-link trainer in P142, compare maximum x in the direct joint move with the straight tool move. Add blend only at an intermediate travel waypoint where the clearance allows rounding. Compare the time and corner path with blend set to zero, then restore zero blend at pick and placement. An emulator’s graphical view may omit workpiece and fixture geometry. Treat your sketch, configured models and the program trace as separate evidence. <a href="https://www.universal-robots.com/manuals/EN/HTML/SW5_25_1/Content/prod-usr-man/software/PolyScope/content/BasicProgNodes/commandtab_way_blend_traj.htm">Universal Robots · Blend trajectories</a>.</p>
+    <p>Try the blends on a side view of the same pick and place. The program runs pick → pick approach → via point → place approach → place, all MoveL. Each blend starts a set distance before its waypoint, as a blend radius does. The carried part hangs 40 mm below the TCP. The training rule: keep 10 mm between the part and anything else, and stop exactly at pick and place.</p>
+    <div class="widget" id="p151-w">
+      <span class="label">Interactive · Blend radius against clearance and cycle time</span>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.4em 1em">
+        <label>Pick blend, mm <input type="number" id="p151-r0" value="0" min="0" max="40" step="5"></label>
+        <label>Pick approach blend, mm <input type="number" id="p151-r1" value="0" min="0" max="120" step="10"></label>
+        <label>Via point blend, mm <input type="number" id="p151-r2" value="0" min="0" max="240" step="10"></label>
+        <label>Place approach blend, mm <input type="number" id="p151-r3" value="0" min="0" max="120" step="10"></label>
+      </div>
+      <svg viewBox="0 0 600 300" id="p151-g" role="img" aria-label="Side view: a pick nest on the left, a 200 millimetre wall in the middle and a place nest on a 40 millimetre table on the right. The tool path runs up from the pick, over the wall and down into the place nest. The part outline is drawn where the clearance is smallest." style="width:100%;height:auto;margin:6px 0"></svg>
+      <div class="readings">
+        <div><small>Smallest clearance</small><span class="out" id="p151-cl">–</span></div>
+        <div><small>Pick to place time</small><span class="out" id="p151-t">–</span></div>
+        <div><small>Stops on the way</small><span class="out" id="p151-st">–</span></div>
+      </div>
+      <p id="p151-v"></p>
+      <p style="font-size:.92em">Time model: 250 mm/s tool speed, 1200 mm/s² acceleration, a full stop at every zero-blend waypoint and no slowing inside a blend. A real controller also slows in blends; use its own estimate.</p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var P = [100, 40], A1 = [100, 140], W = [300, 300], A2 = [500, 180], Q = [500, 80];
+      var NAMES = ['the pick nest wall', 'the pick nest wall', 'the wall', 'the place nest wall', 'the place nest wall'];
+      var WALLS = [[70, 74, 0, 30], [126, 130, 0, 30], [280, 320, 0, 200], [470, 474, 40, 70], [526, 530, 40, 70]];
+      var V = 250, ACC = 1200;
+      function d(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }
+      function lerp(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
+      function tsec(L) { return L >= V * V / ACC ? L / V + V / ACC : 2 * Math.sqrt(L / ACC); }
+      function rd(r1, r2) { var dx = Math.max(r2[0] - r1[1], r1[0] - r2[1], 0), dz = Math.max(r2[2] - r1[3], r1[2] - r2[3], 0); return Math.hypot(dx, dz); }
+      function upd() {
+        var r = [0, 1, 2, 3].map(function (i) { var x = parseFloat(g('p151-r' + i).value); return isNaN(x) || x < 0 ? 0 : x; });
+        var pts = [P, A1, W, A2, Q], lens = [d(P, A1), d(A1, W), d(W, A2), d(A2, Q)];
+        var over = [];
+        if (r[1] > lens[0]) over.push('the pick approach blend is longer than the 100 mm lift');
+        if (r[1] + r[2] > lens[1]) over.push('the pick approach and via point blends overlap');
+        if (r[2] + r[3] > lens[2]) over.push('the via point and place approach blends overlap');
+        if (r[3] > lens[3]) over.push('the place approach blend is longer than the 100 mm drop');
+        var h = '', X = function (x) { return 40 + x; }, Y = function (z) { return 270 - z * 0.75; };
+        h += '<path class="s-line" d="M20 ' + Y(0) + ' H600" style="stroke-width:1.6"/>';
+        h += '<rect class="f-grey s-line" x="' + X(440) + '" y="' + Y(40) + '" width="120" height="' + (Y(0) - Y(40)) + '" style="stroke-width:1;fill-opacity:.35"/>';
+        WALLS.forEach(function (w, i) { h += '<rect class="' + (i === 2 ? 'f-grey' : 'f-ink') + ' s-line" x="' + X(w[0]) + '" y="' + Y(w[3]) + '" width="' + (w[1] - w[0]) + '" height="' + (Y(w[2]) - Y(w[3])).toFixed(1) + '" style="stroke-width:1;fill-opacity:' + (i === 2 ? '.5' : '.8') + '"/>'; });
+        h += '<text class="t t-small" x="' + X(300) + '" y="' + (Y(0) + 16) + '" text-anchor="middle">wall, 200 mm</text><text class="t t-small" x="' + X(100) + '" y="' + (Y(0) + 16) + '" text-anchor="middle">pick nest</text><text class="t t-small" x="' + X(500) + '" y="' + (Y(0) + 16) + '" text-anchor="middle">place nest</text>';
+        [[P, 'pick'], [A1, 'pick approach'], [W, 'via point'], [A2, 'place approach'], [Q, 'place']].forEach(function (p, i) {
+          h += '<circle class="f-panel s-line" cx="' + X(p[0][0]) + '" cy="' + Y(p[0][1]).toFixed(1) + '" r="3.5" style="stroke-width:1.2"/>';
+          var lx = [X(100) - 34, X(100) - 8, X(300), X(500) - 8, X(500) + 8][i], an = ['end', 'end', 'middle', 'end', 'start'][i], ly = [Y(40) + 4, Y(140) + 4, Y(300) - 10, Y(180) + 18, Y(80) + 4][i];
+          h += '<text class="t t-small" x="' + lx + '" y="' + ly.toFixed(1) + '" text-anchor="' + an + '">' + p[1] + '</text>';
+        });
+        var verdict = '';
+        if (over.length) {
+          g('p151-g').innerHTML = h; g('p151-cl').textContent = '–'; g('p151-t').textContent = '–'; g('p151-st').textContent = '–';
+          g('p151-v').textContent = 'PolyScope would not accept this: ' + over.join('; ') + '. Neighbouring blends must not overlap.'; return;
+        }
+        var segs = [], cur = P, samples = [P], stops = 0, sect = 0, times = 0, lowest = null;
+        if (r[0] > 0) { lowest = r[0]; }
+        for (var i = 1; i <= 3; i++) {
+          var a = pts[i - 1], b = pts[i], c = pts[i + 1];
+          if (r[i] <= 0) {
+            var n = Math.ceil(d(cur, b) / 2); for (var k = 1; k <= n; k++) samples.push(lerp(cur, b, k / n));
+            sect += d(cur, b); times += tsec(sect); sect = 0; stops++; cur = b; continue;
+          }
+          var st = lerp(b, a, r[i] / d(a, b)), en = lerp(b, c, r[i] / d(b, c));
+          var n2 = Math.ceil(d(cur, st) / 2); for (var k2 = 1; k2 <= n2; k2++) samples.push(lerp(cur, st, k2 / n2));
+          sect += d(cur, st); var prev = st;
+          for (var k3 = 1; k3 <= 40; k3++) { var t = k3 / 40, p = [(1 - t) * (1 - t) * st[0] + 2 * (1 - t) * t * b[0] + t * t * en[0], (1 - t) * (1 - t) * st[1] + 2 * (1 - t) * t * b[1] + t * t * en[1]]; sect += d(prev, p); prev = p; samples.push(p); }
+          cur = en;
+        }
+        var n4 = Math.ceil(d(cur, Q) / 2); for (var k4 = 1; k4 <= n4; k4++) samples.push(lerp(cur, Q, k4 / n4));
+        sect += d(cur, Q); times += tsec(sect);
+        var best = { c: 1e9, i: -1, p: null };
+        samples.forEach(function (p) {
+          if (Math.abs(p[0] - 100) < 0.5 || Math.abs(p[0] - 500) < 0.5) return;
+          var part = [p[0] - 25, p[0] + 25, p[1] - 40, p[1]];
+          WALLS.forEach(function (w, j) { var c = rd(part, w); if (c < best.c) best = { c: c, i: j, p: p }; });
+        });
+        h += '<path class="s-blue" fill="none" d="M' + samples.map(function (p) { return X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1); }).join(' L') + '" style="stroke-width:2"/>';
+        var pp = best.p, bad = best.c < 10;
+        h += '<rect class="' + (bad ? 'f-red' : 'f-green') + ' s-line" x="' + X(pp[0] - 25).toFixed(1) + '" y="' + Y(pp[1]).toFixed(1) + '" width="50" height="30" style="stroke-width:1;fill-opacity:.45"/>';
+        h += '<rect class="f-wash s-line" x="' + X(75) + '" y="' + Y(40) + '" width="50" height="30" style="stroke-width:1;stroke-dasharray:3 2"/>';
+        g('p151-g').innerHTML = h;
+        g('p151-cl').textContent = best.c < 0.05 ? 'contact' : best.c.toFixed(0) + ' mm';
+        g('p151-t').textContent = times.toFixed(2) + ' s';
+        g('p151-st').textContent = String(stops);
+        if (lowest !== null) verdict = 'The pick has a ' + lowest + ' mm blend, so the tool turns back ' + lowest + ' mm before the pick point and the jaws close above their grip position. Set the blend at pick and place to zero. ';
+        if (best.c < 0.05) verdict += 'The carried part hits ' + NAMES[best.i] + '. ';
+        else if (bad) verdict += 'Only ' + best.c.toFixed(0) + ' mm from ' + NAMES[best.i] + ', under the 10 mm rule. ';
+        if (!verdict) verdict = 'Clear by ' + best.c.toFixed(0) + ' mm (closest to ' + NAMES[best.i] + '), ' + times.toFixed(2) + ' s with ' + stops + ' stop' + (stops === 1 ? '' : 's') + ' on the way. ' + (stops === 3 ? 'Every waypoint stops; try a blend at the via point.' : 'The time saved comes from not stopping, not from the shorter corner.');
+        else verdict += 'Reduce that blend and run the comparison again.';
+        g('p151-v').textContent = verdict.trim();
+      }
+      [0, 1, 2, 3].forEach(function (i) { g('p151-r' + i).addEventListener('input', upd); }); upd();
+    })();
+    </script>
 
     <h2>Demonstrate failure before handing over the program</h2>
     <p>In the virtual program, use a simulation-only variable for grip proof. Run once with a successful pick and once with proof false at the pick. In the failing run the sequence should stop or enter its training hold state before transfer. Change proof back to true and confirm the held run does not assume a new part merely because proof returned. Test restart with part disposition unknown using the P149 work record.</p>
     <p>Use a copy of the installation with a known TCP change and repeat the virtual pose comparison. Log which reference changed, which moves depend on it and what you must revalidate. Keep the simulator version, program, installation, waypoint and move list, test results and open clearance items. Plant release uses the approved production configuration and installed tests. <a href="https://www.abb.com/global/en/areas/robotics/products/software/robotstudio-suite">ABB · Another industrial virtual-controller workflow</a>.</p>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>MoveJ and MoveL go between the same two points. Why can their tool paths differ?</summary><div class="answer"><p>MoveJ interpolates the <strong>joints</strong>, so the tool path can curve. MoveL keeps the <strong>tool</strong> on a straight line.</p></div></details>
+    <details class="quiz"><summary>Why must the blend at the pick be zero?</summary><div class="answer"><p>With a blend the robot turns back <strong>before</strong> the waypoint, so the gripper never reaches its grip position.</p></div></details>
+    <details class="quiz"><summary>The installation’s TCP is 10 mm shorter than the real tool. What happens at a taught pick?</summary><div class="answer"><p>The controller puts its configured point on the waypoint, so the real fingertips go <strong>10 mm lower</strong>, into the part or the nest.</p></div></details>
+    <details class="quiz"><summary>A larger blend at the via point saves no extra time in the trainer. Why?</summary><div class="answer"><p>The saving comes from <strong>not stopping</strong>. Once the robot no longer stops there, a bigger radius only shortens the corner a little and costs clearance.</p></div></details>
+    <details class="quiz"><summary>Grip proof was false, the program held, then proof became true. May it continue the transfer?</summary><div class="answer"><p>No. Proof returning does not tell you which part is in the gripper. Treat the part as <strong>unknown</strong> and follow the recovery record.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I keep the program and its installation (TCP, payload, frames) together.</span></li>
+      <li><input type="checkbox"><span>I use MoveL into and out of fixtures with zero blend at pick and place.</span></li>
+      <li><input type="checkbox"><span>I check clearance with the carried part, not just the empty gripper.</span></li>
+      <li><input type="checkbox"><span>I add a blend only where the clearance allows and record the time saved.</span></li>
+      <li><input type="checkbox"><span>I prove the program stops on a failed grip and does not assume a part afterwards.</span></li>
+    </ul>
+    <div class="callout why"><span class="label">Why it works</span><p><a href="../theory/t69-robot-paths-collisions-and-planning-scenes.html">T69 · Robot paths, collision checks and planning scenes</a><br><a href="../theory/t65-robot-trajectory-timing.html">T65 · Robot trajectory timing</a><br><a href="../theory/t60-industrial-robot-integration.html">T60 · Industrial robot cells, interfaces and acceptance</a></p></div>
 
     <a class="crosslink" href="p149-cnc-machine-tending-recovery.html">P149 · Verify part transfer and recovery through a machine-tending sequence</a>
   </main>
