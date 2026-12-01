@@ -38,14 +38,102 @@
       </tbody>
     </table></div>
     <p>Use a constrained straight approach when loading into a close-fitting fixture and a separately checked transfer in free space. At the boundary, verify the transfer actually ends at the proper approach pose with the required orientation and clearance. A sampled planner such as RRTConnect can produce different detours on repeated runs. <a href="https://moveit.picknik.ai/main/doc/examples/move_group_interface/move_group_interface_tutorial.html">MoveIt · Joint, pose and Cartesian planning interfaces</a>.</p>
+    <figure>
+      <svg viewBox="0 0 700 270" role="img" aria-label="Top view of a two-link arm moving its tool from a start point on the right to a goal on the upper left. The straight move of the tool is a dashed blue line. Interpolating both joints instead gives a red tool path that bows 104 millimetres away from the straight line halfway through, straight into a fixture block that the straight move avoids. The arm halfway through the joint move is shown dashed. Same start, same goal, same joint solutions at both ends: a valid goal says nothing about the sweep.">
+        <rect class="f-grey s-line" x="198.4" y="31.4" width="21.0" height="18.5" style="stroke-width:1.2"/><text class="t t-small t-bold" x="225.4" y="37.4">fixture</text><path class="s-line" d="M200.0 250.0 L318.4 206.9 L318.4 101.9" fill="none" style="stroke-width:5;stroke-linecap:round;opacity:.55"/><path class="s-line" d="M200.0 250.0 L156.9 131.6 L76.5 64.1" fill="none" style="stroke-width:5;stroke-linecap:round;opacity:.25"/><path class="s-red" d="M200.0 250.0 L253.2 135.8 L208.9 40.6" fill="none" style="stroke-width:2;stroke-dasharray:4 3"/><path class="s-red" d="M318.4 101.9 L315.7 98.8 L312.9 95.8 L310.1 92.8 L307.1 89.9 L304.1 87.1 L301.1 84.3 L297.9 81.6 L294.7 78.9 L291.4 76.4 L288.0 73.8 L284.6 71.4 L281.1 69.0 L277.5 66.7 L273.9 64.5 L270.2 62.4 L266.4 60.3 L262.6 58.3 L258.8 56.4 L254.8 54.6 L250.9 52.9 L246.9 51.3 L242.8 49.7 L238.7 48.2 L234.5 46.9 L230.4 45.6 L226.1 44.4 L221.9 43.3 L217.6 42.3 L213.2 41.4 L208.9 40.6 L204.5 39.9 L200.1 39.3 L195.6 38.8 L191.2 38.4 L186.7 38.1 L182.2 37.9 L177.7 37.9 L173.2 37.9 L168.7 38.0 L164.2 38.2 L159.7 38.5 L155.1 38.9 L150.6 39.5 L146.1 40.1 L141.6 40.8 L137.1 41.7 L132.6 42.6 L128.1 43.6 L123.7 44.8 L119.2 46.0 L114.8 47.4 L110.4 48.9 L106.0 50.4 L101.7 52.1 L97.4 53.8 L93.1 55.7 L88.9 57.6 L84.7 59.7 L80.6 61.9 L76.5 64.1" fill="none" style="stroke-width:2.5"/><path class="s-blue" d="M318.4 101.9 L76.5 64.1" fill="none" style="stroke-width:2.5;stroke-dasharray:7 4"/><rect class="f-ink" x="186.0" y="250.0" width="28" height="10"/><text class="t t-small t-bold" x="220.0" y="258.0">base</text><circle class="f-green" cx="318.4" cy="101.9" r="5"/><text class="t t-small t-bold" x="326.4" y="105.9">start</text><circle class="f-ink" cx="76.5" cy="64.1" r="5"/><text class="t t-small t-bold" x="68.5" y="82.1" text-anchor="middle">goal</text><path class="s-blue" d="M400 50 h34" style="stroke-width:2.5;stroke-dasharray:7 4"/><text class="t t-small t-blue t-bold" x="442" y="54">straight move of the tool</text><path class="s-red" d="M400 74 h34" style="stroke-width:2.5"/><text class="t t-small t-red t-bold" x="442" y="78">tool path when both joints are interpolated</text><path class="s-red" d="M400 98 h34" style="stroke-width:2;stroke-dasharray:4 3"/><text class="t t-small" x="442" y="102">the arm halfway through the joint move</text><text class="t t-small" x="400" y="140">Same start, same goal, same joint solutions at</text><text class="t t-small" x="400" y="158">both ends. Halfway, the joint move puts the tool</text><text class="t t-small" x="400" y="176">104 mm off the straight line, into the fixture.</text><text class="t t-small t-bold" x="400" y="204">A valid goal says nothing about the sweep.</text>
+      </svg>
+      <figcaption>Figure 1. Two ways to the same goal: a 300 mm and 250 mm arm moving from (20°, 70°) to (110°, 30°), drawn to scale. Drawn for explanation.</figcaption>
+    </figure>
 
     <h2>Check motion between samples and after retiming</h2>
     <p>Sampling a path too coarsely can miss a narrow collision interval. For example, at a 300 mm radius, a 2° joint step sweeps a point about 10.5 mm along a small arc. A narrow fixture edge can lie between the checks. Several joints can contribute to one link’s motion. OMPL expresses its edge-check interval as a fraction of the configuration-space extent. Check physical tool clearance and Cartesian step size in their own units.</p>
+
+    <h2 id="sampling">See a collision fall between checks</h2>
+    <p>One link turns from −30° to +30° past a thin post. The collision checker looks only at the sampled angles. The left view shows every sampled position of the link; the right view zooms in on the post, where the red dashed lines mark the angles at which the link actually touches it. The defaults are the 300 mm, 2° example: try a 1° step, then move the post by half a degree.</p>
+    <div class="widget" id="t69-w">
+      <span class="label">Interactive · Discrete collision checks on a swept link</span>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.4em 1em">
+        <label>Check step, ° <input type="number" id="t69-st" value="2" min="0.1" max="20" step="0.1"></label>
+        <label>Link length, mm <input type="number" id="t69-l" value="300" min="50" step="10"></label>
+        <label>Post distance from the joint, mm <input type="number" id="t69-d" value="280" min="10" step="10"></label>
+        <label>Post width, mm <input type="number" id="t69-w2" value="6" min="0.5" step="0.5"></label>
+        <label>Post angle, ° <input type="number" id="t69-a" value="5" min="-30" max="30" step="0.25"></label>
+      </div>
+      <svg viewBox="0 0 600 220" id="t69-g" role="img" aria-label="Left: top view of the link at every sampled angle and the post. Right: a close-up of the post with the sampled link positions and the band of angles that touch it." style="width:100%;height:auto;margin:6px 0"></svg>
+      <div class="readings">
+        <div><small>Tip travel per step</small><span class="out" id="t69-tr">–</span></div>
+        <div><small>Samples checked</small><span class="out" id="t69-n">–</span></div>
+        <div><small>Samples in collision</small><span class="out" id="t69-hit">–</span></div>
+        <div><small>Collision band</small><span class="out" id="t69-band">–</span></div>
+      </div>
+      <p id="t69-v"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function n(id) { return parseFloat(g(id).value); }
+      var R = Math.PI / 180;
+      function segDist(L, th, px, py) { var ux = Math.sin(th * R), uy = Math.cos(th * R), t = Math.max(0, Math.min(L, px * ux + py * uy)); return Math.hypot(px - t * ux, py - t * uy); }
+      function upd() {
+        var st = n('t69-st'), L = n('t69-l'), d = n('t69-d'), w = n('t69-w2'), a = n('t69-a');
+        if ([st, L, d, w, a].some(isNaN) || st <= 0 || L <= 0 || d <= 0 || w <= 0) { g('t69-v').textContent = 'Enter a step, lengths and a width above zero.'; return; }
+        var px = d * Math.sin(a * R), py = d * Math.cos(a * R), rp = w / 2, sam = [], th;
+        for (th = -30; th < 30 - 1e-9; th += st) sam.push(+th.toFixed(4)); sam.push(30);
+        var hits = sam.filter(function (t) { return segDist(L, t, px, py) < rp; });
+        var b1 = null, b2 = null; for (th = -30; th <= 30 + 1e-9; th += 0.002) { if (segDist(L, th, px, py) < rp) { if (b1 === null) b1 = th; b2 = th; } }
+        g('t69-tr').textContent = (L * st * R).toFixed(1) + ' mm'; g('t69-n').textContent = sam.length; g('t69-hit').textContent = hits.length;
+        g('t69-band').textContent = b1 === null ? 'none' : b1.toFixed(2) + '\u00b0 to ' + b2.toFixed(2) + '\u00b0';
+        var S = 170 / Math.max(L, d + rp), OX = 150, OY = 205, h = '';
+        var M = function (x, y) { return [OX + x * S, OY - y * S]; };
+        var e1 = M(L * Math.sin(-30 * R), L * Math.cos(-30 * R)), e2 = M(L * Math.sin(30 * R), L * Math.cos(30 * R));
+        h += '<path class="f-blue" d="M' + OX + ' ' + OY + ' L' + e1[0].toFixed(1) + ' ' + e1[1].toFixed(1) + ' A' + (L * S).toFixed(1) + ' ' + (L * S).toFixed(1) + ' 0 0 1 ' + e2[0].toFixed(1) + ' ' + e2[1].toFixed(1) + ' Z" style="fill-opacity:.08"/>';
+        sam.forEach(function (t) { var e = M(L * Math.sin(t * R), L * Math.cos(t * R)), hit = hits.indexOf(t) >= 0; h += '<path class="' + (hit ? 's-red' : 's-line') + '" d="M' + OX + ' ' + OY + ' L' + e[0].toFixed(1) + ' ' + e[1].toFixed(1) + '" style="stroke-width:' + (hit ? 2 : 0.7) + ';opacity:' + (hit ? 1 : 0.55) + '"/>'; });
+        var pc = M(px, py); h += '<circle class="f-red" cx="' + pc[0].toFixed(1) + '" cy="' + pc[1].toFixed(1) + '" r="' + Math.max(2, rp * S).toFixed(1) + '"/>';
+        h += '<rect class="f-ink" x="' + (OX - 6) + '" y="' + (OY - 2) + '" width="12" height="8"/><text class="t t-small" x="10" y="16">top view, \u221230\u00b0 to +30\u00b0</text>';
+        var Z = 4 * Math.max(1, 6 / w), CX = 450, CY = 108, Q = function (x, y) { return [CX + (x - px) * Z, CY - (y - py) * Z]; };
+        h += '<defs><clipPath id="t69-clip"><rect x="320" y="20" width="260" height="176"/></clipPath></defs><rect class="f-wash s-line" x="320" y="20" width="260" height="176" style="stroke-width:1"/>';
+        var g2 = '';
+        if (b1 !== null) [b1, b2].forEach(function (t) { var p1 = Q((d - 60) * Math.sin(t * R), (d - 60) * Math.cos(t * R)), p2 = Q(Math.min(L, d + 60) * Math.sin(t * R), Math.min(L, d + 60) * Math.cos(t * R)); g2 += '<path class="s-red" d="M' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1) + ' L' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1) + '" style="stroke-width:1.2;stroke-dasharray:4 3"/>'; });
+        sam.forEach(function (t) { var p1 = Q((d - 60) * Math.sin(t * R), (d - 60) * Math.cos(t * R)), p2 = Q(L * Math.sin(t * R), L * Math.cos(t * R)), hit = hits.indexOf(t) >= 0; g2 += '<path class="' + (hit ? 's-red' : 's-line') + '" d="M' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1) + ' L' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1) + '" style="stroke-width:' + (hit ? 3 : 2) + '"/>'; });
+        g2 += '<circle class="f-red" cx="' + CX + '" cy="' + CY + '" r="' + (rp * Z).toFixed(1) + '"/>';
+        h += '<g clip-path="url(#t69-clip)">' + g2 + '</g><text class="t t-small" x="320" y="14">close-up of the post, \u00d7' + (Z / S).toFixed(0) + '</text><text class="t t-small" x="580" y="212" text-anchor="end">black: sampled link \u00b7 red dashed: touching band</text>';
+        g('t69-g').innerHTML = h;
+        var v;
+        if (b1 === null) v = 'The link never touches the post in this move' + (d - rp > L ? ': the post is beyond the link\u2019s reach.' : '.');
+        else if (hits.length) v = 'The sample at ' + hits[0] + '\u00b0 lands inside the ' + (b2 - b1).toFixed(2) + '\u00b0 band, so the checker reports the collision. Move the post a little and see whether that still holds.';
+        else v = 'Every sampled state is clear, but the link touches the post between ' + b1.toFixed(2) + '\u00b0 and ' + b2.toFixed(2) + '\u00b0, a band of ' + (b2 - b1).toFixed(2) + '\u00b0 that falls between two samples ' + st + '\u00b0 apart. A plan checked this way would pass. Only a step smaller than the band, plus margin for the link\u2019s own width, guarantees a sample inside it.';
+        g('t69-v').textContent = v;
+      }
+      ['t69-st', 't69-l', 't69-d', 't69-w2', 't69-a'].forEach(function (id) { g(id).addEventListener('input', upd); }); upd();
+    })();
+    </script>
+
     <p>Time parameterization assigns timestamps, velocities and accelerations under motion limits. MoveIt’s time-optimal processing can also resample a path and deviate within a configured tolerance. Check the produced trajectory, including the interpolation the controller uses, against the same scene, limits and task constraints. A list of sampled valid states proves those sampled states. Confirm the modeled separation and cover the motion between checks. <a href="https://moveit.picknik.ai/main/doc/examples/time_parameterization/time_parameterization_tutorial.html">MoveIt · Time parameterization</a> · <a href="https://moveit.picknik.ai/humble/doc/examples/ompl_interface/ompl_interface_tutorial.html">MoveIt · OMPL motion-check resolution</a>.</p>
+    <figure>
+      <svg viewBox="0 0 700 196" role="img" aria-label="A chain of four stages: the planning scene at revision 14, the path of states and edges, the timed trajectory which may be resampled, and the controller interpolation. The path, the timed trajectory and the interpolation are each checked against scene 14 and the limits. Before sending: does the start match fresh feedback, and do the scene, tool, part and fixture match the job? If anything changed, the plan described a different model, so plan and check again.">
+        <rect class="f-panel s-line" x="10" y="20" width="155" height="48" rx="5" style="stroke-width:1.5"/><text class="t t-small t-bold" x="87.5" y="40" text-anchor="middle">planning scene</text><text class="t t-small" x="87.5" y="58" text-anchor="middle">revision 14</text><rect class="f-panel s-line" x="185" y="20" width="155" height="48" rx="5" style="stroke-width:1.5"/><text class="t t-small t-bold" x="262.5" y="40" text-anchor="middle">path</text><text class="t t-small" x="262.5" y="58" text-anchor="middle">states and edges</text><rect class="f-panel s-line" x="360" y="20" width="155" height="48" rx="5" style="stroke-width:1.5"/><text class="t t-small t-bold" x="437.5" y="40" text-anchor="middle">timed trajectory</text><text class="t t-small" x="437.5" y="58" text-anchor="middle">may be resampled</text><rect class="f-panel s-line" x="535" y="20" width="155" height="48" rx="5" style="stroke-width:1.5"/><text class="t t-small t-bold" x="612.5" y="40" text-anchor="middle">controller</text><text class="t t-small" x="612.5" y="58" text-anchor="middle">interpolation</text><path class="s-line" d="M165 44 H177" style="stroke-width:1.5"/><path class="f-ink" d="M185 44 l-8 -4 v8 z"/><path class="s-line" d="M340 44 H352" style="stroke-width:1.5"/><path class="f-ink" d="M360 44 l-8 -4 v8 z"/><path class="s-line" d="M515 44 H527" style="stroke-width:1.5"/><path class="f-ink" d="M535 44 l-8 -4 v8 z"/><path class="s-blue" d="M262.5 68 V84" style="stroke-width:1.5"/><text class="t t-small t-blue t-bold" x="262.5" y="98" text-anchor="middle">check against</text><text class="t t-small t-blue" x="262.5" y="114" text-anchor="middle">scene 14 and limits</text><path class="s-blue" d="M437.5 68 V84" style="stroke-width:1.5"/><text class="t t-small t-blue t-bold" x="437.5" y="98" text-anchor="middle">check against</text><text class="t t-small t-blue" x="437.5" y="114" text-anchor="middle">scene 14 and limits</text><path class="s-blue" d="M612.5 68 V84" style="stroke-width:1.5"/><text class="t t-small t-blue t-bold" x="612.5" y="98" text-anchor="middle">check against</text><text class="t t-small t-blue" x="612.5" y="114" text-anchor="middle">scene 14 and limits</text><rect class="f-amber s-line" x="10" y="136" width="680" height="52" rx="5" style="stroke-width:1.2;fill-opacity:.25"/><text class="t t-small t-bold" x="22" y="157">Before sending: does the start match fresh feedback, and do the scene, tool, part and fixture match the job?</text><text class="t t-small" x="22" y="177">If anything changed, the plan described a different model: plan and check again.</text><path class="s-red" d="M195 136 V76" fill="none" style="stroke-width:1.5;stroke-dasharray:5 3"/><path class="f-red" d="M195 68 l-4 8 h8 z"/><text class="t t-small t-red t-bold" x="187" y="112" text-anchor="end">changed: back to planning</text>
+      </svg>
+      <figcaption>Figure 2. Every stage that changes the motion is checked against the same scene, and any change to the scene sends the job back to planning. Drawn for explanation.</figcaption>
+    </figure>
 
     <h2>Keep a fixture or payload change tied to a new decision</h2>
     <p>Before sending motion, match the planned start to fresh feedback and match the scene revision, tool, loaded part and fixture state to the current job. If any changes, check the path again. A planner result describes the model at its inputs. Machine safeguarding and independent proof of physical clearance are separate engineering tasks.</p>
+    <h2>Check yourself</h2>
     <details class="quiz"><summary>Both endpoints are valid. A response has 73 timed points and the planner reports failure. What should the station do?</summary><div class="answer"><p>Hold the transfer. Read the planner and final trajectory-validation result, and inspect the reported contacts or failed constraints. Treat returned points as diagnostic evidence. Resolve the cause and verify a fresh valid path before proceeding.</p></div></details>
+    <details class="quiz"><summary>A point sits 500 mm from a joint that steps 1° between checks. How far does it move between checks?</summary><div class="answer"><p>500 × 1 × π/180 ≈ <strong>8.7 mm</strong>. Any feature narrower than that can fall between two checks.</p></div></details>
+    <details class="quiz"><summary>A straight Cartesian request returns a completed fraction of 0.82. Can the station run it?</summary><div class="answer"><p><strong>No.</strong> It is a partial path: the goal is not reached. Find which constraint, joint limit or collision stopped it.</p></div></details>
+    <details class="quiz"><summary>A plan succeeded; then a longer gripper was fitted. Can the plan be reused?</summary><div class="answer"><p><strong>No.</strong> The plan described the old tool geometry. Update the scene with the new tool and plan and check again.</p></div></details>
+    <details class="quiz"><summary>RRTConnect returns a different detour on each run. Is that a fault?</summary><div class="answer"><p><strong>Not by itself</strong>; sampled planners vary. Each result must be checked on its own, and a move that must repeat exactly needs fixed waypoints or constraints.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can say what a planning scene contains and record which revision a plan used.</span></li>
+      <li><input type="checkbox"><span>I choose a straight constrained move or a joint-space transfer for each part of a job.</span></li>
+      <li><input type="checkbox"><span>I can work out how far a point moves between collision checks and compare it with the narrowest feature.</span></li>
+      <li><input type="checkbox"><span>I re-check the timed trajectory and the controller’s interpolation, not just the planned states.</span></li>
+      <li><input type="checkbox"><span>I plan again when the start state, scene, tool, part or fixture changes.</span></li>
+    </ul>
+
     <a class="crosslink" href="../practice/p166-check-a-moveit-planning-scene.html">P166 · Check these conditions in a running MoveIt planning scene</a>
   </main>
 </div>
