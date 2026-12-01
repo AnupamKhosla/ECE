@@ -17,10 +17,12 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
   Pages stays the main address until the copies update on every push (owner's yes needed for the credentials).
   New Pages projects: since the evening of 1 Dec, Wrangler hands `pages project create` to Cloudflare's Workers-based
   Pages, which failed; `--force` made a regular one (deploy-mirrors.py --setup).
-  State 1 Dec ~19:45 IST: both web.app sites live and tested (github.io made unresolvable: home, chapter search,
-  chapters, photos, 404). ecelab.pages.dev exists but has no upload yet: Wrangler's Cloudflare login on this Mac was
-  gone by 19:34 (it had made the project at 19:19). After `npx wrangler login` (the owner's browser approval), run
-  `python3 scripts/deploy-mirrors.py --only pages`.
+  State 1 Dec ~20:05 IST: all three live and tested with github.io made unresolvable (tmp/mirror-test.mjs: home,
+  chapter search, a chapter with its photos and sidebar mark, 404; nothing fetched from another host). A deploy
+  uploads only changed files (seconds). Cloudflare Pages drops ".html" from addresses (/theory/t73-x); app.js handles
+  that since 2ff7381 (docs/BUGS.md). Wrangler's Cloudflare login vanished from this Mac between 19:19 and 19:34 on
+  1 Dec, cause unknown; the owner signed in again at ~19:58 (`wrangler login --browser=false`, link opened in his
+  Chrome: the plain `wrangler login` opened its page where he could not see it).
 - Check a deploy with `gh run list --repo AnupamKhosla/ECE --limit 5`. Three times on 1 Dec a run failed at
   deploy-pages with "No artifacts named github-pages" although the upload step had passed (a GitHub-side hiccup), and
   each failure emailed the owner. Since 1 Dec 15:20 IST pages.yml retries the deploy itself, after 20 s and 60 s, so a

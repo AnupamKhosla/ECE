@@ -81,9 +81,8 @@
   → https://ecelab.pages.dev; Google Cloud project `ecelab-site` (no billing account, Firebase Spark) with sites
   `ecelab` → https://ecelab.web.app (+ ecelab.firebaseapp.com) and its default `ecelab-site.web.app`. The project ID
   "ecelab" was taken in Google Cloud; the site name was free. Published by `python3 scripts/deploy-mirrors.py`
-  (tutorial/ of origin/main; PROJECT_STATE.md "Site and deploy"). Live and tested ~19:45: both web.app sites.
-  Waiting (owner): ecelab.pages.dev has no upload yet because Wrangler's Cloudflare login on this Mac disappeared;
-  it needs `! npx wrangler login`, then `python3 scripts/deploy-mirrors.py --only pages`.
+  (tutorial/ of origin/main; PROJECT_STATE.md "Site and deploy"). Live and tested ~20:05 IST, all three, with
+  github.io made unresolvable (ecelab.pages.dev after the owner signed Wrangler in again).
 - Open (owner's yes needed): the new copies update only when that script runs. Updating them on every push needs a
   GitHub Actions step with a Cloudflare token (Pages edit only) stored as a repo secret, and keyless Google sign-in for
   Firebase; both create credentials. Until then GitHub Pages stays the main address. Also still to do from the 27 Nov
