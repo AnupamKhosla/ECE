@@ -471,3 +471,7 @@
   lift-arc start and AC output add to the stick inverter; IEC 60974-1 conventional load per process (MIG 21.5 V, TIG
   16 V at 150 A); a 6-second wire speed test, gas-coil resistance and fault tables; a three-check widget. W00, W01 and
   W05 link to it.
+- Done 1 Dec: W16 (Part F) "Transformer welders: repair them, and design one": leakage reactance and the moving
+  shunt (OCV² = V_arc² + (I·X)², 141.5 A at 25.7 V from 55 V OCV and 160 A short circuit), why a 140 A set draws 33.8 A
+  at a power factor near 0.47, the extension-lead drop, a fault table, DC rectifier sets, insulation, ratio and no-load
+  tests, and turns per volt for a new core (173/41 turns, labelled examples). W00, W01 and T08 link to it.

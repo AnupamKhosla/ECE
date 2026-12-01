@@ -494,8 +494,9 @@ window.TOC = {
           { n: "W13", file: "welding/w13-design-an-inverter-stick-welding-set.html", title: "Design an inverter stick welding set, stage by stage", d: "Bus, inrush, two-switch forward stage, transformer, output diodes and choke, control, losses and cooling, each with numbers." },
           { n: "W14", file: "welding/w14-from-one-set-to-a-production-line.html", title: "From one proven set to a small production line", d: "Product file, custom variants, stations and floor plan, takt time and people, the test station and its limits, burn-in, quality and the monthly numbers." }
         ]},
-        { title: "Part F · MIG and TIG sets", blurb: "What wire feed, gas, HF start and AC output add to the stick inverter, and how to repair each part.", chapters: [
-          { n: "W15", file: "welding/w15-mig-and-tig-sets.html", title: "MIG and TIG sets: what they add to the stick inverter, and how to repair them", d: "Wire feeder, gas valve, trigger loop and voltage control; HF or lift-arc start and AC output; bench checks with numbers." }
+        { title: "Part F · MIG, TIG and transformer sets", blurb: "What wire feed, gas, HF start and AC output add to the stick inverter, and the 50 Hz transformer set: how to repair each and design one.", chapters: [
+          { n: "W15", file: "welding/w15-mig-and-tig-sets.html", title: "MIG and TIG sets: what they add to the stick inverter, and how to repair them", d: "Wire feeder, gas valve, trigger loop and voltage control; HF or lift-arc start and AC output; bench checks with numbers." },
+          { n: "W16", file: "welding/w16-transformer-welders.html", title: "Transformer welders: repair them, and design one", d: "Leakage reactance and the moving shunt, why a 140 A set draws 34 A, faults and tests, DC rectifier sets, and turns per volt for a new core." }
         ]}
       ]
     },

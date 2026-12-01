@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W16 · Transformer welders: repair them, and design one</title>
+<meta name="description" content="How a 50 Hz transformer welder sets its current with leakage reactance and a moving shunt, why it draws 34 A from a 230 V socket, its faults and tests, the DC rectifier version, and the turns-per-volt design of a core and windings.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-orange">
+</head>
+<body class="book-welding">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Welding Equipment › Part F · MIG, TIG and transformer sets</div>
+    <span class="eyebrow">Welding · W16</span>
+    <h1>Transformer welders: repair them, and design one</h1>
+    <p class="lede">The heavy box with a crank on top is still the commonest welding set in Indian workshops. It has no switches and no board: a 50 Hz transformer, a way to adjust its current, a fan, and on DC sets a rectifier and choke. Its faults are mechanical, thermal and insulation faults, and you can work out almost everything about it with a meter, a clamp and a few lines of arithmetic. This lesson repairs one, then designs one.</p>
+    <div class="meta"><span><b>Time</b> 2 hours</span><span><b>Kit</b> multimeter, clamp meter, 500 V insulation tester, an isolated 12 V AC bench transformer</span><span><b>Before this</b> <a href="w02-rectifier-bench-lab.html">rectifier testing (W02)</a>, <a href="w06-repair-return-to-service.html">return to service (W06)</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <div class="callout warn"><p><b>Mains on the primary, and weight.</b> The primary winding, its selector and terminals are at mains voltage whenever the set is plugged in, and older sets often have no cover over them. Unplug before opening, and prove dead. A 150 A set weighs 40–80 kg: lift with two people or a hoist, and never by the crank or the leads.</p></div>
+
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <img src="../assets/photos/weldstick.jpg" width="960" height="727" loading="lazy" decoding="async" alt="An older transformer-style AC stick welding power source">
+        <figcaption>A transformer stick welder. The current scale on top moves a steel shunt inside; the set has no electronics to fail, only windings, contacts, a fan and insulation.<br><small>Photo by Klaudio (Claudio Nardi), resized. <a href="https://commons.wikimedia.org/wiki/File:SMAW_welding_machine-2.jpg">Original photo</a> · <a href="http://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <img src="../assets/photos/weldinside.jpg" width="960" height="727" loading="lazy" decoding="async" alt="Inside an AC stick welder, with a large mains-frequency transformer assembly.">
+        <figcaption>Inside: the laminated core with its two windings. Look for darkened or cracked enamel, a loose shunt, and dust packed between the turns; each is a fault in the table below.<br><small>Photo by Claudio Nardi (Klaudio). <a href="https://commons.wikimedia.org/wiki/File:SMAW_welding_machine_internals.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/2.5/">CC BY-SA 2.5</a>.</small></figcaption>
+      </figure>
+    </div>
+
+    <h2 id="how">How a transformer sets the welding current</h2>
+    <p>The <a href="../theory/t08-transformers.html#turns-ratio-current-ratio-and-power-conservation">turns ratio</a> sets the open-circuit voltage (OCV), for example 55 V from 230 V. A plain transformer would then push a huge current into a short arc, so a welding transformer is built with deliberate <b>leakage</b>: some of the primary's flux does not reach the secondary. That leakage acts as a reactance X in series with the arc, and it is what limits the current.</p>
+    <div class="formula">OCV² = V<sub>arc</sub>² + (I · X)²<small>The arc voltage is in phase with the current; the reactance's voltage is 90° ahead of it, so they add like the sides of a right triangle</small></div>
+    <p>A <b>moving shunt</b> is a steel block slid between the windings by the crank. Pushed in, it gives the leaked flux an easy path, X rises and the current falls. Pulled out, X falls and the current rises. Other sets use taps on the secondary (a selector switch) or a winding that slides along the core; the arithmetic is the same.</p>
+    <p>Example: OCV 55 V, and a short circuit at the maximum setting gives 160 A, so X = 55 ÷ 160 = 0.344 Ω. Putting in the stick conventional load (20 + 0.04 I, as in <a href="w10-qualify-and-sell-a-stick-welding-set.html">W10</a>) and solving gives <b>141.5 A at 25.7 V</b>, 3.63 kW in the arc. With the shunt in, so the short-circuit current is 100 A, the same sum gives 90.3 A.</p>
+    <figure>
+      <svg viewBox="0 0 900 362" role="img" aria-label="Graph of output voltage against current. Two drooping curves fall from 55 volts at no load: a solid one to 160 amps at short circuit and a dashed one to 100 amps. A straight conventional load line rises from 20 volts. The working points where they cross are marked at 142 amps and 90 amps.">
+        <path class="s-line" d="M90 30 V330 H850"/><path class="s-thin" d="M84 330 H90"/><text class="t t-small" x="80" y="334" text-anchor="end">0 V</text><path class="s-thin" d="M84 280 H90"/><text class="t t-small" x="80" y="284" text-anchor="end">10 V</text><path class="s-thin" d="M84 230 H90"/><text class="t t-small" x="80" y="234" text-anchor="end">20 V</text><path class="s-thin" d="M84 180 H90"/><text class="t t-small" x="80" y="184" text-anchor="end">30 V</text><path class="s-thin" d="M84 130 H90"/><text class="t t-small" x="80" y="134" text-anchor="end">40 V</text><path class="s-thin" d="M84 80 H90"/><text class="t t-small" x="80" y="84" text-anchor="end">50 V</text><path class="s-thin" d="M84 30 H90"/><text class="t t-small" x="80" y="34" text-anchor="end">60 V</text><path class="s-thin" d="M90 330 V336"/><text class="t t-small" x="90" y="352" text-anchor="middle">0 A</text><path class="s-thin" d="M174 330 V336"/><text class="t t-small" x="174" y="352" text-anchor="middle">20 A</text><path class="s-thin" d="M259 330 V336"/><text class="t t-small" x="259" y="352" text-anchor="middle">40 A</text><path class="s-thin" d="M343 330 V336"/><text class="t t-small" x="343" y="352" text-anchor="middle">60 A</text><path class="s-thin" d="M428 330 V336"/><text class="t t-small" x="428" y="352" text-anchor="middle">80 A</text><path class="s-thin" d="M512 330 V336"/><text class="t t-small" x="512" y="352" text-anchor="middle">100 A</text><path class="s-thin" d="M597 330 V336"/><text class="t t-small" x="597" y="352" text-anchor="middle">120 A</text><path class="s-thin" d="M681 330 V336"/><text class="t t-small" x="681" y="352" text-anchor="middle">140 A</text><path class="s-thin" d="M766 330 V336"/><text class="t t-small" x="766" y="352" text-anchor="middle">160 A</text><path class="s-thin" d="M850 330 V336"/><text class="t t-small" x="850" y="352" text-anchor="middle">180 A</text><polyline class="s-line s-accent" fill="none" points="90.0,55.0 107.7,55.1 125.4,55.4 143.0,55.8 160.6,56.5 178.2,57.4 195.7,58.4 213.1,59.6 230.5,61.0 247.7,62.6 264.8,64.4 281.9,66.3 298.8,68.5 315.5,70.8 332.1,73.3 348.5,75.9 364.8,78.8 380.8,81.8 396.7,85.0 412.3,88.3 427.8,91.8 443.0,95.5 457.9,99.4 472.6,103.4 487.1,107.5 501.3,111.8 515.1,116.3 528.7,120.9 542.0,125.6 555.0,130.5 567.7,135.5 580.0,140.7 592.0,146.0 603.7,151.4 615.0,156.9 626.0,162.6 636.5,168.4 646.7,174.2 656.6,180.2 666.0,186.3 675.0,192.5 683.7,198.8 691.9,205.2 699.7,211.6 707.2,218.1 714.1,224.8 720.7,231.4 726.8,238.2 732.5,245.0 737.7,251.9 742.5,258.8 746.9,265.8 750.8,272.8 754.2,279.9 757.2,287.0 759.8,294.1 761.9,301.3 763.5,308.4 764.6,315.6 765.3,322.8 765.6,330.0"/><polyline class="s-line s-dash" fill="none" points="90.0,55.0 101.1,55.1 112.1,55.4 123.1,55.8 134.1,56.5 145.1,57.4 156.1,58.4 166.9,59.6 177.8,61.0 188.6,62.6 199.3,64.4 209.9,66.3 220.5,68.5 230.9,70.8 241.3,73.3 251.6,75.9 261.7,78.8 271.8,81.8 281.7,85.0 291.5,88.3 301.1,91.8 310.6,95.5 320.0,99.4 329.1,103.4 338.2,107.5 347.0,111.8 355.7,116.3 364.2,120.9 372.5,125.6 380.6,130.5 388.6,135.5 396.3,140.7 403.8,146.0 411.1,151.4 418.1,156.9 425.0,162.6 431.6,168.4 438.0,174.2 444.1,180.2 450.0,186.3 455.7,192.5 461.1,198.8 466.2,205.2 471.1,211.6 475.7,218.1 480.1,224.8 484.2,231.4 488.0,238.2 491.6,245.0 494.8,251.9 497.8,258.8 500.6,265.8 503.0,272.8 505.2,279.9 507.0,287.0 508.6,294.1 509.9,301.3 510.9,308.4 511.6,315.6 512.1,322.8 512.2,330.0"/><polyline class="s-thin" fill="none" points="90.0,230.0 850.0,194.0"/><circle class="f-ink" cx="687.5" cy="201.7" r="5"/><text class="t t-small t-bold" x="698" y="190">142 A at 25.7 V</text><circle class="f-ink" cx="471.3" cy="211.9" r="5"/><text class="t t-small t-bold" x="481" y="200">90 A at 23.6 V</text><text class="t t-small" x="100" y="248">stick conventional load, 20 + 0.04 I</text><text class="t t-small t-bold" x="94" y="47">OCV 55 V</text><text class="t t-small" x="752" y="318" text-anchor="end">short circuit 160 A (shunt out)</text><text class="t t-small" x="498" y="300" text-anchor="end">100 A (shunt in)</text>
+      </svg>
+      <figcaption>Figure 1. The drooping output of a transformer welder at two shunt positions, and where each meets the stick conventional load. Calculated from the formula above, not measured.</figcaption>
+    </figure>
+
+    <h2 id="supply">Why it trips the MCB</h2>
+    <p>The primary carries the secondary current divided by the turns ratio: 141.5 × 55 ÷ 230 = <b>33.8 A</b>, plus a few amps to magnetise the core. The input is 7.8 kVA for 3.63 kW of arc, a power factor near 0.47, because the reactance that limits the current also draws reactive current. Compare the inverter of <a href="w13-design-an-inverter-stick-welding-set.html#input">W13</a>: 16.2 A for 120 A of arc. A 16 A socket and a 16 A MCB cannot feed a 140 A transformer set; it needs its own 32 A or larger circuit, sized by an electrician.</p>
+    <p>A thin, long extension lead makes it worse. 30 m of 2.5 mm² cable is 60 m of copper, 0.413 Ω, and at the primary current it drops about 13.0 V, so the OCV falls in proportion and the arc current drops to about 132 A. "Weak on site, fine in the shop" is often the extension lead.</p>
+
+    <div class="widget" id="w16-w">
+      <span class="label">Try it: the working point, the supply and the windings</span>
+      <label>OCV at 230 V <input type="number" id="w16-ocv" min="30" max="90" step="1" value="55.0" style="width:5.5em"> V</label>
+      <label>Short-circuit current at this setting <input type="number" id="w16-isc" min="20" max="400" step="5" value="160.0" style="width:5.5em"> A</label>
+      <label>Supply voltage <input type="number" id="w16-vs" min="180" max="260" step="1" value="230.0" style="width:5.5em"> V</label>
+      <label>Extension lead length <input type="number" id="w16-len" min="0" max="100" step="1" value="0" style="width:5.5em"> m</label>
+      <label>Lead conductor size <input type="number" id="w16-mm" min="1" max="16" step="0.5" value="2.5" style="width:5.5em"> mm²</label>
+      <label>Core tongue width <input type="number" id="w16-t" min="20" max="200" step="1" value="70" style="width:5.5em"> mm</label>
+      <label>Stack height <input type="number" id="w16-s" min="20" max="300" step="1" value="75" style="width:5.5em"> mm</label>
+      <label>Peak flux density <input type="number" id="w16-b" min="0.8" max="1.6" step="0.05" value="1.2" style="width:5.5em"> T</label>
+      <label>Design OCV <input type="number" id="w16-docv" min="30" max="90" step="1" value="55.0" style="width:5.5em"> V</label>
+      <div class="readings">
+        <div><small>Arc current and voltage</small><span class="out" id="w16-i">–</span></div>
+        <div><small>Power in the arc</small><span class="out" id="w16-p">–</span></div>
+        <div><small>Primary current</small><span class="out" id="w16-ip">–</span></div>
+        <div><small>Supply lead</small><span class="out" id="w16-drop">–</span></div>
+        <div><small>Turns per volt</small><span class="out" id="w16-tpv">–</span></div>
+        <div><small>Turns</small><span class="out" id="w16-n">–</span></div>
+      </div>
+      <p class="note">Calculated, ignoring winding resistance and magnetising current. The lead counts both conductors; 95% stacking factor for the laminations.</p>
+    </div>
+    
+<script>
+(() => {
+  const g = id => document.getElementById(id);
+  function arc(ocv, x) { const a = 0.0016 + x * x, c = 400 - ocv * ocv, i = (-1.6 + Math.sqrt(2.56 - 4 * a * c)) / (2 * a); return [i, 20 + 0.04 * i]; }
+  function run() {
+    const ocv = +g('w16-ocv').value, isc = +g('w16-isc').value, vsup = +g('w16-vs').value;
+    const len = +g('w16-len').value, mm2 = +g('w16-mm').value, x = ocv / isc, ratio = ocv / 230;
+    const r = len > 0 ? 1.72e-8 * 2 * len / (mm2 * 1e-6) : 0;
+    let vs = vsup, i = 0, va = 0;
+    for (let k = 0; k < 8; k++) { [i, va] = arc(ocv * vs / 230, x); vs = vsup - i * ratio * r; }
+    const ip = i * ratio, p = i * va;
+    g('w16-i').textContent = i.toFixed(0) + ' A at ' + va.toFixed(1) + ' V';
+    g('w16-p').textContent = (p / 1000).toFixed(2) + ' kW';
+    g('w16-ip').textContent = ip.toFixed(1) + ' A, power factor about ' + (p / (vsup * ip)).toFixed(2);
+    g('w16-drop').textContent = (vsup - vs).toFixed(1) + ' V lost in the lead';
+    const tpv = 1 / (4.44 * 50 * +g('w16-b').value * (+g('w16-t').value * +g('w16-s').value * 0.95) * 1e-6);
+    const n1 = Math.round(230 * tpv), n2 = Math.round(+g('w16-docv').value * tpv);
+    g('w16-tpv').textContent = tpv.toFixed(3) + ' turns per volt';
+    g('w16-n').textContent = n1 + ' primary, ' + n2 + ' secondary (OCV ' + (230 * n2 / n1).toFixed(1) + ' V)';
+  }
+  document.querySelectorAll('#w16-w input').forEach(e => e.addEventListener('input', run));
+  run();
+})();
+</script>
+
+
+    <h2 id="faults">Faults and what they tell you</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Complaint</th><th scope="col">Likely cause</th><th scope="col">Check</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Hums, no arc</th><td>Open secondary circuit: a burnt terminal, lead lug, holder or work clamp</td><td>OCV at the terminals; then at the holder and clamp ends of the leads</td></tr>
+        <tr><th scope="row">Trips the MCB as soon as it is switched on, no load</th><td>Shorted primary turns, or a primary winding or terminal touching the frame</td><td>Insulation test primary to frame; the low-voltage ratio test below; no-load current with a clamp</td></tr>
+        <tr><th scope="row">Trips only when welding</th><td>A supply too small for the primary current</td><td>Work out the primary current (above) and compare with the MCB and cable</td></tr>
+        <tr><th scope="row">Weak at every setting</th><td>Low supply or a long thin lead; burnt selector contacts; shorted secondary turns</td><td>Supply voltage while welding; OCV against the plate; resistance across each selector position</td></tr>
+        <tr><th scope="row">Overheats in minutes, burnt smell</th><td>Fan dead, vents packed with dust, shorted turns, or used beyond its duty cycle</td><td>Fan current; clean and look at the enamel; no-load current hot and cold</td></tr>
+        <tr><th scope="row">Current does not change with the crank</th><td>Shunt off its lead screw, stripped nut, or seized slides</td><td>Watch the shunt move with the cover off and the set unplugged</td></tr>
+        <tr><th scope="row">Shock from the case</th><td>Missing earth, or insulation breakdown</td><td>Earth continuity plug to case; insulation tests; take it out of service until fixed</td></tr>
+      </tbody>
+    </table></div>
+    <p><b>DC sets</b> add a bridge of four stud diodes or a module, a choke and often a fan-cooled heatsink. Test the diodes as in <a href="w02-rectifier-bench-lab.html">W02</a>. One open diode leaves a rough, weak half-wave arc; a shorted one shorts the secondary every half cycle, and the set hums hard and trips. At 142 A two diodes conduct at about 1 V each, so the bridge turns about 283 W into heat: check its heatsink and paste too.</p>
+
+    <h2 id="tests">Tests with numbers</h2>
+    <ol class="steps">
+      <li><p><b>Insulation.</b> With the set unplugged and the primary terminals linked together, test at 500 V DC: primary to frame, secondary to frame and primary to secondary. Compare with the limits in IEC 60974-4 (clause 5.3, Table 2, for in-service inspection and after repair) or the maker's manual, and record the readings.</p></li>
+      <li><p><b>Turns ratio at low voltage.</b> Feed the primary from an isolated 12 V AC bench transformer, never from the mains. The secondary should read 12 × N2 ÷ N1; for the design below that is 2.84 V. A shorted turn lowers the ratio on that winding and makes the 12 V source's current rise.</p></li>
+      <li><p><b>No-load current.</b> Plugged in, at no load, clamp the primary. Record it when the set is first repaired; a later rise with the same supply points to shorted turns.</p></li>
+      <li><p><b>OCV and a load test.</b> OCV at the terminals against the plate; then a load test at the conventional load as in <a href="w10-qualify-and-sell-a-stick-welding-set.html">W10</a>, at the low and high settings.</p></li>
+    </ol>
+
+    <h2 id="design">Design one: core and windings</h2>
+    <p>The <a href="../theory/t08-transformers.html#how-a-transformer-works-mutual-induction">transformer equation</a> gives the turns for each volt from the core's area and how hard you work the steel:</p>
+    <div class="formula">turns per volt = 1 ÷ (4.44 · f · B · A)<small>f = 50 Hz, B the peak flux density in tesla, A the net iron area in m²</small></div>
+    <ul>
+      <li><b>Core:</b> an example 70 mm tongue with a 75 mm stack, 95% iron after the lamination coating, is 49.9 cm². At an example 1.2 T for ordinary silicon steel, that is 0.753 turns per volt.</li>
+      <li><b>Turns:</b> 173 for the 230 V primary, 41 for the secondary, which gives an OCV of 54.5 V. Round the secondary turns and accept the OCV that results.</li>
+      <li><b>Copper:</b> the windings heat with the RMS current over the duty cycle. At an example 35% duty and 3 A/mm², the primary needs 33.8 × √0.35 ÷ 3 = 6.7 mm² and the secondary 27.9 mm². Many Indian sets use aluminium to save cost: it needs 1.64 times the area for the same heating.</li>
+      <li><b>Current range:</b> the shunt, its steel and its travel set X, and they are found by test on the first unit: measure the short-circuit current at each crank position with a calibrated clamp, and mark the scale from the conventional-load current each one gives.</li>
+    </ul>
+    <p>A transformer set is cheap in parts but heavy in copper and steel, needs a big supply and has a poor power factor; an inverter set (<a href="w13-design-an-inverter-stick-welding-set.html">W13</a>) is light and gentle on the supply but needs electronics and their repair skills. Many shops sell both.</p>
+
+    <h2 id="video">Watch</h2>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=k5684mQJQRU">How Welding Transformers Work. Teardown and Explanation · The Post Apocalyptic Inventor</a><br>Find the core, the primary and the secondary, and how that set adjusts its current: a shunt, taps or a moving winding. Then point to where each fault in the table above would show.</p>
+
+    <h2 id="final-check">Final check before returning a transformer set</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Check</th><th scope="col">Pass if</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Insulation</th><td>All three readings at or above IEC 60974-4's Table 2 limits, recorded</td></tr>
+        <tr><th scope="row">Earth</th><td>Continuity from the plug's earth pin to the frame and the cover</td></tr>
+        <tr><th scope="row">Ratio and no-load current</th><td>Ratio within 2% of the turns (example limit); no-load current recorded for next time</td></tr>
+        <tr><th scope="row">Output</th><td>OCV within the plate's value; the load test meets the plate at minimum and maximum settings</td></tr>
+        <tr><th scope="row">Mechanics</th><td>Crank turns over its full scale and the current changes with it; fan runs; covers and handles secure</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="check-yourself">Check yourself</h2>
+    <details class="quiz"><summary>A set gives a strong arc in the shop but a weak one at a customer's site, on a 30 m extension of 2.5 mm² cable. Why?</summary><div class="answer"><p>The lead's 0.413 Ω drops about <strong>13 V</strong> at the 34 A primary current, so the OCV and the arc current fall (to about 132 A). Use a short, heavy lead or the site's own 32 A outlet.</p></div></details>
+    <details class="quiz"><summary>OCV 55 V and a 160 A short-circuit current. What arc current do you expect at the stick conventional load?</summary><div class="answer"><p>X = 55 ÷ 160 = 0.344 Ω; solving 55² = (20 + 0.04 I)² + (0.344 I)² gives <strong>about 142 A at 25.7 V</strong>.</p></div></details>
+    <details class="quiz"><summary>12 V AC into the primary gives 2.4 V at the secondary instead of 2.84 V, and the bench transformer gets hot. What is wrong?</summary><div class="answer"><p>The ratio is low and the source is overloaded: <strong>shorted turns</strong>, most likely in the secondary. The winding needs repair or rewinding; do not put it back on the mains.</p></div></details>
+    <details class="quiz"><summary>A DC transformer set hums hard and trips as soon as you strike. One stud diode reads near 0 V both ways. What happened?</summary><div class="answer"><p>A <strong>shorted diode</strong> shorts the secondary every other half cycle. Replace it with a matching diode, check the other three and the heatsink mounting, then test as above.</p></div></details>
+    <details class="quiz"><summary>Why does the shunt reduce the current when it is pushed in?</summary><div class="answer"><p>It gives the leaked flux an easy path between the windings, so <strong>more flux bypasses the secondary</strong>: the leakage reactance X rises, and the current falls for the same OCV.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can explain how leakage reactance and a moving shunt set the current.</span></li>
+      <li><input type="checkbox"><span>I can work out the primary current and say what supply a set needs.</span></li>
+      <li><input type="checkbox"><span>I can run the insulation, ratio and no-load tests safely.</span></li>
+      <li><input type="checkbox"><span>I can find an open or shorted diode in a DC transformer set.</span></li>
+      <li><input type="checkbox"><span>I can work out turns per volt and the turns for a new core.</span></li>
+    </ul>
+    <a class="crosslink" href="w15-mig-and-tig-sets.html">W15 · MIG and TIG sets: what they add to the stick inverter</a>
+  </main>
+</div>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-draw"></script>
+</body>
+</html>
