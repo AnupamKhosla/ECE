@@ -415,6 +415,11 @@
   capacitor, double insulation, plug-out tests of cord, switch, field, brushes and armature, a symptom table, three
   videos). P198 "Inside a cordless power tool" (pack numbers 5S2P = 18 V, 72 Wh with a pack calculator, protection,
   PWM trigger, brake and reverse, brushed against brushless, other DC machines, a symptom table, a safe load check).
+- Done 1 Dec: P206 "Repair an e-bike or e-rickshaw motor controller" (Part L), the larger DC machines: the
+  controller's blocks, hall sensors and the six valid patterns, phase current against battery current (why loaded
+  hill starts kill MOSFETs, with numbers), precharge, a fault table, bench tests (bridge diode test, four-wire
+  winding check, back-EMF, halls, throttle), MOSFET replacement, a three-LED hall tester to build and final checks.
+  Text research only; video is TI's own "Trapezoidal commutation" page. P198 and W19 link to it.
 
 ## Household electricity, basic electrician practice and relays (owner, 2026-12-01) — Asked: 1×
 - Owner, 1 Dec: "house hold electricity, relays, stuff used in practical basic electrician".
