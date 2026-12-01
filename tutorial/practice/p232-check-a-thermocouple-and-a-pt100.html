@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P232 · Check a thermocouple against a Pt100: ice point, cold junction and the wiring faults</title>
+<meta name="description" content="Check a type K thermocouple and a Pt100 on the bench with a multimeter, an ice bath and a mug of hot water. Work out cold-junction compensation by hand with the NIST tables, use the Pt100 as the reference, see what reversed leads, copper extension wire, the wrong input type and two-wire leads do, and set pass limits from the sensors' tolerances and your meter's resolution.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-orange">
+</head>
+<body class="book-auto">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Automation and Instrumentation › Part 3 · Instruments and sensors</div>
+    <span class="eyebrow">Automation · P232</span>
+    <h1>Check a thermocouple against a Pt100: ice point, cold junction and the wiring faults</h1>
+    <p class="lede">Temperature is the measurement an instrument technician meets most, and most temperature faults are not in the sensor: a reversed pair, copper cable where thermocouple cable should be, an input set to the wrong type, or two wires where three were needed. With a multimeter, a cup of ice and a mug of hot water, you check a type K thermocouple against a Pt100, do the cold-junction compensation yourself from the NIST tables, and make each of those faults on purpose so you recognise them on site.</p>
+    <div class="meta"><span><b>Time</b> 2 hours</span><span><b>Kit</b> a type K probe, a 3-wire Pt100, your multimeter, ice, hot water; Python 3 for the checker (nothing to install)</span><span><b>Before this</b> <a href="p196-instrument-loop-check.html">P196 · loop-check an instrument</a>, <a href="../theory/t18-sensor-physics.html">T18 · sensor physics</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <img src="../assets/photos/meter.jpg" width="960" height="1280" loading="lazy" decoding="async" alt="Front of a UNI-T UT61D multimeter. The display and dial sit above four sockets marked 10 A, mA µA, COM and VΩHz from left to right.">
+        <figcaption>The whole check is done with a meter like this one: its millivolt range reads the thermocouple and its 200 Ω range reads the Pt100. Its resolution on those ranges sets how closely you can check either sensor.<br><small>Photo by Anselm Schüler: a UNI-T UT61D, the example meter in <a href="p03-multimeter-mastery.html">P03</a>. <a href="https://commons.wikimedia.org/wiki/File:UT61D_digital_multimeter_front.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <img src="../assets/photos/ntc.jpg" width="581" height="524" loading="lazy" decoding="async" alt="Two-wire bead thermistor">
+        <figcaption>Comparable equipment: an NTC bead thermistor. The difference that matters: its resistance falls steeply with temperature and follows a maker's curve, while a Pt100 rises gently along the IEC 60751 curve every maker shares, and a thermocouple makes a few millivolts with no current at all. This lesson uses the last two.<br><small>Photo by Ansgar Hellwig. <a href="https://commons.wikimedia.org/wiki/File:NTC_bead.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/de/deed.en">CC BY-SA 2.0 de</a>.</small></figcaption>
+      </figure>
+    </div>
+    <p><b>Built or tested?</b> The checker <code>tc_check.py</code> was run on 1 Dec 2026 with Python 3.14.7, and its type K values were compared with NIST's own table (25 °C gives 1.000 mV, 60 °C 2.436 mV, 100 °C 4.096 mV, 1000 °C 41.276 mV) and its Pt100 values with IEC 60751 (138.51 Ω at 100 °C). The bench readings on this page are the values the tables predict; the check was <b>not done on a real probe</b> for this lesson.</p>
+
+    <h2 id="what">What you are checking</h2>
+    <ul>
+      <li><b>A thermocouple</b> gives a voltage set by the temperature difference between its tip and the point where its wires meet copper, the <i>cold junction</i> (<a href="../theory/t18-sensor-physics.html">T18 · thermocouples and cold-junction compensation</a>). Type K gives about 40 µV per °C. An instrument measures its own terminal temperature and adds the voltage that temperature would make; on the bench, you do that sum yourself.</li>
+      <li><b>A Pt100</b> is 100.00 Ω at 0 °C and rises about 0.39 Ω per °C along the IEC 60751 curve. A Class A element is within ±(0.15 + 0.002·|t|) °C, far closer than a standard type K's ±2.5 °C or 0.75 % of the reading, so on this bench the Pt100 is the reference and the thermocouple is the unit under test.</li>
+      <li><b>Your meter</b> limits both. At 0.1 mV resolution, one count on type K is 2.5 °C; at 0.01 mV it is 0.25 °C. On a 200 Ω range with 0.1 Ω resolution, one count on a Pt100 is 0.26 °C. Find your meter's ranges and resolution in its manual before you set any pass limit.</li>
+    </ul>
+
+    <h2 id="parts">Parts and tools</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Qty</th><th scope="col">Item</th><th scope="col">Part or specification</th><th scope="col">Where (Australia)</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><th scope="row">Type K probe</th><td>Wire or probe type with a miniature (Mini-Marlin) plug, 300 mm lead, −50 to 250 °C: Wiltronics LE5222, A$16.95 listed 1 Dec 2026</td><td><a href="https://wiltronics.com.au/product/3872/k-type-thermocouple-probe-type">Wiltronics</a></td></tr>
+        <tr><td>1</td><th scope="row">Pt100 probe</th><td>3-wire, Class A, 6 mm × 100 mm stainless sheath, to +200 °C: RS PRO, RS stock no. 373-0372 (about A$90 ex GST in RS's listing on 1 Dec 2026)</td><td><a href="https://au.rs-online.com/web/p/rtd-sensors/3730372">RS Australia</a></td></tr>
+        <tr><td>1</td><th scope="row">Multimeter</th><td>DC millivolt range (200 mV or lower) and a 200 Ω range; the course's meter from <a href="p03-multimeter-mastery.html">P03</a> will do, a meter with 0.01 mV resolution does better</td><td>As in P03</td></tr>
+        <tr><td>2</td><th scope="row">Small crocodile clips or clip leads</th><td>To hold the meter probes on the plug's flat pins and on the Pt100's wires</td><td>Any electronics shop</td></tr>
+        <tr><td>2</td><th scope="row">Copper hook-up wires</th><td>About 300 mm each, for the extension-wire fault</td><td>Any electronics shop</td></tr>
+        <tr><td>1 each</td><th scope="row">Insulated cup, kettle, mug, stirrer</th><td>A vacuum-flask cup holds an ice bath far longer than a glass</td><td>Kitchen</td></tr>
+        <tr><td>–</td><th scope="row">Crushed ice and cold water</th><td>Ice made from clean water</td><td>Freezer</td></tr>
+      </tbody>
+    </table></div>
+    <p><b>Bought as assemblies:</b> both probes and the meter. <b>Made on the bench:</b> the ice bath, the hot-water bath and the clip connections. No mains wiring, and nothing hotter than water from the kettle: let it cool to about 60 °C before you put the probes and your hands near it.</p>
+
+    <h2 id="checker">The checker</h2>
+    <p>Download <a href="../assets/labs/temperature/tc_check.py" download>tc_check.py</a>. It uses NIST's ITS-90 reference functions for types K and J (<a href="https://its90.nist.gov/downloadFiles/type_k.tab.txt">NIST SRD 60 type K file</a>) and the IEC 60751 Pt100 equation, so its numbers agree with the printed tables.</p>
+    <pre><code>python3 tc_check.py expect --hot 0 --cj 23</code></pre>
+    <pre><code>probe at 0 C, meter leads (cold junction) at 23 C
+  type K: -0.919 mV across the probe (NIST: 0.000 mV at 0 C, 0.919 mV at 23 C)
+  Pt100:  100.00 ohm at 0 C
+  resolution: type K changes 39.5 uV per C here, so 0.1 mV on the meter is 2.5 C and 0.01 mV is 0.25 C; a Pt100 changes 0.391 ohm per C, so 0.1 ohm is 0.26 C</code></pre>
+    <p>The minus sign is right: the tip in ice is colder than the cold junction at the meter clips, so the voltage runs backwards. That is the first thing that surprises people.</p>
+
+    <div class="widget" id="p232-w">
+      <span class="label">Cold-junction compensation by hand (type K, NIST reference function)</span>
+      <label>Millivolts across the probe <input type="number" id="p232-mv" value="1.517" step="0.001"></label>
+      <label>Cold-junction temperature, °C <input type="number" id="p232-cj" value="23" step="0.1"></label>
+      <div class="readings">
+        <div><small>Cold junction adds</small><span class="out" id="p232-add">–</span></div>
+        <div><small>Tip temperature</small><span class="out" id="p232-t">–</span></div>
+        <div><small>Without compensation</small><span class="out" id="p232-raw">–</span></div>
+      </div>
+      <p class="note">The starting values are the 60 °C hot-water check below. Set the millivolts to −0.919 to see the ice point.</p>
+    </div>
+<script>
+(() => {
+  const g = id => document.getElementById(id);
+  const LOW = [0, 0.394501280250e-01, 0.236223735980e-04, -0.328589067840e-06, -0.499048287770e-08, -0.675090591730e-10,
+    -0.574103274280e-12, -0.310888728940e-14, -0.104516093650e-16, -0.198892668780e-19, -0.163226974860e-22];
+  const HIGH = [-0.176004136860e-01, 0.389212049750e-01, 0.185587700320e-04, -0.994575928740e-07, 0.318409457190e-09,
+    -0.560728448890e-12, 0.560750590590e-15, -0.320207200030e-18, 0.971511471520e-22, -0.121047212750e-25];
+  const poly = (c, t) => c.reduce((s, ci, i) => s + ci * Math.pow(t, i), 0);
+  const emf = t => t < 0 ? poly(LOW, t) : poly(HIGH, t) + 0.1185976 * Math.exp(-0.0001183432 * Math.pow(t - 126.9686, 2));
+  function temp(mv) {
+    let lo = -270, hi = 1372;
+    if (mv < emf(lo) || mv > emf(hi)) return NaN;
+    for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (emf(m) < mv) lo = m; else hi = m; }
+    return (lo + hi) / 2;
+  }
+  const fmt = t => isNaN(t) ? 'out of range' : t.toFixed(1) + ' °C';
+  function run() {
+    const mv = +g('p232-mv').value, cj = +g('p232-cj').value, add = emf(cj);
+    g('p232-add').textContent = add.toFixed(3) + ' mV';
+    g('p232-t').textContent = fmt(temp(mv + add));
+    g('p232-raw').textContent = fmt(temp(mv));
+  }
+  ['p232-mv', 'p232-cj'].forEach(id => g(id).addEventListener('input', run));
+  run();
+})();
+</script>
+
+    <h2 id="steps">Order of work</h2>
+    <ol class="steps">
+      <li><b>Zero the meter leads.</b> On the 200 Ω range, touch the probes together and note the reading (often 0.1 to 0.3 Ω). Subtract it from every resistance you read, or use the meter's relative (REL) key.</li>
+      <li><b>Sort out the Pt100's three wires.</b> Two of them join at one end of the element. Between those two you read only the lead resistance of a loop (two leads, a fraction of an ohm); from the third wire to either of them you read the element plus two leads, about 109 Ω at 23 °C. Subtract the first from the second: that is exactly what a 3-wire input does for you.</li>
+      <li><b>Measure the cold junction.</b> Lay the Pt100 on the bench beside the clips that will hold the thermocouple plug, wait a minute and read it: that is your cold-junction temperature, the job an instrument's built-in sensor does.</li>
+      <li><b>Make the ice bath.</b> Fill the insulated cup with crushed ice, add cold water to just below the top of the ice, stir and wait five minutes. Keep it mostly ice; a cup of water with a few cubes floating is not at 0 °C.</li>
+      <li><b>Ice point.</b> Put both probes in the middle of the ice, not touching the cup. Read the Pt100 (expect 100.00 Ω after the lead correction) and the thermocouple in mV (−0.919 mV with the clips at 23 °C). Work out the tip temperature with the checker or the calculator above.</li>
+      <li><b>Hot point.</b> Put both probes side by side in a mug of water at about 60 °C, stir and read both quickly while it cools slowly. At 60 °C with the clips at 23 °C: 123.24 Ω and +1.517 mV. Compare the thermocouple's temperature with the Pt100's.</li>
+      <li><b>Make the faults</b> in the next section, one at a time, with the thermocouple back in the ice.</li>
+      <li><b>Record</b> every reading with the time, the cold-junction temperature, the meter's range and the lead correction.</li>
+    </ol>
+
+    <h2 id="faults">Make the faults on purpose</h2>
+    <ul>
+      <li><b>Reversed leads:</b> swap the clips. In ice the reading becomes +0.919 mV, and worked out the usual way it says 45.5 °C. A reversed pair in a real installation reads low when the process is hot and moves the wrong way when the process heats.</li>
+      <li><b>Copper extension:</b> clip the two copper wires between the plug and the meter and hold the plug-to-copper joint in your fingers. The cold junction has moved to your fingers: if they warm it to 32 °C, the meter reads −1.285 mV, and using the bench's 23 °C for compensation gives −9.3 °C for a tip in ice.</li>
+      <li><b>No compensation:</b> treat −0.919 mV as if the cold junction were at 0 °C: −23.2 °C.</li>
+      <li><b>Two-wire Pt100:</b> read from the single wire to one of the pair and forget to subtract the leads. With 0.82 Ω of leads, 100.84 Ω reads as 2.15 °C instead of 0.05 °C.</li>
+    </ul>
+    <p>The checker also shows what an instrument with built-in compensation would display for the same faults on a process at 60 °C, with its terminals at 23 °C:</p>
+    <pre><code>python3 tc_check.py faults --hot 60 --cj 23 --box 35 --lead-ohms 0.4</code></pre>
+    <pre><code>probe at 60 C; instrument terminals (cold junction) at 23 C
+  correct wiring and set-up                shows    60.00 C  (+0.00 C)
+  no cold-junction compensation            shows    37.69 C  (-22.31 C)
+  leads reversed at the terminals          shows   -15.32 C  (-75.32 C)
+  copper cable from a box at 35 C          shows    48.19 C  (-11.81 C)
+  input set to type J                      shows    52.00 C  (-8.00 C)
+  Pt100 on 2 wires, 0.4 ohm of leads       shows    61.04 C  (+1.04 C)</code></pre>
+    <p>Run it again at 400 °C with the terminals at 30 °C, a junction box at 45 °C and 4 Ω of field cable on the Pt100, closer to a furnace or a long site run: the wrong type now costs 92.71 °C, the copper cable 14.55 °C and the two-wire Pt100 11.63 °C, and the reversed pair drives the input under range.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">What you see on site</th><th scope="col">First suspect</th><th scope="col">How to prove it</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Reading falls when the process heats</th><td>Reversed thermocouple pair</td><td>Warm the tip a little and watch the direction</td></tr>
+        <tr><th scope="row">Error changes with the weather or the panel temperature</th><td>Copper or wrong-type extension cable</td><td>Check the cable marking from the head to the card; the error follows the temperature at the joint</td></tr>
+        <tr><th scope="row">Steady error growing with temperature</th><td>Input set to the wrong thermocouple type</td><td>Compare the type on the sensor's tag with the card's configuration</td></tr>
+        <tr><th scope="row">Pt100 reads a few degrees high, more on long runs</th><td>Two-wire connection or a broken third wire</td><td>Measure the lead pair on the Pt100's terminals</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="video">Watch</h2>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=BohmPHYiwUc">What is Thermocouple Cold Junction Compensation and Loop Resistance · Calibration Academy</a><br>A calibration training channel explains where the cold junction is and why the loop resistance matters. Watch for where the cold junction moves when the thermocouple wire meets copper, the effect you make by hand in the copper-extension fault.</p>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=GbTlrKGR2D4">How to test your RTD with a Meter · DwyerOmega</a><br>A sensor maker's engineer tests an RTD with a multimeter. Watch for how the wires are paired up, and compare it with step 2 above, where the lead pair is subtracted.</p>
+
+    <h2 id="final-check">Final checks</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Check</th><th scope="col">Pass if</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Pt100 at the ice point</th><td>100.00 Ω ± 0.06 Ω (Class A, ±0.15 °C) widened by your meter's accuracy and one count; on a 0.1 Ω meter, 99.8 to 100.2 Ω after the lead correction is this lesson's limit</td></tr>
+        <tr><th scope="row">Thermocouple at the ice point</th><td>0 °C ± 2.5 °C (standard type K) plus one count of your meter: ±5 °C on a 0.1 mV range, ±2.8 °C on a 0.01 mV range</td></tr>
+        <tr><th scope="row">Hot comparison</th><td>Thermocouple minus Pt100 inside the same band, read within a few seconds of each other in stirred water</td></tr>
+        <tr><th scope="row">Faults</th><td>You made all four and your readings match the predictions to within one count</td></tr>
+        <tr><th scope="row">Record</th><td>Every reading has its time, cold-junction temperature, range and lead correction</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="show-it">Show it to an employer</h2>
+    <p>Keep the record sheet, the checker's output beside your readings, and a short note on each fault and how you would find it on site. "How do you check a thermocouple?" is a standard instrument-technician interview question; an answer that starts with the cold junction and ends with a traceable reference reads as someone who has done it.</p>
+
+    <h2 id="check-yourself">Check yourself</h2>
+    <details class="quiz"><summary>A type K probe in ice reads −0.92 mV on a meter. Is it broken?</summary><div class="answer"><p><strong>No</strong>: the cold junction at the meter is warmer than the tip. At 23 °C it should read −0.919 mV.</p></div></details>
+    <details class="quiz"><summary>A furnace thermocouple reads 15 °C low on hot days and 5 °C low on cold days. First suspect?</summary><div class="answer"><p><strong>Copper or wrong-type extension cable</strong> from a junction box whose temperature follows the weather.</p></div></details>
+    <details class="quiz"><summary>Between two of a Pt100's three wires you read 0.8 Ω. What have you found?</summary><div class="answer"><p>The <strong>two wires that join at one end of the element</strong>: 0.8 Ω is the resistance of the two leads, which a 3-wire input subtracts.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can do cold-junction compensation by hand from the NIST table.</span></li>
+      <li><input type="checkbox"><span>I can identify a 3-wire Pt100's wires and correct for lead resistance.</span></li>
+      <li><input type="checkbox"><span>I can make an ice bath and use it as a reference point.</span></li>
+      <li><input type="checkbox"><span>I can set a pass limit from a sensor's class and my meter's resolution.</span></li>
+      <li><input type="checkbox"><span>I can recognise reversed, copper-extended and wrong-type thermocouple faults from their symptoms.</span></li>
+    </ul>
+    <a class="crosslink" href="../theory/t18-sensor-physics.html">T18 · Sensor physics: RTDs and thermocouples</a>
+    <a class="crosslink" href="p196-instrument-loop-check.html">P196 · Loop-check an instrument</a>
+    <a class="crosslink" href="p231-instrument-tubing-and-compression-fittings.html">P231 · Instrument tubing</a>
+  </main>
+</div>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-draw"></script>
+</body>
+</html>

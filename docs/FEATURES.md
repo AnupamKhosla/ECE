@@ -703,6 +703,11 @@
     test board, parts table with Swagelok part numbers checked on its product pages and Australian suppliers, tools
     with same-page photo previews, order of work, a temperature-corrected pressure-hold calculator and final checks.
     Labelled not built. Remaining crosswalk work: compile P230's block and a PID block in a free PLC runtime.
+  - Done 1 Dec night: P232 check a thermocouple against a Pt100 (Automation Part 3; tc_check.py with NIST's type K
+    and J reference functions and the IEC 60751 equation, checked against NIST's table): ice and hot-water points,
+    cold-junction compensation by hand, 3-wire lead correction, four faults made on purpose, limits from sensor class
+    and meter resolution. Next gaps by value: P&ID and datasheet reading (UEEIC0047), ratio and split-range loops
+    (UEEIC0030), an HMI screen build (UEEIC0031).
 
 ## Do BMS jobs take people without an electrical or HVAC licence? (owner, question, 2026-12-01) — Asked: 2×
 - Owner, 1 Dec: "It just makes be worried that are you sure BMS allow non electric or non hvac license people".

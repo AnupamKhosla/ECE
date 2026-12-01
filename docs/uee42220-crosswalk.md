@@ -21,7 +21,7 @@ Status: **covered** (a chapter teaches it with an exercise), **partial** (theory
 
 | Code | Unit (as TAFE NSW lists it) | Our chapters | Status |
 | --- | --- | --- | --- |
-| UEEIC0023 | Install instrumentation and control cabling and tubing | P22 drawing and cable label, P104 M12 re-termination, P20 Cat6; impulse lines in P78/P115 | partial: no instrument tubing or compression-fitting exercise |
+| UEEIC0023 | Install instrumentation and control cabling and tubing | P22 drawing and cable label, P104 M12 re-termination, P20 Cat6; impulse lines in P78/P115; **P231 tubing board (1 Dec)** | covered (1 Dec): P231 tubing and compression fittings, not built by us |
 | UEECD0010 | Compile and produce an energy sector detailed report | P40 fault handover, P196 check sheet, C16 records | partial |
 | UEECD0016 | Document and apply measures to control WHS risks associated with electrotechnology work | P01 bench safety, C13 first day on site | partial |
 | UEECD0045 | Solve problems in multiple path extra-low voltage (ELV) a.c. circuits | T07 AC, T08 transformers, P06 AC on the bench | covered |
@@ -43,7 +43,7 @@ Status: **covered** (a chapter teaches it with an exercise), **partial** (theory
 | UEEIC0013 | Develop, enter and verify discrete control programs for programmable controllers | P39 start-stop sequence, C10 ladder | covered |
 | UEEIC0048 | Verify compliance and functionality of instrumentation and control installations | P196 loop check, P124 commissioning | covered |
 | UEEIC0047 | Use instrumentation drawings, specifications, standards and equipment manuals | C10, P196, P22 | partial: no P&ID and instrument-datasheet reading exercise |
-| UEEIC0043 | Solve problems in temperature measurement components and systems | T18 (thermocouple, RTD), P68 probe, P193 | partial: no thermocouple bench exercise |
+| UEEIC0043 | Solve problems in temperature measurement components and systems | T18 (thermocouple, RTD), P68 probe, P193; **P232 (1 Dec)** thermocouple against a Pt100, CJC by hand, four faults | covered (1 Dec): bench exercise written; checker run, probes not tested by us |
 | UEEIC0041 | Solve problems in pressure measurement components and systems | P37 4–20 mA pressure input, P77, T52 | covered |
 | UEEIC0039 | Solve problems in flow measurement components and systems | C10 mentions; P70 low-flow alarm; T76 how each flowmeter works and fails; P228 DP flow square-root checks | partly covered (1 Dec): calculated, no meter on a bench |
 | UEEIC0038 | Solve problems in density/level measurement components and systems | C10 mentions; P227 uses a level loop; T76 level and density instruments; P228 wet-leg LRV/URV, faults and a five-point calibration | partly covered (1 Dec): calculated, no transmitter on a bench |
