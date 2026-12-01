@@ -782,3 +782,6 @@ Sources read on 2 Dec; the Pathway book (C27–C35) is built from these.
 - Reddit (2023, 2025): code-heavy projects (Arduino, Python, KNX) read as "might quit and get into IT"; an EE graduate with
   Arduino projects was ignored and told to drop the degree. Added to C33 as a caution. No HVAC trades-assistant adverts
   on SEEK Melbourne on 2 Dec.
+- Free TAFE eligibility (vic.gov.au/free-tafe-eligibility, read 2 Dec): citizens, PRs, NZ citizens; first Free TAFE course
+  "no matter what qualifications you already have"; usually only one Free TAFE course; priority pathways exclude
+  pre-apprenticeships; Skills First limit of two subsidised qualifications started per calendar year. Added to C27, C36.
