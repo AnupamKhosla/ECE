@@ -16,11 +16,17 @@
     <span class="eyebrow">Automation · P82</span>
     <h1>Replace an IO-Link sensor and verify its data</h1>
     <p class="lede">Use a paper trainer or an isolated master to prove device identity, parameters, validity and the PLC's interpretation.</p>
-    <div class="meta"><span><b>Time</b> 35–50 minutes</span><span><b>Before this</b> <a href="p39-plc-ladder-simulation.html">P39 PLC inputs</a> · <a href="p14-serial-buses-modbus.html">P14 buses</a></span></div>
+    <div class="meta"><span><b>Time</b> 35–50 minutes</span><span><b>Status</b> Synthetic trainer data; not yet bench-tested for this page</span><span><b>Before this</b> <a href="p39-plc-ladder-simulation.html">P39 PLC inputs</a> · <a href="p14-serial-buses-modbus.html">P14 buses</a></span></div>
     <nav class="otp" aria-label="On this page" data-auto></nav>
 
     <h2>Trace from sensor to programme</h2>
     <p>On a modern machine, an IO-Link sensor can report a measured value, device identity and diagnostics over one point-to-point connection to a master port. The master talks upstream to a PLC or control application. Sensor teaching parameters and cyclic process data have different roles. The IODD is the device description that tells commissioning software how to interpret and configure the device. <a href="../theory/t46-commercial-power-and-device-data.html">T46 · Pin functions, data and validity</a>.</p>
+    <figure>
+      <svg viewBox="0 0 700 216" role="img" aria-label="An IO-Link sensor aimed at a steel target connects by an A-coded M12 Class A cable, pin 1 L plus, pin 3 L minus and pin 4 C/Q data, to port X03 of an IO-Link master with ports X01 to X04. The master sends data over PROFINET to a PLC, which fills the tag DIST_MM. Three questions are marked in red: which port, byte order and scale, and valid or held. A note lists what crosses the link: process data with a PD-valid flag; identity, meaning vendor ID, device ID and revision; and parameters defined by the IODD and kept by data storage.">
+        <rect class="f-grey s-line" x="8" y="66" width="14" height="56" rx="2"/><text class="t t-small" x="8" y="140">steel</text><text class="t t-small" x="8" y="156">target</text><rect class="f-panel s-line" x="40" y="80" width="84" height="28" rx="5" style="stroke-width:2"/><path class="s-line" d="M60 80 V108 M70 80 V108 M80 80 V108 M90 80 V108" style="stroke-width:.6"/><text class="t t-small t-bold" x="82" y="72" text-anchor="middle">IO-Link sensor</text><path class="s-line" fill="none" d="M124 94 H190 Q200 94 200 104 V112 H232" style="stroke-width:3"/><text class="t t-small t-bold" x="40" y="176">M12, A-coded, Class A</text><text class="t t-small" x="40" y="192">pin 1 L+ · pin 3 L− · pin 4 C/Q data</text><rect class="f-wash s-line" x="220" y="30" width="150" height="128" rx="6" style="stroke-width:2"/><text class="t t-small t-bold" x="330" y="98" text-anchor="middle">IO-Link</text><text class="t t-small t-bold" x="330" y="114" text-anchor="middle">master</text><rect class="f-panel s-line" x="232" y="50" width="40" height="20" rx="3"/><text class="t t-small t-bold" x="252" y="64" text-anchor="middle">X01</text><rect class="f-panel s-line" x="232" y="76" width="40" height="20" rx="3"/><text class="t t-small t-bold" x="252" y="90" text-anchor="middle">X02</text><rect class="f-accent-soft s-accent" x="232" y="102" width="40" height="20" rx="3"/><text class="t t-small t-bold" x="252" y="116" text-anchor="middle">X03</text><rect class="f-panel s-line" x="232" y="128" width="40" height="20" rx="3"/><text class="t t-small t-bold" x="252" y="142" text-anchor="middle">X04</text><path class="s-line" d="M370 94 H446" style="stroke-width:2.5;stroke-dasharray:6 3"/><path class="f-ink" d="M452 94 l-9 -5 v10 z"/><text class="t t-small" x="376" y="84">PROFINET</text><rect class="f-panel s-line" x="452" y="64" width="96" height="60" rx="6" style="stroke-width:2"/><text class="t t-small t-bold" x="500" y="98" text-anchor="middle">PLC</text><path class="s-line" d="M548 94 H582" style="stroke-width:2"/><path class="f-ink" d="M588 94 l-9 -5 v10 z"/><rect class="f-accent-soft s-accent" x="588" y="76" width="104" height="36" rx="5"/><text class="t t-small t-bold" x="640" y="99" text-anchor="middle">tag DIST_MM</text><text class="t t-small t-red t-bold" x="252" y="24" text-anchor="middle">which port?</text><text class="t t-small t-red t-bold" x="500" y="56" text-anchor="middle">byte order, scale</text><text class="t t-small t-red t-bold" x="640" y="130" text-anchor="middle">valid or held?</text><text class="t t-small t-bold" x="390" y="160">what crosses the link</text><text class="t t-small" x="390" y="176">process data: bytes plus a PD-valid flag</text><text class="t t-small" x="390" y="192">identity: vendor ID, device ID, revision</text><text class="t t-small" x="390" y="208">parameters: defined by the IODD, kept by data storage</text>
+      </svg>
+      <figcaption>Figure 1. From sensor to tag. Each red question is a place where a correct sensor can still give the PLC a wrong or stale number. The pinout is the common Class A port; check your master’s datasheet. Drawn for explanation.</figcaption>
+    </figure>
     <div class="photo-pair">
       <figure class="course-photo">
         <div class="photo-annotation"><img src="../assets/photos/commercial/inductive-proximity-sensor.jpg" alt="Threaded barrel inductive proximity sensor with a sensing face, two locknuts and a wired tail" width="500" height="807" loading="lazy" decoding="async">
@@ -65,6 +71,85 @@
       </tbody>
     </table></div>
     <p>Check which settings belong in the master port profile and which come from the device description. <a href="https://www.ifm.com/us/en/shared/technologies/io-link/technology/technology">ifm IO-Link technology guide</a> · <a href="https://io-link.com/technology">IO-Link Community specifications and technology</a>.</p>
+    <h2 id="decode">Decode and validate what the PLC receives</h2>
+    <p>Set up the replacement as you found it, then decide what the PLC tag should show. The byte layout here is the synthetic one from the table below; a real device’s layout comes from its IODD or manual.</p>
+    <div class="widget" id="p82-w">
+      <span class="label">Interactive · Port, identity, mode, bytes and validity</span>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.4em 1em">
+        <label>Port the PLC reads <select id="p82-cfg"><option>X02</option><option selected>X03</option></select></label>
+        <label>Port the sensor is on <select id="p82-on"><option>X02</option><option selected>X03</option></select></label>
+        <label>Device that answered <select id="p82-id"><option value="same" selected>expected vendor and device ID</option><option value="rev">same device, other revision</option><option value="other">a different product</option></select></label>
+        <label>Port mode <select id="p82-m"><option value="iol" selected>IO-Link</option><option value="sio">SIO (switching only)</option></select></label>
+        <label>Byte 0 (hex) <input type="text" id="p82-b0" value="FA" maxlength="2" style="width:4em"></label>
+        <label>Byte 1 (hex) <input type="text" id="p82-b1" value="00" maxlength="2" style="width:4em"></label>
+        <label>Byte order <select id="p82-o"><option value="le" selected>little-endian (byte 0 low)</option><option value="be">big-endian (byte 0 high)</option></select></label>
+        <label>Number type <select id="p82-s"><option value="u" selected>unsigned</option><option value="s">signed</option></select></label>
+        <label><input type="checkbox" id="p82-v" checked> PD valid flag set</label>
+      </div>
+      <div class="readings">
+        <div><small>Raw counts</small><span class="out" id="p82-raw">–</span></div>
+        <div><small>At 0.1 mm per count</small><span class="out" id="p82-mm">–</span></div>
+        <div><small>What the tag should show</small><span class="out" id="p82-tag">–</span></div>
+      </div>
+      <p id="p82-out"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function hex(id) { var v = g(id).value.trim(); return /^[0-9a-fA-F]{1,2}$/.test(v) ? parseInt(v, 16) : NaN; }
+      function draw() {
+        var b0 = hex('p82-b0'), b1 = hex('p82-b1'), notes = [];
+        if (isNaN(b0) || isNaN(b1)) { ['p82-raw', 'p82-mm', 'p82-tag'].forEach(function (id) { g(id).textContent = '–'; }); g('p82-out').textContent = 'Enter each byte as one or two hex digits, such as FA or 00.'; return; }
+        var raw = g('p82-o').value === 'le' ? b0 + 256 * b1 : 256 * b0 + b1;
+        if (g('p82-s').value === 's' && raw > 32767) raw -= 65536;
+        var mm = raw / 10;
+        g('p82-raw').textContent = String(raw).replace('-', '\u2212');
+        g('p82-mm').textContent = mm.toFixed(1).replace('-', '\u2212') + ' mm';
+        var cfg = g('p82-cfg').value, on = g('p82-on').value, id = g('p82-id').value, sio = g('p82-m').value === 'sio', valid = g('p82-v').checked;
+        var ok = true;
+        if (cfg !== on) { ok = false; notes.push('The PLC reads ' + cfg + ' but the sensor is on ' + on + ': the PLC sees an empty port. Fix the cable or the documented port assignment, not the program.'); }
+        if (sio) { ok = false; notes.push('In SIO mode the port carries only a switching state on pin 4; there is no process data or diagnostics.'); }
+        if (id === 'other') { ok = false; notes.push('A different product answered. Port validation should reject it; check the part number, range and IODD.'); }
+        if (id === 'rev') notes.push('Another revision answered. Check that it is listed as compatible before trusting data storage to restore its parameters.');
+        if (!valid) { ok = false; notes.push('PD valid is clear, so the bytes are not current. The screen may hold the last number; treat it as invalid and read the port diagnostics.'); }
+        if (ok && (mm < 0 || mm > 100)) notes.push('The decoded value is outside a plausible 0 to 100 mm for this fixture: check the byte order and number type against the device definition.');
+        g('p82-tag').textContent = ok ? mm.toFixed(1).replace('-', '\u2212') + ' mm, valid' : 'invalid';
+        g('p82-out').textContent = notes.length ? notes.join(' ') : 'Port, identity, mode and validity all check out, and the value is plausible. Now prove it at the close and far targets.';
+      }
+      ['p82-cfg', 'p82-on', 'p82-id', 'p82-m', 'p82-o', 'p82-s', 'p82-v'].forEach(function (id) { g(id).addEventListener('change', draw); });
+      ['p82-b0', 'p82-b1'].forEach(function (id) { g(id).addEventListener('input', draw); });
+      draw();
+    })();
+    </script>
+
+    <h2>Fill in the replacement test card</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Item</th><th scope="col">Old sensor</th><th scope="col">Replacement</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Master port and PLC tag</th><td>______</td><td>______</td></tr>
+        <tr><th scope="row">Vendor ID, device ID, revision</th><td>______</td><td>______</td></tr>
+        <tr><th scope="row">IODD file and version</th><td>______</td><td>______</td></tr>
+        <tr><th scope="row">Key parameters: range, switch point, teach</th><td>______</td><td>______</td></tr>
+        <tr><th scope="row">Close target: raw, decoded, valid</th><td>______</td><td>______</td></tr>
+        <tr><th scope="row">Far target: raw, decoded, valid</th><td>______</td><td>______</td></tr>
+        <tr><th scope="row">Cable unplugged: what the PLC shows</th><td>______</td><td>______</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>Bytes FA 00, unsigned, 0.1 mm per count. What do little-endian and big-endian give?</summary><div class="answer"><p>Little-endian: 0x00FA = 250 → <strong>25.0 mm</strong>. Big-endian: 0xFA00 = 64,000 → 6,400.0 mm, which is clearly wrong for this fixture.</p></div></details>
+    <details class="quiz"><summary>The screen shows 25.0 mm, but PD valid is clear. Do you use the number?</summary><div class="answer"><p><strong>No.</strong> It may be the last value held. Read the port diagnostics and prove recovery first.</p></div></details>
+    <details class="quiz"><summary>The sensor’s LED switches at the target, but the PLC tag never changes. What do you check before replacing the sensor?</summary><div class="answer"><p>The <strong>port mode, mapping, bit position and validity</strong>. The sensor is clearly responding.</p></div></details>
+    <details class="quiz"><summary>Why record the device ID and revision before swapping?</summary><div class="answer"><p>Port validation and data storage depend on them. A <strong>different or incompatible device</strong> may be rejected or may not receive the stored parameters.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I traced a sensor through its port and master to a PLC tag.</span></li>
+      <li><input type="checkbox"><span>I can decode two bytes in either byte order and check plausibility.</span></li>
+      <li><input type="checkbox"><span>I treat a value without its valid flag as unknown.</span></li>
+      <li><input type="checkbox"><span>I filled in a before-and-after test card with close, far and no-data tests.</span></li>
+    </ul>
+
     <div class="callout good"><span class="label">Keep this evidence</span><p>Save device and port IDs, the intended parameters, and a before-and-after test matrix. Explain why a believable number needs a validity check.</p></div>
   </main>
 </div>
