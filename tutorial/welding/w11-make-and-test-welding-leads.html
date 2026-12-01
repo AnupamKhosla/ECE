@@ -104,6 +104,75 @@
       <li><b>Compare with the pilot screen.</b> At 20 ±2 °C, use <b>0.78 × actual length in metres + 0.40 mΩ</b> as a provisional ceiling for each finished lead. The worked ceilings are <b>2.74 mΩ</b> for the holder and <b>1.96 mΩ</b> for the return. The 0.40 mΩ is the design allowance for the contacts and fixture included in each measurement. Establish the production limit and measurement uncertainty with accepted samples, the final jig and qualification data.</li>
     </ol>
     <div class="callout"><b>Example record.</b> A 3.00 m holder lead reads 2.49, 2.51 and 2.48 mΩ. A 2.00 m work lead reads 1.72, 1.71 and 1.73 mΩ. All readings pass the example cold screen. If a lead fails, check the fixture with a reference lead, then remake the suspect termination under the documented procedure. Record the before and after readings. These values are worked examples.</div>
+
+    <div class="widget" id="w11-w">
+      <span class="label">Interactive · Screen a lead set from three readings each</span>
+      <p>The first row sets the cable, lengths and the pilot screen’s contact allowance. Then enter your three four-wire readings for each lead. The loaded readings are the page’s worked example.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.3em 1em;align-items:end">
+        <label>Cable, mΩ per metre <input type="number" id="w11-k" value="0.78" min="0" step="0.01" style="display:block;max-width:none;width:100%"></label>
+        <label>Holder lead length, m <input type="number" id="w11-l1" value="3.0" min="0" step="0.01" style="display:block;max-width:none;width:100%"></label>
+        <label>Work lead length, m <input type="number" id="w11-l2" value="2.0" min="0" step="0.01" style="display:block;max-width:none;width:100%"></label>
+        <label>Contact allowance, mΩ <input type="number" id="w11-c" value="0.4" min="0" step="0.01" style="display:block;max-width:none;width:100%"></label>
+        <label>Welding current, A <input type="number" id="w11-i" value="120" min="0" step="5" style="display:block;max-width:none;width:100%"></label>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3em 1em;align-items:end;margin-top:.5em">
+        <label>Holder lead 1st, mΩ <input type="number" id="w11-a1" value="2.49" min="0" step="0.01" style="display:block;max-width:none;width:100%"></label>
+        <label>2nd <input type="number" id="w11-a2" value="2.51" min="0" step="0.01" style="display:block;max-width:none;width:100%"></label>
+        <label>3rd <input type="number" id="w11-a3" value="2.48" min="0" step="0.01" style="display:block;max-width:none;width:100%"></label>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3em 1em;align-items:end;margin-top:.5em">
+        <label>Work lead 1st, mΩ <input type="number" id="w11-b1" value="1.72" min="0" step="0.01" style="display:block;max-width:none;width:100%"></label>
+        <label>2nd <input type="number" id="w11-b2" value="1.71" min="0" step="0.01" style="display:block;max-width:none;width:100%"></label>
+        <label>3rd <input type="number" id="w11-b3" value="1.73" min="0" step="0.01" style="display:block;max-width:none;width:100%"></label>
+      </div>
+      <div class="readings" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
+        <div><small>Holder mean, mΩ</small><span class="out" id="w11-o1">–</span></div>
+        <div><small>Holder ceiling, mΩ</small><span class="out" id="w11-o7">–</span></div>
+        <div><small>Holder result</small><span class="out" id="w11-o2">–</span></div>
+        <div><small>Work mean, mΩ</small><span class="out" id="w11-o3">–</span></div>
+        <div><small>Work ceiling, mΩ</small><span class="out" id="w11-o8">–</span></div>
+        <div><small>Work result</small><span class="out" id="w11-o4">–</span></div>
+        <div><small>Drop across both leads</small><span class="out" id="w11-o5">–</span></div>
+        <div><small>Heat in both leads</small><span class="out" id="w11-o6">–</span></div>
+      </div>
+      <p id="w11-msg" role="status"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function fm(x, d) { var r = +x.toFixed(d); if (r === 0) r = 0; return r.toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d }).replace('-', '−'); }
+      var IDS = ['w11-k', 'w11-l1', 'w11-l2', 'w11-c', 'w11-i', 'w11-a1', 'w11-a2', 'w11-a3', 'w11-b1', 'w11-b2', 'w11-b3'];
+      var v = function (id) { var x = parseFloat(g(id).value); return isFinite(x) && x > 0 ? x : 0; };
+      function lead(ids, len, k, c) {
+        var r = ids.map(v), mean = (r[0] + r[1] + r[2]) / 3, spread = Math.max.apply(null, r) - Math.min.apply(null, r), ceil = k * len + c;
+        return { mean: mean, spread: spread, ceil: ceil, pass: mean <= ceil && Math.max.apply(null, r) <= ceil, steady: spread <= 0.10 };
+      }
+      function calc() {
+        var k = v('w11-k'), c = v('w11-c'), I = v('w11-i');
+        var a = lead(['w11-a1', 'w11-a2', 'w11-a3'], v('w11-l1'), k, c), b = lead(['w11-b1', 'w11-b2', 'w11-b3'], v('w11-l2'), k, c);
+        [[a, 'w11-o1', 'w11-o2', 'w11-o7'], [b, 'w11-o3', 'w11-o4', 'w11-o8']].forEach(function (x) {
+          g(x[1]).textContent = fm(x[0].mean, 2);
+          g(x[3]).textContent = fm(x[0].ceil, 2);
+          var t = !x[0].steady ? 'Recheck: spread ' + fm(x[0].spread, 2) : x[0].pass ? 'Pass' : 'Fail';
+          g(x[2]).textContent = t;
+          g(x[2]).style.color = !x[0].steady ? '' : x[0].pass ? 'var(--green)' : 'var(--red)';
+        });
+        var R = (a.mean + b.mean) / 1000;
+        g('w11-o5').textContent = fm(I * R, 2) + ' V';
+        g('w11-o6').textContent = fm(I * I * R, 0) + ' W';
+        var msg = [];
+        if (!a.steady || !b.steady) msg.push('A spread above 0.10 mΩ means the fixture, plug or jaw contact is not repeatable: clean and recheck before judging the lead.');
+        if (a.steady && !a.pass) msg.push('The holder lead is over its ceiling: check the fixture with a reference lead, then remake the suspect termination.');
+        if (b.steady && !b.pass) msg.push('The work lead is over its ceiling: check the fixture with a reference lead, then remake the suspect termination.');
+        var bare = I * I * k * (v('w11-l1') + v('w11-l2')) / 1000;
+        msg.push('The bare cable alone would make ' + fm(bare, 0) + ' W at ' + fm(I, 0) + ' A; the terminations and fixture contacts add ' + fm(Math.max(I * I * R - bare, 0), 0) + ' W.');
+        msg.push('Every extra 0.50 mΩ at one joint makes ' + fm(I * I * 0.0005, 1) + ' W, all in that joint.');
+        g('w11-msg').textContent = msg.join(' ');
+      }
+      IDS.forEach(function (id) { g(id).addEventListener('input', calc); });
+      calc();
+    })();
+    </script>
     <p>Finish release on the guarded load bench with the covers fitted. Log connector, grip, clamp and cable temperatures at the intended duty profile, using the accessory and cable limits specified for the pilot. Add the checked lead IDs to each machine's final test record. Use the fixture and the same approved accessories for the first batch.</p>
     <h2>Check yourself</h2>
     <details class="quiz"><summary>At 0.78 Ω/km, what does 3.00 m of the 25 mm² cable measure?</summary><div class="answer"><p>0.78 mΩ/m × 3 = <strong>2.34 mΩ</strong>.</p></div></details>

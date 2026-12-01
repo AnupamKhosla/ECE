@@ -101,6 +101,68 @@
     </ol>
     <p>At 2.0 Vpp measured across 24 turns and 10 kHz, the sine-wave estimate <var>B</var><sub>peak</sub> = <var>V</var><sub>pp</sub>/(4π<var>fNA</var><sub>e</sub>) gives about 2.8 mT. Lower frequency raises flux at the same voltage. In a welder transformer, the actual switching waveform determines the applied volt-seconds. The production design also needs measured loss, temperature rise, insulation qualification and repeatable winding construction. <a href="../theory/t08-transformers.html">T08 · Transformer principles</a>.</p>
     <div class="callout"><b>Worked test entry.</b> P1–P2 3.05 mH, S1–S2 0.76 mH. CH1 1.80 Vpp, CH2 0.90 Vpp and rising zero crossings aligned. Log 0.500, same phase, both inductances within the diagnostic range. Store the photo, pin sketch and oscilloscope trace with the winding revision. These numbers are examples.</div>
+
+    <div class="widget" id="w12-w">
+      <span class="label">Interactive · Check the winding against the core data</span>
+      <p>The first row is the core and the turns you wound; the second is what you measured. The loaded values are the page’s worked entry. The inductance range uses the core’s published −20% to +30% spread, and the flux uses the sine-wave estimate <var>B</var> = <var>V</var><sub>pp</sub> ÷ (4π<var>fNA</var><sub>e</sub>).</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.3em 1em;align-items:end">
+        <label>A<sub>L</sub>, nH per turn² <input type="number" id="w12-al" value="5400" min="0" step="100" style="display:block;max-width:none;width:100%"></label>
+        <label>Primary turns <input type="number" id="w12-np" value="24" min="0" step="1" style="display:block;max-width:none;width:100%"></label>
+        <label>Secondary turns <input type="number" id="w12-ns" value="12" min="0" step="1" style="display:block;max-width:none;width:100%"></label>
+        <label>A<sub>e</sub>, mm² <input type="number" id="w12-ae" value="234" min="0" step="1" style="display:block;max-width:none;width:100%"></label>
+        <label>Test frequency, kHz <input type="number" id="w12-f" value="10" min="0" step="1" style="display:block;max-width:none;width:100%"></label>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.3em 1em;align-items:end;margin-top:.5em">
+        <label>Measured P1–P2, mH <input type="number" id="w12-lp" value="3.05" min="0" step="0.01" style="display:block;max-width:none;width:100%"></label>
+        <label>Measured S1–S2, mH <input type="number" id="w12-ls" value="0.76" min="0" step="0.01" style="display:block;max-width:none;width:100%"></label>
+        <label>Primary, Vpp <input type="number" id="w12-vp" value="1.8" min="0" step="0.01" style="display:block;max-width:none;width:100%"></label>
+        <label>Secondary, Vpp <input type="number" id="w12-vs" value="0.9" min="0" step="0.01" style="display:block;max-width:none;width:100%"></label>
+      </div>
+      <div class="readings" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
+        <div><small>Primary predicted</small><span class="out" id="w12-o1">–</span></div>
+        <div><small>Primary range, mH</small><span class="out" id="w12-o8">–</span></div>
+        <div><small>Primary measured</small><span class="out" id="w12-o2">–</span></div>
+        <div><small>Secondary predicted</small><span class="out" id="w12-o3">–</span></div>
+        <div><small>Secondary range, mH</small><span class="out" id="w12-o9">–</span></div>
+        <div><small>Secondary measured</small><span class="out" id="w12-o4">–</span></div>
+        <div><small>Voltage ratio</small><span class="out" id="w12-o5">–</span></div>
+        <div><small>Turns ratio target</small><span class="out" id="w12-o10">–</span></div>
+        <div><small>Ratio screen ±5%</small><span class="out" id="w12-o6">–</span></div>
+        <div><small>Peak flux at that Vpp</small><span class="out" id="w12-o7">–</span></div>
+      </div>
+      <p id="w12-msg" role="status"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function fm(x, d) { var r = +x.toFixed(d); if (r === 0) r = 0; return r.toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d }).replace('-', '−'); }
+      var IDS = ['w12-al', 'w12-np', 'w12-ns', 'w12-ae', 'w12-f', 'w12-lp', 'w12-ls', 'w12-vp', 'w12-vs'];
+      var v = function (id) { var x = parseFloat(g(id).value); return isFinite(x) && x > 0 ? x : 0; };
+      function judge(id, x, lo, hi) { var ok = x >= lo && x <= hi; g(id).textContent = ok ? 'Inside' : 'Outside'; g(id).style.color = ok ? 'var(--green)' : 'var(--red)'; return ok; }
+      function calc() {
+        var al = v('w12-al'), np = v('w12-np'), ns = v('w12-ns');
+        var lp = al * np * np / 1e6, ls = al * ns * ns / 1e6;
+        g('w12-o1').textContent = fm(lp, 2) + ' mH';
+        g('w12-o8').textContent = fm(lp * 0.8, 2) + '–' + fm(lp * 1.3, 2);
+        g('w12-o3').textContent = fm(ls, 2) + ' mH';
+        g('w12-o9').textContent = fm(ls * 0.8, 2) + '–' + fm(ls * 1.3, 2);
+        var okp = judge('w12-o2', v('w12-lp'), lp * 0.8, lp * 1.3), oks = judge('w12-o4', v('w12-ls'), ls * 0.8, ls * 1.3);
+        var target = np > 0 ? ns / np : 0, ratio = v('w12-vp') > 0 ? v('w12-vs') / v('w12-vp') : 0, okr = target > 0 && Math.abs(ratio - target) <= 0.05 * target;
+        g('w12-o5').textContent = fm(ratio, 3); g('w12-o10').textContent = fm(target, 3);
+        g('w12-o6').textContent = okr ? 'Inside' : 'Outside';
+        g('w12-o6').style.color = okr ? 'var(--green)' : 'var(--red)';
+        var B = v('w12-f') > 0 && np > 0 && v('w12-ae') > 0 ? v('w12-vp') / (4 * Math.PI * v('w12-f') * 1000 * np * v('w12-ae') * 1e-6) : 0;
+        g('w12-o7').textContent = fm(B * 1000, 2) + ' mT';
+        var lr = v('w12-ls') > 0 ? v('w12-lp') / v('w12-ls') : 0;
+        var msg = 'Inductance grows with turns squared, so the measured inductances should differ by about (' + fm(np, 0) + ' ÷ ' + fm(ns, 0) + ')² = ' + fm(np * np / (ns * ns || 1), 2) + '; yours differ by ' + fm(lr, 2) + '. ';
+        if (!okr) msg += 'An unexpected ratio calls for checking the probe settings, the turn count and loading. ';
+        if (!okp || !oks) msg += 'An inductance outside the range points to a wrong turn count, a gap between the core halves or the meter setup. ';
+        g('w12-msg').textContent = msg + 'Halving the frequency doubles the flux at the same voltage.';
+      }
+      IDS.forEach(function (id) { g(id).addEventListener('input', calc); });
+      calc();
+    })();
+    </script>
     <h2>Check yourself</h2>
     <details class="quiz"><summary>With A<sub>L</sub> = 5,400 nH/turn², what inductance should the 24-turn primary have?</summary><div class="answer"><p>5,400 × 24² ≈ 3,110,000 nH = <strong>3.11 mH</strong>.</p></div></details>
     <details class="quiz"><summary>Why should the secondary’s inductance be about a quarter of the primary’s?</summary><div class="answer"><p>Inductance grows with turns squared: (12 ÷ 24)² = <strong>¼</strong>, so about 0.78 mH.</p></div></details>
