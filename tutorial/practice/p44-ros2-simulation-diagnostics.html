@@ -34,6 +34,12 @@
       </figure>
     </div>
     <p>Use the Jazzy install guide and the turtlesim tutorial. <a href="https://docs.ros.org/en/jazzy/Installation.html">ROS 2 Jazzy installation</a> · <a href="https://docs.ros.org/en/jazzy/Tutorials/Beginner-CLI-Tools/Introducing-Turtlesim/Introducing-Turtlesim.html">Official turtlesim exercise</a>.</p>
+    <figure>
+      <svg viewBox="0 0 700 240" role="img" aria-label="The command path: the node /teleop_turtle publishes on the topic /turtle1/cmd_vel, type geometry_msgs/msg/Twist, to which the node /turtlesim subscribes; it needs one publisher, one subscription, the same type and compatible QoS. The feedback path: /turtlesim publishes /turtle1/pose, type turtlesim/msg/Pose, which ros2 topic echo prints; its values must change after a command. Ellipses are nodes, rectangles are topics.">
+        <text class="t t-small t-blue t-bold" x="280" y="22" text-anchor="middle">command path</text><ellipse class="f-wash s-line" cx="80" cy="60" rx="68" ry="24" style="stroke-width:1.4"/><text class="t t-small t-bold" x="80" y="64" text-anchor="middle">/teleop_turtle</text><rect class="f-panel s-line" x="190" y="36" width="180" height="48" rx="3" style="stroke-width:1.4"/><text class="t t-small t-bold" x="280" y="56" text-anchor="middle">/turtle1/cmd_vel</text><text class="t t-small" x="280" y="73" text-anchor="middle">geometry_msgs/msg/Twist</text><ellipse class="f-wash s-line" cx="510" cy="60" rx="68" ry="24" style="stroke-width:1.4"/><text class="t t-small t-bold" x="510" y="64" text-anchor="middle">/turtlesim</text><path class="s-blue" d="M148 60 H181" style="stroke-width:2.2"/><path class="f-blue" d="M190 60 l-9 -5 v10 z"/><path class="s-blue" d="M370 60 H433" style="stroke-width:2.2"/><path class="f-blue" d="M442 60 l-9 -5 v10 z"/><text class="t t-small" x="280" y="104" text-anchor="middle">1 publisher, 1 subscription,</text><text class="t t-small" x="280" y="118" text-anchor="middle">same type, compatible QoS</text><rect class="f-panel s-line" x="190" y="146" width="180" height="48" rx="3" style="stroke-width:1.4"/><text class="t t-small t-bold" x="280" y="166" text-anchor="middle">/turtle1/pose</text><text class="t t-small" x="280" y="183" text-anchor="middle">turtlesim/msg/Pose</text><ellipse class="f-wash s-line" cx="80" cy="170" rx="68" ry="24" style="stroke-width:1.4"/><text class="t t-small t-bold" x="80" y="174" text-anchor="middle">ros2 topic echo</text><path class="s-green" d="M510 84 V170 H379" fill="none" style="stroke-width:2.2"/><path class="f-green" d="M370 170 l9 -5 v10 z"/><path class="s-green" d="M190 170 H157" style="stroke-width:2.2"/><path class="f-green" d="M148 170 l9 -5 v10 z"/><text class="t t-small" x="280" y="212" text-anchor="middle">values change after a command</text><text class="t t-small t-green t-bold" x="280" y="232" text-anchor="middle">feedback path</text><ellipse class="f-wash s-line" cx="612" cy="140" rx="20" ry="9" style="stroke-width:1.2"/><text class="t t-small" x="640" y="144">node</text><rect class="f-panel s-line" x="592" y="160" width="40" height="18" rx="3" style="stroke-width:1.2"/><text class="t t-small" x="640" y="173">topic</text>
+      </svg>
+      <figcaption>Figure 1. The two paths you are proving, drawn the way rqt_graph draws them: nodes as ellipses, topics as rectangles. Every check in this lesson tests one link. Drawn for explanation.</figcaption>
+    </figure>
 
     <h2>Prove a command and its observed result</h2>
     <p>Make three terminals in the simulation environment and source the Jazzy environment in each according to the platform’s install instructions. Start turtlesim in terminal A and keep it running.</p>
@@ -50,9 +56,101 @@
     <h2>Diagnose a missing path</h2>
     <p>Use a fresh terminal with the Jazzy environment sourced, or interrupt the pose echo in terminal B. Run <code>ros2 topic info /turtle1/cmd_vel --verbose</code> before and while teleop runs. Then run <code>ros2 topic info /turtle2/cmd_vel</code> in the single-turtle simulation. A missing topic name is a different fault from publishing on a topic that has no matching subscriber. Compare exact namespace, type, endpoint count and QoS before suspecting the motor layer. A running pose stream can still repeat the same value for a stationary turtle.</p>
     <p>A ROS topic is an interface between processes. Its health cannot establish that a real drive received usable electrical power. On real equipment, prove the stated boundary first, then move to the electrical layer under the applicable procedures.</p>
+    <h2>Practise reading the output</h2>
+    <p>Each case below is a different turtlesim session, recorded while someone tries to drive the turtle forward. Some have one fault, one is healthy. Run the four commands, read the output as you would in terminal B, then choose what you found. The output is shortened where it says so; the counts, types and QoS lines are the ones that matter.</p>
+    <div class="widget" id="p44-w">
+      <span class="label">Interactive · Find the break from the CLI output</span>
+      <div style="display:flex;flex-wrap:wrap;gap:.5em 1em;align-items:center">
+        <label style="margin:0">Case <select id="p44-c"><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option><option value="4">5</option><option value="5">6</option></select></label>
+        <span id="p44-score"></span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:.4em;margin:.6em 0">
+        <button type="button" data-cmd="nodes"><code>ros2 node list</code></button>
+        <button type="button" data-cmd="topics"><code>ros2 topic list -t</code></button>
+        <button type="button" data-cmd="info"><code>ros2 topic info /turtle1/cmd_vel --verbose</code></button>
+        <button type="button" data-cmd="echo"><code>ros2 topic echo /turtle1/pose</code></button>
+      </div>
+      <pre id="p44-o" style="min-height:9em;max-height:24em;overflow:auto"><code>Choose a command.</code></pre>
+      <div style="display:flex;flex-wrap:wrap;gap:.5em 1em;align-items:center">
+        <label style="margin:0">What you found <select id="p44-d"><option value="">choose…</option><option value="ok">The path is healthy</option><option value="nopub">Nothing publishes commands</option><option value="name">Commands go to the wrong topic name</option><option value="type">The message types do not match</option><option value="qos">The QoS settings are incompatible</option><option value="sim">The simulator is not running</option></select></label>
+        <button type="button" id="p44-chk">Check</button>
+      </div>
+      <p id="p44-v"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var TW = 'geometry_msgs/msg/Twist', TS = 'geometry_msgs/msg/TwistStamped';
+      var SIMP = ['turtlesim', TW, 'RELIABLE'];
+      var C = [
+        { k: 'name', nodes: ['/teleop_turtle', '/turtlesim'], extra: ['/turtle2/cmd_vel [' + TW + ']'], types: [TW], pubs: [], subs: [SIMP], sim: true, moves: false },
+        { k: 'ok', nodes: ['/teleop_turtle', '/turtlesim'], extra: [], types: [TW], pubs: [['teleop_turtle', TW, 'RELIABLE']], subs: [SIMP], sim: true, moves: true },
+        { k: 'qos', nodes: ['/cmd_script', '/turtlesim'], extra: [], types: [TW], pubs: [['cmd_script', TW, 'BEST_EFFORT']], subs: [SIMP], sim: true, moves: false },
+        { k: 'nopub', nodes: ['/turtlesim'], extra: [], types: [TW], pubs: [], subs: [SIMP], sim: true, moves: false },
+        { k: 'sim', nodes: ['/teleop_turtle'], extra: [], types: [TW], pubs: [['teleop_turtle', TW, 'RELIABLE']], subs: [], sim: false, moves: false },
+        { k: 'type', nodes: ['/cmd_script', '/turtlesim'], extra: [], types: [TW, TS], pubs: [['cmd_script', TS, 'RELIABLE']], subs: [SIMP], sim: true, moves: false }
+      ];
+      var WHY = {
+        ok: 'Healthy. /teleop_turtle publishes Twist, /turtlesim subscribes to Twist, both are RELIABLE, and x rises while you drive.',
+        nopub: 'Publisher count 0 on /turtle1/cmd_vel: nothing is sending commands. The pose still streams, but it repeats the same values because the turtle is still. Start teleop and check again.',
+        name: 'The topic list has gained /turtle2/cmd_vel. Teleop is running, but /turtle1/cmd_vel has no publisher, so the commands go to a name nobody subscribes to. Fix the remap or the topic name.',
+        type: 'The topic list shows two types on /turtle1/cmd_vel. The script publishes TwistStamped and turtlesim subscribes to Twist; endpoints with different types never connect. Publish the type the subscriber expects.',
+        qos: 'Name, type and counts all look right, but the publisher offers BEST_EFFORT and turtlesim requests RELIABLE. That pair is incompatible, so nothing is delivered. Match the reliability.',
+        sim: '/turtlesim is missing from the node list. The command topic has a publisher and no subscription, and nothing publishes the pose. Start the simulator in terminal A.'
+      };
+      var HINT = { ok: 'Compare the two pose messages.', nopub: 'Read the publisher count.', name: 'Read the whole topic list.', type: 'Read the types in the topic list and on each endpoint.', qos: 'Read the QoS lines of each endpoint.', sim: 'Read the node list.' };
+      var solved = {};
+      function ep(e, kind) { return 'Node name: ' + e[0] + '\nNode namespace: /\nTopic type: ' + e[1] + '\nEndpoint type: ' + kind + '\nQoS profile:\n  Reliability: ' + e[2] + '\n  (other QoS lines shortened)\n\n'; }
+      function pose(x, v) { return 'x: ' + x + '\ny: 5.544444561004639\ntheta: 0.0\nlinear_velocity: ' + v + '\nangular_velocity: 0.0\n---\n'; }
+      function run(cmd) {
+        var c = C[+g('p44-c').value], o;
+        if (cmd === 'nodes') o = c.nodes.join('\n');
+        else if (cmd === 'topics') {
+          var t = ['/parameter_events [rcl_interfaces/msg/ParameterEvent]', '/rosout [rcl_interfaces/msg/Log]', '/turtle1/cmd_vel [' + c.types.join(', ') + ']'].concat(c.extra);
+          if (c.sim) t.push('/turtle1/color_sensor [turtlesim/msg/Color]', '/turtle1/pose [turtlesim/msg/Pose]');
+          o = t.sort().join('\n');
+        } else if (cmd === 'info') {
+          o = 'Type: ' + c.types.join(', ') + '\n\nPublisher count: ' + c.pubs.length + '\n\n' + c.pubs.map(function (e) { return ep(e, 'PUBLISHER'); }).join('') + 'Subscription count: ' + c.subs.length + '\n\n' + c.subs.map(function (e) { return ep(e, 'SUBSCRIPTION'); }).join('');
+        } else {
+          o = '# two messages, while someone tries to drive forward\n';
+          if (!c.sim) o += 'WARNING: topic [/turtle1/pose] does not appear to be published yet\n(nothing more arrives)';
+          else if (c.moves) o += pose('5.576444625854492', '2.0') + pose('5.608444690704346', '2.0');
+          else o += pose('5.544444561004639', '0.0') + pose('5.544444561004639', '0.0');
+        }
+        g('p44-o').firstChild.textContent = '$ ' + ({ nodes: 'ros2 node list', topics: 'ros2 topic list -t', info: 'ros2 topic info /turtle1/cmd_vel --verbose', echo: 'ros2 topic echo /turtle1/pose' })[cmd] + '\n' + o.replace(/\n+$/, '');
+      }
+      function score() { var n = Object.keys(solved).length; g('p44-score').textContent = n ? 'Solved ' + n + ' of 6' : ''; }
+      [].forEach.call(document.querySelectorAll('#p44-w [data-cmd]'), function (b) { b.addEventListener('click', function () { run(b.getAttribute('data-cmd')); }); });
+      g('p44-c').addEventListener('change', function () { g('p44-o').firstChild.textContent = 'Case ' + (+this.value + 1) + '. Choose a command.'; g('p44-d').value = ''; g('p44-v').textContent = ''; });
+      g('p44-chk').addEventListener('click', function () {
+        var i = +g('p44-c').value, c = C[i], d = g('p44-d').value;
+        if (!d) { g('p44-v').textContent = 'Choose what you found first.'; return; }
+        if (d === c.k) { solved[i] = 1; g('p44-v').textContent = 'Right. ' + WHY[c.k]; }
+        else g('p44-v').textContent = 'Not this one. ' + HINT[c.k];
+        score();
+      });
+    })();
+    </script>
+
 
     <h2>Keep command and feedback evidence</h2>
     <p>Save node and topic lists, one pose before motion and another after motion. Keep the command path and feedback path named on a single diagram or worksheet. The official topics tutorial shows how to record rates and inspect individual message fields. <a href="https://docs.ros.org/en/jazzy/Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Topics/Understanding-ROS2-Topics.html">ROS 2 Jazzy topics tutorial</a>.</p>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary><code>ros2 topic info /turtle1/cmd_vel</code> shows publisher count 0 and subscription count 1. What does that tell you?</summary><div class="answer"><p>The simulator is <strong>listening</strong> and <strong>nothing is sending</strong>. Start teleop, or find out why your command node is not publishing on that name.</p></div></details>
+    <details class="quiz"><summary>The pose echo prints messages steadily. Does that prove that commands reach the turtle?</summary><div class="answer"><p>No. A still turtle publishes the <strong>same pose</strong> over and over. Compare the values before and after a command.</p></div></details>
+    <details class="quiz"><summary>How is “Unknown topic” different from a topic with a publisher and no subscription?</summary><div class="answer"><p>Unknown means <strong>no node uses that name at all</strong>. A publisher with no subscription means the sender exists but <strong>nobody listens on that name</strong>, usually a namespace or remap mistake.</p></div></details>
+    <details class="quiz"><summary>Same name, same type, one publisher and one subscription, and still nothing moves. What do you read next?</summary><div class="answer"><p>The <strong>QoS profile</strong> of each endpoint in the verbose output. A BEST_EFFORT publisher cannot feed a RELIABLE subscription.</p></div></details>
+    <details class="quiz"><summary>On a real robot the ROS graph is healthy but the wheels do not turn. Where do you go next?</summary><div class="answer"><p>Across the <strong>boundary</strong>: the driver node’s output, then the drive’s enable, power and own fault status, under the site’s procedures. Topic health does not prove that power reached a motor.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I list nodes and topics with their types.</span></li>
+      <li><input type="checkbox"><span>I read publisher and subscription counts, types and QoS from <code>ros2 topic info --verbose</code>.</span></li>
+      <li><input type="checkbox"><span>I prove that feedback changes with a command, not only that messages arrive.</span></li>
+      <li><input type="checkbox"><span>I can tell a missing topic from a topic nobody listens to.</span></li>
+      <li><input type="checkbox"><span>I keep the command and feedback paths on one diagram with my evidence.</span></li>
+    </ul>
 
     <div class="callout why">
       <span class="label">Why it works</span>
