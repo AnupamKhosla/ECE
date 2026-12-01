@@ -28,18 +28,128 @@
     <h2>Find out whether an axis can reach top speed</h2>
     <p>For a rest-to-rest move of length D, use equal acceleration and braking magnitude a and speed limit V. Each ramp covers V²/(2a) if the axis reaches V. For D ≥ V²/a, accelerate for V/a, cruise for (D − V²/a)/V and brake for V/a. For a shorter move the two ramps meet at a lower peak speed √(Da). The time is 2√(D/a). A negative move uses the same duration with the direction reversed.</p>
     <p>For D = 240 mm, V = 120 mm/s and a = 240 mm/s², the ramps use 60 mm in total. The axis accelerates for 0.50 s, cruises for 1.50 s and brakes for 0.50 s. At D = 30 mm it peaks at 84.9 mm/s and takes 0.707 s. A short move can take longer than distance divided by the speed limit because the ramps dominate. <a href="https://modernrobotics.northwestern.edu/nu-gm-book-resource/9-1-and-9-2-point-to-point-trajectories-part-2-of-2/">Northwestern · Timing profiles video</a>.</p>
+    <figure>
+      <svg viewBox="0 0 700 222" role="img" aria-label="Speed against time for the two worked moves, drawn to scale. The 240 millimetre move is a trapezoid: it ramps up at 240 millimetres per second squared for 0.50 seconds to the 120 millimetre per second limit, cruises for 1.50 seconds and brakes for 0.50 seconds. The 30 millimetre move is a triangle that peaks at 84.9 millimetres per second and finishes at 0.707 seconds, never reaching the limit. The area under each curve is the distance.">
+        <path class="f-blue s-blue" d="M60 170 L160.0 50 L460.0 50 L560.0 170 Z" style="fill-opacity:.15;stroke-width:2"/><path class="f-red s-red" d="M60 170 L95.4 85.1 L130.7 170 Z" style="fill-opacity:.2;stroke-width:2"/><path class="s-line" d="M60 50 H600" style="stroke-width:1;stroke-dasharray:6 4"/><text class="t t-small" x="600" y="44" text-anchor="end">speed limit V = 120 mm/s</text><path class="s-line" d="M60 30 V170 H610" style="stroke-width:1.2"/><path class="s-line" d="M60 170 v5" style="stroke-width:1"/><text class="t t-small" x="60" y="188" text-anchor="middle">0</text><path class="s-line" d="M160.0 170 v5" style="stroke-width:1"/><text class="t t-small" x="160.0" y="188" text-anchor="middle">0.5</text><path class="s-line" d="M260 170 v5" style="stroke-width:1"/><text class="t t-small" x="260" y="188" text-anchor="middle">1</text><path class="s-line" d="M360.0 170 v5" style="stroke-width:1"/><text class="t t-small" x="360.0" y="188" text-anchor="middle">1.5</text><path class="s-line" d="M460 170 v5" style="stroke-width:1"/><text class="t t-small" x="460" y="188" text-anchor="middle">2</text><path class="s-line" d="M560.0 170 v5" style="stroke-width:1"/><text class="t t-small" x="560.0" y="188" text-anchor="middle">2.5</text><text class="t t-small" x="54" y="174" text-anchor="end">0</text><text class="t t-small" x="54" y="114" text-anchor="end">60</text><text class="t t-small" x="54" y="54" text-anchor="end">120</text><text class="t t-small" x="620" y="174">t, s</text><text class="t t-small" x="66" y="26">v, mm/s</text><text class="t t-small t-blue t-bold" x="310" y="96" text-anchor="middle">D = 240 mm</text><text class="t t-small t-blue" x="310" y="112" text-anchor="middle">0.50 s up · 1.50 s cruise · 0.50 s down</text><text class="t t-small" x="168" y="74">ramp slope a = 240 mm/s²</text><text class="t t-small t-red t-bold" x="142.7" y="152">D = 30 mm: peaks at 84.9 mm/s, done at 0.707 s</text><text class="t t-small" x="10" y="212">The area under each curve is the distance. For 30 mm, distance ÷ speed limit gives 0.25 s; the ramps make it 0.707 s.</text>
+      </svg>
+      <figcaption>Figure 1. Speed against time for the two worked moves. A long move reaches the speed limit and cruises; a short one turns round before it gets there. Drawn to scale for explanation.</figcaption>
+    </figure>
 
     <h2>Make two joints follow the same progress</h2>
     <p>Let a shared progress variable s run from 0 to 1. For each joint, use q = q<sub>start</sub> + Δq × s. If two joints travel +90° and −30°, at s = 0.5 they have moved +45° and −15°. Each nonzero travel imposes a limit on the common profile. Divide the joint’s positive speed limit by |Δq| to bound |ds/dt|. Divide its acceleration and jerk limits by |Δq| to bound the corresponding derivatives. Use the tightest limit from any moving joint for each derivative. A stationary joint stays at its initial position.</p>
     <p>With joint 1 limited to 60°/s and 120°/s², and joint 2 to 90°/s and 180°/s², the shared limits for this pair are 0.667 s⁻¹ and 1.333 s⁻². The normalized move takes 2.00 s with trapezoidal timing. Joint 2 on its own could stop after 0.816 s. Running both independent moves from time zero reaches the same endpoint but follows a different path between endpoints. Check tool and link clearances along whichever path will actually run.</p>
+
+    <h2 id="sync">Time a two-joint move</h2>
+    <p>The defaults are the pair above. Choose synchronized timing to run both joints on one shared progress profile, or independent timing to let each joint go as fast as its own limits allow. The left plot shows each joint’s speed; the right plot shows the path through joint space, with the other mode dashed for comparison.</p>
+    <div class="widget" id="t65-w">
+      <span class="label">Interactive · Trapezoidal timing for two joints</span>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Joint</th><th scope="col">Travel, °</th><th scope="col">Speed limit, °/s</th><th scope="col">Acceleration limit, °/s²</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Joint 1</th><td><input type="number" id="t65-d1" value="90" step="5" aria-label="Joint 1 travel in degrees" style="width:6em"></td><td><input type="number" id="t65-v1" value="60" min="1" step="5" aria-label="Joint 1 speed limit in degrees per second" style="width:6em"></td><td><input type="number" id="t65-a1" value="120" min="1" step="10" aria-label="Joint 1 acceleration limit in degrees per second squared" style="width:6em"></td></tr>
+          <tr><th scope="row">Joint 2</th><td><input type="number" id="t65-d2" value="-30" step="5" aria-label="Joint 2 travel in degrees" style="width:6em"></td><td><input type="number" id="t65-v2" value="90" min="1" step="5" aria-label="Joint 2 speed limit in degrees per second" style="width:6em"></td><td><input type="number" id="t65-a2" value="180" min="1" step="10" aria-label="Joint 2 acceleration limit in degrees per second squared" style="width:6em"></td></tr>
+          </tbody>
+      </table></div>
+      <label>Timing <select id="t65-m"><option value="s" selected>synchronized</option><option value="i">independent</option></select></label>
+      <svg viewBox="0 0 600 210" id="t65-g" role="img" aria-label="Left: speed of each joint against time. Right: the path through joint space, joint 1 across and joint 2 up, for the chosen timing, with the other timing dashed." style="width:100%;height:auto;margin:6px 0"></svg>
+      <div class="readings">
+        <div><small>Joint 1 on its own</small><span class="out" id="t65-t1">–</span></div>
+        <div><small>Joint 2 on its own</small><span class="out" id="t65-t2">–</span></div>
+        <div><small>Synchronized move</small><span class="out" id="t65-ts">–</span></div>
+        <div><small>Shared limits, s⁻¹ and s⁻²</small><span class="out" id="t65-sl">–</span></div>
+      </div>
+      <p id="t65-v"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function n(id) { return parseFloat(g(id).value); }
+      function prof(D, V, A) {
+        var d = Math.abs(D), sg = D < 0 ? -1 : 1;
+        if (d === 0) return { T: 0, tri: false, vp: 0, p: function () { return 0; }, v: function () { return 0; } };
+        var tri = d < V * V / A, vp = tri ? Math.sqrt(d * A) : V, ta = vp / A, T = tri ? 2 * ta : d / V + V / A;
+        return { T: T, tri: tri, vp: vp,
+          p: function (t) { var x = t <= 0 ? 0 : t < ta ? 0.5 * A * t * t : t < T - ta ? 0.5 * A * ta * ta + vp * (t - ta) : t < T ? d - 0.5 * A * (T - t) * (T - t) : d; return sg * x; },
+          v: function (t) { var x = t <= 0 || t >= T ? 0 : t < ta ? A * t : t < T - ta ? vp : A * (T - t); return sg * x; } };
+      }
+      function f(x) { return (x >= 0 ? '+' : '\u2212') + Math.abs(x).toFixed(1); }
+      function upd() {
+        var D = [n('t65-d1'), n('t65-d2')], V = [n('t65-v1'), n('t65-v2')], A = [n('t65-a1'), n('t65-a2')];
+        if (D.concat(V, A).some(isNaN) || V.concat(A).some(function (x) { return x <= 0; }) || (D[0] === 0 && D[1] === 0)) { g('t65-v').textContent = 'Enter travels (at least one not zero) and limits above zero.'; return; }
+        var ind = [prof(D[0], V[0], A[0]), prof(D[1], V[1], A[1])];
+        var vs = Infinity, as = Infinity, vj = 0, aj = 0;
+        [0, 1].forEach(function (i) { if (D[i] !== 0) { var a = V[i] / Math.abs(D[i]), b = A[i] / Math.abs(D[i]); if (a < vs) { vs = a; vj = i + 1; } if (b < as) { as = b; aj = i + 1; } } });
+        var sp = prof(1, vs, as), sync = g('t65-m').value === 's';
+        g('t65-t1').textContent = ind[0].T.toFixed(3) + ' s'; g('t65-t2').textContent = ind[1].T.toFixed(3) + ' s'; g('t65-ts').textContent = sp.T.toFixed(3) + ' s'; g('t65-sl').textContent = vs.toFixed(3) + ', ' + as.toFixed(3);
+        var pos = function (i, t, s) { return s ? D[i] * sp.p(t) : ind[i].p(t); }, vel = function (i, t, s) { return s ? D[i] * sp.v(t) : ind[i].v(t); };
+        var T = Math.max(sp.T, ind[0].T, ind[1].T), N = 160, vm = 0, k, i;
+        for (k = 0; k <= N; k++) for (i = 0; i < 2; i++) vm = Math.max(vm, Math.abs(vel(i, k / N * T, sync)));
+        vm = vm * 1.15 || 1;
+        var X = function (t) { return 40 + t / T * 240; }, Y = function (v) { return 100 - v / vm * 80; }, h = '';
+        h += '<path class="s-line" d="M40 18 V182 M40 100 H284" style="stroke-width:1"/>';
+        [0, 1].forEach(function (i) {
+          var p = []; for (k = 0; k <= N; k++) { var t = k / N * T; p.push(X(t).toFixed(1) + ' ' + Y(vel(i, t, sync)).toFixed(1)); }
+          h += '<path class="' + (i ? 's-red' : 's-blue') + '" fill="none" d="M' + p.join(' L') + '" style="stroke-width:2"/>';
+        });
+        h += '<text class="t t-small" x="36" y="' + (Y(vm / 1.15) + 4).toFixed(1) + '" text-anchor="end">' + (vm / 1.15).toFixed(0) + '</text><text class="t t-small" x="36" y="104" text-anchor="end">0</text>';
+        h += '<text class="t t-small" x="46" y="16">speed, \u00b0/s</text><text class="t t-small" x="284" y="198" text-anchor="end">' + T.toFixed(2) + ' s</text><text class="t t-small" x="40" y="198" text-anchor="middle">0</text>';
+        h += '<text class="t t-small t-blue t-bold" x="150" y="198" text-anchor="middle">joint 1</text><text class="t t-small t-red t-bold" x="210" y="198" text-anchor="middle">joint 2</text>';
+        var lo1 = Math.min(0, D[0]), hi1 = Math.max(0, D[0]), lo2 = Math.min(0, D[1]), hi2 = Math.max(0, D[1]);
+        if (hi1 - lo1 < 1) { lo1 -= 1; hi1 += 1; } if (hi2 - lo2 < 1) { lo2 -= 1; hi2 += 1; }
+        var PX = function (q) { return 370 + (q - lo1) / (hi1 - lo1) * 200; }, PY = function (q) { return 170 - (q - lo2) / (hi2 - lo2) * 140; };
+        h += '<rect class="s-line" x="360" y="20" width="220" height="160" fill="none" style="stroke-width:1"/>';
+        [false, true].forEach(function (s) {
+          var Ts = s ? sp.T : Math.max(ind[0].T, ind[1].T), p = [];
+          for (k = 0; k <= N; k++) { var t = k / N * Ts; p.push(PX(pos(0, t, s)).toFixed(1) + ' ' + PY(pos(1, t, s)).toFixed(1)); }
+          var on = s === sync;
+          h += '<path class="' + (on ? 's-line' : 's-accent') + '" fill="none" d="M' + p.join(' L') + '" style="stroke-width:' + (on ? '2.5' : '1.5;stroke-dasharray:5 4') + '"/>';
+        });
+        h += '<circle class="f-green" cx="' + PX(0).toFixed(1) + '" cy="' + PY(0).toFixed(1) + '" r="5"/><circle class="f-red" cx="' + PX(D[0]).toFixed(1) + '" cy="' + PY(D[1]).toFixed(1) + '" r="5"/>';
+        h += '<text class="t t-small" x="470" y="198" text-anchor="middle">joint 1, \u00b0 (' + f(D[0]) + ')</text><text class="t t-small" x="352" y="100" text-anchor="middle" transform="rotate(-90 352 100)">joint 2, \u00b0 (' + f(D[1]) + ')</text>';
+        h += '<text class="t t-small t-bold" x="580" y="14" text-anchor="end">' + (sync ? 'synchronized' : 'independent') + '</text>';
+        g('t65-g').innerHTML = h;
+        var lim = vj === aj ? 'joint ' + vj + ' sets both shared limits' : 'joint ' + vj + ' sets the speed limit and joint ' + aj + ' the acceleration limit';
+        var v;
+        if (sync) v = 'Both joints finish together after ' + sp.T.toFixed(3) + ' s: ' + lim + '. Halfway through the progress they have moved ' + f(D[0] / 2) + '\u00b0 and ' + f(D[1] / 2) + '\u00b0, so the joint-space path is the straight line. The other joint runs below its own limits.';
+        else { var fast = ind[0].T < ind[1].T ? 0 : 1; v = 'Joint ' + (fast + 1) + ' stops after ' + ind[fast].T.toFixed(3) + ' s while joint ' + (2 - fast) + ' keeps moving until ' + ind[1 - fast].T.toFixed(3) + ' s. The end point is the same, but the path between is bent, so the tool sweeps a different space. Check clearances along the path that will actually run.'; }
+        g('t65-v').textContent = v;
+      }
+      ['t65-d1', 't65-v1', 't65-a1', 't65-d2', 't65-v2', 't65-a2'].forEach(function (id) { g(id).addEventListener('input', upd); });
+      g('t65-m').addEventListener('change', upd); upd();
+    })();
+    </script>
+
     <p>For a curved joint path q(s), acceleration also includes a term from the curvature of q with respect to s. A Cartesian straight line can require very different joint speeds along its length, especially near a kinematic singularity. <a href="https://modernrobotics.northwestern.edu/nu-gm-book-resource/9-1-and-9-2-point-to-point-trajectories-part-1-of-2/">Northwestern · Separating path and time scaling</a>.</p>
 
     <h2>Calculate a smooth profile within the real limits</h2>
     <p>Jerk is the time derivative of acceleration. Constant-acceleration ramps have step changes in acceleration at their boundaries. A ramp with bounded jerk spreads the load change across time. One simple smooth progress profile uses normalized time u = t/T and s = 10u³ − 15u⁴ + 6u⁵. It starts and ends at rest with zero acceleration. Its largest normalized speed, acceleration magnitude and jerk magnitude are 1.875, 10√3/3 and 60. Differentiating with respect to real time divides the three values by T, T² and T³ respectively.</p>
     <p>Use the largest of the three resulting duration bounds. For a 90° joint limited to 60°/s, 120°/s² and 480°/s³, the bounds are about 2.81, 2.08 and 2.24 s. Speed determines the duration for this quintic profile. The profile may help reduce vibration, and a measured settling test establishes the effect on cycle time. Other smooth profiles such as segmented S-curves can use the limits differently. <a href="https://modernrobotics.northwestern.edu/nu-gm-book-resource/9-1-and-9-2-point-to-point-trajectories-part-2-of-2/">Northwestern · Polynomial and jerk-limited timing</a>.</p>
+    <figure>
+      <svg viewBox="0 0 700 244" role="img" aria-label="Two profiles that cover the same distance in the same time, normalised. Left, speed: the trapezoid with quarter-length ramps peaks at 1.33, while the quintic 10 u cubed minus 15 u to the fourth plus 6 u to the fifth peaks at 1.875 halfway. Right, acceleration: the trapezoid jumps to plus 5.33, drops to zero, then jumps to minus 5.33, and each step is a jerk without limit; the quintic rises smoothly from zero to a peak of 5.77 and back, crossing zero at the middle. The quintic needs a 41 percent higher peak speed but its acceleration has no steps.">
+        <path class="s-line" d="M50 24 V160 H320" style="stroke-width:1.2"/><path class="s-red" fill="none" d="M50 160 L115.0 74.7 L245.0 74.7 L310 160" style="stroke-width:2"/><path class="s-blue" fill="none" d="M50.0 160.0 L54.3 159.5 L58.7 158.0 L63.0 155.7 L67.3 152.6 L71.7 148.8 L76.0 144.4 L80.3 139.6 L84.7 134.4 L89.0 128.8 L93.3 123.0 L97.7 117.0 L102.0 110.8 L106.3 104.7 L110.7 98.6 L115.0 92.5 L119.3 86.6 L123.7 80.8 L128.0 75.3 L132.3 70.1 L136.7 65.2 L141.0 60.6 L145.3 56.5 L149.7 52.7 L154.0 49.4 L158.3 46.6 L162.7 44.2 L167.0 42.4 L171.3 41.1 L175.7 40.3 L180.0 40.0 L184.3 40.3 L188.7 41.1 L193.0 42.4 L197.3 44.2 L201.7 46.6 L206.0 49.4 L210.3 52.7 L214.7 56.5 L219.0 60.6 L223.3 65.2 L227.7 70.1 L232.0 75.3 L236.3 80.8 L240.7 86.6 L245.0 92.5 L249.3 98.6 L253.7 104.7 L258.0 110.8 L262.3 117.0 L266.7 123.0 L271.0 128.8 L275.3 134.4 L279.7 139.6 L284.0 144.4 L288.3 148.8 L292.7 152.6 L297.0 155.7 L301.3 158.0 L305.7 159.5 L310.0 160.0" style="stroke-width:2.5"/><text class="t t-small t-blue t-bold" x="180.0" y="34.0" text-anchor="middle">1.875</text><text class="t t-small t-red t-bold" x="252.2" y="70.7">1.33</text><text class="t t-small t-bold" x="54" y="18">speed × T ÷ D</text><text class="t t-small" x="320" y="176" text-anchor="end">u = t ÷ T</text><path class="s-line" d="M390 30 V160 M390 100 H660" style="stroke-width:1.2"/><path class="s-red" fill="none" d="M390 100 V46.7 H455.0 V100 H585.0 V153.3 H650 V100" style="stroke-width:2"/><path class="s-blue" fill="none" d="M390.0 100.0 L394.3 90.5 L398.7 82.0 L403.0 74.3 L407.3 67.6 L411.7 61.8 L416.0 56.8 L420.3 52.6 L424.7 49.2 L429.0 46.4 L433.3 44.4 L437.7 43.1 L442.0 42.4 L446.3 42.3 L450.7 42.8 L455.0 43.8 L459.3 45.2 L463.7 47.2 L468.0 49.6 L472.3 52.4 L476.7 55.6 L481.0 59.0 L485.3 62.8 L489.7 66.9 L494.0 71.2 L498.3 75.7 L502.7 80.4 L507.0 85.2 L511.3 90.0 L515.7 95.0 L520.0 100.0 L524.3 105.0 L528.7 110.0 L533.0 114.9 L537.3 119.6 L541.7 124.3 L546.0 128.8 L550.3 133.1 L554.7 137.2 L559.0 141.0 L563.3 144.4 L567.7 147.6 L572.0 150.4 L576.3 152.8 L580.7 154.8 L585.0 156.2 L589.3 157.2 L593.7 157.7 L598.0 157.6 L602.3 156.9 L606.7 155.6 L611.0 153.5 L615.3 150.8 L619.7 147.4 L624.0 143.2 L628.3 138.2 L632.7 132.4 L637.0 125.6 L641.3 118.0 L645.7 109.5 L650.0 100.0" style="stroke-width:2.5"/><text class="t t-small t-red t-bold" x="422.5" y="40.7" text-anchor="middle">5.33</text><text class="t t-small t-blue t-bold" x="474.9" y="44.3">5.77</text><text class="t t-small t-bold" x="394" y="18">acceleration × T² ÷ D</text><text class="t t-small" x="660" y="176" text-anchor="end">u = t ÷ T</text><text class="t t-small t-blue t-bold" x="50" y="198">quintic 10u³ − 15u⁴ + 6u⁵</text><text class="t t-small t-red t-bold" x="260" y="198">trapezoid with quarter-length ramps</text><text class="t t-small" x="10" y="220">Same distance, same time. The quintic needs a 41 % higher peak speed, but its acceleration has no steps.</text><text class="t t-small t-red" x="10" y="236">Each red step in acceleration is a jerk without limit: the load changes at once.</text>
+      </svg>
+      <figcaption>Figure 2. Normalised speed and acceleration for a trapezoid and the quintic over the same move and time. Multiply by D and divide by T or T² for real values. Drawn for explanation.</figcaption>
+    </figure>
 
     <h2>Check what the controller really interpolates</h2>
     <p>Sending waypoints with only positions can produce different derivatives from the plan you calculated. In the Jazzy ROS 2 joint trajectory controller’s spline mode, positions use linear interpolation, adding consistent waypoint velocities allows cubic interpolation, and including accelerations allows quintic interpolation. Check time-from-start, units, joint order, start state, limits and controller configuration. With inconsistent waypoint derivatives, a spline can overshoot. Compare commanded and measured traces through the transition, then record arrival, settling and the separate proof that tooling is ready. <a href="https://control.ros.org/jazzy/doc/ros2_controllers/joint_trajectory_controller/doc/trajectory.html">ROS 2 Control · Trajectory representation and interpolation</a>.</p>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>D = 100 mm, V = 100 mm/s, a = 200 mm/s². Does the axis reach V, and how long does the move take?</summary><div class="answer"><p>V²/a = 50 mm ≤ 100 mm, so <strong>yes</strong>. T = 100/100 + 100/200 = <strong>1.5 s</strong>.</p></div></details>
+    <details class="quiz"><summary>Same limits, D = 10 mm. What are the peak speed and the time?</summary><div class="answer"><p>10 mm is less than 50 mm, so it never reaches V: peak √(10 × 200) ≈ <strong>44.7 mm/s</strong>, T = 2√(10/200) ≈ <strong>0.447 s</strong>.</p></div></details>
+    <details class="quiz"><summary>Joints travel +60° and +20°, both limited to 60°/s and 120°/s². How long does the synchronized move take?</summary><div class="answer"><p>Shared limits: min(60/60, 60/20) = 1 s⁻¹ and min(120/60, 120/20) = 2 s⁻². T = 1/1 + 1/2 = <strong>1.5 s</strong>, set by joint 1. Joint 2 alone would take 0.816 s.</p></div></details>
+    <details class="quiz"><summary>In the quintic example, the speed limit rises to 120°/s. Which bound sets the duration now?</summary><div class="answer"><p>Speed now needs only 1.875 × 90 ÷ 120 ≈ 1.41 s. Acceleration needs 2.08 s and jerk 2.24 s, so <strong>jerk sets 2.24 s</strong>.</p></div></details>
+    <details class="quiz"><summary>You send waypoints with positions only to a spline-mode trajectory controller. What interpolation do you get?</summary><div class="answer"><p><strong>Linear</strong> between positions, so the speeds and accelerations differ from your plan. Add consistent velocities for cubic, or accelerations as well for quintic.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can tell whether a move reaches its speed limit and work out its duration.</span></li>
+      <li><input type="checkbox"><span>I can find the shared progress limits for synchronized joints and name the joint that sets them.</span></li>
+      <li><input type="checkbox"><span>I know that independent timing reaches the same end point by a different path.</span></li>
+      <li><input type="checkbox"><span>I can compute the speed, acceleration and jerk bounds for a quintic profile and pick the largest.</span></li>
+      <li><input type="checkbox"><span>I check what the controller interpolates and compare commanded with measured traces.</span></li>
+    </ul>
+
     <a class="crosslink" href="../practice/p159-time-a-two-axis-robot-move.html">P159 · Time the same move with three different profiles</a>
     <a class="crosslink" href="t69-robot-paths-collisions-and-planning-scenes.html">T69 · Verify clearance after trajectory time parameterization</a>
   </main>
