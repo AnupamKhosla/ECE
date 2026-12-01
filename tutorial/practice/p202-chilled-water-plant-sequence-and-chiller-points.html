@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P202 · Run and diagnose a chilled-water plant from its sequence and the chiller's points</title>
+<meta name="description" content="How a BMS starts, proves, stages and stops a water-cooled chiller plant, the points it sends and reads, plant load from flow and ΔT, low ΔT, condenser approach, and four plant faults worked from trends.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-orange">
+</head>
+<body class="book-bms">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › BMS Technician › Part 4 · Platforms and service</div>
+    <span class="eyebrow">BMS · P202</span>
+    <h1>Run and diagnose a chilled-water plant from its sequence and the chiller's points</h1>
+    <p class="lede">A chiller has its own controller, and the BMS does not run its compressor. What the BMS does run is everything around it: which pumps start and in what order, when flow is proven, how many chillers run, the setpoint each one gets, and when the plant stops. This lesson teaches that sequence, the points that carry it, and how to read the plant's trends and the chiller's own readings to find four common faults.</p>
+    <div class="meta"><span><b>Time</b> 60–90 minutes</span><span><b>Status</b> Worked with example plant data; not tested on a real plant</span><span><b>Before this</b> <a href="../career/c03-hvac-for-technicians.html">C03 · central plant</a>, <a href="p115-building-plant-hydronics-and-trend-diagnosis.html">P115 · heating-water loop</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <div class="callout warn"><p><b>Your side of the line.</b> A BMS technician commands, reads and trends the plant. Opening a refrigerant circuit, resetting a chiller's internal safety or changing its control settings is the chiller contractor's work, and in Australia refrigerant work needs a licence (see <a href="../career/c03-hvac-for-technicians.html#the-refrigeration-cycle">C03</a>). Never bridge a flow switch or force a chiller enable to "test" it: the flow switch is what stops a chiller from freezing its own evaporator.</p></div>
+
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Chiller.jpg/960px-Chiller.jpg" width="960" height="720" loading="lazy" decoding="async" alt="A large York YT centrifugal water-cooled chiller in a plant room, with its two long horizontal shells and the control panel">
+        <figcaption>A water-cooled centrifugal chiller (York YT). The two long shells are the evaporator and the condenser, with the compressor and motor on top. The panel on the front is the chiller's own controller; the BMS talks to it, not to the compressor.<br><small>Photo by P199. <a href="https://commons.wikimedia.org/wiki/File:Chiller.jpg">Original photo</a> · public domain.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <img src="../assets/photos/shop/chiller-pumps.jpg" width="960" height="720" loading="lazy" decoding="async" alt="Two installed chilled-water pumps with connected black pipework">
+        <figcaption>A duty and a standby pump on a chilled-water loop. The BMS starts one, proves it is running and moving water, and swaps to the other on a fault or for even wear.<br><small>Photo by IanVG, resized. <a href="https://commons.wikimedia.org/wiki/File:MLC_chiller_pump_replacement-1.jpg">Original photo</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>.</small></figcaption>
+      </figure>
+    </div>
+
+    <h2 id="points">The plant and its points</h2>
+    <p>Start from <a href="../career/c03-hvac-for-technicians.html#central-plant-chillers-towers-boilers-and-heat-pumps">C03's central plant</a>: chillers make chilled water (CHW) for the building's coils, and a cooling tower takes their heat away in the condenser water (CW). Figure 1 adds what the BMS sees.</p>
+    <figure>
+      <svg viewBox="0 0 900 470" role="img" aria-label="Water-cooled chiller plant. A cooling tower sends condenser water through duty and standby pumps to the condensers of two chillers, CH-1 and CH-2, and it returns to the tower. The chillers' evaporators send chilled water through variable-speed pumps to the building's coils and it returns through a flow meter. A bypass valve and a differential pressure sensor sit between supply and return near the building. Temperature, flow switch, pump and chiller points are labelled.">
+        <defs><marker id="p202-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="f-ink" d="M0,0 L8,4 L0,8z"/></marker></defs><path class="s-line" d="M200 90 H400 V150" fill="none" marker-end="url(#p202-arrow)"/><path class="s-line" d="M520 150 V50 H200" fill="none" marker-end="url(#p202-arrow)"/><path class="s-line" d="M400 310 V410 H780" fill="none" marker-end="url(#p202-arrow)"/><path class="s-line" d="M780 330 H520 V310" fill="none" marker-end="url(#p202-arrow)"/><path class="s-line" d="M700 410 V330" fill="none"/><path class="s-thin s-dash" d="M750 330 V410" fill="none"/><rect class="f-panel s-line" x="40" y="30" width="160" height="80" rx="3"/><text class="t t-small t-bold" x="120" y="62" text-anchor="middle">Cooling tower</text><text class="t t-small" x="120" y="80" text-anchor="middle">fan speed (AO)</text><text class="t t-small" x="120" y="96" text-anchor="middle">fan status (DI)</text><circle class="f-panel s-line" cx="250" cy="90" r="13"/><text class="t t-small t-bold" x="250" y="95" text-anchor="middle">P</text><text class="t t-small" x="250" y="124" text-anchor="middle">CW pumps, duty/standby</text><text class="t t-small" x="250" y="140" text-anchor="middle">start (BO), status (DI)</text><text class="t t-small" x="300" y="82" text-anchor="start">CWS 29 °C (AI)</text><text class="t t-small" x="360" y="42" text-anchor="middle">CWR 35 °C (AI)</text><text class="t t-small" x="408" y="128" text-anchor="start">flow switch (DI)</text><rect class="f-panel s-line s-dash" x="330" y="150" width="260" height="160" rx="4"/><text class="t t-small" x="532" y="143" text-anchor="start">Chiller plant</text><rect class="f-panel s-line" x="345" y="165" width="110" height="130" rx="3"/><path class="s-thin" d="M345 230 H455"/><text class="t t-small t-bold" x="400" y="184" text-anchor="middle">CH-1</text><text class="t t-small" x="400" y="210" text-anchor="middle">condenser</text><text class="t t-small" x="400" y="258" text-anchor="middle">evaporator</text><text class="t t-small" x="400" y="280" text-anchor="middle">compressor inside</text><rect class="f-panel s-line" x="465" y="165" width="110" height="130" rx="3"/><path class="s-thin" d="M465 230 H575"/><text class="t t-small t-bold" x="520" y="184" text-anchor="middle">CH-2</text><text class="t t-small" x="520" y="210" text-anchor="middle">condenser</text><text class="t t-small" x="520" y="258" text-anchor="middle">evaporator</text><text class="t t-small" x="520" y="280" text-anchor="middle">compressor inside</text><text class="t t-small" x="408" y="362" text-anchor="start">flow switch (DI)</text><text class="t t-small" x="470" y="402" text-anchor="start">CHWS 6 °C (AI)</text><circle class="f-panel s-line" cx="610" cy="410" r="13"/><text class="t t-small t-bold" x="610" y="415" text-anchor="middle">P</text><text class="t t-small" x="610" y="442" text-anchor="middle">CHW pumps, speed (AO), status (DI)</text><text class="t t-small" x="620" y="322" text-anchor="middle">CHWR 12 °C, flow (AI)</text><path class="f-panel s-line" d="M692 360 H708 L692 380 H708 Z"/><text class="t t-small" x="688" y="374" text-anchor="end">bypass valve (AO)</text><text class="t t-small" x="744" y="374" text-anchor="end">DP</text><rect class="f-panel s-line" x="785" y="300" width="105" height="140" rx="3"/><text class="t t-small t-bold" x="837" y="352" text-anchor="middle">Building</text><text class="t t-small" x="837" y="370" text-anchor="middle">AHU and FCU</text><text class="t t-small" x="837" y="386" text-anchor="middle">coils, each</text><text class="t t-small" x="837" y="402" text-anchor="middle">with a valve</text><rect class="f-panel s-thin" x="605" y="150" width="170" height="150" rx="3"/><text class="t t-small t-bold" x="615" y="172" text-anchor="start">From the BMS:</text><text class="t t-small" x="615" y="190" text-anchor="start">enable (BO),</text><text class="t t-small" x="615" y="206" text-anchor="start">setpoint (AO or network)</text><text class="t t-small t-bold" x="615" y="232" text-anchor="start">From the chiller:</text><text class="t t-small" x="615" y="250" text-anchor="start">status, alarm, % RLA,</text><text class="t t-small" x="615" y="266" text-anchor="start">saturation temperatures</text><text class="t t-small" x="615" y="282" text-anchor="start">(network, read only)</text><rect class="f-panel s-line" x="40" y="200" width="230" height="100" rx="3"/><text class="t t-small t-bold" x="155" y="230" text-anchor="middle">BMS plant controller</text><text class="t t-small" x="155" y="250" text-anchor="middle">runs the sequence of operations:</text><text class="t t-small" x="155" y="266" text-anchor="middle">start order, proof, staging,</text><text class="t t-small" x="155" y="282" text-anchor="middle">rotation, alarms</text><text class="t t-small" x="40" y="462" text-anchor="start">CW: condenser water. CHW: chilled water. Pipe headers inside the plant room are not drawn.</text>
+      </svg>
+      <figcaption>Figure 1. A two-chiller water-cooled plant and its main points. Temperatures are example design values. A drawing, not a particular site.</figcaption>
+    </figure>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Point</th><th scope="col">Type</th><th scope="col">What it proves, and what it does not</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Chiller enable</th><td>BO (a relay to the chiller panel)</td><td>Permission to run. The chiller still decides whether and when its compressor starts.</td></tr>
+        <tr><th scope="row">Chilled-water setpoint</th><td><a href="p37-current-loop-calibration.html">4–20 mA</a> AO, or a network value</td><td>What leaving water temperature the chiller should hold. Check the scaling at both ends.</td></tr>
+        <tr><th scope="row">Chiller status, alarm, % RLA</th><td>From the chiller panel, wired or over <a href="../career/c02-bms-protocols-commissioning.html#bacnet-objects-and-properties">BACnet</a> or <a href="../career/c02-bms-protocols-commissioning.html#modbus-registers-scaling-and-word-order">Modbus</a></td><td>% RLA is motor current as a share of rated load amps: a rough guide to load, not kW of cooling.</td></tr>
+        <tr><th scope="row">Pump start and status</th><td>BO and DI (often a current relay)</td><td>A current relay proves the motor draws current, not that water moves (the same limit as <a href="p79-fan-run-proof.html">fan proof</a>).</td></tr>
+        <tr><th scope="row">Flow switches</th><td>DI, wired to the chiller panel as well</td><td>Water is moving through that barrel. This is the proof the sequence waits for.</td></tr>
+        <tr><th scope="row">CHWS, CHWR, CWS, CWR</th><td>AI, temperature sensors in wells</td><td>With flow, they give the load. A sensor out of its well can read 2 K wrong and fake a fault.</td></tr>
+        <tr><th scope="row">CHW flow, loop DP, bypass valve</th><td>AI, AI, AO</td><td>The pumps' speed holds the DP; the bypass keeps the chillers' minimum flow.</td></tr>
+      </tbody>
+    </table></div>
+    <p>A real example: the University of Missouri S&amp;T plant standard (linked at the end) lists a chiller enable command and a chilled-water setpoint sent to the chiller panel as 4–20 mA over 42–48 °F (5.6–8.9 °C), and reads back the chiller's % RLA and alarm from its panel. On that scale, a setpoint of 7 °C (44.6 °F) is 4 + 16 × (44.6 − 42) ÷ 6 = <b>10.93 mA</b>. Measure that current at the chiller's terminals when you check the point.</p>
+
+    <h2 id="sequence">Start, prove, run, stop</h2>
+    <p>Every plant has a written <b>sequence of operations</b>, and the BMS program should follow it line by line (the air-handler version is in <a href="../theory/t56-building-controls-commands-quality-and-sequences.html#a-start-up-and-shutdown-sequence-step-by-step">T56</a>). The details differ by site, but the order is almost always the same, because each step protects the next:</p>
+    <ol class="steps">
+      <li><p><b>A request for cooling.</b> For example, any coil valve above 90% for 5 minutes during occupied hours. These numbers are examples; use the site's own.</p></li>
+      <li><p><b>Start the lead chilled-water pump, and wait for proof.</b> Status and the evaporator flow switch must both make within a set time (say 60 s). If not, alarm and start the standby pump.</p></li>
+      <li><p><b>Start the lead condenser-water pump, and wait for proof</b> the same way.</p></li>
+      <li><p><b>Enable the tower.</b> Its fan speed holds the condenser-water supply at its setpoint. On cold days a tower bypass keeps the water above the chiller's minimum entering temperature, from the chiller's manual.</p></li>
+      <li><p><b>Enable the chiller and send its setpoint.</b> The chiller checks its own flow switches and safeties, waits out its anti-recycle timer (a limit on starts per hour), starts the compressor and loads up to hold its leaving water temperature.</p></li>
+      <li><p><b>Stop in reverse, with a run-on.</b> Disable the chiller first. Keep the pumps running for the run-on time the chiller's manual asks for, then stop the tower and pumps.</p></li>
+    </ol>
+    <figure>
+      <svg viewBox="0 0 900 270" role="img" aria-label="Timing chart of a plant start and stop over 30 minutes. The chilled-water pump starts at 0 and its flow is proven at half a minute; the condenser pump starts at 1 minute and is proven at 1.5; the tower and chiller enable come on at 2 minutes and the compressor at 3. At the stop request at 20 minutes the chiller enable and compressor stop; pumps and tower run on until 25 minutes.">
+        <text class="t t-small t-bold" x="210" y="18" text-anchor="start">start request</text><text class="t t-small t-bold" x="650" y="18" text-anchor="middle">stop request</text><text class="t t-small t-bold" x="760" y="18" text-anchor="middle">run-on ends</text><text class="t t-small" x="200" y="42" text-anchor="end">Plant enable request</text><rect class="f-accent-soft s-thin" x="210" y="30" width="440" height="15" rx="2"/><text class="t t-small" x="200" y="68" text-anchor="end">CHW pump</text><rect class="f-accent-soft s-thin" x="210" y="56" width="550" height="15" rx="2"/><text class="t t-small" x="200" y="94" text-anchor="end">CHW flow proven</text><rect class="f-accent-soft s-thin" x="221" y="82" width="539" height="15" rx="2"/><text class="t t-small" x="200" y="120" text-anchor="end">CW pump</text><rect class="f-accent-soft s-thin" x="232" y="108" width="528" height="15" rx="2"/><text class="t t-small" x="200" y="146" text-anchor="end">CW flow proven</text><rect class="f-accent-soft s-thin" x="243" y="134" width="517" height="15" rx="2"/><text class="t t-small" x="200" y="172" text-anchor="end">Tower enabled</text><rect class="f-accent-soft s-thin" x="254" y="160" width="506" height="15" rx="2"/><text class="t t-small" x="200" y="198" text-anchor="end">Chiller enable (BO)</text><rect class="f-accent-soft s-thin" x="254" y="186" width="396" height="15" rx="2"/><text class="t t-small" x="200" y="224" text-anchor="end">Compressor running</text><rect class="f-accent" x="276" y="212" width="374" height="15" rx="2"/><path class="s-thin s-dash" d="M650 24 V236"/><path class="s-thin s-dash" d="M760 24 V236"/><path class="s-line" d="M210 240 H870"/><path class="s-thin" d="M210 240 V246"/><text class="t t-small" x="210" y="260" text-anchor="middle">0 min</text><path class="s-thin" d="M320 240 V246"/><text class="t t-small" x="320" y="260" text-anchor="middle">5 min</text><path class="s-thin" d="M430 240 V246"/><text class="t t-small" x="430" y="260" text-anchor="middle">10 min</text><path class="s-thin" d="M540 240 V246"/><text class="t t-small" x="540" y="260" text-anchor="middle">15 min</text><path class="s-thin" d="M650 240 V246"/><text class="t t-small" x="650" y="260" text-anchor="middle">20 min</text><path class="s-thin" d="M760 240 V246"/><text class="t t-small" x="760" y="260" text-anchor="middle">25 min</text><path class="s-thin" d="M870 240 V246"/><text class="t t-small" x="870" y="260" text-anchor="middle">30 min</text>
+      </svg>
+      <figcaption>Figure 2. A start and stop on a trend, with example times. Each step waits for the proof before it. On a real trend, a step that never comes tells you which proof failed. A drawing, not a recorded trend.</figcaption>
+    </figure>
+    <p>Two more jobs belong to the sequence. <b>Rotation</b> swaps the lead and lag chillers and pumps, for example weekly, so wear is even and a failed standby is found before it is needed. <b>Staging</b> adds or removes a chiller as the load changes, with time delays so the plant does not start and stop a chiller every few minutes.</p>
+
+    <h2 id="load">Plant load from flow and ΔT</h2>
+    <div class="formula">Q = ṁ · c · ΔT<small>kW = L/s × 4.19 × (CHWR − CHWS), taking 1 L of water as 1 kg</small></div>
+    <p>Take two example chillers of 500 kW each, designed for 6 °C out and 12 °C back, a ΔT of 6 K. Each needs 500 ÷ (4.19 × 6) = <b>19.9 L/s</b> at full load.</p>
+    <p><b>Low ΔT</b> is the most common plant problem a BMS technician is asked about. Suppose the building needs 300 kW but the water comes back only 3 K warmer. The flow must then be 300 ÷ (4.19 × 3) = 23.9 L/s, more than one chiller's 19.9 L/s. So the sequence starts the second chiller for the <i>flow</i>, and both run at 30% load, where chillers are less efficient. At the design ΔT the same 300 kW needs only 11.9 L/s, one chiller at 60%. The pumps suffer too: by the <a href="../theory/t19-motors-vsds.html#the-fan-affinity-laws">affinity laws</a>, twice the flow on the same system takes up to 8 times the pump power.</p>
+    <p>The causes are almost always at the coils, not the plant: valves stuck or held wide open, three-way valves that bypass water around a coil, dirty coils, and air setpoints set so low that the valve never closes. Valves with poor <a href="../theory/t45-commercial-hvac-device-signals.html#valve-authority">authority</a> make it worse at low load. Trend each AHU's valve position and its coil leaving-water temperature, then fix the worst few.</p>
+
+    <h2 id="chiller-points">Read the chiller's own points</h2>
+    <p>Most chillers publish much more over the network than the BMS uses: entering and leaving water temperatures on both barrels, evaporator and condenser saturation temperatures (or pressures), % RLA, starts and run hours, and the active alarm. Two differences from these tell you more than any alarm:</p>
+    <div class="formula">evaporator approach = leaving CHW − evaporator saturation temperature<br>condenser approach = condenser saturation temperature − leaving CW<small>Compare at a similar load with the values in the chiller's commissioning or start-up sheet</small></div>
+    <p>Example commissioning sheet: leaving CHW 6.0 °C with the evaporator at 4.8 °C, an approach of 1.2 K; leaving CW 35.0 °C with the condenser at 36.5 °C, an approach of 1.5 K. A year later, at a similar load and normal CW flow, the condenser reads 38.8 °C: an approach of 3.8 K. Heat is crossing the tubes less easily, because they are fouled, or air has leaked into the condenser. The compressor's <b>lift</b>, condenser minus evaporator saturation temperature, has grown from 31.7 to 34.0 K, so every kW of cooling now costs more electricity (the same reason <a href="../theory/t56-building-controls-commands-quality-and-sequences.html#setpoint-reset">setpoint reset</a> saves energy). Your report gives the trend; the chiller contractor confirms and cleans.</p>
+
+    <div class="widget" id="p202-w">
+      <span class="label">Try it: check a plant's load, ΔT and condenser</span>
+      <label>CHW supply <input type="number" id="p202-s" min="-5" max="20" step="0.1" value="6.0" style="width:5.5em"> °C</label>
+      <label>CHW return <input type="number" id="p202-r" min="-5" max="30" step="0.1" value="9.0" style="width:5.5em"> °C</label>
+      <label>CHW flow <input type="number" id="p202-f" min="0" max="500" step="0.5" value="24.0" style="width:5.5em"> L/s</label>
+      <label>Chillers running <select id="p202-n"><option>1</option><option selected>2</option><option>3</option></select></label>
+      <label>Capacity of each chiller <input type="number" id="p202-c" min="50" max="5000" step="10" value="500" style="width:5.5em"> kW</label>
+      <label>Design ΔT <input type="number" id="p202-dt" min="2" max="12" step="0.5" value="6" style="width:5.5em"> K</label>
+      <label>Condenser saturation <input type="number" id="p202-cs" min="10" max="60" step="0.1" value="38.8" style="width:5.5em"> °C</label>
+      <label>Leaving CW <input type="number" id="p202-cw" min="10" max="50" step="0.1" value="35.0" style="width:5.5em"> °C</label>
+      <label>Commissioning approach <input type="number" id="p202-ca" min="0" max="10" step="0.1" value="1.5" style="width:5.5em"> K</label>
+      <div class="readings">
+        <div><small>Plant load</small><span class="out" id="p202-load">–</span></div>
+        <div><small>ΔT</small><span class="out" id="p202-dT">–</span></div>
+        <div><small>Load on the running chillers</small><span class="out" id="p202-per">–</span></div>
+        <div><small>Flow needed at design ΔT</small><span class="out" id="p202-need">–</span></div>
+        <div><small>Condenser approach</small><span class="out" id="p202-app">–</span></div>
+      </div>
+      <p class="note" id="p202-v"></p>
+      <p class="note" id="p202-av"></p>
+      <p class="note">Calculated from Q = ṁ·c·ΔT. The 70% ΔT, 90% stage-up, 80% stage-down and 1 K approach limits are examples; use the site's sequence and the chiller's commissioning sheet.</p>
+    </div>
+    
+<script>
+(() => {
+  const g = id => document.getElementById(id), C = 4.19;
+  function run() {
+    const s = +g('p202-s').value, r = +g('p202-r').value, f = +g('p202-f').value, n = +g('p202-n').value;
+    const cap = +g('p202-c').value, dd = +g('p202-dt').value;
+    const dT = r - s, load = f * C * dT, per = load / (n * cap) * 100, need = load / (C * dd);
+    g('p202-load').textContent = dT > 0 ? load.toFixed(0) + ' kW' : '–';
+    g('p202-dT').textContent = dT.toFixed(1) + ' K (design ' + dd + ' K)';
+    g('p202-per').textContent = dT > 0 ? per.toFixed(0) + '% of running capacity' : '–';
+    g('p202-need').textContent = dT > 0 ? need.toFixed(1) + ' L/s' : '–';
+    let v;
+    if (dT <= 0) v = 'Return is not warmer than supply: check the two sensors and the flow direction before anything else.';
+    else {
+      v = dT < 0.7 * dd ? 'Low ΔT: ' + f.toFixed(1) + ' L/s is flowing where ' + need.toFixed(1) + ' L/s would carry this load at design ΔT (' + (f / need).toFixed(1) + '× the flow). Look for coils with valves wide open, three-way valves and low air setpoints. '
+                        : 'ΔT is healthy. ';
+      if (per > 90) v += 'The running chillers are above 90%: the example rule stages another on.';
+      else if (n > 1 && load < 0.8 * (n - 1) * cap) v += (n - 1) + ' chiller' + (n > 2 ? 's' : '') + ' could carry this load at 80% or less: one chiller is running for flow, not for load.';
+      else v += 'The number of chillers fits the load.';
+    }
+    g('p202-v').textContent = v;
+    const app = +g('p202-cs').value - +g('p202-cw').value, ch = app - +g('p202-ca').value;
+    g('p202-app').textContent = app.toFixed(1) + ' K (' + (ch >= 0 ? '+' : '') + ch.toFixed(1) + ' K on commissioning)';
+    g('p202-av').textContent = ch > 1 ? 'More than 1 K above commissioning at a similar load: report it to the chiller contractor (fouled tubes or air in the condenser).' : 'Within 1 K of commissioning.';
+  }
+  document.querySelectorAll('#p202-w input, #p202-w select').forEach(i => i.addEventListener('input', run));
+  run();
+})();
+</script>
+
+
+    <h2 id="faults">Four plant faults from the trend</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">What you see</th><th scope="col">Likely cause</th><th scope="col">Next check</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Chiller enable on, pump status on, compressor never starts, no alarm</th><td>No flow proof: the pump runs against a shut valve or air; or the chiller is switched to local at its panel; or it is waiting out its anti-recycle timer</td><td>Read the chiller's flow-switch point and its own display; measure whether the enable contact really closes at the chiller's terminals</td></tr>
+        <tr><th scope="row">Both chillers at 30–40%, ΔT 3 K, pumps near full speed</th><td>Low ΔT from the coils</td><td>Trend every coil valve; look for valves at 100% with their air temperature already met</td></tr>
+        <tr><th scope="row">High condenser pressure trip on a hot afternoon; tower fan command 100%, CWS 5 K above setpoint</th><td>The tower is not rejecting the heat: fan not really running, tower bypass stuck open, poor water distribution, or low CW flow</td><td>Compare the fan command with its status and current; check the bypass valve's position; then the condenser approach</td></tr>
+        <tr><th scope="row">Condenser approach creeping up over months, CW flow normal</th><td>Fouled condenser tubes or air in the condenser</td><td>Trend the approach against load and report it to the chiller contractor with the data</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="video">Watch a chiller</h2>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=0rzQhSXVq60">Chiller Basics - How they work · The Engineering Mindset</a><br>Pick out the evaporator and the condenser, which water loop connects to each, and where the compressor's work goes. Then find each one on Figure 1 and say which BMS points sit on its pipes.</p>
+
+    <h2 id="practice">Practice with a real trend export</h2>
+    <p>On a site, with a mentor's permission, or with a trend export your trainer gives you:</p>
+    <ol class="steps">
+      <li><p>Map ten of the plant's points to the roles in Figure 1, and note which come from the chiller panel and which from field devices.</p></li>
+      <li><p>Find one start in the trends and write down the time of each step in Figure 2. Mark any step that waited longer than the sequence allows.</p></li>
+      <li><p>Work out the plant load and ΔT at three times of day, with the widget or by hand.</p></li>
+      <li><p>Work out the condenser approach at two dates with a similar load, and compare it with the commissioning sheet if the site has one.</p></li>
+      <li><p>Write a one-page note: what the plant did, what looks wrong, and who should act on it.</p></li>
+    </ol>
+    <h3 id="final-check">Final check</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Check</th><th scope="col">Pass if</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Points</th><td>10 of 10 mapped correctly, with their source (field or chiller panel) right</td></tr>
+        <tr><th scope="row">Sequence</th><td>Every step's time read from the trend, and each step shown to wait for its proof</td></tr>
+        <tr><th scope="row">Load</th><td>Within 5% of the BMS's own plant-load point, where the site has one; otherwise your mentor's hand calculation</td></tr>
+        <tr><th scope="row">Report</th><td>States the evidence and the next check for every problem, and sends refrigerant-side findings to the chiller contractor</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="check-yourself">Check yourself</h2>
+    <details class="quiz"><summary>CHWS 6.2 °C, CHWR 9.1 °C, flow 24 L/s, two 500 kW chillers both running. What is happening?</summary><div class="answer"><p>Load = 24 × 4.19 × 2.9 = <strong>292 kW</strong>, under 30% of the running capacity, with half the design ΔT. At 6 K the load needs only 11.6 L/s, so one chiller could carry it. This is <strong>low ΔT</strong>: look at the coil valves.</p></div></details>
+    <details class="quiz"><summary>The BMS enables the chiller and the chilled-water pump shows running, but the compressor never starts and there is no alarm. What do you check first?</summary><div class="answer"><p>The <strong>flow proof</strong>: read the chiller's evaporator flow-switch point. A pump running against a shut valve, or with air in it, draws current but moves no water. Then check that the chiller is in remote mode, whether it is waiting on its anti-recycle timer, and that the enable contact really closes at its terminals.</p></div></details>
+    <details class="quiz"><summary>What current asks for a 7 °C setpoint on a 4–20 mA signal spanning 42–48 °F?</summary><div class="answer"><p>7 °C is 44.6 °F, so 4 + 16 × (44.6 − 42) ÷ 6 = <strong>10.93 mA</strong>.</p></div></details>
+    <details class="quiz"><summary>The condenser approach was 1.5 K at commissioning and is 3.8 K now, at a similar load and normal flow. What do you report?</summary><div class="answer"><p>Heat is crossing the condenser tubes less easily: <strong>fouled tubes or air in the condenser</strong>. The lift has risen by 2.3 K, so the chiller uses more power for each kW of cooling. Send the trend to the chiller contractor; cleaning tubes and removing air is their work.</p></div></details>
+    <details class="quiz"><summary>Why does the sequence keep the pumps running after the chiller is disabled?</summary><div class="answer"><p>The <strong>chiller's manual asks for flow during its stop</strong>, so it can unload and stop safely without its evaporator getting too cold. The sequence follows the manual's run-on time.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can say which plant points the BMS sends, which it reads from the chiller, and which come from field devices.</span></li>
+      <li><input type="checkbox"><span>I can describe the start and stop order and the proof each step waits for.</span></li>
+      <li><input type="checkbox"><span>I can work out plant load from flow and ΔT and recognise low ΔT.</span></li>
+      <li><input type="checkbox"><span>I can work out a condenser approach and say when to call the chiller contractor.</span></li>
+    </ul>
+
+    <h2 id="sources">Related lessons and source material</h2>
+    <ul>
+      <li><a href="https://www.umsystem.edu/sites/default/files/media/documents/general/230993%20CHW%20Controls%20-%20Regular%20Duty%20Chiller%20%28S%26T%29.pdf">University of Missouri S&amp;T, chilled-water controls standard for a regular-duty chiller plant (PDF, 13 pages)</a>: a real plant's flow diagram, points list and sequence. Read its points list against Figure 1.</li>
+      <li><a href="p115-building-plant-hydronics-and-trend-diagnosis.html">P115</a> works the same method on a heating-water loop; <a href="p194-bms-service-call.html">P194</a> turns findings like these into a service report.</li>
+    </ul>
+    <a class="crosslink" href="p194-bms-service-call.html">P194 · Run a BMS service call from work order to handover</a>
+  </main>
+</div>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-draw"></script>
+</body>
+</html>

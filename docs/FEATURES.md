@@ -431,7 +431,10 @@
 ## More HVAC that helps in a BMS job (owner, 2026-12-01) — Asked: 1×
 - Owner, 1 Dec: "things about hvac which may help me in bms job".
 - Found 1 Dec: C03, T45, T56, P77–P88, P111, P115, with the 1 Dec additions (valve authority, setpoint reset, heat
-  exchangers, damper check, psychrometric chart, condensate, enthalpy). Status: more after the items above if time.
+  exchangers, damper check, psychrometric chart, condensate, enthalpy).
+- Done 1 Dec: P202, run and diagnose a chilled-water plant: what the BMS sends and reads (checked against the University
+  of Missouri S&T plant standard's points list), start order with flow proof, staging, plant load from flow and ΔT,
+  low ΔT, condenser approach and lift, four faults from the trend, and a widget. C03 and P115 link to it.
 
 ## IP basics for the job (owner, question, 2026-12-01) — Asked: 1×
 - Owner, 1 Dec: "do you have basics of ip stuff covered for my job prospectus?"

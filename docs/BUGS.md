@@ -86,13 +86,19 @@ a higher priority.
   Photo annotation overlays are not wrapped. Checked in a 390 px frame on W10, T04 and P02 (light and dark) and
   unchanged on desktop.
 
-## GitHub emails "Run failed: Pages - main" (owner, 2026-12-01) — Reported: 1×
+## GitHub emails "Run failed: Pages - main" (owner, 2026-12-01) — Reported: 2×
 - Owner, 1 Dec 15:15 IST, pasting the email for a061553 ("Pages: All jobs have failed", deploy failed in 16 seconds):
   "i keep gettign this, i dont wanan get these errors".
+- Owner, 1 Dec 16:05 IST, pasting the 11:20 email for cefb0dc (failed in 9 seconds): "stop this bulshit". That email
+  and the a061553 one were sent before the fix went live at 15:20; no run has failed since.
 - Cause, from the run logs: the upload step finishes ("Artifact github-pages successfully finalized"), then less than a
   second later `actions/deploy-pages` asks GitHub for that artifact and gets "Found 0 artifact(s)". GitHub's own error
   says "Please re-run the deployment at a later time", so it is a short delay on GitHub's side, not the site. It hit 3 of
   about 40 deploys on 1 Dec: cefb0dc (11:20 IST, on deploy-pages v4, never re-run; later pushes replaced it), 9f49e5a
   (12:09) and a061553 (12:37), both re-run by hand and deployed. Each failed first try sends the owner an email.
-- Fix: `.github/workflows/pages.yml` now retries the deploy by itself, after 20 s and again after 60 s. A run then
-  fails, and emails, only if all three tries fail.
+- Fixed and live 1 Dec 15:20 IST (82240cd): `.github/workflows/pages.yml` now retries the deploy by itself, after 20 s
+  and again after 60 s. A run then fails, and emails, only if all three tries fail.
+- Proved the same day by a real failure: on the push of 26d48f8 the first try asked for `github-pages` and got "Found 0
+  artifact(s)" 0.37 s after the upload; the retry 20 s later found it, deployed ("Reported success!") and the run
+  passed (run 46619896495). A manual switch (`gh workflow run pages.yml -f test_retry=true`) makes the first try fail
+  on purpose, to test the retry again later.

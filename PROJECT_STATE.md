@@ -41,6 +41,8 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
   lessons build on.
 - Welding Part E (1 Dec): W13 designs W09's 120 A inverter set stage by stage with numbers (calculated, not built);
   W14 turns it into a small production line (planning example). The Welding book now has W00–W14.
+- BMS P202 (1 Dec), after P115: a chilled-water plant's start order and flow proof, staging, plant load from flow and
+  ΔT, low ΔT, condenser approach and four faults from the trend (example data, not tested on a plant).
 - Bench circuits not yet built for the course say so on the page ("Built or calculated?"), with what was calculated.
 - Foundation is read in catalogue order, so a lesson's "Before this" may only name earlier Foundation lessons (Theory
   links are fine). `tests/catalogue.test.mjs` fails otherwise (1 Dec). On 1 Dec P109 and P110, which need the scope,

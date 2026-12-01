@@ -221,6 +221,7 @@ window.TOC = {
           { n: "P113", file: "practice/p113-siemens-desigo-pxc-and-desigo-cc.html", title: "Trace a Siemens Desigo point from PXC to Desigo CC", d: "Use a PXC or DXR training project to compare hardware I/O, BACnet objects and the management station at three different layers." },
           { n: "P114", file: "practice/p114-schneider-metasys-honeywell-webctrl.html", title: "Transfer commissioning skills across four BMS ecosystems", d: "Trace the same fan and temperature points through Schneider EcoStruxure, Johnson Controls Metasys, Honeywell Optimizer and Automated Logic WebCTRL." },
           { n: "P115", file: "practice/p115-building-plant-hydronics-and-trend-diagnosis.html", title: "Diagnose a heating-water loop from command, proof and trend", d: "Use flow, differential pressure and supply/return temperatures to distinguish a closed valve, a pump problem and a scaling fault." },
+          { n: "P202", file: "practice/p202-chilled-water-plant-sequence-and-chiller-points.html", title: "Run and diagnose a chilled-water plant from its sequence and the chiller's points", d: "Start order and flow proof, staging, plant load from flow and ΔT, low ΔT, condenser approach, and four plant faults from the trend." },
           { n: "P194", file: "practice/p194-bms-service-call.html", title: "Run a BMS service call from work order to handover", d: "Turn a hot-room complaint into checks at the screen, the controller and the plant, then write the service report." }
         ]}
       ]
