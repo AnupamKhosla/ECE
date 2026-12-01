@@ -467,9 +467,28 @@
     });
   }
 
+  // Same-page photo enlargement: pages with figure photos get image-preview.js even if they do not load it themselves.
+  function loadImagePreview() {
+    if (document.querySelector('script[src*="image-preview.js"]')) return;
+    if (!document.querySelector("main figure img")) return;
+    var me = document.querySelector('script[src*="assets/app.js"]');
+    if (!me) return;
+    var base = me.getAttribute("src").replace(/app\.js.*$/, "");
+    if (!document.querySelector('link[href*="image-preview.css"]')) {
+      var css = document.createElement("link");
+      css.rel = "stylesheet";
+      css.href = base + "image-preview.css?v=20261201-zoom";
+      document.head.appendChild(css);
+    }
+    var js = document.createElement("script");
+    js.src = base + "image-preview.js?v=20261201-zoom";
+    document.body.appendChild(js);
+  }
+
   buildSide();
   setupSearch();
   setupPartCards();
+  loadImagePreview();
   var topSwitch = document.getElementById("theme-top");
   if (topSwitch) topSwitch.appendChild(themeSwitch());
   paintTheme();

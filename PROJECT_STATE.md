@@ -28,8 +28,10 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
 - Bench circuits not yet built for the course say so on the page ("Built or calculated?"), with what was calculated.
 - Each page hard-codes its book label: `<body class="book-<id>">`, the breadcrumb line and the eyebrow. After moving
   chapters, run `node scripts/sync-chapter-labels.mjs`; the catalogue test fails if a page's label drifts.
-- Shared files carry a cache version (`?v=20261201-inputs`, set 1 Dec when widget text inputs got the number-input
-  style) in every page. Change it on all pages when toc.js, app.js or style.css change in a way readers must get at once.
+- Shared files carry a cache version in every page: `style.css?v=20261201-inputs` (1 Dec, number-input style),
+  `app.js`, `image-preview.js` and `image-preview.css` `?v=20261201-zoom` (1 Dec, photo enlargement). Change it on
+  all pages when toc.js, app.js or style.css change in a way readers must get at once. GitHub Pages lets browsers
+  cache files for 10 minutes, so an unchanged version string only delays an update by that long.
 
 ## Page features
 - `app.js`: sidebar and pager from the catalogue, home-page book cards grouped by `group`, chapter search, the
@@ -39,7 +41,12 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
   opens that card in a pop-up; without JavaScript it is a plain link. Every Foundation lesson links the first
   teaching mention of each part this way (1 Dec, made with `tmp/link-parts.py`, which is gitignored; rerun it with
   `--apply` on a new page). `tests/catalogue.test.mjs` fails if a link names a card P192 does not have.
-- `image-preview.js/.css`: same-page photo enlargement for links with `data-image-preview` (loaded per page).
+- `image-preview.js/.css`: same-page photo enlargement in one dialog. Links with `data-image-preview` open their
+  image with a note and a source link. Since 1 Dec every photo in a `<figure>` that is not already a link can also be
+  clicked (or focused and Enter) to open wide, with its caption and the caption's credit link. app.js loads the
+  script on any page with figure photos that does not include it. Before this, 505 of 626 inline photos on 285 pages
+  could not be enlarged. Not covered: inline `<svg>` drawings, and the standalone `theory/pn-junction-deep-dive.html`,
+  which does not load app.js.
 - Colours: `theme.css` tokens, one accent per book family (`--found` Foundation, `--theory`, `--job` for the five
   job books, `--practice`, `--career`, `--tip` welding, `--ref`). `tests/theme.test.mjs` checks their contrast.
 - Widgets (checked 1 Dec 11:10 IST): every published chapter has an inline drawing or an interactive widget except
