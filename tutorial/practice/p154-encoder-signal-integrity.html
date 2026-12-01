@@ -30,6 +30,12 @@
 
     <h2>Measure a slow rising edge on an isolated 5 V bench</h2>
     <p>With the Uno powered off, put a 4.7 kΩ resistor from D7 to its 5 V rail. There is no motor or field wiring in this exercise. Power the Uno by USB. Tie the scope reference to the trainer ground and probe D7 with an appropriately configured 10× probe. D7 alternates between driving low and going high impedance. The external pull-up creates the rising edge.</p>
+    <figure>
+      <svg viewBox="0 0 700 230" role="img" aria-label="Bench circuit. An Arduino Uno powered by USB only. A 4.7 kilohm pull-up runs from its 5 volt pin to D7. A capacitor of none, 150 picofarads or 680 picofarads runs from D7 to ground, fitted only with power off. A 10 times scope probe touches D7, with a short ground lead to the trainer ground. D7 drives low, then lets go, and the pull-up charges the capacitor. No motor or field wiring; the capacitor stands in for the load of a long cable.">
+        <rect class="f-panel s-line" x="20" y="60" width="150" height="110" rx="6" style="stroke-width:1.5"/><text class="t t-small t-bold" x="95" y="84" text-anchor="middle">Arduino Uno</text><text class="t t-small" x="95" y="104" text-anchor="middle">USB power only</text><text class="t t-small t-bold" x="160" y="124" text-anchor="end">D7</text><text class="t t-small t-bold" x="160" y="74" text-anchor="end">5 V</text><text class="t t-small t-bold" x="160" y="164" text-anchor="end">GND</text><path class="s-line" d="M170 70 H330 V90" fill="none" style="stroke-width:1.8"/><rect class="f-panel s-line" x="322" y="90" width="16" height="40" style="stroke-width:1.5"/><text class="t t-small t-bold" x="346" y="114">4.7 kΩ pull-up</text><path class="s-line" d="M330 130 V120 M170 120 H460" fill="none" style="stroke-width:1.8"/><circle class="f-ink" cx="330" cy="120" r="3.5"/><circle class="f-ink" cx="420" cy="120" r="3.5"/><path class="s-line" d="M420 120 V146 M406 146 H434 M406 154 H434 M420 154 V180" fill="none" style="stroke-width:1.8"/><text class="t t-small t-bold" x="398" y="152" text-anchor="end">C: none, 150 pF, 680 pF</text><text class="t t-small" x="398" y="168" text-anchor="end">(fit only with power off)</text><path class="s-line" d="M170 160 H200 V180 H560" fill="none" style="stroke-width:1.8"/><path class="s-blue" d="M460 120 H540" style="stroke-width:1.8"/><path class="s-blue" d="M540 120 l18 -8 v16 z" fill="none" style="stroke-width:1.5"/><text class="t t-small t-blue t-bold" x="566" y="116">10× probe tip</text><path class="s-blue" d="M560 180 V140" style="stroke-width:1.5;stroke-dasharray:4 3"/><text class="t t-small t-blue" x="566" y="164">short ground</text><text class="t t-small t-blue" x="566" y="178">to trainer GND</text><text class="t t-small" x="10" y="206">D7 drives low, then lets go, and the pull-up charges C. No motor or field wiring.</text><text class="t t-small" x="10" y="222">The capacitor stands in for the load of a long cable on an encoder line.</text>
+      </svg>
+      <figcaption>Figure 1. The slow-edge bench circuit from the steps below. A drawing of the circuit, not a photograph of a built one. Drawn for explanation.</figcaption>
+    </figure>
     <pre><code>void setup() {
   digitalWrite(7, LOW);
 }
@@ -46,6 +52,62 @@ void loop() {
       <li>Switch the scope to a logic view if available. Compare threshold-based transitions with the analogue waveform. Explain why a logic trace can hide the low high-level margin in a short pulse. Use the recorded fault table for short pulses and load-switching evidence.</li>
     </ol>
 
+    <h2 id="edge-model">Predict the edge before you measure it</h2>
+    <p>The pull-up charges the line’s capacitance: v(t) = 5 V × (1 − e<sup>−t/RC</sup>). The time to a fraction k of the final voltage is −RC ln(1 − k). The defaults are the 680 pF case, ignoring the probe. Add the probe and stray capacitance, then shorten the pulse to see how a short pulse can fail to reach the threshold at all, as in case B below.</p>
+    <div class="widget" id="p154-w">
+      <span class="label">Interactive · Pull-up rising edge against a threshold</span>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.4em 1em">
+        <label>Pull-up R, kΩ <input type="number" id="p154-r" value="4.7" min="0.1" step="0.1"></label>
+        <label>Added C, pF <select id="p154-c"><option value="0">none</option><option value="150">150</option><option value="680" selected>680</option></select></label>
+        <label>Probe and stray C, pF <input type="number" id="p154-cs" value="0" min="0" step="5"></label>
+        <label>Threshold, % of 5 V <input type="number" id="p154-k" value="70" min="5" max="95" step="5"></label>
+        <label>High time of the pulse, µs <input type="number" id="p154-t" value="40" min="0.1" step="0.5"></label>
+      </div>
+      <svg viewBox="0 0 600 208" id="p154-g" role="img" aria-label="The modelled voltage on D7 during the high part of the pulse, with the threshold as a line." style="width:100%;height:auto;margin:6px 0"></svg>
+      <div class="readings">
+        <div><small>Time constant RC</small><span class="out" id="p154-tau">–</span></div>
+        <div><small>Time to threshold</small><span class="out" id="p154-tk">–</span></div>
+        <div><small>Highest voltage in the pulse</small><span class="out" id="p154-vp">–</span></div>
+        <div><small>Counted?</small><span class="out" id="p154-ok">–</span></div>
+      </div>
+      <p id="p154-v"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function n(id) { return parseFloat(g(id).value); }
+      function upd() {
+        var R = n('p154-r') * 1e3, C = (+g('p154-c').value + n('p154-cs')) * 1e-12, k = n('p154-k') / 100, th = n('p154-t') * 1e-6;
+        if ([R, C, k, th].some(isNaN) || R <= 0 || k <= 0 || k >= 1 || th <= 0) { g('p154-v').textContent = 'Enter a resistance, a threshold between 5 and 95 % and a pulse time above zero.'; return; }
+        var tau = R * C, tk = tau > 0 ? -tau * Math.log(1 - k) : 0, vp = tau > 0 ? 5 * (1 - Math.exp(-th / tau)) : 5, ok = vp >= 5 * k;
+        g('p154-tau').textContent = (tau * 1e6).toFixed(2) + ' \u00b5s'; g('p154-tk').textContent = (tk * 1e6).toFixed(2) + ' \u00b5s'; g('p154-vp').textContent = vp.toFixed(2) + ' V'; g('p154-ok').textContent = ok ? 'yes' : 'no';
+        var span = Math.max(th * 1.45, tk * 1.4, 1e-7), X = function (t) { return 50 + t / span * 530; }, Y = function (v) { return 170 - v / 5.5 * 150; }, p = [], i;
+        for (i = 0; i <= 200; i++) { var t = i / 200 * span, v = t <= th ? (tau > 0 ? 5 * (1 - Math.exp(-t / tau)) : 5) : vp * (tau > 0 ? Math.exp(-(t - th) / (tau * 0.05 + 1e-9)) : 0); p.push(X(t).toFixed(1) + ' ' + Y(Math.max(0, v)).toFixed(1)); }
+        var h = '<path class="s-line" d="M50 10 V170 H585" style="stroke-width:1"/>';
+        h += '<rect class="f-blue" x="50" y="10" width="' + (X(th) - 50).toFixed(1) + '" height="160" style="fill-opacity:.06"/><text class="t t-small t-blue" x="' + Math.min(X(th) - 4, 580).toFixed(1) + '" y="24" text-anchor="end">D7 released</text>';
+        h += '<path class="s-red" d="M50 ' + Y(5 * k).toFixed(1) + ' H585" style="stroke-width:1.6;stroke-dasharray:6 4"/><text class="t t-small t-red t-bold" x="583" y="' + (Y(5 * k) - 6).toFixed(1) + '" text-anchor="end">threshold ' + (5 * k).toFixed(2) + ' V</text>';
+        h += '<path class="' + (ok ? 's-blue' : 's-red') + '" fill="none" d="M' + p.join(' L') + '" style="stroke-width:2.5"/>';
+        if (ok && tk < span) h += '<path class="s-line" d="M' + X(tk).toFixed(1) + ' ' + Y(5 * k).toFixed(1) + ' V170" style="stroke-width:1;stroke-dasharray:3 3"/><text class="t t-small" x="' + X(tk).toFixed(1) + '" y="186" text-anchor="middle">' + (tk * 1e6).toFixed(2) + ' \u00b5s</text>';
+        h += '<text class="t t-small" x="44" y="' + (Y(5) + 4).toFixed(1) + '" text-anchor="end">5 V</text><text class="t t-small" x="44" y="174" text-anchor="end">0</text><text class="t t-small" x="585" y="198" text-anchor="end">' + (span * 1e6).toFixed(1) + ' \u00b5s</text>';
+        g('p154-g').innerHTML = h;
+        var v = 'RC = ' + (tau * 1e6).toFixed(2) + ' \u00b5s, so the line reaches ' + (k * 100).toFixed(0) + ' % after ' + (tk * 1e6).toFixed(2) + ' \u00b5s. ';
+        v += ok ? 'The pulse is long enough: the line gets to ' + vp.toFixed(2) + ' V and the input sees a clean high. Compare this prediction with your measured edge; the difference is the probe, the breadboard and the pin itself.' : 'The pulse ends at ' + vp.toFixed(2) + ' V, below the threshold, so this edge is never counted. A longer cable (more C) or a weaker pull-up makes short pulses vanish at the receiver while the source is fine.';
+        g('p154-v').textContent = v;
+      }
+      ['p154-r', 'p154-cs', 'p154-k', 'p154-t'].forEach(function (id) { g(id).addEventListener('input', upd); }); g('p154-c').addEventListener('change', upd); upd();
+    })();
+    </script>
+
+    <h3>Bench record</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Added C</th><th scope="col">Predicted time to 70 %</th><th scope="col">Measured time to 70 %</th><th scope="col">Highest level</th><th scope="col">Probe, reference and time base</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">none</th><td>set by probe and stray C</td><td></td><td></td><td></td></tr>
+        <tr><th scope="row">150 pF</th><td>0.85 µs</td><td></td><td></td><td></td></tr>
+        <tr><th scope="row">680 pF</th><td>3.85 µs</td><td></td><td></td><td></td></tr>
+      </tbody>
+    </table></div>
+
     <h2>Choose the smallest check that separates the causes</h2>
     <div class="table-wrap"><table>
       <thead><tr><th scope="col">Case</th><th scope="col">Known input and observed result</th><th scope="col">Next check</th></tr></thead>
@@ -57,6 +119,23 @@ void loop() {
       </tbody>
     </table></div>
     <p>A longer software debounce can suppress a fast burst and still drop legitimate pulses at top speed. Before changing it, compare the shortest valid interval with the signal and receiver specifications. Keep one trace before the change and one after at the same pulse rate. <a href="https://www.ti.com/document-viewer/lit/html/scea046">Texas Instruments · Slow inputs and hysteresis</a>.</p>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>With 4.7 kΩ and 150 pF, what are the time constant and the time to 70 %?</summary><div class="answer"><p>RC ≈ <strong>0.71 µs</strong>; 0.71 × ln(1/0.3) ≈ <strong>0.85 µs</strong>, before adding probe and stray capacitance.</p></div></details>
+    <details class="quiz"><summary>Why can a logic-analyser view look clean while the analogue trace shows a problem?</summary><div class="answer"><p>The logic view only shows <strong>which side of a threshold</strong> the signal was on. A pulse that just crosses, or a low high level, looks the same as a full-swing edge.</p></div></details>
+    <details class="quiz"><summary>Case D: 1,000 valid A/B transitions arrive, and the application reports 250 at every speed. What is wrong?</summary><div class="answer"><p>The decoder counts <strong>one rising edge per quadrature cycle</strong> (×1) instead of all four transitions. The signal is fine; the count mode is not.</p></div></details>
+    <details class="quiz"><summary>Case C: extra counts appear only when the load switches, and the receiver reference moves 160 mV. Where do you look?</summary><div class="answer"><p>At the <strong>shared return path</strong>: compare signal and return at the receiver, then change the routing or return path in a controlled comparison.</p></div></details>
+    <details class="quiz"><summary>Why not simply lengthen the software debounce to remove extra counts?</summary><div class="answer"><p>A longer debounce can also <strong>drop real pulses at top speed</strong>. First compare the shortest valid interval with the signal and receiver specifications.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I state the count mode before comparing a count with a marked turn.</span></li>
+      <li><input type="checkbox"><span>I can predict an RC rising edge and compare it with a measured one.</span></li>
+      <li><input type="checkbox"><span>I keep the probe, reference and time base the same across comparisons.</span></li>
+      <li><input type="checkbox"><span>I can tell missed pulses, extra edges and a wrong decoder mode apart from their evidence.</span></li>
+      <li><input type="checkbox"><span>I check the shortest valid interval before changing a debounce.</span></li>
+    </ul>
+
 
     <a class="crosslink" href="p153-close-the-loop-on-a-real-wheel.html">Use the proven encoder input in P153 · Close the loop around a real motor</a>
   </main>
