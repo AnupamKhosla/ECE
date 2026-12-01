@@ -85,3 +85,14 @@ a higher priority.
   minimum width, so labels show at about 10 px, and scrolls sideways with a shadow at the edge that has more.
   Photo annotation overlays are not wrapped. Checked in a 390 px frame on W10, T04 and P02 (light and dark) and
   unchanged on desktop.
+
+## GitHub emails "Run failed: Pages - main" (owner, 2026-12-01) — Reported: 1×
+- Owner, 1 Dec 15:15 IST, pasting the email for a061553 ("Pages: All jobs have failed", deploy failed in 16 seconds):
+  "i keep gettign this, i dont wanan get these errors".
+- Cause, from the run logs: the upload step finishes ("Artifact github-pages successfully finalized"), then less than a
+  second later `actions/deploy-pages` asks GitHub for that artifact and gets "Found 0 artifact(s)". GitHub's own error
+  says "Please re-run the deployment at a later time", so it is a short delay on GitHub's side, not the site. It hit 3 of
+  about 40 deploys on 1 Dec: cefb0dc (11:20 IST, on deploy-pages v4, never re-run; later pushes replaced it), 9f49e5a
+  (12:09) and a061553 (12:37), both re-run by hand and deployed. Each failed first try sends the owner an email.
+- Fix: `.github/workflows/pages.yml` now retries the deploy by itself, after 20 s and again after 60 s. A run then
+  fails, and emails, only if all three tries fail.

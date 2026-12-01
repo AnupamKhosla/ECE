@@ -9,8 +9,9 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
   `.github/workflows/pages.yml`, which copies `tutorial/` to the site root, drops `_template.html`, and writes small
   redirect pages so old `/ECE/tutorial/...` addresses still work. GitHub Pages is free for a public repo.
 - Check a deploy with `gh run list --repo AnupamKhosla/ECE --limit 5`. Three times on 1 Dec a run failed at
-  deploy-pages with "No artifacts named github-pages" although the upload step had passed (a GitHub-side hiccup). The
-  fix each time: `gh run rerun <run id> --repo AnupamKhosla/ECE` (or the next push).
+  deploy-pages with "No artifacts named github-pages" although the upload step had passed (a GitHub-side hiccup), and
+  each failure emailed the owner. Since 1 Dec 15:20 IST pages.yml retries the deploy itself, after 20 s and 60 s, so a
+  run fails only if all three tries fail (docs/BUGS.md). If one still fails: `gh run rerun <run id> --repo AnupamKhosla/ECE`.
 - Live check: `python3 tmp/live-sweep.py` (gitignored) fetches every page and every local image, script and stylesheet
   they use from the live site and lists anything not 200. Last run 1 Dec 14:40 IST: 321 pages, 322 assets, 0 problems. A single
   503 right after a deploy is GitHub Pages settling: fetch that page again, then rerun the sweep.

@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url || steps.deployment_last.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - name: Build site from tutorial/
@@ -52,5 +52,22 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+      # Just after the upload, GitHub sometimes answers "Found 0 artifact(s)" and asks for a re-run later
+      # (3 of about 40 deploys on 2026-12-01). Retry here so a short delay on GitHub's side does not fail the run
+      # and email the owner; the run fails only if all three tries fail. See docs/BUGS.md.
       - id: deployment
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+      - name: Wait before retrying the deploy
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 20
+      - id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+      - name: Wait before the last deploy try
+        if: steps.deployment_retry.outcome == 'failure'
+        run: sleep 60
+      - id: deployment_last
+        if: steps.deployment_retry.outcome == 'failure'
         uses: actions/deploy-pages@v5
