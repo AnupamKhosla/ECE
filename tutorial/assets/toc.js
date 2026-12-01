@@ -227,6 +227,9 @@ window.TOC = {
           { n: "P202", file: "practice/p202-chilled-water-plant-sequence-and-chiller-points.html", title: "Run and diagnose a chilled-water plant from its sequence and the chiller's points", d: "Start order and flow proof, staging, plant load from flow and ΔT, low ΔT, condenser approach, and four plant faults from the trend." },
           { n: "P203", file: "practice/p203-wire-and-commission-a-vsd-on-the-bms.html", title: "Wire and commission a VSD on the BMS", d: "The five hard-wired drive points, speed scaling and the minimum-speed trap, parameters that must match, network points, a five-point speed test and drive faults." },
           { n: "P194", file: "practice/p194-bms-service-call.html", title: "Run a BMS service call from work order to handover", d: "Turn a hot-room complaint into checks at the screen, the controller and the plant, then write the service report." }
+        ]},
+        { title: "Part 5 · A free home lab: the tools the adverts name", blurb: "Simulated BACnet and Modbus devices and a free front end on your own computer, tested, with what to show an employer.", chapters: [
+          { n: "P225", file: "practice/p225-free-bacnet-lab.html", title: "A free BACnet lab: run a room controller on your computer and commission it", d: "Discover a simulated controller, read its points, command a fan and wait for proof, override and release a setpoint at priority 8, log a trend, and describe the lab honestly in an interview." }
         ]}
       ]
     },

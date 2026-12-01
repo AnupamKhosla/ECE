@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P225 · A free BACnet lab: run a room controller on your computer and commission it</title>
+<meta name="description">A simulated BACnet/IP room controller and a BACnet client, both free and running on one computer: discover the device, read its points, command a fan at priority 8 and wait for proof, override and release a setpoint, log a trend to CSV, and show the work in an interview.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-orange">
+</head>
+<body class="book-bms">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › BMS Technician › Part 5 · A free home lab: the tools the adverts name</div>
+    <span class="eyebrow">BMS · P225</span>
+    <h1>A free BACnet lab: run a room controller on your computer and commission it</h1>
+    <p class="lede">BMS adverts ask for <a href="../career/c02-bms-protocols-commissioning.html#bacnet-objects-and-properties">BACnet</a>, and the only way to know it is to use it. This lab needs no hardware and costs nothing: a short program pretends to be a room controller, and a free BACnet client on the same computer discovers it, reads its points, commands its fan, overrides its setpoint and logs a trend. Every message is real BACnet/IP, the same protocol Niagara, Desigo and YABE speak on site.</p>
+    <div class="meta"><span><b>Time</b> 2 hours</span><span><b>Kit</b> a computer with Python 3 and an internet connection for the install; no hardware. Tested on a Mac; the library is pure Python, so Windows and Linux should behave the same, though we did not test them</span><span><b>Before this</b> <a href="../career/c02-bms-protocols-commissioning.html">C02 · BACnet, Modbus and Niagara</a>, <a href="p38-bacnet-point-commissioning.html">P38 · a BACnet point</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <div class="callout warn"><p><b>Keep it on your own computer.</b> Everything here uses 127.0.0.1, which never leaves your machine. Never send Who-Is floods or writes onto a building's network, or into a controller, without the site's written permission: a write at the wrong priority can start plant or hold it off.</p></div>
+
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <img src="../assets/photos/kmc.jpg" width="917" height="1000" loading="lazy" decoding="async" alt="KMC building-controls hardware including electronic controllers, valve and damper actuators, and pneumatic devices">
+        <figcaption>Real building controllers and actuators. Comparable equipment: the simulated room controller in this lab stands in for a controller like these; its points and BACnet services are the same, but there are no wires, actuators or plant.<br><small>Photo by Mstucky2, hardware courtesy of KMC Controls. <a href="https://commons.wikimedia.org/wiki/File:KMC_Controls_BAS_Product_Family_Samples_2010_Large.jpg">Original</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <img src="../assets/photos/switch.jpg" width="960" height="640" loading="lazy" decoding="async" alt="Numbered Ethernet sockets on a managed switch">
+        <figcaption>On site, BACnet/IP controllers and the front end meet on switches like this one. In this lab the network is inside your computer.<br><small>Photo by Ben Franske, resized. <a href="https://commons.wikimedia.org/wiki/File:RJ45_Switch_Ports.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</small></figcaption>
+      </figure>
+    </div>
+    <p><b>Built or tested?</b> Tested in software: every command, script and output on this page was run on 1 Dec 2026 on a Mac with Python 3.14 and bacpypes3 0.1.0. No physical controller was used.</p>
+
+    <h2 id="setup">Set up the lab</h2>
+    <figure>
+      <svg viewBox="0 0 900 290" role="img" aria-label="Two programs on one computer. On the left, your BACnet client at 127.0.0.1 port 47810. On the right, the simulated controller Room-101, device 1001, at port 47809, holding five objects: analog input 1 zone temperature, analog value 1 setpoint, analog value 2 cooling valve, binary output 1 fan command and binary input 1 fan status. Arrows show Who-Is and I-Am, ReadProperty and its value, and a WriteProperty at priority 8.">
+        <rect class="f-panel s-line" x="30" y="40" width="250" height="170" rx="8"/><text class="t t-small t-bold" x="155" y="70" text-anchor="middle">Your client</text><text class="t t-small" x="155" y="90" text-anchor="middle">bacpypes3 shell, YABE,</text><text class="t t-small" x="155" y="106" text-anchor="middle">or a front end like Niagara</text><text class="t t-small" x="155" y="136" text-anchor="middle">address 127.0.0.1:47810</text><text class="t t-small" x="155" y="156" text-anchor="middle">device instance 999</text><rect class="f-accent-soft s-line" x="570" y="20" width="310" height="230" rx="8"/><text class="t t-small t-bold" x="725" y="46" text-anchor="middle">Room-101, device 1001</text><text class="t t-small" x="725" y="64" text-anchor="middle">address 127.0.0.1:47809</text><rect class="f-panel s-thin" x="584" y="76" width="282" height="26" rx="3"/><text class="t t-small t-bold" x="592" y="93" text-anchor="start">analog-input,1</text><text class="t t-small" x="858" y="93" text-anchor="end">Zone-Temp, °C</text><rect class="f-panel s-thin" x="584" y="108" width="282" height="26" rx="3"/><text class="t t-small t-bold" x="592" y="125" text-anchor="start">analog-value,1</text><text class="t t-small" x="858" y="125" text-anchor="end">Zone-Setpoint, writable</text><rect class="f-panel s-thin" x="584" y="140" width="282" height="26" rx="3"/><text class="t t-small t-bold" x="592" y="157" text-anchor="start">analog-value,2</text><text class="t t-small" x="858" y="157" text-anchor="end">Cool-Valve, %</text><rect class="f-panel s-thin" x="584" y="172" width="282" height="26" rx="3"/><text class="t t-small t-bold" x="592" y="189" text-anchor="start">binary-output,1</text><text class="t t-small" x="858" y="189" text-anchor="end">Fan-Cmd, writable</text><rect class="f-panel s-thin" x="584" y="204" width="282" height="26" rx="3"/><text class="t t-small t-bold" x="592" y="221" text-anchor="start">binary-input,1</text><text class="t t-small" x="858" y="221" text-anchor="end">Fan-Status (proof)</text><path class="s-line" d="M290 70 H556"/><polygon class="s-line" points="556,65 566,70 556,75"/><text class="t t-small" x="425" y="64" text-anchor="middle">Who-Is</text><path class="s-line" d="M294 104 H562"/><polygon class="s-line" points="294,99 284,104 294,109"/><text class="t t-small" x="425" y="98" text-anchor="middle">I-Am</text><path class="s-line" d="M290 138 H556"/><polygon class="s-line" points="556,133 566,138 556,143"/><text class="t t-small" x="425" y="132" text-anchor="middle">ReadProperty</text><path class="s-line" d="M294 172 H562"/><polygon class="s-line" points="294,167 284,172 294,177"/><text class="t t-small" x="425" y="166" text-anchor="middle">value</text><path class="s-line" d="M290 206 H556"/><polygon class="s-line" points="556,201 566,206 556,211"/><text class="t t-small" x="425" y="200" text-anchor="middle">WriteProperty, priority 8</text><text class="t t-small" x="455" y="278" text-anchor="middle">Both programs run on one computer and talk BACnet/IP over UDP, exactly as they would across a building network.</text>
+      </svg>
+      <figcaption>Figure 1. The lab: a client and a simulated controller on one computer, drawn for this lesson.</figcaption>
+    </figure>
+    <p>The library is <b>bacpypes3</b>, an open-source BACnet stack for Python. Make a folder for the lab, open a terminal in it and run:</p>
+    <pre><code>python3 -m venv bmslab
+source bmslab/bin/activate        # Windows: bmslab\Scripts\activate
+pip install bacpypes3</code></pre>
+    <p>Save this as <code>room_controller.py</code> in the same folder. It holds five points and a little physics: the fan's proof follows its command after five seconds, as a current switch would (<a href="p79-fan-run-proof.html">command against proof</a>), and the cooling valve opens in proportion to how far the room is above setpoint.</p>
+    <pre><code>&quot;&quot;&quot;room_controller.py: a simulated BACnet/IP room controller for practice.
+
+Points: AI1 zone temperature, AV1 setpoint (commandable), BO1 fan command (commandable),
+BI1 fan status (follows the command after a delay), AV2 cooling valve %.
+Run:  python room_controller.py --name Room-101 --instance 1001 --address 127.0.0.1:47809
+&quot;&quot;&quot;
+import asyncio
+from bacpypes3.argparse import SimpleArgumentParser
+from bacpypes3.app import Application
+from bacpypes3.basetypes import BinaryPV
+from bacpypes3.local.analog import AnalogInputObject, AnalogValueObject, AnalogValueObjectCmd
+from bacpypes3.local.binary import BinaryInputObject, BinaryOutputObject
+
+PROOF_DELAY = 5  # seconds from fan command to fan status, like a current switch
+
+
+async def main():
+    args = SimpleArgumentParser().parse_args()
+    app = Application.from_args(args)
+
+    temp = AnalogInputObject(objectIdentifier=(&quot;analogInput&quot;, 1), objectName=&quot;Zone-Temp&quot;,
+                             presentValue=26.0, units=&quot;degreesCelsius&quot;, statusFlags=[0, 0, 0, 0],
+                             eventState=&quot;normal&quot;, outOfService=False, covIncrement=0.2,
+                             description=&quot;Zone air temperature&quot;)
+    setpoint = AnalogValueObjectCmd(objectIdentifier=(&quot;analogValue&quot;, 1), objectName=&quot;Zone-Setpoint&quot;,
+                                    presentValue=22.0, relinquishDefault=22.0, units=&quot;degreesCelsius&quot;,
+                                    statusFlags=[0, 0, 0, 0], eventState=&quot;normal&quot;, outOfService=False,
+                                    description=&quot;Cooling setpoint&quot;)
+    valve = AnalogValueObject(objectIdentifier=(&quot;analogValue&quot;, 2), objectName=&quot;Cool-Valve&quot;,
+                              presentValue=0.0, units=&quot;percent&quot;, statusFlags=[0, 0, 0, 0],
+                              eventState=&quot;normal&quot;, outOfService=False, description=&quot;Cooling valve position&quot;)
+    fan_cmd = BinaryOutputObject(objectIdentifier=(&quot;binaryOutput&quot;, 1), objectName=&quot;Fan-Cmd&quot;,
+                                 presentValue=&quot;inactive&quot;, relinquishDefault=&quot;inactive&quot;, polarity=&quot;normal&quot;,
+                                 statusFlags=[0, 0, 0, 0], eventState=&quot;normal&quot;, outOfService=False,
+                                 description=&quot;Supply fan command&quot;)
+    fan_sts = BinaryInputObject(objectIdentifier=(&quot;binaryInput&quot;, 1), objectName=&quot;Fan-Status&quot;,
+                                presentValue=&quot;inactive&quot;, polarity=&quot;normal&quot;, statusFlags=[0, 0, 0, 0],
+                                eventState=&quot;normal&quot;, outOfService=False, description=&quot;Supply fan proof&quot;)
+    for obj in (temp, setpoint, valve, fan_cmd, fan_sts):
+        app.add_object(obj)
+
+    on_since = None
+    while True:
+        await asyncio.sleep(1.0)
+        # fan proof follows the command after PROOF_DELAY seconds
+        if fan_cmd.presentValue == BinaryPV.active:
+            on_since = on_since or asyncio.get_running_loop().time()
+            if asyncio.get_running_loop().time() - on_since &gt;= PROOF_DELAY:
+                fan_sts.presentValue = &quot;active&quot;
+        else:
+            on_since = None
+            fan_sts.presentValue = &quot;inactive&quot;
+        # with proven airflow, the valve opens in proportion to the error (2 K = fully open)
+        error = temp.presentValue - setpoint.presentValue
+        opening = max(0.0, min(100.0, error * 50.0)) if fan_sts.presentValue == BinaryPV.active else 0.0
+        valve.presentValue = round(opening, 1)
+        # the room gains 0.02 K/s from the sun and loses up to 0.1 K/s with the valve fully open
+        temp.presentValue = round(temp.presentValue + 0.02 - 0.1 * opening / 100.0, 2)
+
+
+if __name__ == &quot;__main__&quot;:
+    asyncio.run(main())</code></pre>
+    <p>Start it, and leave this terminal running:</p>
+    <pre><code>python room_controller.py --name Room-101 --instance 1001 --address 127.0.0.1:47809</code></pre>
+
+    <h2 id="commission">Discover, read, command and release</h2>
+    <p>Open a second terminal in the same folder, activate the environment again, and start the library's own BACnet client as device 999 on another port:</p>
+    <pre><code>python -m bacpypes3 --address 127.0.0.1:47810 --instance 999</code></pre>
+    <p>Type each command after the <code>&gt;</code> prompt. This is the session as it ran on 1 Dec; a write that succeeds prints nothing.</p>
+    <pre><code>&gt; whois 127.0.0.1:47809
+1001 127.0.0.1:47809
+&gt; read 127.0.0.1:47809 device,1001 object-list
+[(&lt;ObjectType: device&gt;, 1001), (&lt;ObjectType: network-port&gt;, 1), (&lt;ObjectType: analog-input&gt;, 1), (&lt;ObjectType: analog-value&gt;, 1), (&lt;ObjectType: analog-value&gt;, 2), (&lt;ObjectType: binary-output&gt;, 1), (&lt;ObjectType: binary-input&gt;, 1)]
+&gt; read 127.0.0.1:47809 analog-input,1 present-value
+26.059999465942383
+&gt; rpm 127.0.0.1:47809 analog-input,1 present-value units analog-value,2 present-value
+analog-input,1 present-value 26.059999465942383
+analog-input,1 units degrees-celsius
+analog-value,2 present-value 0.0
+&gt; write 127.0.0.1:47809 binary-output,1 present-value active 8
+&gt; read 127.0.0.1:47809 binary-input,1 present-value
+inactive
+&gt; write 127.0.0.1:47809 analog-value,1 present-value 24.5 8
+&gt; read 127.0.0.1:47809 analog-value,1 present-value
+24.5
+&gt; read 127.0.0.1:47809 analog-input,99 present-value
+object: unknown-object
+&gt; write 127.0.0.1:47809 analog-value,1 present-value null 8
+&gt; read 127.0.0.1:47809 analog-value,1 present-value
+22.0
+&gt; write 127.0.0.1:47809 binary-output,1 present-value null 8
+&gt; read 127.0.0.1:47809 binary-output,1 present-value
+inactive</code></pre>
+    <p>What each step shows, in order:</p>
+    <ol><li><code>whois</code>: Who-Is sent to one address; the I-Am names device 1001.</li><li><code>read device,1001</code>: The point list, straight from the device.</li><li><code>read analog-input,1</code>: BACnet sends a 32-bit REAL, so 26.06 prints with float noise.</li><li><code>rpm analog-input,1</code>: ReadPropertyMultiple: several properties in one request, the way front ends poll.</li><li><code>write binary-output,1</code>: Fan commanded on at priority 8.</li><li><code>read binary-input,1</code>: Read at once: no proof yet. Read again after five seconds and it says active.</li><li><code>write analog-value,1</code>: Setpoint overridden at priority 8.</li><li><code>read analog-value,1</code>: The override holds.</li><li><code>read analog-input,99</code>: An error reply: the object does not exist.</li><li><code>write analog-value,1</code>: Writing null releases priority 8.</li><li><code>read analog-value,1</code>: Back to the relinquish default.</li><li><code>write binary-output,1</code>: The fan command released too. Command it on again before the trend below.</li></ol>
+
+    <h2 id="priority">The priority array: which write wins</h2>
+    <p>A commandable point (an output, or a value like the setpoint) keeps 16 slots. Each writer writes into its own slot; the present value is the value in the lowest-numbered slot that is not empty (null), and if every slot is empty, the relinquish default. Priority 1 is manual life safety, 5 critical equipment control, 8 manual operator, and the BMS's own programs and schedules often write at a higher number such as 16. So an operator's override at 8 beats the program at 16, a fire system's command at 1 beats both, and an override that is never released (written null) stays until someone releases it: a common reason a BMS "ignores its schedule".</p>
+    <div class="widget" id="p225-w">
+      <span class="label">Try it: the setpoint's priority array</span>
+      <label>Priority 1 <input type="text" id="p225-1" value="" style="width:5em" placeholder="null"></label>
+      <label>Priority 5 <input type="text" id="p225-5" value="" style="width:5em" placeholder="null"></label>
+      <label>Priority 8 <input type="text" id="p225-8" value="24.5" style="width:5em" placeholder="null"></label>
+      <label>Priority 16 <input type="text" id="p225-16" value="22.0" style="width:5em" placeholder="null"></label>
+      <label>Relinquish default <input type="text" id="p225-d" value="22.0" style="width:5em" placeholder="null"></label>
+      <div class="readings">
+        <div><small>Present value</small><span class="out" id="p225-pv">–</span></div>
+        <div><small>Set by</small><span class="out" id="p225-by">–</span></div>
+      </div>
+      <p class="note">Leave a slot empty for null. Only four of the 16 slots are shown; the rule is the same for all.</p>
+    </div>
+    
+<script>
+(() => {
+  const g = id => document.getElementById(id);
+  function run() {
+    const slots = [['p225-1', 1], ['p225-5', 5], ['p225-8', 8], ['p225-16', 16]];
+    const def = g('p225-d').value.trim();
+    let win = null;
+    for (const [id, p] of slots) { const v = g(id).value.trim(); if (v !== '') { win = [v, p]; break; } }
+    g('p225-pv').textContent = win ? win[0] + ' °C' : (def || '–') + ' °C';
+    g('p225-by').textContent = win ? 'priority ' + win[1] + (win[1] === 8 ? ' (manual operator)' : win[1] === 1 ? ' (manual life safety)' : win[1] === 5 ? ' (critical equipment)' : ' (lowest)') : 'relinquish default: every slot is empty (null)';
+  }
+  document.querySelectorAll('#p225-w input').forEach(e => e.addEventListener('input', run));
+  run();
+})();
+</script>
+
+
+    <h2 id="trend">Log a trend and read it</h2>
+    <p>A front end proves a sequence with trends. Save this as <code>trend_logger.py</code>: it reads the five points every two seconds and writes <code>trend.csv</code>, which opens in any spreadsheet.</p>
+    <pre><code>&quot;&quot;&quot;trend_logger.py: read five points from a BACnet device every few seconds and save a CSV trend.
+
+Run:  python trend_logger.py --address 127.0.0.1:47810 --instance 999
+&quot;&quot;&quot;
+import asyncio, csv, time
+from bacpypes3.argparse import SimpleArgumentParser
+from bacpypes3.app import Application
+from bacpypes3.pdu import Address
+from bacpypes3.primitivedata import ObjectIdentifier
+
+DEVICE = Address(&quot;127.0.0.1:47809&quot;)  # the room controller
+POINTS = [&quot;analog-input,1&quot;, &quot;analog-value,1&quot;, &quot;binary-output,1&quot;, &quot;binary-input,1&quot;, &quot;analog-value,2&quot;]
+EVERY, SAMPLES = 2.0, 15
+
+
+async def main():
+    args = SimpleArgumentParser().parse_args()
+    app = Application.from_args(args)
+    start = time.monotonic()
+    with open(&quot;trend.csv&quot;, &quot;w&quot;, newline=&quot;&quot;) as f:
+        out = csv.writer(f)
+        out.writerow([&quot;seconds&quot;, &quot;zone_temp&quot;, &quot;setpoint&quot;, &quot;fan_cmd&quot;, &quot;fan_status&quot;, &quot;valve_pct&quot;])
+        for _ in range(SAMPLES):
+            row = [round(time.monotonic() - start, 1)]
+            for p in POINTS:
+                value = await app.read_property(DEVICE, ObjectIdentifier(p), &quot;present-value&quot;)
+                row.append(round(value, 2) if isinstance(value, float) else str(value))
+            out.writerow(row)
+            print(row)
+            await asyncio.sleep(EVERY)
+    app.close()
+
+
+if __name__ == &quot;__main__&quot;:
+    asyncio.run(main())</code></pre>
+    <p>Command the fan on again (<code>write 127.0.0.1:47809 binary-output,1 present-value active 8</code>), close the shell (type <code>exit</code>) so its port is free, then run <code>python trend_logger.py --address 127.0.0.1:47810 --instance 999</code>. Every second row of the run on 1 Dec:</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Seconds</th><th scope="col">Zone temperature, °C</th><th scope="col">Valve, %</th></tr></thead>
+      <tbody><tr><td>0.0</td><td>25.78</td><td>100.0</td></tr><tr><td>4.0</td><td>25.46</td><td>100.0</td></tr><tr><td>8.0</td><td>25.14</td><td>100.0</td></tr><tr><td>12.0</td><td>24.82</td><td>100.0</td></tr><tr><td>16.1</td><td>24.50</td><td>100.0</td></tr><tr><td>20.1</td><td>24.18</td><td>100.0</td></tr><tr><td>24.1</td><td>23.86</td><td>97.0</td></tr><tr><td>28.1</td><td>23.59</td><td>82.5</td></tr></tbody>
+    </table></div>
+    <figure>
+      <svg viewBox="0 0 860 290" role="img" aria-label="Trend chart over 28 seconds. The zone temperature falls in a straight line from 25.8 to 23.6 degrees Celsius. The valve stays at 100 percent until about 24 seconds, then drops to 82.5 percent as the room nears 22 degrees.">
+        <rect class="f-panel s-thin" x="80" y="30" width="680" height="200"/><path class="s-thin" d="M80 230.0 H760"/><text class="t t-small" x="72" y="234.0" text-anchor="end">23 °C</text><path class="s-thin" d="M80 163.3 H760"/><text class="t t-small" x="72" y="167.33333333333334" text-anchor="end">24 °C</text><path class="s-thin" d="M80 96.7 H760"/><text class="t t-small" x="72" y="100.66666666666669" text-anchor="end">25 °C</text><path class="s-thin" d="M80 30.0 H760"/><text class="t t-small" x="72" y="34.0" text-anchor="end">26 °C</text><text class="t t-small" x="768" y="234.0" text-anchor="start">0%</text><text class="t t-small" x="768" y="134.0" text-anchor="start">50%</text><text class="t t-small" x="768" y="34.0" text-anchor="start">100%</text><text class="t t-small" x="80.0" y="248" text-anchor="middle">0 s</text><text class="t t-small" x="306.66666666666663" y="248" text-anchor="middle">10 s</text><text class="t t-small" x="533.3333333333333" y="248" text-anchor="middle">20 s</text><text class="t t-small" x="760.0" y="248" text-anchor="middle">30 s</text><polyline class="s-line" fill="none" points="80.0,44.7 125.3,55.3 170.7,66.0 216.0,76.7 261.3,87.3 306.7,98.0 352.0,108.7 399.6,119.3 444.9,130.0 490.3,140.7 535.6,151.3 580.9,162.0 626.3,172.7 671.6,182.0 716.9,190.7"/><polyline class="s-accent" fill="none" stroke-dasharray="6 4" points="80.0,30.0 125.3,30.0 170.7,30.0 216.0,30.0 261.3,30.0 306.7,30.0 352.0,30.0 399.6,30.0 444.9,30.0 490.3,30.0 535.6,30.0 580.9,30.0 626.3,36.0 671.6,51.0 716.9,65.0"/><text class="t t-small t-bold" x="284.0" y="139.99999999999991" text-anchor="start">zone temperature (solid)</text><text class="t t-small t-bold" x="374.6666666666667" y="50.0" text-anchor="start">valve % (dashed)</text><text class="t t-small" x="420" y="270" text-anchor="middle">Time since the logger started; the fan had been commanded on a few seconds before.</text>
+      </svg>
+      <figcaption>Figure 2. The trend from the 1 Dec run, plotted from the table.</figcaption>
+    </figure>
+    <p><b>Reading it:</b> with the valve fully open the room fell 0.08 K per second (0.1 of cooling against 0.02 of gain), a straight line. Once the room was within 2 K of the 22 °C setpoint, the valve began to close, so the fall slows. Fan status read <i>active</i> on every row: the logger started after the five-second proof delay. That is what a commissioning trend should show: command, proof, then the control response, each one checked against what the sequence says.</p>
+
+    <h2 id="real-site">From this lab to a real site</h2>
+    <ul>
+      <li><b>Address and port:</b> on a building network the device has the controller's own IP address and the standard port 47808 (0xBAC0), and Who-Is is broadcast to the whole subnet, not sent to one address.</li>
+      <li><b>Routers and BBMDs:</b> broadcasts stop at IP routers; BACnet uses a <a href="../career/c02-bms-protocols-commissioning.html#bacnet-networks-ip-ms-tp-routers-and-bbmds">BBMD</a>, or registers as a foreign device, to cross them (<a href="p125-bms-bacnet-modbus-integration-diagnostics.html">P125 · integration faults</a>).</li>
+      <li><b>MS/TP:</b> many field controllers sit on RS-485 behind a router; the services are the same, the wire is not (<a href="p207-fix-an-rs-485-field-bus.html">P207</a>).</li>
+      <li><b>On Windows:</b> YABE (Yet Another BACnet Explorer) is a free graphical client that does the same discovery, reads and writes in a tree view, and it comes with its own simulated room controller. The first video below installs it.</li>
+      <li><b>On a front end:</b> Niagara, Desigo CC and the others discover devices and map these same objects into their stations (<a href="p112-niagara-four-workbench-integration.html">P112</a>).</li>
+    </ul>
+
+    <h2 id="show-it">Show it to an employer</h2>
+    <p>Keep the two scripts, your shell transcript, <code>trend.csv</code> and a chart of it, and a one-page point list of Room-101 (object, name, units, writable, what it proves). That is evidence an interviewer can ask about (<a href="../career/c12-portfolio-study-plan.html">C12 · portfolio</a>, <a href="../career/c22-first-bms-job.html">C22 · the first BMS job</a>). Describe it as what it is, a lab, for example: <i>"Built a BACnet/IP test bench with a simulated room controller; discovered it with Who-Is, read and wrote points with ReadProperty, ReadPropertyMultiple and WriteProperty at priority 8, released overrides, and logged a commissioning trend."</i> A lab you can explain in detail persuades more than a claim of site experience that one question can undo.</p>
+
+    <h2 id="video">Watch</h2>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=7hbPlBIz13Y">YABE Yet Another BACnet Explorer Installation Guide · Fusion Automate</a><br>Installing the free Windows BACnet client named in this lesson. Watch for where the download comes from and each install step, so you can repeat them on a Windows computer.</p>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=HOapQkCxCHk">How to Read Data of BACnet IP Room Simulator Device in Python · Fusion Automate</a><br>Python used as a BACnet client to read a simulated room device, the same idea as this lab. Watch for the device address and the object identifiers it reads, and compare them with Figure 1.</p>
+
+    <h2 id="final-check">Final checks</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Check</th><th scope="col">Pass if</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Discovery</th><td>Who-Is returns device 1001 at 127.0.0.1:47809</td></tr>
+        <tr><th scope="row">Point list</th><td>Seven objects, matching the table you wrote</td></tr>
+        <tr><th scope="row">Command and proof</th><td>Fan status reads inactive at once and active within about 5 s</td></tr>
+        <tr><th scope="row">Override and release</th><td>The setpoint reads 24.5 after the write at 8 and returns to 22.0 after writing null at 8</td></tr>
+        <tr><th scope="row">Trend</th><td>trend.csv holds 15 rows; the temperature falls about 0.08 K/s with the valve at 100%</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="check-yourself">Check yourself</h2>
+    <details class="quiz"><summary>An operator wrote 24 °C at priority 8 last month. The program writes 22 °C at 16. What is the setpoint?</summary><div class="answer"><p><strong>24 °C</strong>, until someone writes null at priority 8.</p></div></details>
+    <details class="quiz"><summary>The fan command reads active but the status stays inactive for a minute. What does it mean on site?</summary><div class="answer"><p>No <strong>proof of airflow</strong>: the fan is not running, or its current switch or wiring is faulty (P79).</p></div></details>
+    <details class="quiz"><summary>Why did 26.06 come back as 26.059999465942383?</summary><div class="answer"><p>The value travels as a <strong>32-bit REAL</strong>, which cannot hold 26.06 exactly.</p></div></details>
+    <details class="quiz"><summary>Who-Is finds nothing on a real network. Two things to check?</summary><div class="answer"><p>That you are on the <strong>same subnet or a BBMD</strong> forwards broadcasts, and that <strong>UDP 47808</strong> is not blocked by a firewall.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can run a simulated BACnet device and discover it.</span></li>
+      <li><input type="checkbox"><span>I can read single and multiple properties and explain the object list.</span></li>
+      <li><input type="checkbox"><span>I can write at a chosen priority and release the write.</span></li>
+      <li><input type="checkbox"><span>I can log and read a commissioning trend.</span></li>
+      <li><input type="checkbox"><span>I can describe this lab accurately in an interview.</span></li>
+    </ul>
+    <a class="crosslink" href="p38-bacnet-point-commissioning.html">P38 · Commission a BACnet room-controller point</a>
+    <a class="crosslink" href="p112-niagara-four-workbench-integration.html">P112 · The same points in a Niagara station</a>
+    <a class="crosslink" href="../career/c02-bms-protocols-commissioning.html">C02 · BMS protocols and commissioning</a>
+  </main>
+</div>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-draw"></script>
+</body>
+</html>

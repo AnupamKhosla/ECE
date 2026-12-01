@@ -613,7 +613,7 @@
   100% current (66 A), junctions on top of the heatsink, placing the thermal cut-out, and the heat run at 40 °C with
   the winding temperature by resistance. Calculated and simulated; nothing built. W13, W14 and W21 link to it.
 
-## Australian TAFE courses: syllabus, textbooks, training gear and free software tutorials (owner, 2026-12-01) — Asked: 1×
+## Australian TAFE courses: syllabus, textbooks, training gear and free software tutorials (owner, 2026-12-01) — Asked: 2×
 - Owner, 1 Dec 18:28 IST: "how about you find text books and syllabus used in some ece dimploma or certivifacte course
   of tafe like hvac or bms or like niagra etc software free ones e.g. node red etc stuff and add tutorials for that as
   well? meaning you could see how aussie speicific teaching happens for ece so i can match aussie people and which
@@ -623,4 +623,27 @@
 - Already in the course: the TAFE NSW UEE30920 crosswalk (docs/practical-course-crosswalk.md), P112 Niagara Workbench,
   P38/P125 BACnet, P14 Modbus, P18 ESP32 MQTT, C11 licences.
 - Research 1 Dec (8 web searches): docs/australian-tafe-research.md.
-- Status: plan given to the owner 1 Dec; waiting for his go before building.
+- Owner again, 1 Dec ~18:35 IST (2nd ask, clarifying it and giving the go): "My point was more abstract and genralosed,
+  node red was just an example, just like you found yabe simulated device, that is exactly what i wanted. I mean Aussie
+  citozens when they do ece engineering or electroc enginnering or those certifacte or trade xourses what kind of jobs
+  do they get. My ppint was our foudation we can i spire from official sources and books from aussie style. So now go
+  on and enhance our books, if needed add new sections. Put it this way, if i go to electronic company and hand them
+  my resume and tell them all on job things like niagra, mobis etc tell them i have similar experience from india they
+  might gove me a shot because i showcase i know the stuff".
+- Goal: hands-on, showable practice with the tools Australian jobs name (BACnet, Modbus, Niagara-style platforms),
+  using free simulators like YABE's; the jobs Australians get from each course; the foundation shaped by official
+  Australian units and textbooks.
+- Status: building (1 Dec), free BMS labs first.
+  - Done 1 Dec: BMS Part 5 "A free home lab: the tools the adverts name", P225 free BACnet lab (simulated room
+    controller in bacpypes3, discover, read, command with proof, override and release at priority 8, trend CSV,
+    how to show it to an employer). Tested on this Mac; linked from C02 and P38.
+  - Next: P226 Modbus TCP meter lab (simulator and client tested 1 Dec), a Node-RED front-end lab, a careers page
+    on the jobs Australians get from each course, and a crosswalk of official units to our chapters.
+
+## Do BMS jobs take people without an electrical or HVAC licence? (owner, question, 2026-12-01) — Asked: 1×
+- Owner, 1 Dec: "It just makes be worried that are you sure BMS allow non electric or non hvac license people".
+- Answer 1 Dec, from docs/career-target-analysis.md (SEEK adverts read 30 Nov, and Energy Safe Victoria and ARC):
+  in 72 BMS technician adverts, 39 name no licence, 12 require an electrical licence, 16 prefer one or accept one of
+  several backgrounds, 5 unclear; in 60 other BMS adverts (engineers and others) 55 name none. Victoria requires a
+  licensed electrician for work above 50 V AC (230 V supplies, motors, panels); 24 V controls are below that. The
+  refrigerant licence is only for handling refrigerant. Status: answered.
