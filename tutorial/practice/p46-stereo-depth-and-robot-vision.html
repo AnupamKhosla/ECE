@@ -22,7 +22,7 @@
     <div class="callout try"><span class="label">What you’ll use</span><p>Ruler or tape, textured cardboard and a plain or shiny sample. The browser exercise uses sample stereo measurements. An actual USB stereo camera with its viewer is optional. Keep the camera stationary and use stationary objects.</p></div>
 
     <h2>Identify the two views and coordinate frame</h2>
-    <p>Two horizontally separated images see the same detail at different pixel positions. After <b>rectification</b>, matched features lie on the same horizontal image row. Their horizontal separation is <b>disparity</b>. A textured target is easier to match than a plain wall. Know which camera frame your depth is relative to.</p>
+    <p>Two horizontally separated images see the same detail at different pixel positions. After <b>rectification</b>, matched features lie on the same horizontal image row. Their horizontal separation is <b><a href="../theory/t36-camera-optics-and-depth.html#stereo-disparity-estimates-the-distance">disparity</a></b>. A textured target is easier to match than a plain wall. Know which camera frame your depth is relative to.</p>
     <div class="photo-pair">
       <figure class="course-photo">
         <img src="../assets/photos/labs/depth.jpg" width="720" height="960" loading="lazy" decoding="async" alt="RealSense D435 stereo depth camera mounted on a tripod">
@@ -62,11 +62,28 @@
     <p class="course-video"><b>Watch on YouTube</b> · Look for what happens to depth when the relative camera geometry moves or is corrected. <a href="https://www.youtube.com/watch?v=GoEtPvwqMS8">Dynamic Calibration: Keeping Stereo Depth Accurate · Luxonis</a>.</p>
 
     <h2>Separate calibration, units and poor matches</h2>
-    <p>A consistent ×1000 error is a unit mismatch candidate. A distance-dependent error can come from calibration or disparity. A hole that follows a shiny surface points toward matching or sensing conditions. If all targets are shifted after camera movement, check the camera-to-base transform. For your camera, save intrinsics, baseline, depth units, stream resolution and the data-quality setting.</p>
+    <p>A consistent ×1000 error is a unit mismatch candidate. A distance-dependent error can come from calibration or disparity. A hole that follows a shiny surface points toward matching or sensing conditions. If all targets are shifted after camera movement, check the <a href="../theory/t36-camera-optics-and-depth.html#the-camera-and-the-robot-need-a-common-frame">camera-to-base transform</a>. For your camera, save intrinsics, baseline, depth units, stream resolution and the data-quality setting.</p>
     <p>Follow the official rectification/model references and your camera’s viewer documentation. <a href="https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html">OpenCV calibration and stereo models</a> · <a href="https://docs.luxonis.com/overview/toplevel-features/depth">Luxonis depth documentation</a>.</p>
 
     <h2>Set up a defensible depth gate</h2>
     <p>For the worked example, mark a result unusable if fewer than 80% of the region’s pixels are valid, the sample is stale or the depth error exceeds a ground-truth check you choose. Log the cause and the test distances. Produce a software-only result before associating the measurement with a physical motion controller.</p>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>With f = 600 px and B = 75 mm, what disparity does a target at 750 mm give?</summary><div class="answer"><p>d = f × B ÷ Z = 45,000 ÷ 750 = <strong>60 px</strong>.</p></div></details>
+    <details class="quiz"><summary>What depth does a 30 px disparity give?</summary><div class="answer"><p>Z = 45,000 ÷ 30 = <strong>1,500 mm</strong>.</p></div></details>
+    <details class="quiz"><summary>Compare a 1 px disparity error at 750 mm and at 1,500 mm.</summary><div class="answer"><p>At 750 mm, 61 px instead of 60 px gives 737.7 mm, about 12 mm out. At 1,500 mm, 31 px instead of 30 px gives 1,451.6 mm, about 48 mm out. Doubling the distance makes the error <strong>about four times larger</strong>.</p></div></details>
+    <details class="quiz"><summary>Every reading is 1,000 times the ruler distance. What do you check first?</summary><div class="answer"><p>The <strong>depth units</strong>: for example millimetres read as metres, or a raw scale factor not applied.</p></div></details>
+    <details class="quiz"><summary>A region’s median depth matches the ruler but only 72% of its pixels are valid. Can the robot use it?</summary><div class="answer"><p><strong>No</strong>. The worked gate needs at least 80% valid pixels. Log the cause and the surface.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I calculate depth from focal length, baseline and disparity.</span></li>
+      <li><input type="checkbox"><span>I explain why depth error grows with distance.</span></li>
+      <li><input type="checkbox"><span>I compare the median valid depth of a region with a ruler.</span></li>
+      <li><input type="checkbox"><span>I measure the share of valid pixels and treat sentinels as invalid.</span></li>
+      <li><input type="checkbox"><span>I tell unit, calibration and matching faults apart by their pattern.</span></li>
+      <li><input type="checkbox"><span>I record intrinsics, baseline, units and resolution with each test.</span></li>
+    </ul>
 
     <div class="callout why">
       <span class="label">Why it works</span>

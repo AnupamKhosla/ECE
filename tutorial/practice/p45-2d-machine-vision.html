@@ -33,7 +33,7 @@
         <figcaption>A fixed tray holds workpieces in predictable locations at a real pick-and-place station. Use a simple fixture with the ruler and part at the same height in this exercise.<br><small>Photo by Lexington Medical, Inc, scaled for the course. <a href="https://commons.wikimedia.org/wiki/File:Lexington_Medical,_Inc._Manufacturing_Robot_Arm.jpg">Original</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a>.</small></figcaption>
       </figure>
     </div>
-    <p>Start with a straight-on still image. Mark a 20.0 mm distance on the ruler and record its pixel width in the image. A ruler mark 200 px wide gives 10 px/mm in that plane. Capture a second picture after moving the camera or lifting the washer. Check whether that conversion still fits.</p>
+    <p>Start with a straight-on still image. Mark a 20.0 mm distance on the ruler and record its <a href="../theory/t36-camera-optics-and-depth.html#a-pixel-to-millimetre-conversion-has-conditions">pixel width</a> in the image. A ruler mark 200 px wide gives 10 px/mm in that plane. Capture a second picture after moving the camera or lifting the washer. Check whether that conversion still fits.</p>
 
     <h2>Measure three frames before setting thresholds</h2>
     <p>Measure the outside width of each washer. At 10 px/mm, 120 px means 12.0 mm and 159 px means 15.9 mm. Use a physical reference to verify. Example training rule: accept 15.5–16.5 mm when one clearly visible target lies fully inside the region of interest. Reject partial, blended or missing outlines.</p>
@@ -68,7 +68,7 @@
     <p>White on the mask shows pixels darker than the selected cutoff. The trainer groups connected pixels, ignores tiny marks and compares the width of one remaining silhouette against the example rule. It marks multiple or clipped shapes for review. Two touching washers can merge into one wide shape, so inspect the mask as well as the decision. Keep the original pixel scale when exporting the crop.</p>
 
     <h2>Move from manual measurement to OpenCV</h2>
-    <ol class="steps"><li>Crop the fixed region of interest. Convert to grayscale and threshold the dark silhouette against the light background. Mark the two physical ruler positions outside the part region.</li><li>Use OpenCV’s external contours and compute a bounding box. Check that exactly one candidate is present above your noise area threshold and that its box stays away from the crop border.</li><li>Save both the original and the mask. Vary exposure and lighting and compare accepted and rejected frames. If the shape changes orientation, use a better shape measurement or constrain it with the fixture.</li></ol>
+    <ol class="steps"><li>Crop the fixed region of interest. Convert to grayscale and threshold the dark silhouette against the light background. Mark the two physical ruler positions outside the part region.</li><li>Use OpenCV’s external contours and compute a bounding box. Check that exactly one candidate is present above your noise area threshold and that its box stays away from the crop border.</li><li>Save both the original and the mask. Vary <a href="../theory/t36-camera-optics-and-depth.html#exposure-has-a-time-and-a-duration">exposure</a> and lighting and compare accepted and rejected frames. If the shape changes orientation, use a better shape measurement or constrain it with the fixture.</li></ol>
     <p>The OpenCV examples give working commands for thresholding and retrieving the contours. <a href="https://docs.opencv.org/4.x/d7/d4d/tutorial_py_thresholding.html">OpenCV thresholding</a> · <a href="https://docs.opencv.org/4.x/d4/d73/tutorial_py_contours_begin.html">OpenCV contours</a>.</p>
 
     <h2>Check that a second setup gives the same decision</h2>
@@ -77,6 +77,23 @@
 
     <h2>Record the camera settings and the acceptance rule</h2>
     <p>Keep one accepted image with its measurements, one out-of-spec part, two unusable frames and independent measurements from the caliper. Include focus, lamp position and working distance so someone can reproduce the setup.</p>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>A 20.0 mm ruler span is 200 px wide. How wide is a washer that measures 159 px?</summary><div class="answer"><p>200 ÷ 20 = 10 px/mm, so <strong>15.9 mm</strong>, inside the 15.5–16.5 mm band.</p></div></details>
+    <details class="quiz"><summary>The camera moves closer and the 20.0 mm span now reads 230 px. A washer reads 183 px. What is its width?</summary><div class="answer"><p>The scale is 11.5 px/mm, so <strong>15.9 mm</strong>. The old 10 px/mm scale would give 18.3 mm and a false reject.</p></div></details>
+    <details class="quiz"><summary>Why reject the frame with two touching washers instead of measuring it?</summary><div class="answer"><p>The 252 px blob is <strong>not one part</strong>. The rule needs one clear outline fully inside the region.</p></div></details>
+    <details class="quiz"><summary>Glare cuts one edge and the washer reads 146 px. What does that frame tell you?</summary><div class="answer"><p>14.6 mm looks undersize, but the cause is <strong>the lighting, not the part</strong>. Reject the frame and fix the light.</p></div></details>
+    <details class="quiz"><summary>Why does the reseated group spanning 15.1–16.8 mm fail the setup?</summary><div class="answer"><p>Its 1.7 mm spread is <strong>wider than the 1.0 mm band</strong>, so placement alone can change the decision.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I fix the camera, light and target in repeatable positions.</span></li>
+      <li><input type="checkbox"><span>I calibrate pixels per millimetre in the plane of the part.</span></li>
+      <li><input type="checkbox"><span>I recheck the scale after the camera or the part moves.</span></li>
+      <li><input type="checkbox"><span>I reject frames with merged, clipped or glare-cut outlines.</span></li>
+      <li><input type="checkbox"><span>I compare repeat and reseated measurements with the acceptance band.</span></li>
+      <li><input type="checkbox"><span>I record focus, lamp position and working distance with the rule.</span></li>
+    </ul>
 
     <div class="callout why">
       <span class="label">Why it works</span>
