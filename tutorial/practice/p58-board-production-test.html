@@ -21,6 +21,12 @@
 
     <h2>Make passing through the fixture repeatable</h2>
     <p>Test the simple 5 V LED circuit from P48. A breadboard, taped base and clipped wires are enough for a first fixture. Use a locator that puts the board in the same position and blocks the reversed orientation. Label the connection points for 5V_IN, ground and LED_A. When you move to spring probes, match them to the board pads, support the board and keep the insulator between probes intact.</p>
+    <figure>
+      <svg viewBox="0 0 700 222" role="img" aria-label="A current-limited 5 volt bench supply feeds the board under test through two fixture contacts. On the board, the 5V_IN pad, about 5.0 volts, leads through R1, 330 ohms, with about 3.0 volts across it and about 9 milliamps, to the LED_A pad at about 2.0 volts, then through the LED to the GND pad and back to the supply. A poor fixture contact changes the readings each time the board is reseated.">
+        <rect class="f-panel s-line" x="20" y="60" width="110" height="130" rx="6" style="stroke-width:1.4"/><text class="t t-small t-bold" x="75" y="112" text-anchor="middle">Bench supply</text><text class="t t-small" x="75" y="128" text-anchor="middle">5 V, current-</text><text class="t t-small" x="75" y="142" text-anchor="middle">limited</text><text class="t t-bold" x="138" y="76">+</text><text class="t t-bold" x="138" y="166">−</text><rect class="s-line" x="220" y="40" width="380" height="150" rx="8" fill="none" style="stroke-width:1.2;stroke-dasharray:5 4"/><text class="t t-small" x="590" y="182" text-anchor="end">board under test</text><path class="s-line" d="M130 80 H300 M360 80 H440 M470 80 H540 V170 H130" fill="none" style="stroke-width:2"/><rect class="f-wash s-line" x="300" y="72" width="60" height="16" style="stroke-width:1.6"/><path class="f-red s-line" d="M440 68 L470 80 L440 92 Z" style="stroke-width:1.4;fill-opacity:.7"/><path class="s-line" d="M470 68 V92" style="stroke-width:2.2"/><rect class="f-ink" x="257" y="75" width="10" height="10"/><rect class="f-ink" x="395" y="75" width="10" height="10"/><rect class="f-ink" x="257" y="165" width="10" height="10"/><circle class="f-amber s-line" cx="220" cy="80" r="6" style="stroke-width:1.2"/><circle class="f-amber s-line" cx="220" cy="170" r="6" style="stroke-width:1.2"/><text class="t t-small t-bold" x="262" y="66" text-anchor="middle">5V_IN</text><text class="t t-small t-bold" x="330" y="64" text-anchor="middle">R1 330 Ω</text><text class="t t-small t-bold" x="400" y="66" text-anchor="middle">LED_A</text><text class="t t-small t-bold" x="455" y="60" text-anchor="middle">LED</text><text class="t t-small t-bold" x="262" y="160" text-anchor="middle">GND</text><text class="t t-small t-blue" x="262" y="104" text-anchor="middle">≈ 5.0 V</text><text class="t t-small t-blue" x="330" y="118" text-anchor="middle">≈ 3.0 V across</text><text class="t t-small t-blue" x="330" y="132" text-anchor="middle">≈ 9 mA</text><text class="t t-small t-blue" x="400" y="104" text-anchor="middle">≈ 2.0 V</text><text class="t t-small" x="20" y="214">Black squares: board pads. Amber circles: fixture contacts. A poor contact changes the readings each time you reseat.</text>
+      </svg>
+      <figcaption>Figure 1. The P48 LED circuit in the fixture, with the expected readings against ground and across R1. Drawn for explanation.</figcaption>
+    </figure>
     <div class="photo-pair">
       <figure class="course-photo">
         <img src="../assets/photos/labs/pogo.jpg" width="960" height="569" loading="lazy" decoding="async" alt="Loose gold spring contacts and several pogo-pin connector assemblies">
@@ -41,6 +47,75 @@
       <li>Reseat the known-good board three times and keep all three readings. A change after reseating can indicate a contact problem. Verify fixture ground and other probe paths before diagnosing the board.</li>
       <li>With power off, introduce an open connection between R1 and the LED on a separate breadboard. Prove that the powered check catches it. On another board compare a reversed LED to the assembly drawing during unpowered inspection. Restore the reference board and reproduce the original pass.</li>
     </ol>
+    <p>Turn the readings into a verdict the same way every time. Enter what you measured; the presets are the worksheet’s rows plus three faults to practise on.</p>
+    <div class="widget" id="p58-w">
+      <span class="label">Interactive · Readings to a verdict</span>
+      <div style="display:flex;flex-wrap:wrap;gap:.3em;margin-bottom:.6em" id="p58-pre"></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.4em 1em">
+        <label>5V_IN to GND, V <input type="number" id="p58-vin" value="4.99" step="0.01"></label>
+        <label>LED_A to GND, V <input type="number" id="p58-va" value="1.95" step="0.01"></label>
+        <label>Across R1, V <input type="number" id="p58-vr" value="3.04" step="0.01"></label>
+        <label>R1 measured, Ω <input type="number" id="p58-r" value="329" step="1"></label>
+        <label>Band low, mA <input type="number" id="p58-lo" value="7" step="0.5"></label>
+        <label>Band high, mA <input type="number" id="p58-hi" value="11" step="0.5"></label>
+        <label>Reseat 2, across R1, V <input type="number" id="p58-s2" value="3.03" step="0.01"></label>
+        <label>Reseat 3, across R1, V <input type="number" id="p58-s3" value="3.05" step="0.01"></label>
+        <label><input type="checkbox" id="p58-lit" checked> LED visibly lit</label>
+      </div>
+      <svg viewBox="0 0 600 70" id="p58-g" role="img" aria-label="The current through R1 on a 0 to 15 milliamp scale against the acceptance band, with the three reseat readings." style="width:100%;height:auto;margin:6px 0"></svg>
+      <div class="readings">
+        <div><small>Current from across R1</small><span class="out" id="p58-i">–</span></div>
+        <div><small>(IN − LED_A) against across R1</small><span class="out" id="p58-m">–</span></div>
+        <div><small>Spread over three seatings</small><span class="out" id="p58-sp">–</span></div>
+        <div><small>Result</small><span class="out" id="p58-res">–</span></div>
+      </div>
+      <p id="p58-v"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function n(id) { return parseFloat(g(id).value); }
+      var P = [
+        ['A00 known good', 4.99, 1.95, 3.04, 329, 3.03, 3.05, true],
+        ['A01 open R1 to LED', 4.99, 0, 0.02, 330, 0.02, 0.01, false],
+        ['Poor fixture contact', 4.97, 1.95, 3.03, 329, 2.62, 3.01, true],
+        ['Resistive joint', 4.99, 1.96, 2.78, 329, 2.79, 2.78, true],
+        ['220 \u03a9 fitted', 4.99, 2.02, 2.97, 220, 2.96, 2.97, true],
+        ['Supply sagging', 4.41, 1.93, 2.48, 329, 2.47, 2.48, true]
+      ];
+      function upd() {
+        var vin = n('p58-vin'), va = n('p58-va'), vr = n('p58-vr'), r = n('p58-r'), lo = n('p58-lo'), hi = n('p58-hi'), s2 = n('p58-s2'), s3 = n('p58-s3'), lit = g('p58-lit').checked;
+        if ([vin, vr, r, lo, hi].some(isNaN) || r <= 0) { g('p58-v').textContent = 'Enter the input voltage, the voltage across R1, R1 and the band.'; return; }
+        var i = vr / r * 1000, seats = [vr, s2, s3].filter(function (x) { return !isNaN(x); }).map(function (x) { return x / r * 1000; });
+        var spread = Math.max.apply(null, seats) - Math.min.apply(null, seats), mis = isNaN(va) ? NaN : (vin - va) - vr;
+        g('p58-i').textContent = i.toFixed(2) + ' mA';
+        g('p58-m').textContent = isNaN(mis) ? '\u2013' : (mis >= 0 ? '+' : '\u2212') + Math.abs(mis).toFixed(2) + ' V';
+        g('p58-sp').textContent = spread.toFixed(2) + ' mA';
+        var res, v;
+        if (vin < 4.75) { res = 'hold'; v = 'The supply reads ' + vin.toFixed(2) + ' V at the board. Check the supply, its current limit and the fixture’s IN and ground contacts before judging the board.'; }
+        else if (spread > 0.3) { res = 'hold'; v = 'The same board gives currents ' + seats.map(function (x) { return x.toFixed(1); }).join(', ') + ' mA over three seatings. The board has not changed, so the fixture contact has: stop pass and fail decisions until it is fixed.'; }
+        else if (vr < 0.1) { res = 'fail'; v = 'Almost no voltage across R1, so almost no current: the series path is open. Inspect the R1-to-anode net and the LED with the power off.'; }
+        else if (!isNaN(mis) && Math.abs(mis) > 0.1) { res = 'fail'; v = 'The drops do not add up: ' + Math.abs(mis).toFixed(2) + ' V is lost between the pads somewhere other than R1, the mark of a poor solder joint or track. Measure across each joint in the path.'; }
+        else if (i < lo || i > hi) { res = 'fail'; v = 'The current, ' + i.toFixed(1) + ' mA, is outside the ' + lo + '\u2013' + hi + ' mA band. ' + (i > hi ? 'Check R1’s value against the drawing.' : 'Check R1’s value and the LED type.'); }
+        else if (!lit) { res = 'fail'; v = 'The current is in band but the LED is not visibly lit: check the LED type and orientation against the drawing.'; }
+        else { res = 'pass'; v = 'In band, the drops add up and the three seatings agree. Record it, then retest the known-good board at the end of the session.'; }
+        g('p58-res').textContent = res; g('p58-v').textContent = v;
+        var X = function (m) { return 30 + Math.max(0, Math.min(15, m)) / 15 * 540; }, h = '';
+        h += '<rect class="f-green" x="' + X(lo).toFixed(1) + '" y="14" width="' + (X(hi) - X(lo)).toFixed(1) + '" height="26" style="fill-opacity:.25"/>';
+        h += '<path class="s-line" d="M30 40 H570" style="stroke-width:1"/>';
+        [0, 3, 6, 9, 12, 15].forEach(function (m) { h += '<path class="s-line" d="M' + X(m) + ' 40 v4" style="stroke-width:1"/><text class="t t-small" x="' + X(m) + '" y="58" text-anchor="middle">' + m + (m === 15 ? ' mA' : '') + '</text>'; });
+        seats.forEach(function (m, k) { h += '<circle class="' + (k ? 'f-grey' : 'f-blue') + '" cx="' + X(m).toFixed(1) + '" cy="' + (22 + k * 7) + '" r="' + (k ? 3.5 : 5) + '"/>'; });
+        h += '<text class="t t-small t-green" x="' + ((X(lo) + X(hi)) / 2).toFixed(1) + '" y="10" text-anchor="middle">acceptance band</text>';
+        g('p58-g').innerHTML = h;
+      }
+      P.forEach(function (p) {
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = p[0];
+        b.addEventListener('click', function () { g('p58-vin').value = p[1]; g('p58-va').value = p[2]; g('p58-vr').value = p[3]; g('p58-r').value = p[4]; g('p58-s2').value = p[5]; g('p58-s3').value = p[6]; g('p58-lit').checked = p[7]; upd(); });
+        g('p58-pre').appendChild(b);
+      });
+      ['p58-vin', 'p58-va', 'p58-vr', 'p58-r', 'p58-lo', 'p58-hi', 'p58-s2', 'p58-s3'].forEach(function (id) { g(id).addEventListener('input', upd); }); g('p58-lit').addEventListener('change', upd); upd();
+    })();
+    </script>
     <figure class="course-photo">
       <img src="../assets/photos/labs/fixture.png" width="556" height="384" loading="lazy" decoding="async" alt="Diagram of a board held in a test fixture above a row of spring probes">
       <figcaption>The fixture clamps the board so each probe reaches the same pad every time. Prove locator alignment and repeatable contact before blaming the board.<br><small>Illustration by Mansan321. <a href="https://commons.wikimedia.org/wiki/File:PCB_test_fixture.png">Original diagram</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>.</small></figcaption>
@@ -52,6 +127,22 @@
     <p>A useful test record leaves a second technician able to reproduce a failure. Write which observation failed, how you separated board and fixture, and the measured results after the repair. If a known-good board fails intermittently, stop using that fixture for pass/fail decisions until the contact or procedure is fixed.</p>
     <h2>Try a short workshop interview demonstration</h2>
     <p>Ask someone to choose one of the safe setups you have already tested. They can give you a good board, an open LED path or a poor fixture connection, with power off before setup. Give yourself 15 minutes. Record the reference check, the decisive reading and whether you can close the job. When a contact fault makes the fixture unreliable, hold the unit and explain what you would retest. Add one photo that shows the point you measured and keep the result as a one-page workshop sample. <a href="../career/c20-ludhiana-melbourne-technician-jobs.html">C20 · Match this sample to an employer role</a>.</p>
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>5.0 V at 5V_IN, 2.0 V at LED_A and 330 Ω. What is the current?</summary><div class="answer"><p>(5.0 − 2.0) ÷ 330 ≈ <strong>9.1 mA</strong>, inside the 7–11 mA band.</p></div></details>
+    <details class="quiz"><summary>The known-good board reads 9.2, 9.1 and 6.4 mA over three seatings. What do you conclude?</summary><div class="answer"><p>The <strong>fixture contact</strong> is unreliable, not the board. Stop pass and fail decisions until the contact or the procedure is fixed.</p></div></details>
+    <details class="quiz"><summary>Why measure across R1 as well as both pad voltages?</summary><div class="answer"><p>If IN minus LED_A differs from the drop across R1, voltage is being <strong>lost somewhere else</strong>, such as a poor joint. The cross-check finds it.</p></div></details>
+    <details class="quiz"><summary>Why look for a reversed LED before power is applied?</summary><div class="answer"><p>Inspection against the <strong>assembly drawing</strong> finds it without stressing parts. Powered, it only shows as no current, not the reason.</p></div></details>
+    <details class="quiz"><summary>Why retest the known-good board at the end of the session?</summary><div class="answer"><p>It proves the <strong>fixture still works</strong>. Otherwise a fixture fault that appeared during the session could be blamed on the boards.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I inspect orientation and check for a supply short with the power off.</span></li>
+      <li><input type="checkbox"><span>I write the acceptance band before testing an unknown board.</span></li>
+      <li><input type="checkbox"><span>I reseat the known-good board three times and compare the readings.</span></li>
+      <li><input type="checkbox"><span>I cross-check the pad voltages against the drop across R1.</span></li>
+      <li><input type="checkbox"><span>I record unit, revisions, readings and the retest after repair.</span></li>
+    </ul>
+
     <div class="callout why">
       <span class="label">Why it works</span>
       <p><a href="../theory/t24-measurement-datasheets.html">T24 · Measurement limits</a><br><a href="../theory/t26-pcb-rework-esd.html">T26 · Pads and solder joints</a><br><a href="../theory/t40-pcb-layout-and-emc.html">T40 · Layout and probe access</a></p>
