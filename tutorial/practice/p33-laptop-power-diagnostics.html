@@ -21,7 +21,7 @@
     <p>For USB-C input faults, <a href="p87-laptop-usb-c-charging.html">P87 tests the source and negotiated input</a> before the board rail checks in this chapter.</p>
 
     <h2>Learn the four checks on one regulator</h2>
-    <p>A <b>rail</b> is a supply connection shared by parts that need the same voltage. A 3.3 V rail can feed the logic for many devices. <b>IN</b> is the voltage presented to the regulator. <b>EN</b> (enable) is a control signal that requests operation. <b>OUT</b> is the voltage it makes. Some regulators also give a <b>power-good</b> signal when the output is in range. A regulator can have input power and a correct zero reading at its output while it waits for EN.</p>
+    <p>A <b><a href="../theory/t27-board-power-sequencing.html#power-path-and-control-path">rail</a></b> is a supply connection shared by parts that need the same voltage. A 3.3 V rail can feed the logic for many devices. <b>IN</b> is the voltage presented to the regulator. <b>EN</b> (enable) is a control signal that requests operation. <b>OUT</b> is the voltage it makes. Some regulators also give a <b>power-good</b> signal when the output is in range. A regulator can have input power and a correct zero reading at its output while it waits for EN.</p>
     <figure>
       <svg viewBox="0 0 660 240" role="img" aria-labelledby="rail-map-title rail-map-desc">
         <title id="rail-map-title">Power and enable paths in the two-rail trainer</title>
@@ -60,6 +60,115 @@
       </tbody>
     </table></div>
     <p>Turn off power before removing the input jumper. Bring the current-limited trainer back up and measure each node. The same zero at RUN can mean the regulator received no request or that supply never reached it. Put the jumper back with power off and prove both rails again. Replacing regulator B would leave either fault in place.</p>
+    <h2>Predict the readings for each fault</h2>
+    <p>Each fault below hides inside the trainer, as it would on a board: the drawing never shows it. Set the jumper and the switch, predict the five readings, then compare. The mystery option picks a fault without naming it.</p>
+    <div class="widget" id="p33-w">
+      <span class="label">Interactive · Two-rail trainer with hidden faults</span>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.3em 1em;align-items:end">
+        <label class="lab-check"><input type="checkbox" id="p33-j" checked> Input jumper fitted</label>
+        <label class="lab-check"><input type="checkbox" id="p33-sw"> Run switch closed</label>
+        <label>Fault <select id="p33-f" style="display:block;margin-top:4px;width:100%;max-width:none"><option value="none">No fault</option><option value="sw">Switch contact broken</option><option value="a">Regulator A failed</option><option value="b">Regulator B failed</option><option value="pd">10 kΩ pull-down missing</option><option value="mystery">Mystery fault</option></select></label>
+      </div>
+      <svg viewBox="0 0 680 190" role="img" aria-label="The trainer: a 5 V supply feeds both regulators through a jumper. Regulator A makes STBY, which reaches regulator B's enable through the run switch. A 10 kilohm resistor pulls enable to return. B makes RUN into a 1 kilohm load. Node dots turn green when powered, grey at 0 V and amber when floating." style="margin-top:.6em">
+        <rect x="10" y="20" width="66" height="44" class="f-panel s-line"/>
+        <text x="43" y="39" class="t-bold" text-anchor="middle">5 V</text>
+        <text x="43" y="55" class="t-small" text-anchor="middle">supply</text>
+        <path d="M43 64V165M76 40H115M145 40H500M240 40V70M500 40V70M270 130V165M520 130V165M320 100H370M410 100H570M440 100V118M440 148V165M570 100H630V118M630 148V165M43 165H630" class="s-line" fill="none"/>
+        <circle cx="115" cy="40" r="3" class="f-ink"/><circle cx="145" cy="40" r="3" class="f-ink"/>
+        <line id="p33-jb" x1="115" y1="40" x2="145" y2="40" class="s-line" style="stroke-width:3"/>
+        <text x="130" y="58" class="t-small" text-anchor="middle">jumper</text>
+        <rect x="220" y="70" width="100" height="60" class="f-wash s-line"/>
+        <text x="270" y="91" class="t-bold" text-anchor="middle">A</text>
+        <text x="270" y="106" class="t-small" text-anchor="middle">regulator</text>
+        <text x="270" y="121" class="t-small" text-anchor="middle">EN tied to IN</text>
+        <rect x="470" y="70" width="100" height="60" class="f-wash s-line"/>
+        <text x="520" y="96" class="t-bold" text-anchor="middle">B</text>
+        <text x="520" y="112" class="t-small" text-anchor="middle">regulator</text>
+        <circle cx="370" cy="100" r="3" class="f-ink"/><circle cx="410" cy="100" r="3" class="f-ink"/>
+        <line id="p33-sb" x1="370" y1="100" x2="404" y2="82" class="s-line" style="stroke-width:3"/>
+        <text x="390" y="122" class="t-small" text-anchor="middle">run switch</text>
+        <rect x="434" y="118" width="12" height="30" class="f-panel s-line"/>
+        <text x="428" y="137" class="t-small" text-anchor="end">10 kΩ</text>
+        <rect x="624" y="118" width="12" height="30" class="f-panel s-line"/>
+        <text x="642" y="137" class="t-small">1 kΩ</text>
+        <text x="100" y="181" class="t-small">common return</text>
+        <text x="100" y="28" class="t-small" text-anchor="middle">SRC</text>
+        <text x="180" y="30" class="t-small" text-anchor="middle">IN</text>
+        <text x="345" y="90" class="t-small" text-anchor="middle">STBY</text>
+        <text x="445" y="90" class="t-small" text-anchor="middle">EN</text>
+        <text x="600" y="90" class="t-small" text-anchor="middle">RUN</text>
+        <circle id="p33-n0" cx="100" cy="40" r="5" class="f-green s-line"/>
+        <circle id="p33-n1" cx="180" cy="40" r="5" class="f-green s-line"/>
+        <circle id="p33-n2" cx="345" cy="100" r="5" class="f-green s-line"/>
+        <circle id="p33-n3" cx="440" cy="100" r="5" class="f-grey s-line"/>
+        <circle id="p33-n4" cx="600" cy="100" r="5" class="f-grey s-line"/>
+      </svg>
+      <div class="readings" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+        <div><small>Source</small><span class="out" id="p33-o0">–</span></div>
+        <div><small>After jumper (IN)</small><span class="out" id="p33-o1">–</span></div>
+        <div><small>STBY</small><span class="out" id="p33-o2">–</span></div>
+        <div><small>EN at B</small><span class="out" id="p33-o3">–</span></div>
+        <div><small>RUN</small><span class="out" id="p33-o4">–</span></div>
+        <div><small>RUN load current</small><span class="out" id="p33-o5">–</span></div>
+      </div>
+      <p id="p33-v" role="status"></p>
+      <div class="lab-controls" id="p33-mc" style="display:none"><button type="button" id="p33-new">New mystery fault</button> <button type="button" id="p33-rev">Reveal the fault</button></div>
+      <noscript><p>Enable JavaScript for the trainer. The table above gives the readings without a fault.</p></noscript>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var NAMES = { none: 'There was no fault.', sw: 'The switch contact was broken.', a: 'Regulator A had failed.', b: 'Regulator B had failed.', pd: 'The 10 kΩ pull-down was missing.' };
+      var KEYS = ['none', 'sw', 'a', 'b', 'pd'];
+      var hidden = 'none', revealed = false;
+      function fm(x, d) { var r = +x.toFixed(d); if (r === 0) r = 0; return r.toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+      function solve(jumper, sw, fault) {
+        var inV = jumper ? 5 : 0;
+        var stby = inV > 4 && fault !== 'a' ? 3.3 : 0;
+        var en = sw && fault !== 'sw' ? stby : (fault === 'pd' ? null : 0);
+        var run;
+        if (inV < 4) run = 0;
+        else if (en === null) run = null;
+        else run = en > 1.5 && fault !== 'b' ? 3.3 : 0;
+        return [5, inV, stby, en, run];
+      }
+      function verdict(v, sw) {
+        if (v[1] < 4) return 'No input after the jumper, so neither regulator can run. Restore the supply path before testing A or B.';
+        if (v[2] < 1) return 'A has 5 V in and its EN is tied to its input, yet STBY is missing. A is the first stage that fails.';
+        if (v[3] === null) return 'EN is not held at any level, so RUN may be on or off. Find the missing pull-down before trusting a result.';
+        if (sw && v[3] < 1) return 'STBY is present but the request does not reach B’s EN. Test the switch and its wiring.';
+        if (v[3] > 1 && v[4] < 1) return 'B has input and enable but no output. B, or a short on RUN, is the first failing stage.';
+        if (!sw && v[4] < 1) return 'RUN is off because nothing requests it. That is correct in this state, so close the switch to test B.';
+        return 'Both rails are correct for this state.';
+      }
+      function draw() {
+        var jumper = g('p33-j').checked, sw = g('p33-sw').checked, sel = g('p33-f').value;
+        var mystery = sel === 'mystery', fault = mystery ? hidden : sel;
+        var v = solve(jumper, sw, fault);
+        g('p33-mc').style.display = mystery ? '' : 'none';
+        g('p33-jb').setAttribute('x2', jumper ? 145 : 140); g('p33-jb').setAttribute('y2', jumper ? 40 : 24);
+        g('p33-sb').setAttribute('x2', sw ? 410 : 404); g('p33-sb').setAttribute('y2', sw ? 100 : 82);
+        for (var i = 0; i < 5; i++) {
+          var x = v[i];
+          g('p33-n' + i).setAttribute('class', (x === null ? 'f-amber' : x > 1 ? 'f-green' : 'f-grey') + ' s-line');
+          g('p33-o' + i).textContent = x === null ? (i === 3 ? 'floating' : '0 or 3.30 V') : fm(x, 2) + ' V';
+        }
+        g('p33-o5').textContent = v[4] === null ? '0 or 3.3 mA' : fm(v[4], 1) + ' mA';
+        var text = verdict(v, sw);
+        if (mystery && !revealed) text = 'Mystery fault. Predict what failed from the five readings, change the switch or jumper if you need more evidence, then reveal.';
+        else if (mystery) text = NAMES[fault] + ' ' + text;
+        g('p33-v').textContent = text;
+      }
+      function newMystery() { hidden = KEYS[Math.floor(Math.random() * KEYS.length)]; revealed = false; draw(); }
+      g('p33-j').addEventListener('change', draw);
+      g('p33-sw').addEventListener('change', draw);
+      g('p33-f').addEventListener('change', function () { if (g('p33-f').value === 'mystery') newMystery(); else draw(); });
+      g('p33-new').addEventListener('click', newMystery);
+      g('p33-rev').addEventListener('click', function () { revealed = true; draw(); });
+      draw();
+    })();
+    </script>
+
 
     <h2>Transfer the sequence to a donor laptop</h2>
     <p>When a rail looks shorted, <a href="p97-laptop-board-short-isolation.html">P97 uses a protected trainer to show how to isolate the faulty branch</a>. When the diagnosis points to the whole mainboard, <a href="p98-laptop-motherboard-replacement.html">P98 shows how to qualify a compatible replacement</a>.</p>
@@ -79,10 +188,27 @@
     <tbody>
     <tr><th scope="row">Input before and after protection</th><td>Does supported adapter power reach the downstream converter?</td><td>Check a transition across the connector, fuse or input switch. A blown fuse is a symptom. Identify the reason before replacement.</td></tr>
     <tr><th scope="row">Standby rail and power request</th><td>Can the startup logic receive the power-button event?</td><td>Verify power-button flex and documented prerequisite signals before blaming the controller.</td></tr>
-    <tr><th scope="row">Run regulator IN, EN, OUT and PG</th><td>Is the stage requested, powered and confirming its output?</td><td>Use the first missing prerequisite to choose the next test. A rail expected only after sequencing can correctly be off in standby.</td></tr>
+    <tr><th scope="row">Run regulator IN, EN, OUT and PG</th><td>Is the stage requested, powered and confirming its output?</td><td>Use the <a href="../theory/t27-board-power-sequencing.html#find-where-the-sequence-stops">first missing prerequisite</a> to choose the next test. A rail expected only after sequencing can correctly be off in standby.</td></tr>
     </tbody>
     </table></div>
-    <p>Record a cold resistance or diode-mode reading with polarity, reference and setting, and compare against the same test on an identical board revision if available. A low reading alone does not establish a short or identify a part. Keep first board-level exercises to measured localization, and refer unknown rails, extensive liquid damage or data-critical devices for specialist work.</p>
+    <p>Record a cold resistance or diode-mode reading with polarity, reference and setting, and compare against the same test on an identical board revision if available. A <a href="../theory/t27-board-power-sequencing.html#resistance-and-current-clues">low reading</a> alone does not establish a short or identify a part. Keep first board-level exercises to measured localization, and refer unknown rails, extensive liquid damage or data-critical devices for specialist work.</p>
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>RUN reads 0 V with the switch closed. Which two readings tell “no request” from “no input”?</summary><div class="answer"><p><strong>EN at B and IN after the jumper</strong>. EN low points to the request path, IN missing to the supply path. Both present with RUN at 0 V points to B.</p></div></details>
+    <details class="quiz"><summary>How much current does the RUN load draw, and how much power does B waste making it?</summary><div class="answer"><p>3.3 V ÷ 1 kΩ = <strong>3.3 mA</strong>. A linear regulator such as P24’s TLV755P drops 1.7 V, so it wastes 1.7 V × 3.3 mA ≈ <strong>5.6 mW</strong>.</p></div></details>
+    <details class="quiz"><summary>How much current flows in the 10 kΩ pull-down when the switch is closed?</summary><div class="answer"><p>3.3 V ÷ 10 kΩ = <strong>0.33 mA</strong>, supplied by STBY. With the switch open it carries nothing.</p></div></details>
+    <details class="quiz"><summary>With the pull-down missing, why does closing the switch hide the fault?</summary><div class="answer"><p>The closed switch drives EN to 3.3 V directly. The fault <strong>shows only with the switch open</strong>, when EN floats. Test both states.</p></div></details>
+    <details class="quiz"><summary>On a donor laptop a run rail reads 0 V in standby. Is its regulator faulty?</summary><div class="answer"><p><strong>Not necessarily</strong>. A rail expected only after sequencing is correctly off in standby. Check its EN first.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I name a regulator’s IN, EN, OUT and power-good signals.</span></li>
+      <li><input type="checkbox"><span>I measure every node against the same return.</span></li>
+      <li><input type="checkbox"><span>I record readings with the rail requested and not requested.</span></li>
+      <li><input type="checkbox"><span>I separate a missing input, a missing request and a failed regulator.</span></li>
+      <li><input type="checkbox"><span>I change the wiring only with the power off.</span></li>
+      <li><input type="checkbox"><span>I use only documented test points on a donor laptop.</span></li>
+    </ul>
+
     <div class="callout why"><span class="label">Why it works</span><p><a href="../theory/t27-board-power-sequencing.html">T27</a> explains standby, EN and PG. <a href="../theory/t13-mosfet-physics.html">T13</a> covers protection switches, <a href="../theory/t21-switching-converters-control.html">T21</a> covers converters, and <a href="../theory/t24-measurement-datasheets.html">T24</a> covers why in-circuit readings need a reference.</p></div>
   </main>
 </div>
