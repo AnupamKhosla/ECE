@@ -432,6 +432,11 @@
   type B and C breakers, how one bad circuit hides in a whole-board insulation reading, what a BMS tech disconnects
   before an insulation test, a cable-drum bench exercise and how to read a test sheet. Calculated from first principles;
   site limits pointed to AS/NZS 3000 clauses 8.3.6 and 8.3.9 and Table 8.2. T09, P199 and W06 link to it.
+- Done 1 Dec: P205 "Test and tag plug-in equipment" (Part L): an entry-level paid job in Melbourne with no licence
+  (competent person in Victoria = licensed electrician or the UEERL0003 one-day course); the sequence for each item,
+  pass limits with their arithmetic (leakage 5/1 mA quoted from the standard by a trade article; 1 Ω and 1 MΩ as set in
+  Australian testers, to confirm), standing leakage adding up on an RCD, Table 2.4 intervals (from a test-and-tag
+  company's summary), tags and the register, and a plug-out bench exercise. P204, P197 and C24 link to it.
 
 ## More HVAC that helps in a BMS job (owner, 2026-12-01) — Asked: 1×
 - Owner, 1 Dec: "things about hvac which may help me in bms job".
