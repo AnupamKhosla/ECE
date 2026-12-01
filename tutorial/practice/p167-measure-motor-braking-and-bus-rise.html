@@ -26,16 +26,22 @@
     <p class="course-video"><b>Watch.</b> Follow the direction of current during regeneration and compare it with the rise observed at the bus capacitor. <a href="https://www.ti.com/video/6265440667001">Texas Instruments · Motor power supply voltage margin and bulk capacitance</a>.</p>
 
     <h2>Predict which path takes the energy</h2>
-    <p>Download <a href="../assets/labs/motor-braking/motor-braking.cir" download>the ngspice motor and bridge model</a>. The three model branches have the same winding, torque constant, inertia and friction. Each begins with a charged 12 V bus capacitor and zero winding current. The first two shafts start at 180 rad/s. The third represents a shaft already driven by its mechanical load to 280 rad/s. The simulation starts after the drive command has been removed.</p>
+    <p>Download <a href="../assets/labs/motor-braking/motor-braking.cir" download>the ngspice motor and bridge model</a>. The three model branches have the same winding, <a href="../theory/t58-robot-actuators-and-loads.html#current-delivers-torque-and-creates-heat">torque constant</a>, inertia and friction. Each begins with a charged 12 V bus capacitor and zero winding current. The first two shafts start at 180 rad/s. The third represents a shaft already driven by its mechanical load to 280 rad/s. The simulation starts after the drive command has been removed.</p>
     <div class="table-wrap"><table>
       <thead><tr><th scope="col">Branch</th><th scope="col">Bridge and motor conditions</th><th scope="col">Predict a measurement</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Coast</th><td>Outputs off. Initial back EMF is 10.8 V.</td><td>Check speed after 300 ms and look for a rise on the bus.</td></tr>
+        <tr><th scope="row">Coast</th><td>Outputs off. Initial <a href="../theory/t19-motors-vsds.html#brushed-dc-motors-back-emf-and-why-stall-current-is-huge">back EMF</a> is 10.8 V.</td><td>Check speed after 300 ms and look for a rise on the bus.</td></tr>
         <tr><th scope="row">Short brake</th><td>Both low-side switches on. Initial back EMF is 10.8 V.</td><td>Find the signed winding-current peak while its two terminals are held near ground.</td></tr>
         <tr><th scope="row">Back-driven coast</th><td>Outputs off. Initial back EMF is 16.8 V.</td><td>Trace a loop through the motor, two bridge diodes and the bus capacitor. Check if the rail crosses 15 V.</td></tr>
       </tbody>
     </table></div>
     <p>The netlist reports winding current as positive from terminal A through the motor toward terminal B. Positive current produces positive torque in the sign convention. While speed stays positive, negative current produces braking torque. In short brake the current circulates locally through the winding and low switches. In back-driven coast, the diode path conducts when the motor voltage can push current against the bus and both diode drops. <a href="https://www.ti.com/lit/ds/symlink/drv8833.pdf">Texas Instruments · Bridge recirculation paths</a>.</p>
+    <figure>
+      <svg viewBox="0 0 760 288" role="img" aria-label="Three copies of the same H-bridge, each with a 12 volt bus capacitor, high-side diodes from nodes A and B to the bus, low-side diodes from ground to A and B, low-side switches in parallel with them, and the motor between A and B. Coast at 180 radians per second: switches open, back EMF 10.8 volts, no current path conducts. Short brake at 180 radians per second: both low switches closed, current circulates down through switch A, along ground, up through switch B and back through the winding, up to minus 4.97 amps; the bus carries none of it. Back-driven coast at 280 radians per second: switches open, back EMF 16.8 volts drives current up through the high diode at A into the bus capacitor, through ground and up the low diode at B back into the winding, minus 0.92 amps, and the bus rises to 16.01 volts.">
+        <text class="t t-bold" x="10" y="22">Coast, 180 rad/s</text><path class="s-line" d="M40 58 H185 M40 206 H207" style="stroke-width:1.6"/><text class="t t-small" x="36" y="52">12 V bus</text><text class="t t-small" x="36" y="220">0 V</text><path class="s-line" d="M40 58 V128 M28 128 H52 M28 136 H52 M40 136 V206" style="stroke-width:1.6"/><text class="t t-small" x="54" y="156">470 µF</text><path class="s-line" d="M105 77.0 V89.0 M105 101.0 V113.0 M98 89.0 H112" style="stroke-width:1.4"/><polygon class="f-ink" points="98,101.0 112,101.0 105,89.0"/><path class="s-line" d="M105 151 V163 M105 175 V187 M98 163 H112" style="stroke-width:1.4"/><polygon class="f-ink" points="98,175 112,175 105,163"/><path class="s-line" d="M105 113 V151 M105 187 V206" style="stroke-width:1.4"/><path class="s-line" d="M105 150 H127 V164 M127 188 V202 H105 M127 164 L137 186" style="stroke-width:1.4"/><circle class="f-ink" cx="127" cy="164" r="2"/><circle class="f-ink" cx="127" cy="188" r="2"/><circle class="f-ink" cx="105" cy="132" r="2.5"/><text class="t t-small t-bold" x="99" y="126" text-anchor="end">A</text><path class="s-line" d="M185 77.0 V89.0 M185 101.0 V113.0 M178 89.0 H192" style="stroke-width:1.4"/><polygon class="f-ink" points="178,101.0 192,101.0 185,89.0"/><path class="s-line" d="M185 151 V163 M185 175 V187 M178 163 H192" style="stroke-width:1.4"/><polygon class="f-ink" points="178,175 192,175 185,163"/><path class="s-line" d="M185 113 V151 M185 187 V206" style="stroke-width:1.4"/><path class="s-line" d="M185 150 H207 V164 M207 188 V202 H185 M207 164 L217 186" style="stroke-width:1.4"/><circle class="f-ink" cx="207" cy="164" r="2"/><circle class="f-ink" cx="207" cy="188" r="2"/><circle class="f-ink" cx="185" cy="132" r="2.5"/><text class="t t-small t-bold" x="179" y="126" text-anchor="end">B</text><path class="s-line" d="M105 132 H131.0 M159.0 132 H185" style="stroke-width:1.4"/><circle class="f-panel s-line" cx="145.0" cy="132" r="14" style="stroke-width:1.4"/><text class="t t-small t-bold" x="145.0" y="136" text-anchor="middle">M</text><text class="t t-small" x="145.0" y="112" text-anchor="middle">10.8 V</text><text class="t t-small" x="10" y="244">EMF 10.8 V is below 12 V plus</text><text class="t t-small" x="10" y="259">two diode drops: no path conducts.</text><text class="t t-small" x="10" y="274">Only friction slows the shaft.</text><text class="t t-bold" x="260" y="22">Short brake, 180 rad/s</text><path class="s-red" d="M355 132 V150 H377 V202 H457 V150 H435 V132 H355" style="fill:none;stroke-width:7;stroke-opacity:.35;stroke-linejoin:round"/><polygon class="f-red" points="377,188 372,178 382,178"/><polygon class="f-red" points="421.0,202 411.0,197 411.0,207"/><polygon class="f-red" points="457,176 452,186 462,186"/><polygon class="f-red" points="415.0,132 425.0,127 425.0,137"/><path class="s-line" d="M290 58 H435 M290 206 H457" style="stroke-width:1.6"/><text class="t t-small" x="286" y="52">12 V bus</text><text class="t t-small" x="286" y="220">0 V</text><path class="s-line" d="M290 58 V128 M278 128 H302 M278 136 H302 M290 136 V206" style="stroke-width:1.6"/><text class="t t-small" x="304" y="156">470 µF</text><path class="s-line" d="M355 77.0 V89.0 M355 101.0 V113.0 M348 89.0 H362" style="stroke-width:1.4"/><polygon class="f-ink" points="348,101.0 362,101.0 355,89.0"/><path class="s-line" d="M355 151 V163 M355 175 V187 M348 163 H362" style="stroke-width:1.4"/><polygon class="f-ink" points="348,175 362,175 355,163"/><path class="s-line" d="M355 113 V151 M355 187 V206" style="stroke-width:1.4"/><path class="s-line" d="M355 150 H377 V164 M377 188 V202 H355 M377 164 L377 188" style="stroke-width:1.4"/><circle class="f-ink" cx="377" cy="164" r="2"/><circle class="f-ink" cx="377" cy="188" r="2"/><circle class="f-ink" cx="355" cy="132" r="2.5"/><text class="t t-small t-bold" x="349" y="126" text-anchor="end">A</text><path class="s-line" d="M435 77.0 V89.0 M435 101.0 V113.0 M428 89.0 H442" style="stroke-width:1.4"/><polygon class="f-ink" points="428,101.0 442,101.0 435,89.0"/><path class="s-line" d="M435 151 V163 M435 175 V187 M428 163 H442" style="stroke-width:1.4"/><polygon class="f-ink" points="428,175 442,175 435,163"/><path class="s-line" d="M435 113 V151 M435 187 V206" style="stroke-width:1.4"/><path class="s-line" d="M435 150 H457 V164 M457 188 V202 H435 M457 164 L457 188" style="stroke-width:1.4"/><circle class="f-ink" cx="457" cy="164" r="2"/><circle class="f-ink" cx="457" cy="188" r="2"/><circle class="f-ink" cx="435" cy="132" r="2.5"/><text class="t t-small t-bold" x="429" y="126" text-anchor="end">B</text><path class="s-line" d="M355 132 H381.0 M409.0 132 H435" style="stroke-width:1.4"/><circle class="f-panel s-line" cx="395.0" cy="132" r="14" style="stroke-width:1.4"/><text class="t t-small t-bold" x="395.0" y="136" text-anchor="middle">M</text><text class="t t-small" x="395.0" y="112" text-anchor="middle">10.8 V</text><text class="t t-small t-red" x="260" y="244">Both low switches on: up to −4.97 A</text><text class="t t-small" x="260" y="259">circulates through the winding.</text><text class="t t-small" x="260" y="274">The bus carries none of it.</text><text class="t t-bold" x="510" y="22">Back-driven coast, 280 rad/s</text><path class="s-blue" d="M605 132 V58 H540 V206 H685 V132 H605" style="fill:none;stroke-width:7;stroke-opacity:.35;stroke-linejoin:round"/><polygon class="f-blue" points="605,74 600,84 610,84"/><polygon class="f-blue" points="566.5,58 576.5,53 576.5,63"/><polygon class="f-blue" points="540,180 535,170 545,170"/><polygon class="f-blue" points="651.0,206 641.0,201 641.0,211"/><polygon class="f-blue" points="685,172 680,182 690,182"/><polygon class="f-blue" points="665.0,132 675.0,127 675.0,137"/><path class="s-line" d="M540 58 H685 M540 206 H707" style="stroke-width:1.6"/><text class="t t-small" x="536" y="52">12 V bus</text><text class="t t-small" x="536" y="220">0 V</text><path class="s-line" d="M540 58 V128 M528 128 H552 M528 136 H552 M540 136 V206" style="stroke-width:1.6"/><text class="t t-small" x="554" y="156">470 µF</text><path class="s-line" d="M605 77.0 V89.0 M605 101.0 V113.0 M598 89.0 H612" style="stroke-width:1.4"/><polygon class="f-ink" points="598,101.0 612,101.0 605,89.0"/><path class="s-line" d="M605 151 V163 M605 175 V187 M598 163 H612" style="stroke-width:1.4"/><polygon class="f-ink" points="598,175 612,175 605,163"/><path class="s-line" d="M605 113 V151 M605 187 V206" style="stroke-width:1.4"/><path class="s-line" d="M605 150 H627 V164 M627 188 V202 H605 M627 164 L637 186" style="stroke-width:1.4"/><circle class="f-ink" cx="627" cy="164" r="2"/><circle class="f-ink" cx="627" cy="188" r="2"/><circle class="f-ink" cx="605" cy="132" r="2.5"/><text class="t t-small t-bold" x="599" y="126" text-anchor="end">A</text><path class="s-line" d="M685 77.0 V89.0 M685 101.0 V113.0 M678 89.0 H692" style="stroke-width:1.4"/><polygon class="f-ink" points="678,101.0 692,101.0 685,89.0"/><path class="s-line" d="M685 151 V163 M685 175 V187 M678 163 H692" style="stroke-width:1.4"/><polygon class="f-ink" points="678,175 692,175 685,163"/><path class="s-line" d="M685 113 V151 M685 187 V206" style="stroke-width:1.4"/><path class="s-line" d="M685 150 H707 V164 M707 188 V202 H685 M707 164 L717 186" style="stroke-width:1.4"/><circle class="f-ink" cx="707" cy="164" r="2"/><circle class="f-ink" cx="707" cy="188" r="2"/><circle class="f-ink" cx="685" cy="132" r="2.5"/><text class="t t-small t-bold" x="679" y="126" text-anchor="end">B</text><path class="s-line" d="M605 132 H631.0 M659.0 132 H685" style="stroke-width:1.4"/><circle class="f-panel s-line" cx="645.0" cy="132" r="14" style="stroke-width:1.4"/><text class="t t-small t-bold" x="645.0" y="136" text-anchor="middle">M</text><text class="t t-small" x="645.0" y="112" text-anchor="middle">16.8 V</text><text class="t t-small t-blue" x="510" y="244">EMF 16.8 V drives −0.92 A through</text><text class="t t-small" x="510" y="259">two diodes into the 470 µF bus,</text><text class="t t-small" x="510" y="274">which rises to 16.01 V.</text>
+      </svg>
+      <figcaption>Figure 1. Where the winding current flows in each branch of the netlist. In both conducting cases it runs from B to A inside the winding, so the netlist reports it as negative. Drawn for explanation; values from the page’s ngspice results.</figcaption>
+    </figure>
 
     <h2>Run and measure the independent cases</h2>
     <pre><code>ngspice -b motor-braking.cir</code></pre>
@@ -44,7 +50,7 @@
       <img src="../assets/labs/motor-braking/motor-braking.png" width="1260" height="915" loading="lazy" decoding="async" alt="The short brake slows the shaft from 180 to about 11 radians per second in 300 milliseconds and draws about 5 amperes of reverse current. A separately back-driven motor raises its bus to 16 volts.">
       <figcaption>ngspice 42 results. The top panel compares equal initial speeds. The two shorter time axes show the winding current and the bus that receives energy from the back-driven branch.</figcaption>
     </figure>
-    <details class="quiz"><summary>Check the signs, speeds and rail limits</summary><div class="answer"><p>The coast branch is still at 143.73 rad/s after 300 ms. Short brake reaches 10.82 rad/s and its winding current reaches −4.97 A. Both buses stay near 12 V. The back-driven branch sends a brief negative winding current into its diode path with minimum current −0.92 A. The 470 µF bus reaches 16.01 V in about 3.64 ms, above the exercise’s 15 V limit. Its peak extra stored bus energy is ½ × 470 µF × (16.01² − 12²) ≈ 26 mJ.</p></div></details>
+    <details class="quiz"><summary>Check the signs, speeds and rail limits</summary><div class="answer"><p>The coast branch is still at 143.73 rad/s after 300 ms. Short brake reaches 10.82 rad/s and its winding current reaches −4.97 A. Both buses stay near 12 V. The back-driven branch sends a brief negative winding current into its diode path with minimum current −0.92 A. The 470 µF bus reaches 16.01 V in about 3.64 ms, above the exercise’s 15 V limit. Its peak extra <a href="../theory/t05-capacitors-fields.html#energy-stored-in-the-field">stored bus energy</a> is ½ × 470 µF × (16.01² − 12²) ≈ 26 mJ.</p></div></details>
 
     <h2>Try a larger bus capacitor and a source that can sink</h2>
     <ol class="steps">
@@ -53,6 +59,111 @@
       <li>Leave a margin in the real design for supply limits, repeated braking, capacitor voltage and ripple ratings, driver current and actual energy absorption. Capture signed current and bus voltage close to the driver. Log both alongside a motion signal when diagnosing a drive that trips only on deceleration.</li>
     </ol>
     <p>The netlist models selected current paths with ideal switches and a simplified supply. A real driver may use a PWM state that returns energy even when static back EMF is less than the source voltage. Use that driver’s switching and protection behavior when transferring this result to a system. <a href="https://www.ti.com/lit/ta/ssztch8/ssztch8.pdf">Texas Instruments · Regeneration and DC motor supply rise</a>.</p>
+    <div class="widget" id="p167-w">
+      <span class="label">Interactive · The netlist’s braking model in your browser</span>
+      <p style="margin:.2em 0 .4em">The same equations as <code>motor-braking.cir</code>: 2 Ω and 2 mH winding, k = 0.060, 200 µkg·m² inertia, 150 µN·m·s friction, body diodes (IS 10 nA, N 1.4, RS 35 mΩ), 50 mΩ low switches, a 0.10 Ω source and a 2 kΩ bleed, stepped every 1 µs for 300 ms.</p>
+      <p style="margin:.2em 0 .4em"><button type="button" id="p167-b0">Coast 180</button> <button type="button" id="p167-b1">Short brake 180</button> <button type="button" id="p167-b2">Back-driven 280</button> <button type="button" id="p167-b3">2200 µF</button> <button type="button" id="p167-b4">Source that sinks</button></p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.3em 1em;align-items:end">
+        <label>Bridge <select id="p167-m" style="display:block;margin-top:4px;width:100%;max-width:none"><option value="coast">outputs off</option><option value="brake">both low switches on</option></select></label>
+        <label>Starting speed, rad/s <input type="number" id="p167-w0" value="280" min="0" max="600" step="5" style="display:block;max-width:none"></label>
+        <label>Bus capacitor, µF <input type="number" id="p167-c" value="470" min="10" max="20000" step="10" style="display:block;max-width:none"></label>
+        <label>Supply <select id="p167-s" style="display:block;margin-top:4px;width:100%;max-width:none"><option value="0">sources only (netlist)</option><option value="1">can also sink</option></select></label>
+        <label>Rail limit, V <input type="number" id="p167-l" value="15" min="12" max="60" step="0.5" style="display:block;max-width:none"></label>
+        <label>Time shown <select id="p167-t" style="display:block;margin-top:4px;width:100%;max-width:none"><option value="300">300 ms</option><option value="50">50 ms</option><option value="10" selected>10 ms</option></select></label>
+      </div>
+      <svg id="p167-g" viewBox="0 0 640 300" role="img" aria-label="Speed, winding current and bus voltage against time for the chosen settings." style="margin-top:.6em"></svg>
+      <div class="readings" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+        <div><small>Speed at 300 ms, rad/s</small><span class="out" id="p167-o1">–</span></div>
+        <div><small>Most negative current, A</small><span class="out" id="p167-o2">–</span></div>
+        <div><small>Bus peak, V</small><span class="out" id="p167-o3">–</span></div>
+        <div><small>Time to bus peak, ms</small><span class="out" id="p167-o4">–</span></div>
+        <div><small>Extra bus energy at peak, mJ</small><span class="out" id="p167-o5">–</span></div>
+        <div><small>Kinetic energy lost, mJ</small><span class="out" id="p167-o6">–</span></div>
+      </div>
+      <p id="p167-v"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function fm(x, d) { var r = +x.toFixed(d); if (r === 0) r = 0; return r.toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d }).replace('-', '−'); }
+      function tx(x, y, t, c, a) { return '<text class="t t-small' + (c ? ' ' + c : '') + '" x="' + x + '" y="' + y + '"' + (a ? ' text-anchor="' + a + '"' : '') + '>' + t + '</text>'; }
+      var K = 0.060, J = 200e-6, B = 150e-6, R = 2, L = 2e-3, IS = 10e-9, NVT = 1.4 * 0.025865, RS = 0.035, RON = 0.05;
+      function vd(j) { return j > 0 ? NVT * Math.log(j / IS + 1) + RS * j : 0; }
+      function sim(brake, w0, C, sink) {
+        var dt = 1e-6, w = w0, i = 0, v = 12, vmax = 12, tpk = 0, imin = 0, out = [], every = 100;
+        for (var k = 0; k < 300000; k++) {
+          var di;
+          if (brake) di = (-K * w - (R + 2 * RON) * i) / L;
+          else { var j = -i, drive = K * w - v - 2 * vd(j) - R * j; if (j <= 0 && drive <= 0) { di = 0; i = 0; } else di = -drive / L; }
+          var jb = (!brake && i < 0) ? -i : 0, src = (12 - v) / 0.1; if (!sink) src = Math.max(0, src);
+          var dv = (jb + src - v / 2000) / C, dw = (K * i - B * w) / J;
+          i += di * dt; w += dw * dt; v += dv * dt;
+          if (!brake && i > 0) i = 0;
+          if (v > vmax) { vmax = v; tpk = (k + 1) * dt; }
+          if (i < imin) imin = i;
+          if (k % every === 0 || (k < 20000 && k % 10 === 0)) out.push([k * dt, w, i, v]);
+        }
+        out.push([0.3, w, i, v]);
+        return { w: w, imin: imin, vmax: vmax, tpk: tpk, tr: out };
+      }
+      function upd() {
+        var brake = g('p167-m').value === 'brake', w0 = Math.max(0, +g('p167-w0').value || 0), C = Math.max(1e-6, (+g('p167-c').value || 470) * 1e-6), sink = g('p167-s').value === '1', lim = +g('p167-l').value || 15, T = +g('p167-t').value / 1000;
+        var r = sim(brake, w0, C, sink), tr = r.tr.filter(function (p) { return p[0] <= T + 1e-9; });
+        var X0 = 70, X1 = 620, sx = function (t) { return (X0 + t / T * (X1 - X0)).toFixed(1); }, o = '';
+        var vtop = Math.max(16.5, lim + 0.5, Math.ceil(r.vmax + 0.5)), ibot = Math.min(-1, Math.floor(r.imin * 1.15 * 2) / 2);
+        var strips = [
+          { y0: 26, y1: 90, lo: 0, hi: Math.max(50, Math.ceil(w0 / 50) * 50), k: 1, name: 'speed, rad/s', cls: 's-line', d: 0 },
+          { y0: 118, y1: 182, lo: ibot, hi: 0.2, k: 2, name: 'winding current, A', cls: 's-red', d: 1 },
+          { y0: 210, y1: 274, lo: 11.5, hi: vtop, k: 3, name: 'bus, V', cls: 's-blue', d: 1 }
+        ];
+        strips.forEach(function (st) {
+          var sy = function (v) { return (st.y1 - (v - st.lo) / (st.hi - st.lo) * (st.y1 - st.y0)).toFixed(1); };
+          o += '<rect class="f-wash" x="' + X0 + '" y="' + st.y0 + '" width="' + (X1 - X0) + '" height="' + (st.y1 - st.y0) + '"/>';
+          o += (st.k === 2 ? '' : tx(X0 - 6, st.y0 + 9, fm(st.hi, st.d), '', 'end')) + tx(X0 - 6, st.y1, fm(st.lo, st.d), '', 'end') + tx(X0, st.y0 - 6, st.name, 't-bold');
+          if (st.k === 2) o += '<path class="s-line" d="M' + X0 + ' ' + sy(0) + ' H' + X1 + '" style="stroke-width:.8;stroke-dasharray:2 3"/>' + tx(X0 - 6, +sy(0) + 4, '0', '', 'end');
+          if (st.k === 3) o += '<path class="s-red" d="M' + X0 + ' ' + sy(lim) + ' H' + X1 + '" style="stroke-width:1.2;stroke-dasharray:5 3"/>' + tx(X0 + 6, +sy(lim) + 13, 'limit ' + fm(lim, 1) + ' V', 't-red');
+          o += '<polyline class="' + st.cls + '" points="' + tr.map(function (p) { return sx(p[0]) + ',' + sy(Math.max(st.lo, Math.min(st.hi, p[st.k]))); }).join(' ') + '" style="fill:none;stroke-width:1.8"/>';
+        });
+        for (var q = 0; q <= 5; q++) { var t = T * q / 5; o += '<path class="s-line" d="M' + sx(t) + ' 274 V278" style="stroke-width:1"/>' + tx(sx(t), 291, fm(t * 1000, 0), '', 'middle'); }
+        o += tx(X0 - 6, 291, 'ms', '', 'end');
+        g('p167-g').innerHTML = o;
+        var rose = r.vmax - 12 > 0.005, eb = 0.5 * C * (r.vmax * r.vmax - 144), ek = 0.5 * J * (w0 * w0 - r.w * r.w);
+        g('p167-o1').textContent = fm(r.w, 2); g('p167-o2').textContent = fm(r.imin, 2);
+        g('p167-o3').textContent = fm(r.vmax, 2); g('p167-o3').style.color = r.vmax > lim ? 'var(--red)' : 'var(--green)';
+        g('p167-o4').textContent = rose ? fm(r.tpk * 1000, 2) : '–'; g('p167-o5').textContent = rose ? fm(eb * 1000, 1) : '0'; g('p167-o6').textContent = fm(ek * 1000, 0);
+        var emf = K * w0, msg;
+        if (brake) msg = 'Short brake: the current circulates through the winding and the two low switches, so the bus carries none of it. A k·ω ÷ 2.1 Ω estimate gives ' + fm(emf / 2.1, 2) + ' A; the peak is smaller because the shaft slows while the 2 mH winding builds current.';
+        else if (r.imin > -0.005) msg = 'Back EMF k·ω = ' + fm(emf, 1) + ' V is not enough to push current through two diodes into a 12 V bus, so no path conducts and only friction slows the shaft.';
+        else msg = 'Back EMF k·ω = ' + fm(emf, 1) + ' V pushes current through the high diode at A and the low diode at B into the bus. ' + (r.vmax > lim ? 'The bus reaches ' + fm(r.vmax, 2) + ' V, ' + fm(r.vmax - lim, 2) + ' V over the ' + fm(lim, 1) + ' V limit.' : 'The bus peaks at ' + fm(r.vmax, 2) + ' V, ' + fm(lim - r.vmax, 2) + ' V under the ' + fm(lim, 1) + ' V limit.') + (sink ? ' The supply absorbs most of the returned current.' : ' A source that only sources leaves the capacitor to absorb it.');
+        g('p167-v').textContent = msg + ' This is the ideal model; a real PWM driver can return energy at lower speeds.';
+      }
+      function set(m, w0, c, s, t) { g('p167-m').value = m; g('p167-w0').value = w0; g('p167-c').value = c; g('p167-s').value = s; g('p167-t').value = t; upd(); }
+      g('p167-b0').addEventListener('click', function () { set('coast', 180, 470, '0', '300'); });
+      g('p167-b1').addEventListener('click', function () { set('brake', 180, 470, '0', '300'); });
+      g('p167-b2').addEventListener('click', function () { set('coast', 280, 470, '0', '10'); });
+      g('p167-b3').addEventListener('click', function () { set('coast', 280, 2200, '0', '50'); });
+      g('p167-b4').addEventListener('click', function () { set('coast', 280, 470, '1', '10'); });
+      ['p167-w0', 'p167-c', 'p167-l'].forEach(function (id) { g(id).addEventListener('change', upd); });
+      ['p167-m', 'p167-s', 'p167-t'].forEach(function (id) { g(id).addEventListener('change', upd); }); upd();
+    })();
+    </script>
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>Why is the coasting shaft still at 143.73 rad/s after 300 ms?</summary><div class="answer"><p>Only friction slows it. The time constant is J ÷ b = 200 µ ÷ 150 µ ≈ 1.33 s, and 180 × e<sup>−0.3/1.33</sup> ≈ <strong>143.7 rad/s</strong>.</p></div></details>
+    <details class="quiz"><summary>Estimate the short-brake current from the back EMF. Why is the simulated peak smaller?</summary><div class="answer"><p>10.8 V ÷ (2 + 0.05 + 0.05) Ω ≈ <strong>5.14 A</strong>. The winding needs about a millisecond to build current, and the shaft is already slowing, so the peak is −4.97 A.</p></div></details>
+    <details class="quiz"><summary>What time constant sets the short-brake deceleration?</summary><div class="answer"><p>Damping is b + k² ÷ R = 150 µ + 0.0036 ÷ 2.1 ≈ 1.86 mN·m·s, so τ ≈ 200 µ ÷ 1.86 m ≈ <strong>0.107 s</strong>. 180 × e<sup>−0.3/0.107</sup> ≈ 11 rad/s, close to the simulated 10.82.</p></div></details>
+    <details class="quiz"><summary>The 2200 µF bus peaks at 15.35 V. How much energy did it absorb compared with 470 µF?</summary><div class="answer"><p>½ × 2200 µF × (15.35² − 12²) ≈ <strong>101 mJ</strong>, about four times 26 mJ. The lower rail keeps the diodes conducting longer, so more of the shaft’s energy arrives.</p></div></details>
+    <details class="quiz"><summary>Above roughly what speed does a coasting shaft begin to lift this bus?</summary><div class="answer"><p>k·ω must exceed 12 V plus two diode drops of about 0.5 V: (12 + 1) ÷ 0.060 ≈ <strong>217 rad/s</strong>. In the model the bus does not move at 215 rad/s and reaches 12.15 V at 220.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I predict which current path conducts from the back EMF and the bus voltage.</span></li>
+      <li><input type="checkbox"><span>I read a signed winding current against the netlist’s convention.</span></li>
+      <li><input type="checkbox"><span>I estimate brake current from back EMF and loop resistance.</span></li>
+      <li><input type="checkbox"><span>I calculate the energy a bus capacitor absorbs between two voltages.</span></li>
+      <li><input type="checkbox"><span>I check whether the supply can sink current before relying on it.</span></li>
+      <li><input type="checkbox"><span>I log signed current and bus voltage near the driver with a motion signal.</span></li>
+    </ul>
+
     <a class="crosslink" href="p148-servo-axis-fault-traces.html">P148 · Diagnose an industrial axis from command and feedback traces</a>
   </main>
 </div>
