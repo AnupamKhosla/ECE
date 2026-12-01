@@ -43,15 +43,95 @@
     <pre><code>candump -L vcan0</code></pre>
     <pre><code>cansend vcan0 321#F40123</code></pre>
     <p>Expect the ID <code>321</code> in hex and payload <code>F4 01 23</code>. For the exercise, bytes 0–1 are a little-endian signed 16-bit temperature, scaled by 0.1 °C per count. Byte 2 is a counter. The temperature count <code>0x01F4</code> is 500, so report 50.0 °C and counter 35. For a cold training case try <code>321#CEFF24</code>, which encodes −5.0 °C and counter 36.</p>
+    <figure>
+      <svg viewBox="0 0 700 176" role="img" aria-label="The frame 321 hash F40123 has ID 0x321 and data bytes F4, 01 and 23. In little-endian order byte 1 is the high byte, so bytes 0 and 1 swap to give 0x01F4, 500 counts, which at 0.1 degrees per count is 50.0 degrees Celsius. Byte 2, 0x23, is the counter, 35. Read in the wrong order, the same bytes give 0xF401, minus 3071 counts as a signed 16-bit value, or minus 307.1 degrees.">
+        <text class="t t-small t-bold" x="10" y="16">cansend vcan0 321#F40123: ID 0x321, data bytes F4 01 23</text><text class="t t-small" x="180" y="38" text-anchor="middle">byte 0</text><text class="t t-small" x="260" y="38" text-anchor="middle">byte 1</text><text class="t t-small" x="340" y="38" text-anchor="middle">byte 2</text><rect class="f-blue s-line" x="140" y="44" width="80" height="32" style="stroke-width:1.5;fill-opacity:.18"/><rect class="f-blue s-line" x="220" y="44" width="80" height="32" style="stroke-width:1.5;fill-opacity:.18"/><rect class="f-amber s-line" x="300" y="44" width="80" height="32" style="stroke-width:1.5;fill-opacity:.3"/><text class="t t-bold" x="180" y="65" text-anchor="middle">F4</text><text class="t t-bold" x="260" y="65" text-anchor="middle">01</text><text class="t t-bold" x="340" y="65" text-anchor="middle">23</text><path class="s-blue" d="M260 78 L191.4 106.9" style="stroke-width:1.6"/><path class="f-blue" d="M184 110 L189.8 103.2 L192.9 110.6 z"/><path class="s-blue" d="M180 78 L248.6 106.9" style="stroke-width:1.6"/><path class="f-blue" d="M256 110 L247.1 110.6 L250.2 103.2 z"/><path class="s-line" d="M340 78 L340.0 102.0" style="stroke-width:1.6"/><path class="f-ink" d="M340 110 L336.0 102.0 L344.0 102.0 z"/><rect class="f-blue s-line" x="140" y="112" width="160" height="30" style="stroke-width:1.5;fill-opacity:.1"/><path class="s-line" d="M220 112 V142" style="stroke-width:1;stroke-dasharray:3 2"/><text class="t t-bold" x="180" y="132" text-anchor="middle">01</text><text class="t t-bold" x="260" y="132" text-anchor="middle">F4</text><rect class="f-amber s-line" x="300" y="112" width="80" height="30" style="stroke-width:1.5;fill-opacity:.15"/><text class="t t-bold" x="340" y="132" text-anchor="middle">0x23</text><text class="t t-small t-bold" x="10" y="132">little-endian:</text><text class="t t-small t-blue t-bold" x="396" y="116">temperature: 0x01F4 = 500 counts</text><text class="t t-small t-blue" x="396" y="131">× 0.1 °C per count = 50.0 °C</text><text class="t t-small t-bold" x="396" y="148">counter: 0x23 = 35</text><text class="t t-small t-red t-bold" x="10" y="168">Read the order the wrong way and the same bytes become 0xF401: −3071 counts as signed 16-bit, or −307.1 °C.</text>
+      </svg>
+      <figcaption>Figure 1. The worked frame byte by byte. Drawn for explanation.</figcaption>
+    </figure>
+    <p>The display fault in the lede is usually one wrong setting in the decoder. Paste a frame in <code>candump</code> or <code>cansend</code> form, then change one setting at a time and see which mistake gives which wrong reading.</p>
+    <div class="widget" id="p49-w">
+      <span class="label">Interactive · Decode the temperature frame</span>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.4em 1em">
+        <label>Frame <input type="text" id="p49-f" value="321#F40123" spellcheck="false" autocomplete="off"></label>
+        <label>Expected ID (hex) <input type="text" id="p49-id" value="321" spellcheck="false" autocomplete="off"></label>
+        <label>Byte order <select id="p49-o"><option value="le" selected>little-endian</option><option value="be">big-endian</option></select></label>
+        <label>Type <select id="p49-s"><option value="s" selected>signed 16-bit</option><option value="u">unsigned 16-bit</option></select></label>
+        <label>Scale, °C per count <input type="number" id="p49-k" value="0.1" step="0.01"></label>
+      </div>
+      <div class="readings">
+        <div><small>ID</small><span class="out" id="p49-rid">–</span></div>
+        <div><small>Data bytes</small><span class="out" id="p49-rb">–</span></div>
+        <div><small>Raw count</small><span class="out" id="p49-raw">–</span></div>
+        <div><small>Temperature</small><span class="out" id="p49-t">–</span></div>
+        <div><small>Counter</small><span class="out" id="p49-c">–</span></div>
+      </div>
+      <p id="p49-v"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function hx(v, d) { return '0x' + v.toString(16).toUpperCase().padStart(d, '0'); }
+      function upd() {
+        var f = g('p49-f').value.trim(), exp = parseInt(g('p49-id').value.trim(), 16), le = g('p49-o').value === 'le', sg = g('p49-s').value === 's', k = parseFloat(g('p49-k').value);
+        var m = /^([0-9A-Fa-f]{3}|[0-9A-Fa-f]{8})#([0-9A-Fa-f]*)$/.exec(f);
+        ['p49-rid', 'p49-rb', 'p49-raw', 'p49-t', 'p49-c'].forEach(function (id) { g(id).textContent = '\u2013'; });
+        if (!m || m[2].length % 2 || m[2].length > 16) { g('p49-v').textContent = 'Not a classic CAN frame: write it as ID#DATA, for example 321#F40123, with a 3- or 8-digit hex ID and up to 8 whole bytes.'; return; }
+        var id = parseInt(m[1], 16), bytes = (m[2].match(/../g) || []).map(function (b) { return parseInt(b, 16); });
+        g('p49-rid').textContent = hx(id, 3); g('p49-rb').textContent = bytes.length ? bytes.map(function (b) { return hx(b, 2).slice(2); }).join(' ') : 'none';
+        if (isNaN(exp) || id !== exp) { g('p49-v').textContent = 'ID ' + hx(id, 3) + ' is not the expected ' + (isNaN(exp) ? '(no ID entered)' : hx(exp, 3)) + '. Ignore it: do not decode it, and do not restart the age timer.'; return; }
+        if (bytes.length < 3) { g('p49-v').textContent = 'The expected ID arrived with ' + bytes.length + ' byte' + (bytes.length === 1 ? '' : 's') + ' instead of 3. Reject it as malformed and leave the age timer running.'; return; }
+        if (isNaN(k)) { g('p49-v').textContent = 'Enter a scale.'; return; }
+        var raw = le ? bytes[0] | (bytes[1] << 8) : (bytes[0] << 8) | bytes[1], val = sg && raw > 32767 ? raw - 65536 : raw, t = val * k;
+        g('p49-raw').textContent = hx(raw, 4) + ' = ' + (val < 0 ? '\u2212' + (-val) : val); g('p49-t').textContent = (t < 0 ? '\u2212' : '') + Math.abs(t).toFixed(1) + ' \u00b0C'; g('p49-c').textContent = bytes[2];
+        var right = le && sg && Math.abs(k - 0.1) < 1e-9, v;
+        if (right) v = 'This matches the exercise definition: little-endian, signed, 0.1 \u00b0C per count. ';
+        else {
+          v = 'This setting differs from the definition (little-endian, signed, 0.1 \u00b0C per count): ';
+          var bad = [];
+          if (!le) bad.push('the bytes are read high-first, so the low byte becomes the high byte');
+          if (!sg) bad.push('negative temperatures wrap to large positive counts');
+          if (Math.abs(k - 0.1) > 1e-9) bad.push('the scale is ' + k + ' instead of 0.1');
+          v += bad.join('; ') + '. ';
+        }
+        if (Math.abs(t) > 200) v += 'A reading of ' + t.toFixed(1) + ' \u00b0C is not physical; treat it as a decoding error, not a measurement.';
+        else if (!right) v += 'The reading looks plausible, which is why one worked frame is not enough: check a negative value too.';
+        g('p49-v').textContent = v;
+      }
+      ['p49-f', 'p49-id', 'p49-k'].forEach(function (id) { g(id).addEventListener('input', upd); }); ['p49-o', 'p49-s'].forEach(function (id) { g(id).addEventListener('change', upd); }); upd();
+    })();
+    </script>
     <p class="course-video"><b>Watch on YouTube</b> · Follow the frame from a send command to a dump readout. Keep the exercise on the virtual interface named in this lesson. <a href="https://www.youtube.com/watch?v=icEx1Q_U7J0">CAN-utils over VCAN | Virtual CAN Interface Tutorial | Linux SocketCAN · The EV Engineer</a>.</p>
     <p><a href="https://docs.kernel.org/networking/can.html">Linux SocketCAN documentation</a> · <a href="https://github.com/linux-can/can-utils">Official can-utils repository</a>.</p>
 
     <h2>Ask what the virtual exercise leaves for a physical bench</h2>
     <p>The virtual interface doesn’t model wiring or hardware arbitration. On a disconnected, unpowered bench trainer known to have two 120 Ω end terminations, measure across CAN_H and CAN_L with the selected node supplies disconnected. Two 120 Ω resistors in parallel give about 60 Ω. About 120 Ω can indicate one missing termination. Verify the actual connection and compare with the design. For physical traffic use the specified bit rate and receive setup.</p>
+    <figure>
+      <svg viewBox="0 0 700 230" role="img" aria-label="A CAN bus: a CAN_H line and a CAN_L line run between two 120 ohm termination resistors at the two ends. Three nodes, a logger, a sensor node and a display, hang from the pair on short stubs. Typical high-speed levels: recessive, both lines near 2.5 volts with no difference; dominant, CAN_H near 3.5 volts and CAN_L near 1.5 volts, a difference of about 2 volts. With power off the two end resistors in parallel read about 60 ohms; about 120 ohms suggests a missing end, about 40 ohms a third resistor.">
+        <text class="t t-small" x="10" y="16">Typical high-speed CAN levels. Recessive (1): CAN_H ≈ CAN_L ≈ 2.5 V, difference ≈ 0 V.</text><text class="t t-small" x="10" y="32">Dominant (0): CAN_H ≈ 3.5 V and CAN_L ≈ 1.5 V, difference ≈ 2 V. A receiver reads only the difference.</text><path class="s-blue" d="M100 60 H600" style="stroke-width:2.2"/><path class="s-red" d="M100 110 H600" style="stroke-width:2.2"/><text class="t t-small t-blue t-bold" x="612" y="64">CAN_H</text><text class="t t-small t-red t-bold" x="612" y="114">CAN_L</text><path class="s-line" d="M100 60 V72 M100 98 V110" style="stroke-width:1.6"/><rect class="f-panel s-line" x="93" y="72" width="14" height="26" style="stroke-width:1.5"/><text class="t t-small t-bold" x="88" y="89" text-anchor="end">120 Ω</text><path class="s-line" d="M600 60 V72 M600 98 V110" style="stroke-width:1.6"/><rect class="f-panel s-line" x="593" y="72" width="14" height="26" style="stroke-width:1.5"/><text class="t t-small t-bold" x="612" y="89" text-anchor="start">120 Ω</text><circle class="f-blue" cx="185" cy="60" r="3"/><circle class="f-red" cx="215" cy="110" r="3"/><path class="s-blue" d="M185 60 V150" style="stroke-width:1.5"/><path class="s-red" d="M215 110 V150" style="stroke-width:1.5"/><rect class="f-wash s-line" x="160" y="150" width="100" height="34" rx="4" style="stroke-width:1.5"/><text class="t t-small t-bold" x="210" y="171" text-anchor="middle">logger</text><circle class="f-blue" cx="325" cy="60" r="3"/><circle class="f-red" cx="355" cy="110" r="3"/><path class="s-blue" d="M325 60 V150" style="stroke-width:1.5"/><path class="s-red" d="M355 110 V150" style="stroke-width:1.5"/><rect class="f-wash s-line" x="300" y="150" width="100" height="34" rx="4" style="stroke-width:1.5"/><text class="t t-small t-bold" x="350" y="171" text-anchor="middle">sensor node</text><circle class="f-blue" cx="465" cy="60" r="3"/><circle class="f-red" cx="495" cy="110" r="3"/><path class="s-blue" d="M465 60 V150" style="stroke-width:1.5"/><path class="s-red" d="M495 110 V150" style="stroke-width:1.5"/><rect class="f-wash s-line" x="440" y="150" width="100" height="34" rx="4" style="stroke-width:1.5"/><text class="t t-small t-bold" x="490" y="171" text-anchor="middle">display</text><text class="t t-small" x="10" y="206">Power off, nodes unplugged: the two end resistors in parallel read about 60 Ω across CAN_H and CAN_L.</text><text class="t t-small" x="10" y="222">About 120 Ω suggests one end is missing; about 40 Ω suggests a third resistor somewhere in the middle.</text>
+      </svg>
+      <figcaption>Figure 2. A terminated two-wire bus and what an ohmmeter across it should read. Drawn for explanation; check levels and limits in your transceiver’s data sheet.</figcaption>
+    </figure>
     <p>Use a timing requirement in the worksheet. If the sample is intended at 5 Hz, start by marking it stale after 1 second without a valid frame. Show the last source and receive times, and restart the age timer only when the expected ID and size arrive. A virtual receive path with no frames is a useful fault case.</p>
 
     <h2>Save a decoder check</h2>
     <p>Save the raw capture with times, both worked frames and their decoded values. State which observations would be different on the physical wire. Stop the monitor and remove the virtual interface only if you created it. <code>sudo ip link del dev vcan0</code>.</p>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>Decode <code>321#F40123</code> using the exercise definition.</summary><div class="answer"><p>Bytes 0–1 little-endian give 0x01F4 = 500, so <strong>50.0 °C</strong>; byte 2 is 0x23, so <strong>counter 35</strong>.</p></div></details>
+    <details class="quiz"><summary>A display shows −307.1 °C for the same frame. Which setting is wrong?</summary><div class="answer"><p>The <strong>byte order</strong>: read big-endian, F4 01 becomes 0xF401, which is −3071 as a signed 16-bit value.</p></div></details>
+    <details class="quiz"><summary><code>321#CEFF24</code> is decoded as unsigned. What does the display show, and what should it show?</summary><div class="answer"><p>0xFFCE = 65,486, so <strong>6548.6 °C</strong>. As signed it is −50, which is <strong>−5.0 °C</strong>.</p></div></details>
+    <details class="quiz"><summary>With power off you measure 119 Ω between CAN_H and CAN_L. What do you suspect?</summary><div class="answer"><p><strong>One termination is missing</strong>, or you are measuring a segment cut off from one end. A correctly terminated bus reads about 60 Ω.</p></div></details>
+    <details class="quiz"><summary>Does ID 0x321 tell you which node the frame is going to?</summary><div class="answer"><p><strong>Not necessarily.</strong> The ID labels the content and sets arbitration priority. Any node may receive it; the signal definition says how to read it.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can set up vcan0, send a frame and read it in candump.</span></li>
+      <li><input type="checkbox"><span>I decode a signal from its ID, byte order, sign and scale, and check a negative value.</span></li>
+      <li><input type="checkbox"><span>I recognise an impossible reading as a decoding fault.</span></li>
+      <li><input type="checkbox"><span>I check bus termination with power off and interpret 60, 120 and 40 Ω.</span></li>
+      <li><input type="checkbox"><span>I restart a freshness timer only on the expected ID and size.</span></li>
+    </ul>
 
     <div class="callout why">
       <span class="label">Why it works</span>
