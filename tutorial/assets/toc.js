@@ -499,6 +499,9 @@ window.TOC = {
           { n: "W15", file: "welding/w15-mig-and-tig-sets.html", title: "MIG and TIG sets: what they add to the stick inverter, and how to repair them", d: "Wire feeder, gas valve, trigger loop and voltage control; HF or lift-arc start and AC output; bench checks with numbers." },
           { n: "W16", file: "welding/w16-transformer-welders.html", title: "Transformer welders: repair them, and design one", d: "Leakage reactance and the moving shunt, why a 140 A set draws 34 A, faults and tests, DC rectifier sets, and turns per volt for a new core." },
           { n: "W17", file: "welding/w17-plasma-cutters.html", title: "Plasma cutters: the pilot arc, the start sequence and how to repair them", d: "Pilot circuit, HF or blowback start, air interlocks and transfer sensing; the start sequence, supply and pilot numbers, faults and bench checks." }
+        ]},
+        { title: "Part G · Your own control board", blurb: "The microcontroller that runs the arc, calibrates each set, keeps custom variants as parameters and tests itself on the line.", chapters: [
+          { n: "W18", file: "welding/w18-control-board-and-firmware.html", title: "The control board and firmware for your own welding set", d: "Hardware loop and microcontroller, current and voltage scaling, a 1 ms arc state machine, two-point calibration, variant parameters, error codes and a test mode." }
         ]}
       ]
     },

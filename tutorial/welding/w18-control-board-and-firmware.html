@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W18 · The control board and firmware for your own welding set</title>
+<meta name="description" content="Split the work between a hardware current loop and a microcontroller; measure current and voltage with numbers; write hot start, arc force and anti-stick as a 1 ms state machine; calibrate every set, keep variants as parameters, show error codes and add a production test mode.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-orange">
+</head>
+<body class="book-welding">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Welding Equipment › Part G · Your own control board</div>
+    <span class="eyebrow">Welding · W18</span>
+    <h1>The control board and firmware for your own welding set</h1>
+    <p class="lede">The power stage of <a href="w13-design-an-inverter-stick-welding-set.html">W13</a> makes current; the control board decides how much, moment by moment, and that is where one design becomes many products. This lesson splits the work between a fast hardware loop and a microcontroller, measures current and voltage with real numbers, writes hot start, arc force and anti-stick as a small state machine, and adds what a production line needs: calibration, variant parameters, error codes and a test mode.</p>
+    <div class="meta"><span><b>Time</b> 3 hours</span><span><b>Kit</b> a microcontroller board, two potentiometers, multimeter, oscilloscope, a USB isolator, later the W13 power stage and a reference shunt</span><span><b>Before this</b> <a href="w13-design-an-inverter-stick-welding-set.html">W13 · design an inverter set</a>, <a href="w14-from-one-set-to-a-production-line.html">W14 · the production line</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <div class="callout warn"><p><b>Your laptop can become part of the welding circuit.</b> In W13's design the control board sits on the isolated side, with its ground at the output's negative terminal. If the gate transformer, current transformer or auxiliary supply breaks down, that ground can rise to mains voltage, and a USB cable would carry it into your laptop and to you. Program and log only through a USB isolator, and develop the firmware on the bench with potentiometers standing in for the sensors before any power stage is connected. The first runs on the power stage go through the current-limited start of <a href="w06-repair-return-to-service.html">W06</a>.</p></div>
+
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <img src="../assets/photos/arduino.jpg" width="600" height="600" loading="lazy" decoding="async" alt="Arduino Uno showing the main microcontroller and I/O headers">
+        <figcaption>A development board is enough to write and test the whole state machine: two potentiometers stand in for the current and voltage sensors, and a meter reads the set point it sends.<br><small>Photo by SparkFun Electronics from Boulder, USA. <a href="https://commons.wikimedia.org/wiki/File:Arduino_Uno_-_R3.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <img src="../assets/photos/inverter.jpg" width="960" height="720" loading="lazy" decoding="async" alt="Side view of a compact Lüsqtoff Iron-140 inverter stick welder showing its vents and fasteners">
+        <figcaption>The product. A buyer feels the control board as an easy strike, a rod that does not stick, and a display that says what is wrong. All three are firmware.<br><small>Photo by Just a Man, resized. <a href="https://commons.wikimedia.org/wiki/File:Soldadora_inverter_L%C3%BCsqtoff_Iron-140_(1).jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a>.</small></figcaption>
+      </figure>
+    </div>
+    <p><b>Built or calculated?</b> Designed and calculated on 1 December 2026, not yet built. The board and firmware on this page have not been run on a welding set; the code is an outline to write your own from, and every value is an example to tune with a welder.</p>
+
+    <h2 id="split">Hardware does the fast loop; the microcontroller does the rest</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Job</th><th scope="col">How fast</th><th scope="col">Where</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Pulse-by-pulse current limit</th><td>Within one switching pulse: 25 µs at 40 kHz</td><td>Comparator in the PWM controller, from the primary CT</td></tr>
+        <tr><th scope="row">Current loop</th><td>Hundreds of microseconds</td><td>The PWM controller's error amplifier, comparing set point and Hall sensor (<a href="../theory/t21-switching-converters-control.html#from-a-knob-to-regulated-welding-current">T21</a>)</td></tr>
+        <tr><th scope="row">Hot start, arc force, anti-stick, VRD</th><td>Milliseconds</td><td>Microcontroller, 1 ms tick</td></tr>
+        <tr><th scope="row">Thermal and supply faults</th><td>Tenths of a second</td><td>Thermal switch in hardware, and the microcontroller for the code and the restart</td></tr>
+        <tr><th scope="row">Display, buttons, test mode</th><td>About 100 ms</td><td>Microcontroller</td></tr>
+      </tbody>
+    </table></div>
+    <p>The rule: anything that must act within a pulse stays in hardware, and the hardware protections work even if the firmware has crashed. The PWM controller runs only while the microcontroller holds its <b>enable</b> line high, with a pull-down so that a reset, a crash or a programming session leaves the set with no output. The watchdog restarts a stuck program, and the restart starts from "off" (<a href="../theory/t30-embedded-timing-states.html#a-reset-changes-what-the-controller-knows">what a reset changes</a>).</p>
+    <figure>
+      <svg viewBox="0 0 900 400" role="img" aria-label="Block diagram. The knob, the Hall sensor on the output, the output voltage divider, the heatsink NTC and thermal switch, and primary faults through an optocoupler feed the microcontroller. The Hall sensor also feeds the PWM controller's current loop directly. The microcontroller sends a set point and an enable line to the PWM controller, which also takes the primary current transformer and drives the gate transformer and IGBTs. A display, buttons and an isolated serial port connect to the microcontroller.">
+        <defs><marker id="w18-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="f-ink" d="M0,0 L8,4 L0,8z"/></marker></defs><rect class="f-panel s-line" x="20" y="48" width="190" height="44" rx="3"/><text class="t t-small t-bold" x="115" y="66" text-anchor="middle">Current knob</text><text class="t t-small" x="115" y="82" text-anchor="middle">potentiometer</text><path class="s-line" d="M210 70 H296" marker-end="url(#w18-arrow)"/><rect class="f-panel s-line" x="20" y="108" width="190" height="44" rx="3"/><text class="t t-small t-bold" x="115" y="126" text-anchor="middle">Hall sensor</text><text class="t t-small" x="115" y="142" text-anchor="middle">on the output</text><path class="s-line" d="M210 130 H296" marker-end="url(#w18-arrow)"/><rect class="f-panel s-line" x="20" y="168" width="190" height="44" rx="3"/><text class="t t-small t-bold" x="115" y="186" text-anchor="middle">Output voltage</text><text class="t t-small" x="115" y="202" text-anchor="middle">divider</text><path class="s-line" d="M210 190 H296" marker-end="url(#w18-arrow)"/><rect class="f-panel s-line" x="20" y="228" width="190" height="44" rx="3"/><text class="t t-small t-bold" x="115" y="246" text-anchor="middle">Heatsink NTC</text><text class="t t-small" x="115" y="262" text-anchor="middle">thermal switch</text><path class="s-line" d="M210 250 H296" marker-end="url(#w18-arrow)"/><rect class="f-panel s-line" x="20" y="288" width="190" height="44" rx="3"/><text class="t t-small t-bold" x="115" y="306" text-anchor="middle">Primary faults</text><text class="t t-small" x="115" y="322" text-anchor="middle">through an optocoupler</text><path class="s-line" d="M210 310 H296" marker-end="url(#w18-arrow)"/><rect class="f-accent-soft s-line" x="300" y="40" width="200" height="292" rx="3"/><text class="t t-small t-bold" x="400" y="142" text-anchor="middle">Microcontroller</text><text class="t t-small" x="400" y="158" text-anchor="middle">1 ms control tick</text><text class="t t-small" x="400" y="174" text-anchor="middle">state machine</text><text class="t t-small" x="400" y="190" text-anchor="middle">calibration</text><text class="t t-small" x="400" y="206" text-anchor="middle">variant parameters</text><text class="t t-small" x="400" y="222" text-anchor="middle">error codes</text><text class="t t-small" x="400" y="238" text-anchor="middle">test mode</text><path class="s-line" d="M255 130 V22 H710 V116" marker-end="url(#w18-arrow)"/><text class="t t-small" x="480" y="16" text-anchor="middle">current feedback to the fast loop</text><rect class="f-panel s-line" x="620" y="120" width="180" height="120" rx="3"/><text class="t t-small t-bold" x="710" y="160" text-anchor="middle">PWM controller</text><text class="t t-small" x="710" y="176" text-anchor="middle">current loop</text><text class="t t-small" x="710" y="192" text-anchor="middle">pulse-by-pulse limit</text><text class="t t-small" x="710" y="208" text-anchor="middle">soft start</text><path class="s-line" d="M500 160 H616" marker-end="url(#w18-arrow)"/><text class="t t-small" x="558" y="152" text-anchor="middle">set point</text><path class="s-line" d="M500 210 H616" marker-end="url(#w18-arrow)"/><text class="t t-small" x="558" y="202" text-anchor="middle">enable</text><path class="s-line" d="M880 180 H804" marker-end="url(#w18-arrow)"/><text class="t t-small" x="842" y="170" text-anchor="middle">primary CT</text><path class="s-line" d="M710 240 V286" marker-end="url(#w18-arrow)"/><rect class="f-panel s-line" x="620" y="290" width="180" height="42" rx="3"/><text class="t t-small t-bold" x="710" y="307" text-anchor="middle">Gate transformer</text><text class="t t-small" x="710" y="323" text-anchor="middle">and IGBTs (W13)</text><path class="s-line" d="M400 332 V346" marker-end="url(#w18-arrow)"/><rect class="f-panel s-line" x="300" y="350" width="200" height="42" rx="3"/><text class="t t-small t-bold" x="400" y="367" text-anchor="middle">Display, buttons,</text><text class="t t-small" x="400" y="383" text-anchor="middle">isolated serial port</text><text class="t t-small" x="520" y="370">The thermal switch also breaks the enable</text><text class="t t-small" x="520" y="386">in hardware, without the firmware.</text>
+      </svg>
+      <figcaption>Figure 1. The control board of a set built on W13's power stage. A block drawing of this course's design, not a particular product.</figcaption>
+    </figure>
+
+    <h2 id="measure">Measure current and voltage with numbers</h2>
+    <ul>
+      <li><b>Current.</b> An example Hall sensor gives 0.6 V at 0 A and 20 mV per amp (the figures of Allegro's 200 A unidirectional ACS758; read the datasheet of the part you buy). A 10 kΩ / 20 kΩ divider scales it for a 3.3 V converter: 0.4 V at 0 A, 2.00 V at 120 A, 3.07 V at 200 A. A 12-bit converter reads 2482 counts at 120 A, and each count is 0.06 A.</li>
+      <li><b>Voltage.</b> The output can reach 112 V with no load (W13). Two 51 kΩ resistors in series (for voltage rating) over 3.0 kΩ give 0.02857, so 112 V reads 3.20 V and each count is 28.2 mV of arc voltage. The top resistors dissipate 0.116 W at 112 V; a clamp diode pair and 1 nF at the pin keep spikes off it.</li>
+      <li><b>Set point.</b> A microcontroller without a DAC sends a 20 kHz PWM through 10 kΩ and 1 µF: corner 15.9 Hz, ripple about 2.6 mV. That filter slows arc force by 10–20 ms; use a two-stage filter or a part with a DAC if you need it faster.</li>
+      <li><b>Layout.</b> Keep the sensor wiring and the converter's ground away from the switching loops and the output cables (<a href="../theory/t40-pcb-layout-and-emc.html#keep-switching-current-close-to-its-source">T40</a>): a welding arc is the noisiest load you will ever measure.</li>
+    </ul>
+
+    <h2 id="firmware">The firmware: a state machine on a 1 ms tick</h2>
+    <p>The arc functions in W13's table become four states (<a href="../theory/t30-embedded-timing-states.html#events-state-and-timing">events, state and timing</a>). Each millisecond the program reads current and voltage, moves between states, and writes one number: the current set point.</p>
+    <figure>
+      <svg viewBox="0 0 900 210" role="img" aria-label="State diagram. OPEN, with the VRD holding a low idle voltage, goes to HOT START when the current exceeds 5 amps and the voltage falls below 50 volts. HOT START adds 30 percent for 0.3 seconds, then goes to WELD. WELD adds arc force below 18 volts and goes to STUCK if the voltage stays below 8 volts for 0.5 seconds. STUCK gives 20 amps and returns to WELD when the voltage rises above 12 volts. From any state, a current below 2 amps for 0.2 seconds returns to OPEN.">
+        <defs><marker id="w18-arrow2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="f-ink" d="M0,0 L8,4 L0,8z"/></marker></defs><rect class="f-panel s-line" x="30" y="70" width="180" height="60" rx="3"/><text class="t t-small t-bold" x="120" y="96" text-anchor="middle">OPEN</text><text class="t t-small" x="120" y="112" text-anchor="middle">VRD idle voltage</text><rect class="f-panel s-line" x="250" y="70" width="180" height="60" rx="3"/><text class="t t-small t-bold" x="340" y="96" text-anchor="middle">HOT START</text><text class="t t-small" x="340" y="112" text-anchor="middle">+30% for 0.3 s</text><rect class="f-accent-soft s-line" x="470" y="70" width="180" height="60" rx="3"/><text class="t t-small t-bold" x="560" y="96" text-anchor="middle">WELD</text><text class="t t-small" x="560" y="112" text-anchor="middle">arc force below 18 V</text><rect class="f-panel s-line" x="690" y="70" width="180" height="60" rx="3"/><text class="t t-small t-bold" x="780" y="96" text-anchor="middle">STUCK</text><text class="t t-small" x="780" y="112" text-anchor="middle">20 A until free</text><path class="s-line" d="M210 88 H246" marker-end="url(#w18-arrow2)"/><text class="t t-small" x="230" y="58" text-anchor="middle">I &gt; 5 A and V &lt; 50 V</text><path class="s-line" d="M430 88 H466" marker-end="url(#w18-arrow2)"/><text class="t t-small" x="450" y="58" text-anchor="middle">after 0.3 s</text><path class="s-line" d="M650 88 H686" marker-end="url(#w18-arrow2)"/><text class="t t-small" x="670" y="58" text-anchor="middle">V &lt; 8 V for 0.5 s</text><path class="s-line" d="M690 116 H654" marker-end="url(#w18-arrow2)"/><text class="t t-small" x="670" y="150" text-anchor="middle">V &gt; 12 V</text><path class="s-line" d="M780 130 V176 H120 V134" marker-end="url(#w18-arrow2)"/><text class="t t-small" x="450" y="196" text-anchor="middle">from any state: I &lt; 2 A for 0.2 s → OPEN</text>
+      </svg>
+      <figcaption>Figure 2. The arc state machine, with W13's starting values. Tune each with a welder.</figcaption>
+    </figure>
+    <pre><code>// Runs every 1 ms. Currents in A, voltages in V, times in ms. P = the variant&#x27;s parameter block.
+void control_tick(void) {
+  float i   = read_current();          // Hall sensor, calibrated
+  float v   = read_voltage();          // output divider
+  float set = knob_setting();          // limited to P.min_a .. P.max_a
+  switch (state) {
+  case OPEN:                           // no arc: VRD keeps the idle voltage low
+    if (i &gt; 5 &amp;&amp; v &lt; 50) { state = HOT; t = 0; }
+    break;
+  case HOT:                            // hot start: +30% for 300 ms
+    set *= 1 + P.hot_pct / 100.0f;
+    if (++t &gt;= P.hot_ms) state = WELD;
+    break;
+  case WELD:                           // arc force: 0% at 18 V rising to +40% at 8 V
+    if (v &lt; 18) set *= 1 + P.force_pct / 100.0f * fminf((18 - v) / 10, 1);
+    if (v &lt; 8) { if (++t_low &gt;= 500) state = STUCK; } else t_low = 0;
+    break;
+  case STUCK:                          // anti-stick: 20 A until the rod is free
+    set = 20;
+    if (v &gt; 12) { state = WELD; t_low = 0; }
+    break;
+  }
+  if (state != OPEN &amp;&amp; i &lt; 2) { if (++t_off &gt;= 200) state = OPEN; } else t_off = 0;
+  write_setpoint(fminf(set, 140));     // stay under the 144 A the hardware allows
+  kick_watchdog();
+}</code></pre>
+    <p>The cap at 140 A matters: W13's pulse-by-pulse limit is 45 A in the primary, which is 45 × 16 ÷ 5 = 144 A at the output. If arc force asked for more, the hardware limit would chop pulses on every rod dip and the arc would feel harsh.</p>
+
+    <div class="widget" id="w18-w">
+      <span class="label">Try it: the state machine and a two-point calibration</span>
+      <label>Knob setting <input type="number" id="w18-set" min="10" max="120" step="1" value="100" style="width:5.5em"> A</label>
+      <label>Arc voltage <input type="number" id="w18-v" min="0" max="80" step="0.5" value="13" style="width:5.5em"> V</label>
+      <label>Time since the strike <input type="number" id="w18-ms" min="0" max="10000" step="50" value="1000" style="width:5.5em"> ms</label>
+      <label>Time below 8 V <input type="number" id="w18-low" min="0" max="2000" step="50" value="0" style="width:5.5em"> ms</label>
+      <label>Set reads <input type="number" id="w18-r1" min="0" max="300" step="0.1" value="38.6" style="width:5.5em"> A</label>
+      <label>when the shunt says <input type="number" id="w18-t1" min="0" max="300" step="0.1" value="40.0" style="width:5.5em"> A</label>
+      <label>and reads <input type="number" id="w18-r2" min="0" max="300" step="0.1" value="117.2" style="width:5.5em"> A</label>
+      <label>when the shunt says <input type="number" id="w18-t2" min="0" max="300" step="0.1" value="120.0" style="width:5.5em"> A</label>
+      <label>Later raw reading <input type="number" id="w18-r" min="0" max="300" step="0.1" value="78.0" style="width:5.5em"> A</label>
+      <div class="readings">
+        <div><small>State</small><span class="out" id="w18-st">–</span></div>
+        <div><small>Current set point</small><span class="out" id="w18-sp">–</span></div>
+        <div><small>Calibration</small><span class="out" id="w18-cal">–</span></div>
+        <div><small>Corrected reading</small><span class="out" id="w18-cor">–</span></div>
+      </div>
+      <p class="note">Calculated with this page's example values: +30% hot start for 0.3 s, up to +40% arc force between 18 V and 8 V, 20 A anti-stick, 140 A cap.</p>
+    </div>
+    
+<script>
+(() => {
+  const g = id => document.getElementById(id);
+  function run() {
+    const s = +g('w18-set').value, v = +g('w18-v').value, ms = +g('w18-ms').value, low = +g('w18-low').value;
+    let st, x;
+    if (low >= 500) { st = 'STUCK'; x = 20; }
+    else if (ms < 300) { st = 'HOT START'; x = Math.min(s * 1.3, 140); }
+    else { st = 'WELD'; x = Math.min(s * (1 + 0.4 * Math.min(Math.max((18 - v) / 10, 0), 1)), 140); }
+    g('w18-st').textContent = st;
+    g('w18-sp').textContent = x.toFixed(1) + ' A' + (x === 140 && st !== 'STUCK' ? ' (capped)' : '');
+    const r1 = +g('w18-r1').value, t1 = +g('w18-t1').value, r2 = +g('w18-r2').value, t2 = +g('w18-t2').value, r = +g('w18-r').value;
+    const gain = (t2 - t1) / (r2 - r1), off = t1 - gain * r1;
+    g('w18-cal').textContent = 'gain ' + gain.toFixed(4) + ', offset ' + (off >= 0 ? '+' : '') + off.toFixed(2) + ' A';
+    g('w18-cor').textContent = (gain * r + off).toFixed(1) + ' A';
+  }
+  document.querySelectorAll('#w18-w input').forEach(e => e.addEventListener('input', run));
+  run();
+})();
+</script>
+
+
+    <h2 id="calibrate">Calibrate every set on the line</h2>
+    <p>Hall sensors, resistors and converters differ from part to part, so each set is calibrated at the <a href="w14-from-one-set-to-a-production-line.html#test-station">test station</a> against a reference shunt (for example 200 A / 75 mV, class 0.5, read with a calibrated meter). Two points give a gain and an offset. Example: the set reads 38.6 A when the shunt says 40 A, and 117.2 A at 120 A. Gain = 80 ÷ 78.6 = 1.0178, offset = +0.71 A, so a later raw 78.0 A is really 80.1 A. Calibrate the set point the same way: command 40 A and 120 A, measure, and store the correction.</p>
+    <p>Store the calibration, the serial number and the variant in flash with a checksum. Show the firmware version at power-up, so a service record says which program a set runs. If the checksum fails, show an error and limit the current, rather than weld with wrong numbers.</p>
+
+    <h2 id="variants">One firmware, many products</h2>
+    <p>The <a href="w14-from-one-set-to-a-production-line.html#custom">custom sets of W14</a> differ mostly in parameters, not in code. Keep them in a parameter block chosen at the test station:</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Parameter</th><th scope="col">Example: general set</th><th scope="col">Example: thin-sheet set</th><th scope="col">Limited by</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Current range</th><td>10–120 A</td><td>10–80 A</td><td>The power stage and its type test; never above what was tested</td></tr>
+        <tr><th scope="row">Hot start</th><td>+30% for 0.3 s</td><td>+10% for 0.2 s</td><td>Burn-through on thin sheet</td></tr>
+        <tr><th scope="row">Arc force</th><td>up to +40%</td><td>up to +15%</td><td>The 140 A cap</td></tr>
+        <tr><th scope="row">VRD</th><td>On</td><td>On</td><td>The customer's site rules; keep it on unless they say otherwise in writing</td></tr>
+        <tr><th scope="row">Lift-TIG mode</th><td>Off</td><td>On: no hot start or arc force, low strike current</td><td>The torch and its valve, sold separately</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="errors">Error codes: make your own sets easy to repair</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Code (example scheme)</th><th scope="col">Meaning</th><th scope="col">First check</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">E01</th><td>Heatsink over temperature</td><td>Fan, dust, duty cycle; restarts when cool</td></tr>
+        <tr><th scope="row">E02 / E03</th><td>Supply under or over voltage</td><td>Supply under load; generator settings</td></tr>
+        <tr><th scope="row">E04</th><td>Fan not running</td><td>Fan, its supply and its connector</td></tr>
+        <tr><th scope="row">E05</th><td>Current sensor reads more than 5 A with the output off</td><td>Sensor supply, its connector, a damaged sensor</td></tr>
+        <tr><th scope="row">E06</th><td>Calibration checksum failed; current limited</td><td>Recalibrate at the test station</td></tr>
+      </tbody>
+    </table></div>
+    <p>Record every code in the <a href="w14-from-one-set-to-a-production-line.html#service">service records</a>: codes that repeat across sets point to a design or supplier problem, not a single bad unit.</p>
+
+    <h2 id="test-mode">A test mode for the line</h2>
+    <p>A test command over the isolated serial port puts the set in test mode: it reports current, voltage, temperature, version and calibration each second, runs the load steps the test station asks for, and stores pass or fail with the serial number. The test station then fills in the set's record without anyone typing a reading.</p>
+
+    <h2 id="build">Build and prove it, in this order</h2>
+    <ul class="kit">
+      <li><b>Microcontroller</b><small>A 3.3 V part with a 12-bit converter, a watchdog and flash for parameters (for example an STM32G0 series part); a development board for the bench.</small></li>
+      <li><b>Hall current sensor</b><small>200 A unidirectional, isolated (for example Allegro ACS758 200U), or a ring-type open-loop sensor around the output conductor.</small></li>
+      <li><b>PWM controller</b><small>A current-mode controller with an enable or shutdown pin (UC3846, as in the set in the video below).</small></li>
+      <li><b>Display and buttons</b><small>A 4-digit 7-segment module (for example with a TM1637 driver), two buttons.</small></li>
+      <li><b>Sensing parts</b><small>2 × 51 kΩ 0.25 W and 3.0 kΩ 1% divider, a BAT54S clamp, 1 nF; 10 kΩ + 20 kΩ 1% for the Hall output; a 10 kΩ NTC on the heatsink.</small></li>
+      <li><b>USB isolator</b><small>A USB isolator module (for example one built on an ADuM4160) for programming and logging.</small></li>
+      <li><b>Reference</b><small>A 200 A / 75 mV class 0.5 shunt with a calibrated meter, for calibration.</small></li>
+    </ul>
+    <p>Buy semiconductors from authorised distributors in India such as <a href="https://www.mouser.in/">Mouser India</a> or <a href="https://in.element14.com/">element14 India</a>; modules such as the display are sold by hobby suppliers such as <a href="https://robu.in/">Robu</a>.</p>
+    <ol class="steps">
+      <li><p><b>Bench, no power stage.</b> Two potentiometers stand in for the Hall sensor and the voltage divider. Turn the "voltage" pot below 18 V and 8 V and watch the set point change as in the widget; hold it below 8 V and see STUCK after 0.5 s.</p></li>
+      <li><p><b>Safety lines.</b> Force a watchdog reset and pull the thermal switch: the enable line must go low each time, the second without any help from the program.</p></li>
+      <li><p><b>With the PWM board only.</b> Watch the gate pulses with an oscilloscope (<a href="w04-switches-drivers.html">W04</a>): they follow the set point and stop with the enable.</p></li>
+      <li><p><b>With the power stage, current-limited.</b> First power through the lamp or variac start of W06, into a resistive load; then calibrate against the shunt.</p></li>
+      <li><p><b>Arc tests.</b> With a welder: strike, weld, push the rod in, stick it on purpose, and tune the values. Record the final values as the variant's parameters.</p></li>
+    </ol>
+
+    <h2 id="video">Watch</h2>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=1XPzV0sXOck">#299 Single Board Inverter IGBT Welder Machine - Function &amp; Troubleshooting · Haseeb Electronics</a><br>Find the control section of a commercial single-board set: the PWM controller, where the current feedback enters, and the thermal and protection signals. Map each one to a block in Figure 1.</p>
+
+    <h2 id="final-check">Final check before the firmware goes on the line</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Check</th><th scope="col">Pass if (example limits)</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Current accuracy after calibration</th><td>Within ±2% at 40, 80 and 120 A against the reference shunt (tighter than the ±5% of W14's product test, to leave margin)</td></tr>
+        <tr><th scope="row">Hot start</th><td>0.30 ± 0.05 s on a logged trace</td></tr>
+        <tr><th scope="row">Arc force</th><td>At a simulated 13 V and a 100 A setting, a set point of 120 ± 2 A</td></tr>
+        <tr><th scope="row">Anti-stick</th><td>Drops to 20 A between 0.5 and 0.6 s after a dead short</td></tr>
+        <tr><th scope="row">Safety lines</th><td>Output off within 50 ms of a watchdog reset; off on the thermal switch with the program halted</td></tr>
+        <tr><th scope="row">Records</th><td>Version shown at power-up; calibration and variant stored with a checksum; each error code appears for its fault</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="check-yourself">Check yourself</h2>
+    <details class="quiz"><summary>The knob is at 100 A and the arc voltage falls to 13 V. What set point does the firmware write?</summary><div class="answer"><p>13 V is halfway from 18 V to 8 V, so arc force adds 20%: <strong>120 A</strong>.</p></div></details>
+    <details class="quiz"><summary>At 120 A the rod is pushed in until the arc reads 8 V. Arc force would ask for 168 A. What is written, and why?</summary><div class="answer"><p><strong>140 A</strong>, the cap: the hardware's pulse-by-pulse limit allows 144 A at the output, and asking for more makes it chop every pulse.</p></div></details>
+    <details class="quiz"><summary>Why is the pulse-by-pulse current limit not in the firmware?</summary><div class="answer"><p>A pulse lasts at most 25 µs at 40 kHz, and the program looks once a millisecond. A short must be cut <strong>inside the same pulse</strong>, which only the comparator can do, and it must work even if the program has stopped.</p></div></details>
+    <details class="quiz"><summary>A set reads 38.6 A at a true 40 A and 117.2 A at a true 120 A. What does a raw 78.0 A really mean?</summary><div class="answer"><p>Gain 1.0178, offset +0.71 A, so 78.0 A is really <strong>80.1 A</strong>.</p></div></details>
+    <details class="quiz"><summary>Why does the enable line have a pull-down, and why program through a USB isolator?</summary><div class="answer"><p>So that a reset, a crash or a programming session <strong>leaves the set with no output</strong>; and because the board's ground is the welding output, which a failed isolation can raise to mains voltage, through the USB cable into the laptop.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can say which control jobs belong in hardware and which in firmware, and why.</span></li>
+      <li><input type="checkbox"><span>I can scale a Hall sensor and a voltage divider for a 3.3 V converter.</span></li>
+      <li><input type="checkbox"><span>I can write the arc state machine and test it with two potentiometers.</span></li>
+      <li><input type="checkbox"><span>I can calibrate a set at two points and store the result safely.</span></li>
+      <li><input type="checkbox"><span>I can turn a custom order into a parameter block and an error code into a first check.</span></li>
+    </ul>
+    <a class="crosslink" href="w14-from-one-set-to-a-production-line.html#test-station">W14 · The test station that runs calibration and test mode</a>
+  </main>
+</div>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-draw"></script>
+</body>
+</html>

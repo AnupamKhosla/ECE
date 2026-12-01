@@ -484,3 +484,7 @@
   sequence with a timing chart, the conventional load 80 + 0.4 I (40 A = 96 V, 3.84 kW, 20.8 A from 230 V), pilot
   resistor heat, a fault table and unplugged bench checks (Hypertherm, ESAB, Lincoln sources). W00, W15 and P102 link
   to it; P102's video now carries the video's real title.
+- Done 1 Dec: W18 (new Part G) "The control board and firmware for your own welding set": hardware loop against
+  microcontroller jobs, Hall and divider scaling for a 3.3 V converter, the arc state machine on a 1 ms tick (hot start,
+  arc force, anti-stick, 140 A cap under the 144 A hardware limit) with code, two-point calibration, variant parameters,
+  error codes, a test mode and a build order (designed and calculated, not built). W00, W13, W14 and T30 link to it.
