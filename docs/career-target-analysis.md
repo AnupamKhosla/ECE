@@ -776,3 +776,9 @@ Sources read on 2 Dec; the Pathway book (C27–C35) is built from these.
 - SEEK 2 Dec, continued: Ai Group GTO advertises Schneider Electric apprenticeships (Knoxfield, Notting Hill) for 2nd-4th
   year electrical apprentices: UPS, switchgear, power quality, EcoStruxure; Year 12, Cert II, citizen or PR; 138 and 198
   applicants. First-year electrical counts: 698, 556, 386, 94 (3 days old). Added to C31 and C36.
+- Pre-apprenticeship 2027 intakes (read 2 Dec on the providers' pages): RMIT 22682VIC, Free TAFE, 16 weeks full time;
+  City starts 1 Feb 2027 (apply by 20 Jan), Bundoora 8 Feb (apply by 27 Jan), more intakes Apr-Sep. VU: Werribee
+  15 Mar (apply by 19 Feb), Sunshine 12 Apr (apply by 29 Mar). Added to C36 #open-now.
+- Reddit (2023, 2025): code-heavy projects (Arduino, Python, KNX) read as "might quit and get into IT"; an EE graduate with
+  Arduino projects was ignored and told to drop the degree. Added to C33 as a caution. No HVAC trades-assistant adverts
+  on SEEK Melbourne on 2 Dec.
