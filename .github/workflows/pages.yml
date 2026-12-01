@@ -6,6 +6,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      test_retry:
+        description: "Make the first deploy try fail (asks for a missing artifact) to prove the retry works"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -58,6 +63,8 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v5
         continue-on-error: true
+        with:
+          artifact_name: ${{ inputs.test_retry && 'no-such-artifact' || 'github-pages' }}
       - name: Wait before retrying the deploy
         if: steps.deployment.outcome == 'failure'
         run: sleep 20
