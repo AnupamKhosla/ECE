@@ -508,3 +508,8 @@
   battery-tab welder for pack assembly as a product (loop current, battery against supercapacitors, MOSFETs, gate drive,
   turn-off energy and TVS, parameter sets, BOM spec, final checks). Designed and calculated, not built. W00, W16, W18
   and P198 link to it.
+- Done 1 Dec: W20 (Part A, after W01) "Weld with the set": the basics of welding itself that a repairer and maker
+  needs: shade numbers, open-circuit voltage limits and VRDs, the conventional load 20 + 0.04 I and why stick sets are
+  constant-current (inverter 100 A held, drooping set 92 A, flat source 33 A for a 4 V longer arc), electrodes, sizes,
+  currents and polarity, heat input and duty cycle, a test sequence with example limits, the fillet break test and a
+  table of what each weld fault says about the machine. W01, W05 and W10 link to it.

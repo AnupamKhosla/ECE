@@ -476,6 +476,7 @@ window.TOC = {
         { title: "Part A · Start and understand", blurb: "Know the machine and build the small experiments before working on customer equipment.", chapters: [
           { n: "W00", file: "welding/w00-start-here.html", title: "Welding-set repair: your learning and shop plan", d: "Start here: scope, a six-stage study route, a device-to-physics map and practical milestones." },
           { n: "W01", file: "welding/w01-machine-map-safety.html", title: "Identify the machine, map the stages, prepare the bench", d: "Transformer vs inverter, two rectifiers, isolation boundaries, stored energy and supervised workshop access." },
+          { n: "W20", file: "welding/w20-weld-with-the-set-and-prove-it.html", title: "Weld with the set: the arc, electrodes and the test welds that prove a machine", d: "Shade numbers and open-circuit voltage, the arc as a 20 V + 0.04 V/A load, why stick sets are constant-current, electrodes, currents and polarity, heat input and duty cycle, a test sequence with limits, the fillet break test and what each weld fault says about the machine." },
           { n: "W02", file: "welding/w02-rectifier-bench-lab.html", title: "Rectifier testing: the first repair skill", d: "A battery bridge lab, an interactive meter trainer, eight junction readings and dual-diode packages." }
         ]},
         { title: "Part B · Diagnose and repair", blurb: "A repeatable evidence trail from the customer's complaint to the failure's cause.", chapters: [
