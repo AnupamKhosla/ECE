@@ -60,7 +60,8 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
   C31 four routes from a trade into BMS. Part 2 "Get taken on": C32 channels, tickets, resume, interview, trial day
   and an application tracker (localStorage key `ece-c32-apps`); C33 five extra-low-voltage projects and a one-page
   project sheet; C34 a 30-question timed aptitude practice test; C35 the first year, with a take-home pay estimate
-  (ATO 2026-27 rates). All published 2 Dec. Evidence: docs/career-target-analysis.md, "Pathway research (2 Dec 2026)". Mechanical
+  (ATO 2026-27 rates); C36 where to apply in Melbourne, whose shortlist writes into the C32 tracker's key. All
+  published 2 Dec. Evidence: docs/career-target-analysis.md, "Pathway research (2 Dec 2026)". Mechanical
   and fitter trades are left out on purpose. Personal details of the owner stay out of the book (public repo).
 - Practice Library Part L, "Power tools, household wiring and motor starters" (1 Dec afternoon): P197 corded tools,
   P198 cordless tools and packs, P199 household wiring, P200 contactors and a DOL starter, P204 (1 Dec) the

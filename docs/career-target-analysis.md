@@ -691,3 +691,25 @@ Sources read on 2 Dec; the Pathway book (C27–C35) is built from these.
   LITO $700 to $37,500, less 5c/$ to $45,000, then $325 less 1.5c/$ to $66,667; Medicare levy 2%. 38 h at $25.87 is
   about $855 a week take-home. VRQA: after probation both parties must agree to cancel a training contract; the VRQA
   can make a binding decision, asked within 30 days of employment ending.
+- Open on 2 Dec 2026 (night), read in the browser:
+  - SEC Apprenticeship Academy: the SEC's workforce page says the pilot, run by NECA Education & Careers, "has opened
+    an expression of interest to recruit up to 40 prospective electrical apprentices in early 2027"; the register-
+    interest form (name, email, "interested in becoming an SEC apprentice") is at
+    https://secapprenticeshipacademy.necaeducation.com.au/ (Electrical Connection, 23 Oct 2026: academy launches in
+    the first quarter of 2027; 2,000 apprentices over four years planned). The owner fills the form himself.
+  - NECA Education & Careers (GTO, Carlton North; 1500 electrical apprentices in Victoria per NECA) job board
+    https://necaeducation.jobreadygateway.com.au/vacancies: "1st Year Electrical Apprenticeship - Expression of
+    Interest" (no. 1361, Carlton North, closes 31 Dec 2026): pre-apprenticeship ideally, driver's licence and
+    reliable transport, travel all over Melbourne; commercial and domestic work including air conditioning, fire and
+    smoke alarms and control boards. Tasmanian EOIs mention pre-employment aptitude assessments, medicals and drug and
+    alcohol screening. Phone (03) 9381 1922.
+  - MEGT places apprentices at Honeywell (Cert III Electronics and Communications, Electrician, Instrumentation and
+    Control), but the TAFEs it names are NSW, QLD, ACT, Tas and Perth, not Victoria.
+  - Johnson Controls hosts I&C apprentices (2nd-4th year, UEE31220) in Melrose Park SA through a GTO; JCI's BMS trainee
+    adverts are for qualified HVAC technicians. A.G. Coombs (Melbourne) runs its own apprenticeship program (about 50
+    internal placements; RAC, mechanical plumbing, drafting; a Moorabbin RAC apprentice advert closed 31 Jul 2026).
+    Grosvenor runs yearly HVAC apprentice cohorts (2026 adverts in Darwin and Tamworth; a Melbourne employee went from
+    HVAC apprentice to BMS technician). AE Smith (Amplius Group) advertised HVAC and electrical apprentices in Sydney
+    and North Queensland, not Melbourne. Ai Group: Victorian employers recruit dual electrical apprentices (with an
+    electrical engineering degree, six years); AGA advertised a five-year dual electrical and instrumentation
+    apprenticeship at the Wonthaggi desalination plant (Watersure).

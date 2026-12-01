@@ -791,5 +791,7 @@
   which trade, inside the refrigeration trade, pay and the cost of the four years); C31 (four routes into BMS) and C32
   (getting taken on, with an application tracker) published the same day; C33 (extra-low-voltage projects and a
   project sheet), C34 (aptitude test practice, 30 questions) and C35 (the first year, take-home pay estimate) the same
-  night. All nine chapters (C27–C35) are published. Next: a list of Melbourne employers to apply to.
+  night. All nine chapters (C27–C35) are published. C36 (where to apply in Melbourne: the SEC academy's interest
+  form and NECA's first-year expression of interest, open on 2 Dec; group trainers listed for electrotechnology;
+  building-services and controls firms; a shortlist that feeds the C32 tracker) published 2 Dec.
 

@@ -66,7 +66,8 @@ window.TOC = {
           { n: "C32", file: "career/c32-get-taken-on.html", title: "Get taken on: tickets, the pre-apprenticeship, applications and interviews", d: "Where adult apprentices are actually hired, what to have before you apply, how to present a technical past without overselling it, and the trial day." },
           { n: "C33", file: "career/c33-projects-that-show-hvac-bms-skill.html", title: "Projects that show an HVAC or BMS employer you can do the work", d: "Legal, low-cost builds at extra-low voltage that match first-year tasks: controls wiring, sensors, a fan-coil sequence, a trend and a service report." },
           { n: "C34", file: "career/c34-apprenticeship-aptitude-test.html", title: "Practise the apprenticeship aptitude test", d: "The kinds of questions employers and group trainers use, with worked practice in maths, reading, mechanical and electrical reasoning." },
-          { n: "C35", file: "career/c35-first-year-adult-apprentice.html", title: "Your first year as an adult apprentice", d: "Money, the body, TAFE blocks, the logbook, being the oldest apprentice on site, and moving towards controls from day one." }
+          { n: "C35", file: "career/c35-first-year-adult-apprentice.html", title: "Your first year as an adult apprentice", d: "Money, the body, TAFE blocks, the logbook, being the oldest apprentice on site, and moving towards controls from day one." },
+          { n: "C36", file: "career/c36-where-to-apply-melbourne.html", title: "Where to apply in Melbourne: open intakes, group trainers and employers", d: "The intakes open in December 2026, the group trainers listed for electrotechnology, and the building-services and controls firms that take apprentices, with a shortlist for the tracker." }
         ]}
       ]
     },
