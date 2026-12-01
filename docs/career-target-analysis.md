@@ -758,3 +758,11 @@ Sources read on 2 Dec; the Pathway book (C27–C35) is built from these.
   apprentice who started with Ausgrid in January 2026 as receiving the $10,000 KAP incentive; 26,826 New Energy
   apprentices since 2023. So electrical apprenticeships can qualify; the exact qualification still needs the list.
   Added to C27 and C35.
+- SEEK first-year HVAC adverts, 2 Dec 2026 (SEEK loaded in Claude in Chrome this time, no challenge): seven Melbourne
+  adverts open to first-years, 52-386 applicants; Victorian Projects (Carrum Downs, commercial mechanical services,
+  high-rise service) welcomes career changers, needs licence, white card and full working rights only; AE Smith wants
+  two first-year HVAC and one first-year electrical apprentice; Protector Air Care asks for "a young candidate". A
+  first-year electrical advert on the same search had 698. Added to C36 #seek-now.
+- Reddit, 2 Dec: a UK-born adult's Feb 2025 post on landing a union-agreement apprenticeship (binder with tickets, work
+  photos, tailored cover letter, NECA 100% pre-selection result; cover letter to every contractor on the ETU list).
+  Added to C32, C33, C34.
