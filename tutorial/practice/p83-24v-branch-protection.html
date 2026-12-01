@@ -16,7 +16,7 @@
     <span class="eyebrow">Core · P83</span>
     <h1>Find why a 24 V panel resets when a load switches</h1>
     <p class="lede">Use a 5 V trainer to produce a shared voltage drop. Then read a commercial branch-protection fault without shorting a supply.</p>
-    <div class="meta"><span><b>Time</b> 35–50 minutes</span><span><b>Before this</b> <a href="p04-series-parallel-dividers.html">P04 circuits</a> · <a href="p41-drive-and-condition-checks.html">P41 service</a></span></div>
+    <div class="meta"><span><b>Time</b> 35–50 minutes</span><span><b>Status</b> Calculated, not yet bench-tested for this page</span><span><b>Before this</b> <a href="p04-series-parallel-dividers.html">P04 circuits</a> · <a href="p41-drive-and-condition-checks.html">P41 service</a></span></div>
     <nav class="otp" aria-label="On this page" data-auto></nav>
 
     <h2>Find the supply, the branches and the shared return</h2>
@@ -43,11 +43,68 @@
 
     <h2>Reproduce a shared voltage drop at 5 V</h2>
     <p>Use a current-limited isolated 5 V source, a voltmeter, a 22 Ω series resistor rated at least 0.25 W, a 1 kΩ load, a 100 Ω load rated at least 0.5 W and a switch. Use components rated for their worst-case power. Set the current limit to around 70 mA for these components and suitably rated wiring. The expected test load is at most 55 mA. The trainer represents a degraded shared feed. It contains no commercial protection module.</p>
+    <figure>
+      <svg viewBox="0 0 660 220" role="img" aria-label="The 5 volt trainer. A current-limited 5 volt source, set to 70 milliamps, feeds a 22 ohm shared resistor to the load node. From the node, a 1 kilohm branch standing for the controller goes to the return, and a second branch goes through a switch and a 100 ohm resistor standing for a solenoid to the same return. The drop across the 22 ohms is 0.11 volts with the switch open and 0.97 volts closed; the node reads 4.89 volts open and 4.03 volts closed.">
+        <circle class="f-wash s-line" cx="60" cy="120" r="26" style="stroke-width:2"/><text class="t t-bold" x="60" y="126" text-anchor="middle">5 V</text><text class="t t-small" x="92" y="172">limit 70 mA</text><path class="s-red" fill="none" d="M60 94 V50 H150" style="stroke-width:2"/><rect class="f-amber s-line" x="150" y="42" width="60" height="16" rx="3"/><text class="t t-small t-bold" x="150" y="34">22 Ω shared feed</text><path class="s-red" fill="none" d="M210 50 H460" style="stroke-width:2"/><circle class="f-ink" cx="300" cy="50" r="4"/><path class="s-line" d="M300 50 V90 M300 150 V190" style="stroke-width:2"/><rect class="f-amber s-line" x="292" y="90" width="16" height="60" rx="3"/><text class="t t-small t-bold" x="316" y="116">1 kΩ</text><text class="t t-small" x="316" y="132">“controller”</text><circle class="f-ink" cx="460" cy="50" r="3"/><circle class="f-ink" cx="500" cy="50" r="3"/><path class="s-line" d="M460 50 L496 36" style="stroke-width:2.5"/><text class="t t-small t-bold" x="456" y="28">switch</text><path class="s-line" fill="none" d="M500 50 H560 V90 M560 150 V190" style="stroke-width:2"/><rect class="f-amber s-line" x="552" y="90" width="16" height="60" rx="3"/><text class="t t-small t-bold" x="576" y="116">100 Ω</text><text class="t t-small" x="576" y="132">“solenoid”</text><path class="s-blue" fill="none" d="M60 146 V190 H560" style="stroke-width:2"/><circle class="f-ink" cx="300" cy="190" r="4"/><text class="t t-small t-blue t-bold" x="380" y="208">shared return</text><text class="t t-small t-accent t-bold" x="68" y="74">V source</text><text class="t t-small t-accent" x="150" y="76">drop 0.11 V / 0.97 V</text><text class="t t-small t-accent t-bold" x="310" y="72">V node</text><text class="t t-small t-accent" x="310" y="86">4.89 V open · 4.03 V closed</text>
+      </svg>
+      <figcaption>Figure 1. Both branches share the 22 Ω feed and the return, so the “solenoid” current pulls the “controller” node down. Calculated: 4.9 mA open, 44.3 mA closed. Drawn for explanation.</figcaption>
+    </figure>
     <ol class="steps">
       <li><p>With power off, connect the 22 Ω resistor between +5 V and the load node. Connect 1 kΩ from the load node to return. Connect the second branch from the same node through the switch and 100 Ω back to return. Leave the switch open. Set the meter to DC volts and read at the source and at the two ends of the 22 Ω feed.</p></li>
       <li><p>Close the 100 Ω load switch. The ideal source stays 5 V but the load node drops from about 4.89 V to 4.03 V. Measure both and the voltage across the shared resistor. Open the switch and check that the original value returns. There is no direct short in this trainer.</p></li>
       <li><p>Power off and replace the 22 Ω series resistor with a suitable jumper. Repeat and compare. In a real incident the shared resistance might be a poor termination or an undersized feed and return. The source can also fold back when total demand exceeds its capability. Record where each voltage was measured.</p></li>
     </ol>
+
+    <h2 id="shared">Shared feed or supply limit?</h2>
+    <p>Change the shared resistance, switch the second branch and lower the supply's current limit. Compare the source terminals with the load node: which one falls tells you where to look.</p>
+    <div class="widget" id="p83-w">
+      <span class="label">Interactive · 5 V trainer with a shared feed</span>
+      <svg viewBox="0 0 600 92" id="p83-g" role="img" aria-label="Bars for the source voltage and the load-node voltage on a 0 to 5 volt scale, with an illustrative reset line at 4.5 volts." style="width:100%;height:auto;margin:6px 0"></svg>
+      <label>Shared feed resistance <span class="out" id="p83-ro">–</span><input type="range" id="p83-r" min="0" max="47" step="1" value="22"></label>
+      <label><input type="checkbox" id="p83-s"> Switch the 100 Ω branch on</label>
+      <label>Supply current limit <select id="p83-l"><option value="70" selected>70 mA, as set</option><option value="40">40 mA, too low for the load</option></select></label>
+      <div class="readings">
+        <div><small>Source terminals</small><span class="out" id="p83-vs">–</span></div>
+        <div><small>Across the shared feed</small><span class="out" id="p83-vd">–</span></div>
+        <div><small>Load node</small><span class="out" id="p83-vn">–</span></div>
+        <div><small>Total current</small><span class="out" id="p83-i">–</span></div>
+        <div><small>In the 100 Ω</small><span class="out" id="p83-p">–</span></div>
+      </div>
+      <p id="p83-v"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var X = function (v) { return 110 + v * 84; }, RESET = 4.5;
+      function draw() {
+        var R = +g('p83-r').value, on = g('p83-s').checked, lim = +g('p83-l').value / 1000;
+        var Rl = on ? 1 / (1 / 1000 + 1 / 100) : 1000, Rt = R + Rl, I = 5 / Rt, vs = 5, cc = false;
+        if (I > lim) { I = lim; vs = I * Rt; cc = true; }
+        var vn = I * Rl, vd = I * R, p = on ? vn * vn / 100 : 0;
+        g('p83-ro').textContent = R === 0 ? '0 Ω, jumper' : R + ' Ω';
+        g('p83-vs').textContent = vs.toFixed(2) + ' V'; g('p83-vd').textContent = vd.toFixed(2) + ' V'; g('p83-vn').textContent = vn.toFixed(2) + ' V';
+        g('p83-i').textContent = (I * 1000).toFixed(1) + ' mA' + (cc ? ', at the limit' : '');
+        g('p83-p').textContent = on ? (p * 1000).toFixed(0) + ' mW' : 'off';
+        var h = '';
+        [['source', vs, 10], ['load node', vn, 48]].forEach(function (b) {
+          h += '<text class="t t-small t-bold" x="6" y="' + (b[2] + 15) + '">' + b[0] + '</text><rect class="f-wash s-line" x="110" y="' + b[2] + '" width="420" height="20" rx="3"/>';
+          h += '<rect class="' + (b[1] < RESET ? 'f-red' : 'f-green') + '" x="110" y="' + b[2] + '" width="' + (X(b[1]) - 110).toFixed(1) + '" height="20" rx="3" style="fill-opacity:.55"/>';
+          h += '<text class="t t-small t-bold" x="536" y="' + (b[2] + 15) + '">' + b[1].toFixed(2) + ' V</text>';
+        });
+        h += '<path class="s-red" d="M' + X(RESET) + ' 4 V74" style="stroke-width:2;stroke-dasharray:5 4"/><text class="t t-small t-red" x="' + (X(RESET) - 4) + '" y="88" text-anchor="end">illustrative reset line 4.50 V</text>';
+        g('p83-g').innerHTML = h;
+        var t;
+        if (cc) t = 'The supply is at its current limit, so its own terminals fall to ' + vs.toFixed(2) + ' V and every branch drops together. Compare total demand with the supply rating; raise a limit only when the supply, wiring and protection are rated for it.';
+        else if (on && R > 0) t = 'The source holds 5.00 V, but ' + vd.toFixed(2) + ' V is lost across the shared feed, so the node falls to ' + vn.toFixed(2) + ' V. The fault is in the common path, not the supply: measure at the source and at the load terminals under load.';
+        else if (on) t = 'With the shared resistance replaced by a jumper, the node stays at the source voltage while the second branch draws ' + (vn / 100 * 1000).toFixed(0) + ' mA.';
+        else t = 'With the second branch off, only ' + (I * 1000).toFixed(1) + ' mA flows and the shared feed loses ' + (vd * 1000).toFixed(0) + ' mV.';
+        if (vn < RESET) t += ' The “controller” node is below the illustrative 4.50 V reset line.';
+        g('p83-v').textContent = t;
+      }
+      g('p83-r').addEventListener('input', draw); g('p83-s').addEventListener('change', draw); g('p83-l').addEventListener('change', draw); draw();
+    })();
+    </script>
+    <p>The reset line is illustrative; a real controller's minimum supply voltage is on its datasheet.</p>
 
     <h2>Read a cabinet fault record</h2>
     <div class="table-wrap"><table>
@@ -60,6 +117,30 @@
     </table></div>
     <p>The fuse or electronic protector must suit the wiring, supply, load inrush and fault current. Changing its setting to hide repeated trips can defeat the protection. Read the exact time/current characteristic and supply manual when planning real work. <a href="https://www.phoenixcontact.com/us/products/1115655/pdf">Phoenix Contact’s two-channel example with shutdown-time data</a>.</p>
     <div class="callout good"><span class="label">Keep this evidence</span><p>Save three lines of measurements at source and load. Identify the common path in your drawing. Give a different diagnostic next step for an individual branch trip and a shared supply dropout.</p></div>
+
+    <h2>Record your three lines</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Condition</th><th scope="col">Expected source / feed / node</th><th scope="col">Measured source</th><th scope="col">Measured across 22 Ω</th><th scope="col">Measured node</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">22 Ω, switch open</th><td>5.00 / 0.11 / 4.89 V</td><td>______</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row">22 Ω, switch closed</th><td>5.00 / 0.97 / 4.03 V</td><td>______</td><td>______</td><td>______</td></tr>
+        <tr><th scope="row">Jumper, switch closed</th><td>5.00 / 0 / 5.00 V, 55 mA</td><td>______</td><td>______</td><td>______</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>With the switch closed the source reads 5.00 V and the node 4.03 V. Where are the missing 0.97 V?</summary><div class="answer"><p>Across the <strong>shared 22 Ω feed</strong>: 44.3 mA × 22 Ω ≈ 0.97 V.</p></div></details>
+    <details class="quiz"><summary>The supply terminals fall as well as the load node. What does that point to?</summary><div class="answer"><p>The <strong>supply itself</strong> is current-limiting or overloaded. Compare total demand and inrush with its rating, and log the supply voltage.</p></div></details>
+    <details class="quiz"><summary>One electronic protector channel trips while the PLC stays up. Why not raise that channel's trip setting?</summary><div class="answer"><p>The trip may be doing its job: raising it can <strong>defeat the wiring's protection</strong> and hide a real fault in that load. Diagnose the downstream load first.</p></div></details>
+    <details class="quiz"><summary>Why is a 0.25 W part fine for the 22 Ω, while the 100 Ω needs 0.5 W?</summary><div class="answer"><p>The 22 Ω dissipates 0.044² × 22 ≈ 0.04 W. With the jumper, the 100 Ω sees 5 V: 5² ÷ 100 = <strong>0.25 W</strong>, the full rating of a 0.25 W part.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I measured source, feed and node with the second branch off and on.</span></li>
+      <li><input type="checkbox"><span>I repeated with a jumper and saw the node hold.</span></li>
+      <li><input type="checkbox"><span>I can tell a shared-path drop from a supply in current limit.</span></li>
+      <li><input type="checkbox"><span>I know why a branch trip is diagnosed at its load, not by raising the setting.</span></li>
+    </ul>
   </main>
 </div>
 <script src="../assets/toc.js?v=20261201-books"></script>
