@@ -53,6 +53,8 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
 - BMS P210 (1 Dec), at the end of Part 2 after P88: split and VRF air conditioners (superheat and subcooling, compressor
   and run-capacitor checks, inverter units, VRF gateway points and integration faults); calculated, refrigerant work left
   to ARC-licensed technicians (C11).
+- BMS P213 (1 Dec), after P80: humidity sensor checks and the economy cycle (enthalpy against dry-bulb changeover,
+  three-temperature damper proof); calculated.
 - Bench circuits not yet built for the course say so on the page ("Built or calculated?"), with what was calculated.
 - Foundation is read in catalogue order, so a lesson's "Before this" may only name earlier Foundation lessons (Theory
   links are fine). `tests/catalogue.test.mjs` fails otherwise (1 Dec). On 1 Dec P109 and P110, which need the scope,

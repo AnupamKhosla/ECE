@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P213 · Check a humidity sensor and commission the economy cycle</title>
+<meta name="description">For a BMS technician: enthalpy and moisture from temperature and humidity, why dry-bulb and enthalpy changeover disagree on a humid day, checking a duct humidity sensor against a reference at the same temperature, and proving the outside, return and relief dampers with the mixed-air temperature.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-orange">
+</head>
+<body class="book-bms">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › BMS Technician › Part 2 · Field devices in buildings</div>
+    <span class="eyebrow">BMS · P213</span>
+    <h1>Check a humidity sensor and commission the economy cycle</h1>
+    <p class="lede">An air handler's economy cycle cools the building with outside air whenever that air is better than the return air, and switches back to minimum outside air when it is not. "Better" is decided by temperature alone or by enthalpy, the air's total heat including its moisture, and enthalpy depends on humidity sensors that drift. This lesson shows when the two methods disagree, how to check a humidity sensor properly, and how to prove the dampers with three temperatures.</p>
+    <div class="meta"><span><b>Time</b> 2 hours</span><span><b>Kit</b> a reference temperature and humidity meter with a calibration certificate, the AHU's points list and sequence of operations, a laptop on the BMS, a torch</span><span><b>Before this</b> <a href="../career/c03-hvac-for-technicians.html">C03 · HVAC for technicians</a>, <a href="p80-room-air-quality-sensor.html">P80 · check a CO₂ sensor</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <div class="callout warn"><p><b>Before you start.</b> Damper actuators move without warning when the BMS commands them: keep fingers out of the blades and the linkages. Opening an AHU access door with the fan running can slam it or pull you in; ask for the fan to be stopped and locked off before entering a section. Overriding dampers or the economy cycle changes the building's air: agree it with the site and release every override afterwards.</p></div>
+
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Air_handling_unit.JPG/960px-Air_handling_unit.JPG" width="960" height="639" loading="lazy" decoding="async" alt="A large air handling unit in a plant room with its fan section, coil and filter sections and connected ducts">
+        <figcaption>An air handling unit. The economy cycle lives at its inlet end, where outside air, return air and relief air meet at three sets of dampers.<br><small>Photo by P199. <a href="https://commons.wikimedia.org/wiki/File:Air_handling_unit.JPG">Original photo</a> · Public domain.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <img src="../assets/photos/kmc.jpg" width="917" height="1000" loading="lazy" decoding="async" alt="KMC building-controls hardware including electronic controllers, valve and damper actuators, and pneumatic devices." style="max-width:320px">
+        <figcaption>Building-controls hardware, including damper actuators like those that drive the outside, return and relief dampers. Most give a position feedback signal; that proves the actuator turned, not that the blades moved.<br><small>Photo by Mstucky2, hardware courtesy of KMC Controls. <a href="https://commons.wikimedia.org/wiki/File:KMC_Controls_BAS_Product_Family_Samples_2010_Large.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</small></figcaption>
+      </figure>
+    </div>
+    <p><b>Built or calculated?</b> Calculated with labelled example readings and the standard psychrometric relations (the Magnus formula for saturation pressure); no AHU was tested for this page.</p>
+
+    <h2 id="ahu">The parts of the economy cycle</h2>
+    <figure>
+      <svg viewBox="0 0 860 280" role="img" aria-label="The inlet end of an air handler. Return air from the rooms either leaves through the relief damper or passes the return damper into the mixing box. Outside air enters through the outside damper. Mixed air passes the filter, coil and supply fan to the rooms. Sensors: outside air temperature and humidity at the intake, return air temperature and humidity in the return duct, mixed air temperature after the mixing box, and supply air temperature after the fan.">
+        <path class="s-line" d="M40 50 H840 M40 100 H200 M260 100 H840 M40 190 H200 M260 190 H840 M40 240 H840 M200 100 V190 M260 100 V190"/><text class="t t-small" x="140" y="80" text-anchor="middle">← relief air out</text><text class="t t-small" x="760" y="80" text-anchor="middle">← return air from the rooms</text><text class="t t-small" x="140" y="220" text-anchor="middle">outside air in →</text><text class="t t-small" x="780" y="220" text-anchor="middle">supply air →</text><rect class="f-panel s-line" x="74" y="52" width="12" height="46" rx="2"/><text class="t t-small t-bold" x="94" y="120" text-anchor="start">relief damper</text><rect class="f-panel s-line" x="74" y="192" width="12" height="46" rx="2"/><text class="t t-small t-bold" x="94" y="178" text-anchor="start">outside damper</text><rect class="f-accent-soft s-line" x="202" y="139" width="56" height="12" rx="2"/><text class="t t-small t-bold" x="270" y="149" text-anchor="start">return damper (closes as the other two open)</text><rect class="f-panel s-line" x="370" y="192" width="30" height="46" rx="2"/><text class="t t-small" x="385" y="262" text-anchor="middle">filter</text><rect class="f-accent-soft s-line" x="430" y="192" width="40" height="46" rx="2"/><text class="t t-small" x="450" y="262" text-anchor="middle">coil</text><circle class="f-panel s-line" cx="560" cy="215" r="34"/><text class="t t-small t-bold" x="560" y="219" text-anchor="middle">fan</text><circle class="f-ink" cx="52" cy="215" r="5"/><text class="t t-small" x="52" y="262" text-anchor="middle">OAT + OAH</text><circle class="f-ink" cx="600" cy="75" r="5"/><text class="t t-small" x="600" y="120" text-anchor="middle">RAT + RAH</text><circle class="f-ink" cx="320" cy="215" r="5"/><text class="t t-small" x="320" y="262" text-anchor="middle">MAT (mixed)</text><circle class="f-ink" cx="680" cy="215" r="5"/><text class="t t-small" x="680" y="262" text-anchor="middle">SAT</text>
+      </svg>
+      <figcaption>Figure 1. The inlet end of an air handler with its three dampers and the sensors the economy cycle uses. A drawing for this lesson; layouts and point names differ between sites.</figcaption>
+    </figure>
+    <p>The outside and relief dampers open together and the return damper closes as they open, so the fan always gets a full volume of air. In economy mode the controller moves them to hold the mixed-air temperature; outside economy mode the outside damper sits at its minimum position for ventilation (<a href="../career/c03-hvac-for-technicians.html#the-economy-cycle-and-ventilation">C03, the economy cycle</a>).</p>
+
+    <h2 id="enthalpy">Dry-bulb or enthalpy: when they disagree</h2>
+    <p>From a temperature T and relative humidity RH: the saturation vapour pressure e<sub>s</sub> = 0.61094 × e<sup>17.625 T/(T + 243.04)</sup> kPa, the vapour pressure p<sub>v</sub> = RH × e<sub>s</sub>, the moisture content W = 0.622 × p<sub>v</sub> ÷ (101.325 − p<sub>v</sub>) kg per kg of dry air, and the enthalpy h = 1.006 T + W × (2501 + 1.86 T) kJ/kg.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Example air</th><th scope="col">Temperature</th><th scope="col">RH</th><th scope="col">Moisture</th><th scope="col">Enthalpy</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Outside, a humid morning</th><td>22 °C</td><td>80%</td><td>13.2 g/kg</td><td>55.8 kJ/kg</td></tr>
+        <tr><th scope="row">Return from the rooms</th><td>24 °C</td><td>50%</td><td>9.3 g/kg</td><td>47.8 kJ/kg</td></tr>
+      </tbody>
+    </table></div>
+    <p>A dry-bulb changeover sees outside air 2 K cooler and opens the outside damper. An enthalpy changeover sees that the outside air carries 8.0 kJ/kg more heat, almost all of it moisture (its dew point is 18.4 °C), which the cooling coil would have to condense out, and keeps minimum outside air. In humid climates, such as monsoon India or a muggy Brisbane morning, enthalpy changeover saves the coil this load; in dry climates a dry-bulb changeover works and has no humidity sensor to drift.</p>
+    <p>The catch is the sensors: if the outside humidity sensor reads 70% instead of 80%, the outside enthalpy comes out as 51.5 kJ/kg, still above the return; at 60% it is 47.2 kJ/kg, below the return, and the economy cycle opens the dampers to humid air every such morning.</p>
+
+    <h2 id="rh-check">Check a humidity sensor</h2>
+    <figure class="course-photo" style="max-width:520px">
+      <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Hygrometer_probe_rotronic_DV-2.jpg/960px-Hygrometer_probe_rotronic_DV-2.jpg" width="960" height="720" loading="lazy" decoding="async" alt="The probe of a handheld temperature and humidity meter with its protective cap unscrewed, showing the small capacitive sensor element">
+      <figcaption>A reference meter's probe with its cap off. Inside is a capacitive humidity element and a temperature sensor, the same kind of element that sits in a duct sensor.<br><small>Photo by Harke. <a href="https://commons.wikimedia.org/wiki/File:Hygrometer_probe_rotronic_DV-2.jpg">Original photo</a> · Public domain.</small></figcaption>
+    </figure>
+    <ol class="steps">
+      <li><p><b>Put the reference next to the sensor,</b> in the same airstream, and wait until its temperature agrees with the sensor's temperature reading. Relative humidity depends strongly on temperature: the return air above, measured by a reference 1 K warmer, reads 47.1% instead of 50%. A reference held in a warm hand or carried from a cold plant room reads wrong for several minutes.</p></li>
+      <li><p><b>Compare moisture, not only RH,</b> when the temperatures cannot match: work out the dew point or moisture content from each pair of readings (the widget below) and compare those.</p></li>
+      <li><p><b>Judge against the sensor's stated accuracy</b> plus the reference's, for example ±3% RH each; outside that, check the BMS scaling (0–10 V or 4–20 mA for 0–100%; <a href="p125-bms-bacnet-modbus-integration-diagnostics.html">P125</a>) before replacing the sensor. Outdoor sensors drift most: sun, rain and dirt reach them; check that the radiation shield is fitted.</p></li>
+      <li><p><b>Record</b> both readings, the time and the temperatures; trend the sensor for a day after any change.</p></li>
+    </ol>
+
+    <h2 id="dampers">Prove the dampers with three temperatures</h2>
+    <p>The outside-air fraction is (return − mixed) ÷ (return − outside), as in <a href="../career/c03-hvac-for-technicians.html#outside-air-fraction">C03</a>. It needs at least a few kelvin between outside and return to mean anything.</p>
+    <ol class="steps">
+      <li><p><b>Minimum position.</b> On a warm day, return 24 °C, outside 30 °C and mixed 25.2 °C give 20% outside air; compare with the design minimum in the sequence.</p></li>
+      <li><p><b>Full economy.</b> On a cool dry day, override to 100% outside air: the mixed air should approach the outside temperature. Return 24 °C, outside 14 °C and mixed 17 °C give 70%: the return damper is not closing fully, or the outside damper is not opening fully.</p></li>
+      <li><p><b>Look at the blades</b> at 0, 50 and 100% commands, with the fan stopped and locked off: actuator feedback proves the shaft turned, not that a slipping linkage moved the blades.</p></li>
+      <li><p><b>Check the changeover logic</b> by overriding the outside sensor values in the BMS (not the sensors themselves) and watching the mode change; release every override.</p></li>
+    </ol>
+
+    <div class="widget" id="p213-w">
+      <span class="label">Try it: enthalpy, the changeover decision and the outside-air fraction</span>
+      <label>Outside <input type="number" id="p213-to" min="-10" max="45" step="0.5" value="22.0" style="width:5em"> °C</label>
+      <label>Outside RH <input type="number" id="p213-ro" min="1" max="100" step="1" value="80.0" style="width:5em"> %</label>
+      <label>Return <input type="number" id="p213-tr" min="10" max="35" step="0.5" value="24.0" style="width:5em"> °C</label>
+      <label>Return RH <input type="number" id="p213-rr" min="1" max="100" step="1" value="50.0" style="width:5em"> %</label>
+      <label>Mixed air <input type="number" id="p213-tm" min="-10" max="45" step="0.1" value="23.6" style="width:5em"> °C</label>
+      <div class="readings">
+        <div><small>Outside air</small><span class="out" id="p213-ho">–</span></div>
+        <div><small>Return air</small><span class="out" id="p213-hr">–</span></div>
+        <div><small>Changeover</small><span class="out" id="p213-d">–</span></div>
+        <div><small>Outside-air fraction</small><span class="out" id="p213-f">–</span></div>
+      </div>
+      <p class="note">Calculated at sea-level pressure (101.325 kPa) with the Magnus formula; the changeover here is the differential kind (outside compared with return). Sites also use fixed limits; read the sequence of operations.</p>
+    </div>
+    
+<script>
+(() => {
+  const g = id => document.getElementById(id);
+  const es = T => 0.61094 * Math.exp(17.625 * T / (T + 243.04));
+  const h = (T, rh) => { const pv = rh / 100 * es(T), W = 0.622 * pv / (101.325 - pv); return [W, 1.006 * T + W * (2501 + 1.86 * T), pv]; };
+  function run() {
+    const to = +g('p213-to').value, ro = +g('p213-ro').value, tr = +g('p213-tr').value, rr = +g('p213-rr').value;
+    const [wo, ho, pvo] = h(to, ro), [wr, hr] = h(tr, rr);
+    const a = Math.log(pvo / 0.61094), td = 243.04 * a / (17.625 - a);
+    g('p213-ho').textContent = ho.toFixed(1) + ' kJ/kg, ' + (wo * 1000).toFixed(1) + ' g/kg, dew point ' + td.toFixed(1) + ' °C';
+    g('p213-hr').textContent = hr.toFixed(1) + ' kJ/kg, ' + (wr * 1000).toFixed(1) + ' g/kg';
+    const db = to < tr, en = ho < hr;
+    g('p213-d').textContent = 'dry-bulb: ' + (db ? 'use outside air' : 'minimum outside air') + '; enthalpy: ' + (en ? 'use outside air' : 'minimum outside air') + (db !== en ? ' (they disagree)' : '');
+    const tm = +g('p213-tm').value;
+    g('p213-f').textContent = Math.abs(tr - to) < 3 ? 'outside and return within 3 K: the fraction is unreliable, wait for a bigger difference' : ((tr - tm) / (tr - to) * 100).toFixed(0) + '% outside air';
+  }
+  document.querySelectorAll('#p213-w input').forEach(e => e.addEventListener('input', run));
+  run();
+})();
+</script>
+
+
+    <h2 id="faults">Faults you will find</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Symptom</th><th scope="col">Likely cause</th><th scope="col">Check</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Rooms humid, coil working hard on muggy mornings</th><td>Dry-bulb changeover in a humid climate, or an outside RH sensor reading low</td><td>Compare outside enthalpy with return; check the sensor with a reference</td></tr>
+        <tr><th scope="row">Economy mode on, mixed air far from outside temperature</th><td>Damper linkage slipping, actuator stalled, return damper not closing</td><td>Look at the blades; three-temperature fraction</td></tr>
+        <tr><th scope="row">Building pressure high in economy mode, doors hard to close</th><td>Relief damper not opening, or relief or return fan not following</td><td>Relief damper command and position; relief fan</td></tr>
+        <tr><th scope="row">Mixed-air low-limit trips in winter</th><td>Outside damper leaking or minimum set too high, poor mixing</td><td>Minimum position; the mixed-air sensor's location (averaging sensor across the duct)</td></tr>
+        <tr><th scope="row">Outside humidity jumps between 100% and normal</th><td>Wet sensor: missing shield, condensation, failing element</td><td>Inspect the outdoor sensor and its shield</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="video">Watch</h2>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=8ysOAnd1fLo">Economizer Sensors &amp; Setpoints Explained: OAT, MAT, Dry Bulb &amp; Mixed Air · Pioneer HVAC Controls</a><br>A US controls trainer on the sensors and setpoints of a packaged unit's economiser. The difference that matters: US units are set in °F and often use a fixed dry-bulb limit; the sensors and the logic are the same. Watch how the outside and return dampers work against each other.</p>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=3FtF0ht32-A">Economizers: Fundamentals (1 of 4) · Tec Tube</a><br>The first of a four-part series on economisers. Watch for the minimum outside-air position and how the mixed-air temperature is controlled.</p>
+
+    <h2 id="final-check">Final checks before handover</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Check</th><th scope="col">Pass if (example limits; the site's specification wins)</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Humidity sensors</th><td>Within the sensor's and the reference's stated accuracy added together, at matched temperature</td></tr>
+        <tr><th scope="row">Minimum outside air</th><td>Fraction at minimum position matches the design within a few percent</td></tr>
+        <tr><th scope="row">Full economy</th><td>Mixed air within about 1 K of outside air at 100% outside air</td></tr>
+        <tr><th scope="row">Dampers</th><td>Blades seen to follow 0, 50 and 100% commands; relief opens with outside</td></tr>
+        <tr><th scope="row">Changeover</th><td>Mode changes as the sequence says when the overridden values cross; all overrides released</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="check-yourself">Check yourself</h2>
+    <details class="quiz"><summary>Outside 20 °C at 90% RH, return 24 °C at 50%. Which changeover lets outside air in?</summary><div class="answer"><p>Dry-bulb does (20 &lt; 24). Outside enthalpy is about 53.5 kJ/kg against 47.8, so <strong>enthalpy does not</strong>.</p></div></details>
+    <details class="quiz"><summary>Why must the reference meter be at the sensor's temperature?</summary><div class="answer"><p>Because RH depends on temperature: <strong>1 K changes the reading by about 3% RH</strong> at mid-range for the same moisture.</p></div></details>
+    <details class="quiz"><summary>Return 22 °C, outside 12 °C, mixed 19 °C. What fraction of outside air?</summary><div class="answer"><p>(22 − 19) ÷ (22 − 12) = <strong>30%</strong>.</p></div></details>
+    <details class="quiz"><summary>The outside damper's feedback reads 100% but the mixed air sits near return temperature. What do you check?</summary><div class="answer"><p>The <strong>blades and linkage</strong> (slipping), and whether the return damper closed.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can work out moisture, dew point and enthalpy from temperature and RH.</span></li>
+      <li><input type="checkbox"><span>I can explain when dry-bulb and enthalpy changeover disagree.</span></li>
+      <li><input type="checkbox"><span>I can check a humidity sensor against a reference at matched temperature.</span></li>
+      <li><input type="checkbox"><span>I can prove the dampers with three temperatures and my own eyes.</span></li>
+    </ul>
+    <a class="crosslink" href="../career/c03-hvac-for-technicians.html#the-economy-cycle-and-ventilation">C03 · The economy cycle and ventilation</a>
+    <a class="crosslink" href="p111-ahu-sequence-trends-and-commissioning.html">P111 · Commission a whole air-handler sequence</a>
+  </main>
+</div>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-draw"></script>
+</body>
+</html>

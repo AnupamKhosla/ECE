@@ -484,6 +484,11 @@
   unit's 5.28 kW cooling and 6.9 A, the dual run capacitor and the compressor's three-terminal test (same method as
   P208), inverter outdoor boards (PFC and a three-phase bridge, linked to W21 and P206), VRF gateway points and five
   integration faults, and what needs an ARC licence. Calculated; no unit tested. C03, P202 and P208 link to it.
+- Done 1 Dec: P213, check a humidity sensor and commission the economy cycle (BMS Part 2, after P80): moisture, dew
+  point and enthalpy from T and RH (outside 22 °C 80% = 55.8 kJ/kg against return 24 °C 50% = 47.8, so dry-bulb and
+  enthalpy changeover disagree), an outside RH sensor reading 60% flips the decision, a reference 1 K warmer reads
+  47.1% instead of 50%, and proving the dampers with the three-temperature outside-air fraction. Calculated; no AHU
+  tested. C03, P80 and P111 link to it.
 
 ## IP basics for the job (owner, question, 2026-12-01) — Asked: 1×
 - Owner, 1 Dec: "do you have basics of ip stuff covered for my job prospectus?"
