@@ -717,4 +717,11 @@
 - Already in the course: P131 (iClever and keyboard repair), P129 (Lenovo Yoga Book dual screen and Halo repair), P95
   (salvage laptop display), P32 (laptop service). Next: check each lesson against these exact faults (a key that
   presses itself, the display cable and its connector) and fill the gaps, so he can repair them himself.
-- Status: recorded 1 Dec; lesson check queued after the Mac cleanup.
+- Done 1 Dec night: P131 gained "A key that types by itself" (which keyboard, held or intermittent, Bluetooth lost
+  release, mechanical then electrical) and "Dead keys on a membrane keyboard" (Dell KB216-type: open, find the broken
+  trace with a meter, conductive silver paint, tail contacts); P129 gained "One key that presses itself" for the 9i,
+  the Halo YB1 (charger noise, cleaning, driver, Create Pad mode test) and the C930; P95 gained "A picture that
+  changes with the lid angle" (HP route: PartSurfer by serial number, service guide, reseat the board end first,
+  replace and test at every angle), with HP Support's own video.
+- Status: lessons updated 1 Dec. Not yet known: which Yoga Book model and what the iClever's fault is; the lessons
+  branch by model and symptom until he says.
