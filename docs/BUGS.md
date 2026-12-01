@@ -34,6 +34,15 @@ a higher priority.
   drawings, photo annotations, and drawings a page script updates (P16, P17, P20). On phones the drawings scroll
   sideways instead (entry below).
 
+## Two Lenovo videos on P129 no longer play (found in the video check, 2026-12-01) — fixed
+- Not reported by the owner; found on 1 Dec at 11:25 IST by `tmp/check-youtube.py`, which asks YouTube's oEmbed
+  endpoint about all 222 videos the pages link. 220 answered 200. Two, both on P129, answered 403, and their watch
+  pages say "Video unavailable": `D9whPZge5ws` (Lenovo, Yoga Book 9i on-screen keyboard and gestures) and
+  `YSTTPimYgys` (Lenovo, placing the detached keyboard and virtual touchpad).
+- Fixed on 1 Dec at 11:35 IST, checked as playing: Lenovo Consumer's own video on calling up and customising the
+  on-screen keyboard (`bMEAjGq8Q7Q`, 52 s), and Lon.TV's June 2023 review of the 13IRU8 opened at its Keyboard & Pen
+  chapter (`guUK1fbBAl8`, from 5:00), labelled as an independent reviewer.
+
 ## Widget drawings are too small to read on a phone (found while checking W04 and W10, 2026-12-01) — fixed
 - Not reported by the owner; found on 1 Dec at 11:10 IST by loading W10 and W04 in a 390 px wide frame. The widget
   drawings shrink with the page, so their 12 px labels show at about 6–7 px. Nothing overflows the screen.

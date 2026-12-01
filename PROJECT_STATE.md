@@ -72,6 +72,11 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
   finds them, tmp/ is gitignored). P192 also shows eight Wikimedia Commons photos linked from upload.wikimedia.org
   (owner, 30 Nov: pop-up images "would be just links"). All 30 P192 photos loaded on 1 Dec.
 - Every published chapter needs a local photo and a named video (AGENTS.md; `tests/catalogue.test.mjs`).
+- Videos are YouTube links, 222 distinct videos on 292 pages (1 Dec). `python3 tmp/check-youtube.py` asks YouTube's
+  free oEmbed endpoint about each id in `tmp/youtube-ids.txt` (both gitignored; rebuild the list by scanning the
+  pages for YouTube ids). 200 means playable; a 403 can be embedding switched off, so open the watch page and read
+  `ytInitialPlayerResponse.playabilityStatus` before replacing a video. On 1 Dec all but P129's two Lenovo videos
+  played; those two were replaced (docs/BUGS.md).
 
 ## Tests
 - Run each file on its own: `node --test tests/catalogue.test.mjs tests/theme.test.mjs tests/robotics.test.mjs`.
