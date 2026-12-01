@@ -56,8 +56,9 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
 - BMS P213 (1 Dec), after P80: humidity sensor checks and the economy cycle (enthalpy against dry-bulb changeover,
   three-temperature damper proof); calculated.
 - BMS Part 5 "A free home lab: the tools the adverts name" (1 Dec): P225 a free BACnet lab, a simulated room
-  controller in bacpypes3 and its shell, tested on the Mac (scripts in tmp/bmslab/, copied into the page). More labs
-  (Modbus TCP, Node-RED) to follow.
+  controller in bacpypes3 and its shell, tested on the Mac (scripts in tmp/bmslab/, copied into the page); P226 a free
+  Modbus TCP lab, a simulated power meter and reader in standard-library Python, cross-checked with pymodbus 3.16.2.
+  A Node-RED front-end lab to follow.
 - Bench circuits not yet built for the course say so on the page ("Built or calculated?"), with what was calculated.
 - Foundation is read in catalogue order, so a lesson's "Before this" may only name earlier Foundation lessons (Theory
   links are fine). `tests/catalogue.test.mjs` fails otherwise (1 Dec). On 1 Dec P109 and P110, which need the scope,

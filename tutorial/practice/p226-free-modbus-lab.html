@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P226 · A free Modbus TCP lab: poll a simulated power meter and decode its registers</title>
+<meta name="description">A simulated Modbus TCP power meter and a reader, both free and in plain Python on one computer: read holding registers, decode 32-bit floats and energy counters by hand, and see what the wrong word order, an off-by-one address, a missing register and a refused write look like.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-orange">
+</head>
+<body class="book-bms">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › BMS Technician › Part 5 · A free home lab: the tools the adverts name</div>
+    <span class="eyebrow">BMS · P226</span>
+    <h1>A free Modbus TCP lab: poll a simulated power meter and decode its registers</h1>
+    <p class="lede">Energy meters, chillers, drives and generators hand their readings to the BMS over <a href="../career/c02-bms-protocols-commissioning.html#modbus-registers-scaling-and-word-order">Modbus</a>, and the integration only works if someone reads the register map correctly. In this lab a short program plays a power meter and another reads it, byte by byte. You decode the numbers yourself, then make the four classic mistakes on purpose so you recognise them on site.</p>
+    <div class="meta"><span><b>Time</b> 90 minutes</span><span><b>Kit</b> a computer with Python 3; no install, no hardware. pymodbus is optional for the cross-check. Tested on a Mac; the scripts use only Python's standard library, so Windows and Linux should behave the same, though we did not test them</span><span><b>Before this</b> <a href="../career/c02-bms-protocols-commissioning.html">C02 · BACnet, Modbus and Niagara</a>, <a href="p14-serial-buses-modbus.html">P14 · Modbus</a>, <a href="p81-commercial-power-meter.html">P81 · a power meter reading</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <div class="callout warn"><p><b>Keep it on your own computer.</b> Modbus has no passwords: any device that can reach a meter or a drive can read it, and a write changes it at once. Never poll or write to a site's devices without the site's written permission and the register map in front of you.</p></div>
+
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <img src="../assets/photos/commercial/meter-internal-board.jpg" width="960" height="670" loading="lazy" decoding="async" alt="Interior circuit board of an ORNO single-phase electricity meter with its LCD and terminals visible">
+        <figcaption>Inside a single-phase meter: the board measures voltage and current and keeps the energy total. Comparable equipment: this meter is direct-connected; a commercial BMS meter is usually three-phase, measures through current transformers and has a Modbus port, but holds the same kind of values in registers.<br><small>Photo by Phiarc, Wikimedia thumbnail. <a href="https://commons.wikimedia.org/wiki/File:ORNO_OR-WE-521_single-phase_electricity_meter.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <img src="../assets/photos/commercial/three-phase-current-transformers.jpg" width="330" height="151" loading="lazy" decoding="async" alt="Three ring-shaped current transformers mounted around separate conductors, with smaller secondary cables">
+        <figcaption>Current transformers around three conductors feed a commercial meter. The CT ratio is set in the meter; get it wrong and every current and power register is wrong by the same factor (<a href="p81-commercial-power-meter.html">P81</a>).<br><small>Photo by Ali@gwc.org.uk, Wikimedia thumbnail. <a href="https://commons.wikimedia.org/wiki/File:CurrentTransformers.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/2.5/">CC BY-SA 2.5</a>.</small></figcaption>
+      </figure>
+    </div>
+    <p><b>Built or tested?</b> Tested in software: every script and output on this page was run on 1 Dec 2026 on a Mac with Python 3.14, and cross-checked with pymodbus 3.16.2. No physical meter was used, and the register map is an example written for this lab.</p>
+
+    <h2 id="map">The register map</h2>
+    <p>A meter's manual lists what each holding register holds. This is the simulated meter's map, laid out the way a manual lays it out. Real meters differ: always work from the manual for the exact model and firmware.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Register</th><th scope="col">Address on the wire</th><th scope="col">Value</th><th scope="col">Type</th><th scope="col">Units</th></tr></thead>
+      <tbody><tr><td>40001–40002</td><td>0, 1</td><td>Voltage, line to neutral</td><td>float32, high word first</td><td>V</td></tr><tr><td>40003–40004</td><td>2, 3</td><td>Current</td><td>float32, high word first</td><td>A</td></tr><tr><td>40005–40006</td><td>4, 5</td><td>Active power</td><td>float32, high word first</td><td>kW</td></tr><tr><td>40007–40008</td><td>6, 7</td><td>Energy</td><td>uint32, high word first</td><td>0.1 kWh per count</td></tr><tr><td>40009</td><td>8</td><td>Frequency</td><td>uint16</td><td>0.01 Hz per count</td></tr></tbody>
+    </table></div>
+    <p>Two numbering schemes meet here. Manuals often say <b>40001</b> for the first holding register; on the wire, the request asks for <b>address 0</b>. Some manuals list the wire address instead. Which one a manual uses is the first thing to settle, and it is behind the off-by-one fault below.</p>
+
+    <h2 id="run">Run the meter and read it</h2>
+    <p>Save the meter as <code>modbus_meter.py</code>. Its voltage and current wander slowly, its power is V × I × 0.95, and its energy total grows every second (the register, in 0.1 kWh steps, ticks up about every two minutes). It answers function 03 and 04 (read registers) and refuses everything else, as many meters refuse writes to measured values.</p>
+    <pre><code>&quot;&quot;&quot;modbus_meter.py: a simulated Modbus TCP power meter, standard library only.
+
+Holding registers (an example map, like a real meter&#x27;s manual):
+  40001-40002  voltage L-N      float32, high word first   V
+  40003-40004  current          float32, high word first   A
+  40005-40006  active power     float32, high word first   kW
+  40007-40008  energy           uint32,  high word first   0.1 kWh per count
+  40009        frequency        uint16                     0.01 Hz per count
+Run:  python modbus_meter.py        (listens on 127.0.0.1 port 5020; real devices use 502)
+&quot;&quot;&quot;
+import asyncio, math, struct, time
+
+UNIT_ID = 1
+REGS = [0] * 9
+start = time.monotonic()
+energy_wh = 1_234_500.0  # the meter&#x27;s running total, in Wh
+
+
+def update():
+    global energy_wh
+    t = time.monotonic() - start
+    volts = 230.0 + 2.0 * math.sin(t / 7)
+    amps = 12.0 + 4.0 * math.sin(t / 5)
+    kw = volts * amps * 0.95 / 1000  # power factor 0.95
+    energy_wh += kw * 1000 / 3600  # called once a second
+    words = []
+    for x in (volts, amps, kw):
+        words += struct.unpack(&quot;&gt;HH&quot;, struct.pack(&quot;&gt;f&quot;, x))
+    words += struct.unpack(&quot;&gt;HH&quot;, struct.pack(&quot;&gt;I&quot;, int(energy_wh / 100)))
+    words.append(5000 + int(3 * math.sin(t / 3)))
+    REGS[:] = words
+
+
+async def tick():
+    while True:
+        update()
+        await asyncio.sleep(1)
+
+
+async def handle(reader, writer):
+    try:
+        while True:
+            header = await reader.readexactly(7)  # transaction, protocol, length, unit id
+            tid, proto, length, unit = struct.unpack(&quot;&gt;HHHB&quot;, header)
+            pdu = await reader.readexactly(length - 1)
+            fc = pdu[0]
+            if fc not in (3, 4):
+                reply = bytes([fc | 0x80, 1])  # exception 01: illegal function
+            else:
+                addr, count = struct.unpack(&quot;&gt;HH&quot;, pdu[1:5])
+                if count &lt; 1 or addr + count &gt; len(REGS):
+                    reply = bytes([fc | 0x80, 2])  # exception 02: illegal data address
+                else:
+                    data = struct.pack(&quot;&gt;&quot; + &quot;H&quot; * count, *REGS[addr:addr + count])
+                    reply = bytes([fc, len(data)]) + data
+            writer.write(struct.pack(&quot;&gt;HHHB&quot;, tid, 0, len(reply) + 1, unit) + reply)
+            await writer.drain()
+    except (asyncio.IncompleteReadError, ConnectionResetError):
+        writer.close()
+
+
+async def main():
+    update()
+    server = await asyncio.start_server(handle, &quot;127.0.0.1&quot;, 5020)
+    print(&quot;Modbus TCP meter on 127.0.0.1:5020, unit&quot;, UNIT_ID)
+    async with server:
+        await asyncio.gather(server.serve_forever(), tick())
+
+
+if __name__ == &quot;__main__&quot;:
+    asyncio.run(main())</code></pre>
+    <p>Start it in one terminal with <code>python3 modbus_meter.py</code> and leave it running. Real devices listen on port 502; the lab uses 5020 because ports below 1024 need administrator rights on Mac and Linux. Save the reader as <code>modbus_read.py</code>:</p>
+    <pre><code>&quot;&quot;&quot;modbus_read.py: read holding registers over Modbus TCP and decode them, standard library only.
+
+Run:  python modbus_read.py 127.0.0.1 5020 0 9
+      (host, port, first register address, how many; address 0 is register 40001)
+&quot;&quot;&quot;
+import socket, struct, sys
+
+host, port, addr, count = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
+request = struct.pack(&quot;&gt;HHHBBHH&quot;, 1, 0, 6, 1, 3, addr, count)  # transaction 1, unit 1, function 03
+print(&quot;sent    &quot;, request.hex(&quot; &quot;))
+with socket.create_connection((host, port), timeout=3) as s:
+    s.sendall(request)
+    reply = s.recv(260)
+print(&quot;received&quot;, reply.hex(&quot; &quot;))
+fc = reply[7]
+if fc &amp; 0x80:
+    sys.exit(f&quot;exception code {reply[8]} (1 = illegal function, 2 = illegal data address)&quot;)
+regs = struct.unpack(&quot;&gt;&quot; + &quot;H&quot; * (reply[8] // 2), reply[9:])
+for i, r in enumerate(regs):
+    print(f&quot;  {40001 + addr + i}: {r:5d}  (0x{r:04x})&quot;)
+
+
+def f32(hi, lo):
+    return struct.unpack(&quot;&gt;f&quot;, struct.pack(&quot;&gt;HH&quot;, hi, lo))[0]
+
+
+if addr == 0 and count &gt;= 9:
+    print(f&quot;voltage   {f32(regs[0], regs[1]):8.2f} V&quot;)
+    print(f&quot;current   {f32(regs[2], regs[3]):8.2f} A&quot;)
+    print(f&quot;power     {f32(regs[4], regs[5]):8.3f} kW&quot;)
+    print(f&quot;energy    {((regs[6] &lt;&lt; 16) | regs[7]) / 10:8.1f} kWh&quot;)
+    print(f&quot;frequency {regs[8] / 100:8.2f} Hz&quot;)
+    print(f&quot;voltage with the words swapped (the classic mistake): {f32(regs[1], regs[0]):.6g}&quot;)</code></pre>
+    <p>In a second terminal, read all nine registers. This is the run on 1 Dec:</p>
+    <pre><code>$ python3 modbus_read.py 127.0.0.1 5020 0 9
+sent     00 01 00 00 00 06 01 03 00 00 00 09
+received 00 01 00 00 00 15 01 03 12 43 64 f1 e0 41 5d 79 23 40 40 ad f6 00 00 30 3c 13 8a
+  40001: 17252  (0x4364)
+  40002: 61920  (0xf1e0)
+  40003: 16733  (0x415d)
+  40004: 31011  (0x7923)
+  40005: 16448  (0x4040)
+  40006: 44534  (0xadf6)
+  40007:     0  (0x0000)
+  40008: 12348  (0x303c)
+  40009:  5002  (0x138a)
+voltage     228.94 V
+current      13.84 A
+power        3.011 kW
+energy      1234.8 kWh
+frequency    50.02 Hz
+voltage with the words swapped (the classic mistake): -2.221e+30</code></pre>
+    <figure>
+      <svg viewBox="0 0 920 280" role="img" aria-label="The request and reply frames byte by byte. Request: transaction 00 01, protocol 00 00, length 00 06, unit 01, function 03, start address 00 00, count 00 09. Reply: the same transaction, protocol 00 00, length 00 15 which is 21 bytes, unit 01, function 03, byte count 12 hex which is 18, then the data 43 64 F1 E0, which are registers 40001 and 40002, and 14 more bytes.">
+        <text class="t t-small t-bold" x="90" y="85" text-anchor="end">Request</text><text class="t t-small t-bold" x="90" y="215" text-anchor="end">Reply</text><rect class="f-panel s-line" x="100" y="60" width="112" height="40"/><text class="t t-small t-bold" x="156.0" y="85" text-anchor="middle">00 01</text><text class="t t-small" x="156.0" y="118" text-anchor="middle">transaction</text><rect class="f-panel s-line" x="212" y="60" width="112" height="40"/><text class="t t-small t-bold" x="268.0" y="85" text-anchor="middle">00 00</text><text class="t t-small" x="268.0" y="118" text-anchor="middle">protocol</text><rect class="f-panel s-line" x="324" y="60" width="112" height="40"/><text class="t t-small t-bold" x="380.0" y="85" text-anchor="middle">00 06</text><text class="t t-small" x="380.0" y="118" text-anchor="middle">length</text><text class="t t-small" x="380.0" y="133" text-anchor="middle">6 bytes follow</text><rect class="f-panel s-line" x="436" y="60" width="56" height="40"/><text class="t t-small t-bold" x="464.0" y="85" text-anchor="middle">01</text><text class="t t-small" x="464.0" y="118" text-anchor="middle">unit</text><rect class="f-accent-soft s-line" x="492" y="60" width="56" height="40"/><text class="t t-small t-bold" x="520.0" y="85" text-anchor="middle">03</text><text class="t t-small" x="520.0" y="118" text-anchor="middle">function</text><rect class="f-accent-soft s-line" x="548" y="60" width="112" height="40"/><text class="t t-small t-bold" x="604.0" y="85" text-anchor="middle">00 00</text><text class="t t-small" x="604.0" y="118" text-anchor="middle">start</text><text class="t t-small" x="604.0" y="133" text-anchor="middle">address 0</text><rect class="f-accent-soft s-line" x="660" y="60" width="112" height="40"/><text class="t t-small t-bold" x="716.0" y="85" text-anchor="middle">00 09</text><text class="t t-small" x="716.0" y="118" text-anchor="middle">count</text><text class="t t-small" x="716.0" y="133" text-anchor="middle">9 registers</text><rect class="f-panel s-line" x="100" y="190" width="112" height="40"/><text class="t t-small t-bold" x="156.0" y="215" text-anchor="middle">00 01</text><text class="t t-small" x="156.0" y="248" text-anchor="middle">same</text><text class="t t-small" x="156.0" y="263" text-anchor="middle">transaction</text><rect class="f-panel s-line" x="212" y="190" width="112" height="40"/><text class="t t-small t-bold" x="268.0" y="215" text-anchor="middle">00 00</text><text class="t t-small" x="268.0" y="248" text-anchor="middle">protocol</text><rect class="f-panel s-line" x="324" y="190" width="112" height="40"/><text class="t t-small t-bold" x="380.0" y="215" text-anchor="middle">00 15</text><text class="t t-small" x="380.0" y="248" text-anchor="middle">length</text><text class="t t-small" x="380.0" y="263" text-anchor="middle">21 bytes</text><rect class="f-panel s-line" x="436" y="190" width="56" height="40"/><text class="t t-small t-bold" x="464.0" y="215" text-anchor="middle">01</text><text class="t t-small" x="464.0" y="248" text-anchor="middle">unit</text><rect class="f-accent-soft s-line" x="492" y="190" width="56" height="40"/><text class="t t-small t-bold" x="520.0" y="215" text-anchor="middle">03</text><text class="t t-small" x="520.0" y="248" text-anchor="middle">function</text><rect class="f-accent-soft s-line" x="548" y="190" width="56" height="40"/><text class="t t-small t-bold" x="576.0" y="215" text-anchor="middle">12</text><text class="t t-small" x="576.0" y="248" text-anchor="middle">bytes</text><text class="t t-small" x="576.0" y="263" text-anchor="middle">18</text><rect class="f-accent-soft s-line" x="604" y="190" width="224" height="40"/><text class="t t-small t-bold" x="716.0" y="215" text-anchor="middle">43 64 F1 E0</text><text class="t t-small" x="716.0" y="248" text-anchor="middle">40001 and 40002</text><text class="t t-small" x="716.0" y="263" text-anchor="middle">the voltage</text><rect class="f-panel s-thin" x="828" y="190" width="70" height="40"/><text class="t t-small" x="863" y="215" text-anchor="middle">… 14 more</text><path class="s-thin" d="M100 44 V52 H492 V44"/><text class="t t-small t-bold" x="296.0" y="38" text-anchor="middle">MBAP header: 7 bytes, added by Modbus TCP</text><path class="s-thin" d="M496 44 V52 H772 V44"/><text class="t t-small t-bold" x="634.0" y="38" text-anchor="middle">PDU: what to do</text>
+      </svg>
+      <figcaption>Figure 1. The request and the start of the reply from the run above, drawn for this lesson. The first seven bytes (MBAP header) are what Modbus TCP adds; from the function code on, it is the same message Modbus RTU sends on RS-485.</figcaption>
+    </figure>
+
+    <h2 id="decode">Decode the numbers by hand</h2>
+    <p>The energy and frequency are plain integers. Energy is a 32-bit count in two registers, high word first: 0 × 65536 + 12348 = 12348 counts, × 0.1 kWh = <b>1234.8 kWh</b>. Frequency is one register: 5002 × 0.01 = <b>50.02 Hz</b>.</p>
+    <p>The voltage is an IEEE 754 32-bit float spread over two registers, 0x4364 and 0xF1E0. Put the 32 bits side by side and split them into sign, exponent and fraction:</p>
+    <figure>
+      <svg viewBox="0 0 900 190" role="img" aria-label="The 32 bits of 0x4364F1E0. Sign bit 0, positive. Exponent bits 10000110, which is 134. Fraction bits give 1 plus fraction equals 1.78863. Value equals 1.78863 times 2 to the power 134 minus 127, that is times 128, equals 228.94 volts.">
+        <text class="t t-small t-bold" x="258" y="40" text-anchor="middle">register 40001 = 0x4364</text><text class="t t-small t-bold" x="642" y="40" text-anchor="middle">register 40002 = 0xF1E0</text><path class="s-thin" d="M66 54 V48 H447 V54"/><path class="s-thin" d="M453 54 V48 H834 V54"/><rect class="f-panel s-thin" x="66" y="60" width="24" height="34"/><text class="t t-small t-bold" x="78.0" y="82" text-anchor="middle">0</text><rect class="f-accent-soft s-thin" x="90" y="60" width="24" height="34"/><text class="t t-small t-bold" x="102.0" y="82" text-anchor="middle">1</text><rect class="f-accent-soft s-thin" x="114" y="60" width="24" height="34"/><text class="t t-small t-bold" x="126.0" y="82" text-anchor="middle">0</text><rect class="f-accent-soft s-thin" x="138" y="60" width="24" height="34"/><text class="t t-small t-bold" x="150.0" y="82" text-anchor="middle">0</text><rect class="f-accent-soft s-thin" x="162" y="60" width="24" height="34"/><text class="t t-small t-bold" x="174.0" y="82" text-anchor="middle">0</text><rect class="f-accent-soft s-thin" x="186" y="60" width="24" height="34"/><text class="t t-small t-bold" x="198.0" y="82" text-anchor="middle">0</text><rect class="f-accent-soft s-thin" x="210" y="60" width="24" height="34"/><text class="t t-small t-bold" x="222.0" y="82" text-anchor="middle">1</text><rect class="f-accent-soft s-thin" x="234" y="60" width="24" height="34"/><text class="t t-small t-bold" x="246.0" y="82" text-anchor="middle">1</text><rect class="f-accent-soft s-thin" x="258" y="60" width="24" height="34"/><text class="t t-small t-bold" x="270.0" y="82" text-anchor="middle">0</text><rect class="f-panel s-thin" x="282" y="60" width="24" height="34"/><text class="t t-small t-bold" x="294.0" y="82" text-anchor="middle">1</text><rect class="f-panel s-thin" x="306" y="60" width="24" height="34"/><text class="t t-small t-bold" x="318.0" y="82" text-anchor="middle">1</text><rect class="f-panel s-thin" x="330" y="60" width="24" height="34"/><text class="t t-small t-bold" x="342.0" y="82" text-anchor="middle">0</text><rect class="f-panel s-thin" x="354" y="60" width="24" height="34"/><text class="t t-small t-bold" x="366.0" y="82" text-anchor="middle">0</text><rect class="f-panel s-thin" x="378" y="60" width="24" height="34"/><text class="t t-small t-bold" x="390.0" y="82" text-anchor="middle">1</text><rect class="f-panel s-thin" x="402" y="60" width="24" height="34"/><text class="t t-small t-bold" x="414.0" y="82" text-anchor="middle">0</text><rect class="f-panel s-thin" x="426" y="60" width="24" height="34"/><text class="t t-small t-bold" x="438.0" y="82" text-anchor="middle">0</text><rect class="f-panel s-thin" x="450" y="60" width="24" height="34"/><text class="t t-small t-bold" x="462.0" y="82" text-anchor="middle">1</text><rect class="f-panel s-thin" x="474" y="60" width="24" height="34"/><text class="t t-small t-bold" x="486.0" y="82" text-anchor="middle">1</text><rect class="f-panel s-thin" x="498" y="60" width="24" height="34"/><text class="t t-small t-bold" x="510.0" y="82" text-anchor="middle">1</text><rect class="f-panel s-thin" x="522" y="60" width="24" height="34"/><text class="t t-small t-bold" x="534.0" y="82" text-anchor="middle">1</text><rect class="f-panel s-thin" x="546" y="60" width="24" height="34"/><text class="t t-small t-bold" x="558.0" y="82" text-anchor="middle">0</text><rect class="f-panel s-thin" x="570" y="60" width="24" height="34"/><text class="t t-small t-bold" x="582.0" y="82" text-anchor="middle">0</text><rect class="f-panel s-thin" x="594" y="60" width="24" height="34"/><text class="t t-small t-bold" x="606.0" y="82" text-anchor="middle">0</text><rect class="f-panel s-thin" x="618" y="60" width="24" height="34"/><text class="t t-small t-bold" x="630.0" y="82" text-anchor="middle">1</text><rect class="f-panel s-thin" x="642" y="60" width="24" height="34"/><text class="t t-small t-bold" x="654.0" y="82" text-anchor="middle">1</text><rect class="f-panel s-thin" x="666" y="60" width="24" height="34"/><text class="t t-small t-bold" x="678.0" y="82" text-anchor="middle">1</text><rect class="f-panel s-thin" x="690" y="60" width="24" height="34"/><text class="t t-small t-bold" x="702.0" y="82" text-anchor="middle">1</text><rect class="f-panel s-thin" x="714" y="60" width="24" height="34"/><text class="t t-small t-bold" x="726.0" y="82" text-anchor="middle">0</text><rect class="f-panel s-thin" x="738" y="60" width="24" height="34"/><text class="t t-small t-bold" x="750.0" y="82" text-anchor="middle">0</text><rect class="f-panel s-thin" x="762" y="60" width="24" height="34"/><text class="t t-small t-bold" x="774.0" y="82" text-anchor="middle">0</text><rect class="f-panel s-thin" x="786" y="60" width="24" height="34"/><text class="t t-small t-bold" x="798.0" y="82" text-anchor="middle">0</text><rect class="f-panel s-thin" x="810" y="60" width="24" height="34"/><text class="t t-small t-bold" x="822.0" y="82" text-anchor="middle">0</text><text class="t t-small" x="78.0" y="116" text-anchor="middle">sign</text><text class="t t-small" x="78.0" y="131" text-anchor="middle">0 = +</text><text class="t t-small" x="186" y="116" text-anchor="middle">exponent</text><text class="t t-small" x="186" y="131" text-anchor="middle">10000110 = 134</text><text class="t t-small" x="558.0" y="116" text-anchor="middle">fraction (23 bits)</text><text class="t t-small" x="558.0" y="131" text-anchor="middle">1 + fraction = 1.78863</text><text class="t t-small t-bold" x="450" y="170" text-anchor="middle">value = +1.78863 × 2^(134 − 127) = 1.78863 × 128 = 228.94 V</text>
+      </svg>
+      <figcaption>Figure 2. The voltage from the run, bit by bit, drawn for this lesson. You will rarely do this by hand, but once you have, a wrong word order stops being a mystery.</figcaption>
+    </figure>
+    <div class="widget" id="p226-w">
+      <span class="label">Try it: decode two registers</span>
+      <label>First register <input type="text" id="p226-a" value="17252" style="width:6em"></label>
+      <label>Second register <input type="text" id="p226-b" value="61920" style="width:6em"></label>
+      <label>Word order <select id="p226-o"><option value="hi">high word first</option><option value="lo">low word first (swapped)</option></select></label>
+      <label>Type <select id="p226-t"><option value="f32">float32</option><option value="u32">uint32</option><option value="i32">int32</option></select></label>
+      <label>Multiply by <input type="text" id="p226-s" value="1" style="width:4em"></label>
+      <div class="readings">
+        <div><small>Value</small><span class="out" id="p226-v">–</span></div>
+        <div><small>As sent, high word first</small><span class="out" id="p226-h">–</span></div>
+      </div>
+      <p class="note">Values may be typed in decimal or as 0x hex. Try 0 and 12348 as uint32 × 0.1, then swap the word order of the voltage.</p>
+    </div>
+    
+<script>
+(() => {
+  const g = id => document.getElementById(id);
+  const num = s => { s = s.trim(); const v = /^0x/i.test(s) ? parseInt(s, 16) : parseInt(s, 10); return Number.isInteger(v) && v >= 0 && v <= 65535 ? v : null; };
+  function run() {
+    const a = num(g('p226-a').value), b = num(g('p226-b').value), scale = parseFloat(g('p226-s').value);
+    if (a === null || b === null || !isFinite(scale)) { g('p226-v').textContent = 'each register is 0 to 65535 (or 0x0000 to 0xFFFF)'; g('p226-h').textContent = '–'; return; }
+    const [hi, lo] = g('p226-o').value === 'hi' ? [a, b] : [b, a];
+    const dv = new DataView(new ArrayBuffer(4));
+    dv.setUint16(0, hi); dv.setUint16(2, lo);
+    const type = g('p226-t').value;
+    let v = type === 'f32' ? dv.getFloat32(0) : type === 'u32' ? dv.getUint32(0) : dv.getInt32(0);
+    v = v * scale;
+    g('p226-v').textContent = Math.abs(v) > 1e7 || (v !== 0 && Math.abs(v) < 1e-3) ? v.toExponential(4) : (Math.round(v * 1e4) / 1e4).toString();
+    g('p226-h').textContent = '0x' + hi.toString(16).toUpperCase().padStart(4, '0') + ' ' + lo.toString(16).toUpperCase().padStart(4, '0');
+  }
+  document.querySelectorAll('#p226-w input, #p226-w select').forEach(e => e.addEventListener('input', run));
+  run();
+})();
+</script>
+
+
+    <h2 id="mistakes">Four mistakes, made on purpose</h2>
+    <p><b>1. Wrong word order.</b> The reader's last line decodes the voltage with its two registers swapped: <b>-2.221e+30</b>. An absurd number is the signature of swapped words. Devices disagree on the order, which is why front ends offer a "swap words" option per point.</p>
+    <p><b>2. Off by one.</b> Read from address 1, as if 40001 meant address 1:</p>
+    <pre><code>$ python3 modbus_read.py 127.0.0.1 5020 1 2
+sent     00 01 00 00 00 06 01 03 00 01 00 02
+received 00 01 00 00 00 07 01 03 04 f1 e0 41 5d
+  40002: 61920  (0xf1e0)
+  40003: 16733  (0x415d)</code></pre>
+    <p>The reply is valid Modbus, but it is the second half of the voltage and the first half of the current. Decoded as a float it gives -2.221e+30, nonsense again here. On a map of single-register integers, though, an off-by-one gives each point its neighbour's value, and that can look entirely believable. No error appears anywhere, so the only defence is checking the first value against something you know, like the 230 V on a meter's own display.</p>
+    <p><b>3. Reading past the map.</b> Ask for four registers from address 8, where only one exists:</p>
+    <pre><code>$ python3 modbus_read.py 127.0.0.1 5020 8 4
+sent     00 01 00 00 00 06 01 03 00 08 00 04
+received 00 01 00 00 00 03 01 83 02
+exception code 2 (1 = illegal function, 2 = illegal data address)</code></pre>
+    <p>The function code comes back with its top bit set (0x83 for 03) followed by an exception code: 02, illegal data address.</p>
+    <p><b>4. Writing to a register that cannot be written.</b> The cross-check below tries to write register 40001. The meter answers function 134 (0x86, which is function 06 with the top bit set) and exception 01, illegal function: the meter does not accept writes. A real meter accepts writes only to its settings, such as the CT ratio or the Modbus address, and often only after a password on the front panel.</p>
+
+    <h2 id="cross-check">Cross-check with a standard client</h2>
+    <p>The same registers through pymodbus, the open-source Python Modbus library (install it with <code>pip install pymodbus</code>). On Windows, a free graphical poller such as QModMaster does the same job.</p>
+    <pre><code>from pymodbus.client import ModbusTcpClient
+c = ModbusTcpClient("127.0.0.1", port=5020)
+c.connect()
+r = c.read_holding_registers(0, count=9, device_id=1)
+print(r.registers)
+print(c.convert_from_registers(r.registers[0:2], c.DATATYPE.FLOAT32))
+print(c.convert_from_registers(r.registers[6:8], c.DATATYPE.UINT32) / 10)
+print(c.write_register(0, 1, device_id=1))
+c.close()</code></pre>
+    <pre><code>[17252, 61920, 16733, 31011, 16448, 44534, 0, 12348, 5002]
+228.94482421875
+1234.8
+ExceptionResponse(dev_id=1, function_code=134, exception_code=1)</code></pre>
+    <p>Same registers, same 228.94 V and 1234.8 kWh, and the refused write. When your decoding and an independent client agree, the map is understood.</p>
+
+    <h2 id="real-site">From this lab to a real site</h2>
+    <ul>
+      <li><b>Port and unit ID:</b> port 502. The unit ID matters behind a gateway: one IP address can serve many RS-485 meters, and the unit ID picks which one answers (<a href="p207-fix-an-rs-485-field-bus.html">P207 · RS-485 field-bus faults</a>).</li>
+      <li><b>Polling:</b> poll what you need, as often as you need it. Energy every few minutes is plenty; a meter polled flat out for dozens of points can time out.</li>
+      <li><b>In the front end:</b> Niagara's Modbus driver and the other platforms ask the same questions per point: register, function, type, word order and scale (<a href="p112-niagara-four-workbench-integration.html">P112</a>, <a href="p125-bms-bacnet-modbus-integration-diagnostics.html">P125 · integration faults</a>).</li>
+      <li><b>Check against the device:</b> compare one decoded value with the meter's own display, then the CT ratio (P81), before trusting a whole page of points.</li>
+    </ul>
+
+    <h2 id="show-it">Show it to an employer</h2>
+    <p>Keep the register map, both scripts, the run output, a filled-in table of the four mistakes and what each looked like, and a hand decoding of one float. Describe it as a lab, for example: <i>"Built a Modbus TCP test bench with a simulated power meter; read holding registers with function 03, decoded float32 and uint32 values with scaling, and reproduced word-order, addressing and exception faults; cross-checked with pymodbus."</i> Interviewers for integration roles often ask exactly how a float is spread over two registers (<a href="../career/c12-portfolio-study-plan.html">C12 · portfolio</a>, <a href="../career/c22-first-bms-job.html">C22 · the first BMS job</a>).</p>
+
+    <h2 id="video">Watch</h2>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=Y80VxsD5xzg">How to Read Float32 and Float64 Values of Modbus TCP/IP Device in Node RED · Fusion Automate</a><br>Reading 32-bit floats from a Modbus TCP device in a different free tool. Watch for the word-order or byte-swap options it offers, and match them to the widget's two settings.</p>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=pl8DgubNDVo">Holding Register vs Input Register Explained · FC03 vs FC04 Modbus · Abhishek Rathore</a><br>The two register tables and the function code that reads each. Watch for which one can be written; this meter answers both 03 and 04 from one table, but many devices keep them separate.</p>
+
+    <h2 id="final-check">Final checks</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Check</th><th scope="col">Pass if</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Read</th><td>Nine registers come back; the reply's byte count is 18 (0x12)</td></tr>
+        <tr><th scope="row">Voltage</th><td>Decodes to 228 to 232 V, high word first</td></tr>
+        <tr><th scope="row">Power</th><td>Within 0.01 kW of V × I × 0.95 / 1000</td></tr>
+        <tr><th scope="row">Energy</th><td>About 1234 kWh at start, rising 0.1 kWh roughly every two minutes at 3 kW</td></tr>
+        <tr><th scope="row">Faults</th><td>Exception 02 for the read past the map, exception 01 for the write, and a nonsense float for both the swapped and the off-by-one read</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="check-yourself">Check yourself</h2>
+    <details class="quiz"><summary>A chiller's leaving water temperature reads 4.3 × 10⁻²⁵ °C. First suspect?</summary><div class="answer"><p>The <strong>word order</strong>: swap the two registers.</p></div></details>
+    <details class="quiz"><summary>Every value looks plausible but the "current" is clearly a voltage. Why?</summary><div class="answer"><p>The points are <strong>shifted</strong>: an off-by-one or wrong start address. Check whether the manual lists 40001-style numbers or wire addresses.</p></div></details>
+    <details class="quiz"><summary>The reply's function code is 0x83. What happened?</summary><div class="answer"><p>The device returned an <strong>exception</strong> to function 03; the next byte says which (02 = illegal data address).</p></div></details>
+    <details class="quiz"><summary>Energy reads 0 and 12348 with a scale of 0.1 kWh. What is the total?</summary><div class="answer"><p><strong>1234.8 kWh</strong> (0 × 65536 + 12348, × 0.1).</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can read holding registers over Modbus TCP and name each byte of the frame.</span></li>
+      <li><input type="checkbox"><span>I can decode float32 and uint32 values with word order and scaling.</span></li>
+      <li><input type="checkbox"><span>I can recognise a swapped word order, an off-by-one address and the two common exceptions.</span></li>
+      <li><input type="checkbox"><span>I can check a decoded value against the device before trusting a point list.</span></li>
+      <li><input type="checkbox"><span>I can describe this lab accurately in an interview.</span></li>
+    </ul>
+    <a class="crosslink" href="p225-free-bacnet-lab.html">P225 · The free BACnet lab</a>
+    <a class="crosslink" href="p81-commercial-power-meter.html">P81 · Check a commercial power meter reading</a>
+    <a class="crosslink" href="p14-serial-buses-modbus.html">P14 · UART, RS-485 and Modbus</a>
+  </main>
+</div>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-draw"></script>
+</body>
+</html>
