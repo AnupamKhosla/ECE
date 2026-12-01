@@ -26,6 +26,47 @@
 <h2>Replacement specification checklist</h2>
 <div class="table-wrap"><table><thead><tr><th scope="col">Part</th><th scope="col">Match or evaluate</th><th scope="col">Common mistake</th></tr></thead><tbody><tr><td>Input bridge</td><td>Pin arrangement, VRRM, average/RMS current conditions, surge/I²t, thermal path and mounting isolation.</td><td>Reading the 25 A or 35 A headline without its case-temperature and cooling conditions.</td></tr><tr><td>Output rectifier</td><td>Technology, pin configuration, voltage margin, per-diode current, recovery/softness, leakage, thermal coupling and package.</td><td>Using a slow mains bridge or assuming a higher amp rating makes a compatible fast diode.</td></tr><tr><td>MOSFET / IGBT</td><td>Voltage, gate limits, actual drive conditions, hot conduction loss, Qg, switching energy, diode, safe operating area, short-circuit behaviour if specified and package.</td><td>Substituting an IGBT for a MOSFET because the leads fit, or choosing only higher current.</td></tr><tr><td>Capacitor</td><td>Capacitance/tolerance, voltage, polarity, ESR/impedance, ripple rating at frequency/temperature, lifetime, size and vent clearance.</td><td>Blindly increasing capacitance, which also increases inrush and stored energy.</td></tr><tr><td>Fuse / NTC / MOV / resistor</td><td>Original protective function, exact relevant ratings, temperature, voltage/pulse duty, flameproof/fusible construction and mechanical fit.</td><td>Bypassing a fuse or limiter, increasing fuse rating or replacing a safety part with a generic one.</td></tr><tr><td>Fan / thermal interface</td><td>Voltage and control type, airflow and direction, connectors, pad type/thickness, insulation requirements and mounting torque.</td><td>Using thermal grease as if it were an insulating pad, or tightening until a package cracks.</td></tr></tbody></table></div>
 <p>A faster switch can create more overshoot; a higher-voltage transistor may have more loss; a larger gate charge may overburden the driver. Manufacturer-approved replacements are preferred. If the design requires a group/module replacement, follow it. There is no universal rule that every parallel device must always be replaced, or that replacing just one is always acceptable.</p>
+<div class="widget" id="w06-w">
+  <span class="label">Interactive · Would you fit this replacement?</span>
+  <p>Each proposal is a training example built from the checklist above. Decide what you would do before ordering the part.</p>
+  <p id="w06-n" style="margin-bottom:.2em"></p>
+  <p id="w06-c" style="min-height:3.2em"></p>
+  <div class="lab-controls" id="w06-a" style="flex-wrap:wrap"></div>
+  <p id="w06-v" role="status"></p>
+  <div class="lab-controls"><button type="button" id="w06-next">Next record</button> <span id="w06-s"></span></div>
+</div>
+<script>
+(function () {
+  var g = function (id) { return document.getElementById(id); };
+  var D = {"A": ["Preferred", "Possible after checks", "Depends on the design", "Reject"], "C": [["The service information lists an approved replacement for this board revision, and a traceable distributor has it.", 0, "A manufacturer-approved part from a traceable source is the preferred repair. Still check it against the exact model, code and board revision."], ["The original input bridge is a 25 A part. The shop has a 35 A bridge with the same pins, so fit that because it is rated higher.", 3, "Not on that basis. The headline current only means something with its case-temperature and cooling conditions. Compare VRRM, surge and I²t, the thermal path and the mounting isolation."], ["The fast output rectifier failed. A mains bridge with a higher amp rating is in stock and fits the holes.", 3, "A slow mains bridge is not a fast recovery diode, and a higher amp rating does not make it compatible. Match the technology, recovery, voltage margin and per-diode current."], ["The MOSFET position takes a TO-247 part. An IGBT in the same package is cheaper, and the leads fit.", 3, "The leads fitting says nothing about the device. A MOSFET and an IGBT differ in drive conditions, conduction loss, diode and switching behaviour."], ["The customer wants more power, so the bus capacitors are to be replaced with double the capacitance.", 3, "Blindly increasing capacitance raises inrush current and stored energy. Match capacitance, voltage, ESR, ripple rating at frequency and temperature, lifetime and vent clearance."], ["The input fuse keeps blowing, so fit the next rating up.", 3, "The fuse is a protective part. Find why it opens; never increase its rating or bridge it."], ["The original insulating pad under a transistor tab is torn. Use thermal grease instead.", 3, "Grease is not an insulator, and a metal tab may be live. Refit the specified pad type and thickness at the specified torque."], ["No approved part is available for a failed MOSFET. A candidate matches voltage, gate limits, Qg, switching energy, the body diode and the package on its datasheet.", 1, "A careful datasheet match is a start, but a faster switch can create more overshoot and a larger gate charge can overload the driver. Check it under the technician’s procedure before it goes back to the customer."], ["One of two parallel IGBTs is shorted. The other tests clean, so replace only the shorted one.", 2, "There is no universal rule either way. Follow the design: some require the group or module replaced together."]]}, A = D.A, C = D.C, i = 0, done = false, right = 0, tried = 0;
+  function show() {
+    done = false;
+    g('w06-n').innerHTML = '<b>Record ' + (i + 1) + ' of ' + C.length + '</b>';
+    g('w06-c').textContent = C[i][0];
+    g('w06-v').textContent = '';
+    var box = g('w06-a'); while (box.firstChild) box.removeChild(box.firstChild);
+    A.forEach(function (t, k) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = t;
+      b.addEventListener('click', function () { answer(k, b); });
+      box.appendChild(b);
+    });
+  }
+  function answer(k, b) {
+    if (done) return;
+    done = true; tried++;
+    var ok = k === C[i][1];
+    if (ok) right++;
+    b.style.outline = '2px solid ' + (ok ? 'var(--green)' : 'var(--red)');
+    g('w06-v').innerHTML = '';
+    var s = document.createElement('strong'); s.style.color = ok ? 'var(--green)' : 'var(--red)';
+    s.textContent = ok ? 'Yes. ' : 'Not quite: this one is “' + A[C[i][1]] + '”. ';
+    g('w06-v').appendChild(s); g('w06-v').appendChild(document.createTextNode(C[i][2]));
+    g('w06-s').textContent = right + ' of ' + tried + ' right';
+  }
+  g('w06-next').addEventListener('click', function () { i = (i + 1) % C.length; show(); });
+  show();
+})();
+</script>
 <a class="crosslink" href="../theory/t20-igbt-physics.html">T20 · Replacement datasheet exercise</a><a class="crosslink" href="../theory/t22-power-rectifiers-recovery.html">T22 · Rectifier speed and ratings</a><a class="crosslink" href="../theory/t23-capacitor-thermal-failure.html">T23 · Capacitor and thermal decisions</a>
 <h2>Restore the assembly as an electrical system</h2>
   <figure class="course-photo">
