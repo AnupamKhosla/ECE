@@ -94,3 +94,23 @@ test('every part-card link opens a card that exists on the parts page', () => {
   }
   assert.ok(links > 200, `expected the Foundation's part links, found ${links}`);
 });
+
+test('every Foundation prerequisite comes earlier in the Foundation book', () => {
+  const foundation = window.TOC.books.find(book => book.id === 'foundation');
+  const order = foundation.parts.flatMap(part => part.chapters).filter(chapter => chapter.planned !== true);
+  const position = new Map(order.map((chapter, index) => [chapter.file.split('/').pop(), index]));
+  const byFile = new Map(chapters.map(chapter => [chapter.file.split('/').pop(), chapter.n]));
+  const problems = [];
+
+  order.forEach((chapter, index) => {
+    const content = readFileSync(new URL(chapter.file, tutorial), 'utf8');
+    for (const [, list] of content.matchAll(/<b>Before this<\/b>([\s\S]*?)<\/span>/g)) {
+      for (const [, target] of list.matchAll(/href=["'](?:\.\.\/practice\/)?(p\d+-[\w-]+\.html)/g)) {
+        if (!position.has(target)) problems.push(`${chapter.n} needs ${byFile.get(target) ?? target}, which is not in Foundation`);
+        else if (position.get(target) > index) problems.push(`${chapter.n} needs ${byFile.get(target)}, which comes later`);
+      }
+    }
+  });
+
+  assert.deepEqual(problems, []);
+});

@@ -29,6 +29,9 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
   C23 fire and security, C24 field service, C25 automation (1 Dec). Written on 1 Dec: P193 (five field signal types),
   P194 (BMS service call), P195 (fire detector zone), P196 (instrument loop check). No chapter is planned now.
 - Bench circuits not yet built for the course say so on the page ("Built or calculated?"), with what was calculated.
+- Foundation is read in catalogue order, so a lesson's "Before this" may only name earlier Foundation lessons (Theory
+  links are fine). `tests/catalogue.test.mjs` fails otherwise (1 Dec). On 1 Dec P109 and P110, which need the scope,
+  moved after P15, and P189 took over the ESP32 board setup that had only been in P183 (Practice Library).
 - Each page hard-codes its book label: `<body class="book-<id>">`, the breadcrumb line and the eyebrow. After moving
   chapters, run `node scripts/sync-chapter-labels.mjs`; the catalogue test fails if a page's label drifts.
 - Shared files carry a cache version in every page: `style.css` `?v=20261201-phone` (1 Dec, drawings scroll sideways
