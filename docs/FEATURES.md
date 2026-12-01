@@ -708,6 +708,8 @@
     cold-junction compensation by hand, 3-wire lead correction, four faults made on purpose, limits from sensor class
     and meter resolution. Next gaps by value: P&ID and datasheet reading (UEEIC0047), ratio and split-range loops
     (UEEIC0030), an HMI screen build (UEEIC0031).
+  - Done 1 Dec night: P233 read a P&ID, an instrument index and datasheets (Automation Part 3): an invented tank and
+    pump document set with a tag decoder, six planted disagreements and one that only looks wrong, answers as queries.
 
 ## Do BMS jobs take people without an electrical or HVAC licence? (owner, question, 2026-12-01) — Asked: 2×
 - Owner, 1 Dec: "It just makes be worried that are you sure BMS allow non electric or non hvac license people".

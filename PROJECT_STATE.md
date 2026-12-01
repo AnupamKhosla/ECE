@@ -90,6 +90,8 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
 - P232 thermocouple and Pt100 check (1 Dec, Automation Part 3): checker `tutorial/assets/labs/temperature/tc_check.py`
   (NIST type K and J coefficients copied from its90.nist.gov/downloadFiles/type_k.tab.txt and type_j.tab.txt; matches
   NIST's table). Hand-written HTML; the bench check was not done on real probes.
+- P233 P&ID and documents cross-check (1 Dec, Automation Part 3): hand-written HTML with an inline SVG P&ID; the plant
+  and documents are invented. Letter meanings checked against the Engineering ToolBox ISA code table.
 - T77 hazardous areas and gas detection (1 Dec): theory only, hand-written HTML (no build script); photos are
   comparable equipment from the library, labelled as such.
 - P229 cascade and feedforward (1 Dec): simulator `tutorial/assets/labs/tank-pid/tank_cascade.py` (P227's tank plus a

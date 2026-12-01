@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P233 · Read a P&amp;ID, an instrument index and datasheets, and find what does not agree</title>
+<meta name="description" content="A desk exercise in the documents an instrument technician works from: a P&amp;ID of a tank and transfer pump with its legend, the instrument index and three datasheet extracts. Decode every tag, trace the loops, then find the six places where the documents disagree, and the one that only looks wrong, and write them up as queries.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-orange">
+</head>
+<body class="book-auto">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Automation and Instrumentation › Part 3 · Instruments and sensors</div>
+    <span class="eyebrow">Automation · P233</span>
+    <h1>Read a P&amp;ID, an instrument index and datasheets, and find what does not agree</h1>
+    <p class="lede">Before an instrument is installed, someone has to check that the drawing, the instrument index and the datasheet describe the same thing. When they do not, the wrong range gets configured, a meter arrives that does not fit the pipe, or a valve fails the wrong way. You get a small document set for a water tank and transfer pump, decode every tag, trace each loop, and find where the documents disagree, the way a commissioning technician does before the first loop check.</p>
+    <div class="meta"><span><b>Time</b> 1½ hours</span><span><b>Kit</b> this page, a pencil and paper (or print the drawing)</span><span><b>Before this</b> <a href="p196-instrument-loop-check.html">P196 · loop-check an instrument</a>, <a href="p228-check-dp-flow-and-level.html">P228 · DP flow and level</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <img src="../assets/photos/pressure.jpg" width="390" height="500" loading="lazy" decoding="async" alt="Industrial pressure transmitter with process fitting and housing">
+        <figcaption>What a field bubble labelled PT stands for: a pressure transmitter like this one. On the drawing it is a circle with no line through it, because it is mounted in the field.<br><small>Photo by Bro37. <a href="https://commons.wikimedia.org/wiki/File:Druckmessumformer.jpg">Original photo</a> · Public domain.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <img src="../assets/photos/commercial/needle-valve-actuator.jpg" width="960" height="720" loading="lazy" decoding="async" alt="A small valve with an electric actuator mounted on a pipe assembly">
+        <figcaption>Comparable equipment: a small valve with an electric actuator. The difference that matters: the control valve LV-101 in this exercise is air-operated, which is why its datasheet and the drawing must say what it does when the air fails.<br><small>Photo by Ie edits. <a href="https://commons.wikimedia.org/wiki/File:Automated_needle_valve_with_electric_actuator.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</small></figcaption>
+      </figure>
+    </div>
+    <p><b>Built or tested?</b> The plant, its drawing, index and datasheets are invented for this exercise; the faults in them are planted. The drawing's symbols follow the style most P&amp;IDs use (<a href="../career/c10-plc-instrumentation.html#reading-a-p-id">C10 · reading a P&amp;ID</a>), but every project defines its own on a legend sheet, so the legend is part of the drawing.</p>
+
+    <h2 id="tags">Decode a tag</h2>
+    <p>A tag is letters then a loop number. The <b>first letter</b> is what is measured (L level, F flow, P pressure, T temperature, Z position, X unclassified); an optional modifier follows it (D differential, Q totalised, S safety in PSV). The <b>following letters</b> say what the device does (I indicate, C control, T transmit, E element, S switch, V valve, A alarm, W well) and H and L mean high and low. So LIC is a level indicating controller and LSHH a level switch that acts at high-high level. The letter meanings here follow ISA-5.1 as summarised by the <a href="https://www.engineeringtoolbox.com/isa-intrumentation-codes-d_415.html">Engineering ToolBox ISA code table</a>; the project's legend sheet always has the last word.</p>
+    <div class="widget" id="p233-w">
+      <span class="label">Tag decoder</span>
+      <label>Tag <input type="text" id="p233-tag" value="LSHH-102" maxlength="12" spellcheck="false"></label>
+      <div class="readings">
+        <div><small>Meaning</small><span class="out" id="p233-out">–</span></div>
+      </div>
+      <p class="note">Try LIC-101, FQI-105, TW-106, PSV-201, PDT-301, ZSL-107. The decoder knows the common letters only; user's-choice letters (C, D, G, M, N, O as first letters) depend on the project.</p>
+    </div>
+<script>
+(() => {
+  const FIRST = {A: 'Analysis', B: 'Burner, combustion', E: 'Voltage', F: 'Flow', H: 'Hand', I: 'Current', J: 'Power', K: 'Time', L: 'Level', P: 'Pressure', Q: 'Quantity', R: 'Radiation', S: 'Speed', T: 'Temperature', U: 'Multivariable', V: 'Vibration', W: 'Weight', X: 'Unclassified', Y: 'Event or state', Z: 'Position'};
+  const MOD = {D: 'differential', Q: 'totalised', S: 'safety'};
+  const NEXT = {A: 'alarm', C: 'controller', E: 'element (sensor)', G: 'sight glass', I: 'indicating', K: 'control station', O: 'orifice', P: 'test point', R: 'recording', S: 'switch', T: 'transmitter', V: 'valve', W: 'well', Y: 'relay or compute', Z: 'driver or actuator', H: 'high', M: 'middle'};
+  const g = id => document.getElementById(id);
+  function run() {
+    const m = g('p233-tag').value.toUpperCase().replace(/\s/g, '').match(/^([A-Z]+)-?(\d*)[A-Z]?$/);
+    if (!m || !FIRST[m[1][0]]) { g('p233-out').textContent = 'not a tag this decoder knows'; return; }
+    const L = m[1], words = [FIRST[L[0]]];
+    let i = 1;
+    if (L.length > 2 && (L[1] === 'D' || L[1] === 'Q' || (L[1] === 'S' && 'VE'.includes(L[2])))) { words.push(MOD[L[1]]); i = 2; }
+    for (; i < L.length; i++) {
+      const c = L[i], prev = L[i - 1];
+      if (c === 'L') words.push(i > 1 && 'ASLH'.includes(prev) ? 'low' : 'light');
+      else if (NEXT[c]) words.push(NEXT[c]);
+      else { g('p233-out').textContent = 'letter ' + c + ' is user\'s choice or unknown: read the legend'; return; }
+    }
+    g('p233-out').textContent = words.join(' · ') + (m[2] ? ', loop ' + m[2] : '');
+  }
+  g('p233-tag').addEventListener('input', run);
+  run();
+})();
+</script>
+
+    <h2 id="drawing">The drawing</h2>
+    <figure>
+      <svg viewBox="0 0 900 560" role="img" aria-label="P&amp;ID of tank TK-101 and transfer pump P-101. Treated water enters on line 50-TW-001 through control valve LV-101, marked FC, into the top of the tank. Level transmitter LT-101 on the tank roof sends an electrical signal to level controller LIC-101 in the control system, which sends a signal to LV-101. Level switch LSHH-102 near the top of the tank signals an independent trip. Temperature transmitter TT-106 in thermowell TW-106 signals TI-106 in the control system. The tank outlet feeds pump P-101, duty 30 cubic metres per hour at 350 kilopascals, discharging on line 50-TW-002 past local gauge PI-104, pressure transmitter PT-103 with PI-103 in the control system, magnetic flowmeter FE-105 with transmitter FT-105 and totaliser FQI-105 in the control system, and on-off valve XV-107, marked FC, with position switches ZSH and ZSL-107. A legend explains the symbols.">
+        <text class="t t-bold" x="20" y="24">Drawing P-001 rev A (exercise) · TK-101 treated-water tank and P-101 transfer pump</text>
+        <rect class="f-panel s-line" x="330" y="130" width="130" height="250" rx="10"/>
+        <text class="t t-bold" x="395" y="230" text-anchor="middle">TK-101</text>
+        <text class="t t-small" x="395" y="248" text-anchor="middle">treated water</text>
+        <text class="t t-small" x="395" y="264" text-anchor="middle">shell 3000 mm</text>
+        <path class="s-line" d="M40 150 H330"/>
+        <text class="t t-small" x="44" y="142">50-TW-001 (DN50)</text>
+        <text class="t t-small" x="44" y="170">from treatment</text>
+        <polygon class="f-panel s-line" points="186,140 200,150 186,160"/><polygon class="f-panel s-line" points="214,140 200,150 214,160"/>
+        <path class="s-line" d="M200 150 V128 M188 128 A12 12 0 0 1 212 128 Z"/>
+        <text class="t t-small" x="200" y="178" text-anchor="middle">LV-101</text>
+        <text class="t t-bold" x="222" y="126">FC</text>
+        <circle class="f-panel s-line" cx="200" cy="72" r="20"/><path class="s-line" d="M180 72 H220"/>
+        <text class="t t-small" x="200" y="67" text-anchor="middle">LIC</text><text class="t t-small" x="200" y="86" text-anchor="middle">101</text>
+        <path class="s-line s-dash" d="M200 92 V116"/>
+        <circle class="f-panel s-line" cx="430" cy="92" r="20"/>
+        <text class="t t-small" x="430" y="89" text-anchor="middle">LT</text><text class="t t-small" x="430" y="103" text-anchor="middle">101</text>
+        <path class="s-line" d="M430 112 V130"/>
+        <path class="s-line s-dash" d="M430 72 V40 H200 V52"/>
+        <circle class="f-panel s-line" cx="530" cy="175" r="20"/>
+        <text class="t t-small" x="530" y="172" text-anchor="middle">LSHH</text><text class="t t-small" x="530" y="186" text-anchor="middle">102</text>
+        <path class="s-line" d="M460 175 H510"/>
+        <path class="s-line s-dash" d="M550 175 H600"/>
+        <text class="t t-small" x="604" y="172">to independent trip</text><text class="t t-small" x="604" y="186">(closes the inlet)</text>
+        <circle class="f-panel s-line" cx="270" cy="320" r="20"/>
+        <text class="t t-small" x="270" y="317" text-anchor="middle">TT</text><text class="t t-small" x="270" y="331" text-anchor="middle">106</text>
+        <path class="s-line" d="M290 320 H330"/><rect class="f-accent s-line" x="330" y="316" width="26" height="8"/>
+        <text class="t t-small" x="362" y="324">TW-106</text>
+        <circle class="f-panel s-line" cx="270" cy="250" r="20"/><path class="s-line" d="M250 250 H290"/>
+        <text class="t t-small" x="270" y="245" text-anchor="middle">TI</text><text class="t t-small" x="270" y="264" text-anchor="middle">106</text>
+        <path class="s-line s-dash" d="M270 300 V270"/>
+        <path class="s-line" d="M395 380 V450 H520"/>
+        <circle class="f-panel s-line" cx="540" cy="450" r="20"/><path class="s-line" d="M540 430 H560 V450"/>
+        <text class="t t-small" x="540" y="490" text-anchor="middle">P-101</text>
+        <text class="t t-small" x="540" y="505" text-anchor="middle">30 m³/h at 350 kPa</text>
+        <path class="s-line" d="M560 450 H880"/>
+        <text class="t t-small" x="584" y="470">50-TW-002 (DN50)</text>
+        <circle class="f-panel s-line" cx="610" cy="390" r="18"/>
+        <text class="t t-small" x="610" y="387" text-anchor="middle">PI</text><text class="t t-small" x="610" y="400" text-anchor="middle">104</text>
+        <path class="s-line" d="M610 408 V450"/>
+        <circle class="f-panel s-line" cx="670" cy="390" r="18"/>
+        <text class="t t-small" x="670" y="387" text-anchor="middle">PT</text><text class="t t-small" x="670" y="400" text-anchor="middle">103</text>
+        <path class="s-line" d="M670 408 V450"/>
+        <circle class="f-panel s-line" cx="670" cy="300" r="18"/><path class="s-line" d="M652 300 H688"/>
+        <text class="t t-small" x="670" y="295" text-anchor="middle">PI</text><text class="t t-small" x="670" y="313" text-anchor="middle">103</text>
+        <path class="s-line s-dash" d="M670 372 V318"/>
+        <rect class="f-panel s-line" x="735" y="440" width="30" height="20"/>
+        <text class="t t-small" x="750" y="455" text-anchor="middle">M</text>
+        <text class="t t-small" x="750" y="478" text-anchor="middle">FE-105</text>
+        <circle class="f-panel s-line" cx="750" cy="390" r="18"/>
+        <text class="t t-small" x="750" y="387" text-anchor="middle">FT</text><text class="t t-small" x="750" y="400" text-anchor="middle">105</text>
+        <path class="s-line" d="M750 408 V440"/>
+        <circle class="f-panel s-line" cx="750" cy="300" r="18"/><path class="s-line" d="M732 300 H768"/>
+        <text class="t t-small" x="750" y="295" text-anchor="middle">FQI</text><text class="t t-small" x="750" y="313" text-anchor="middle">105</text>
+        <path class="s-line s-dash" d="M750 372 V318"/>
+        <polygon class="f-panel s-line" points="816,440 830,450 816,460"/><polygon class="f-panel s-line" points="844,440 830,450 844,460"/>
+        <path class="s-line" d="M830 450 V428"/><rect class="f-panel s-line" x="820" y="416" width="20" height="12"/>
+        <text class="t t-bold" x="814" y="426" text-anchor="end">FC</text>
+        <text class="t t-small" x="830" y="478" text-anchor="middle">XV-107</text>
+        <circle class="f-panel s-line" cx="866" cy="380" r="18"/>
+        <text class="t t-small" x="866" y="377" text-anchor="middle">ZS</text><text class="t t-small" x="866" y="390" text-anchor="middle">107</text>
+        <path class="s-line s-dash" d="M840 418 L854 396"/>
+        <text class="t t-small" x="880" y="520" text-anchor="end">to supply main</text>
+        <rect class="f-panel s-thin" x="20" y="392" width="300" height="156"/>
+        <text class="t t-bold" x="30" y="410">Legend for this drawing</text>
+        <circle class="f-panel s-line" cx="45" cy="430" r="11"/><text class="t t-small" x="64" y="434">instrument mounted in the field</text>
+        <circle class="f-panel s-line" cx="45" cy="458" r="11"/><path class="s-line" d="M34 458 H56"/><text class="t t-small" x="64" y="462">function in the control system (PLC)</text>
+        <path class="s-line s-dash" d="M34 484 H56"/><text class="t t-small" x="64" y="488">electrical signal</text>
+        <path class="s-line" d="M34 508 H56"/><text class="t t-small" x="64" y="512">pipe or process connection</text>
+        <text class="t t-small" x="34" y="536">FC / FO: valve fails closed / open on loss of air or signal</text>
+      </svg>
+      <figcaption>Figure 1. The exercise P&amp;ID, an invented drawing for this lesson. ZS-107 stands for the valve's two position switches, ZSH-107 (open) and ZSL-107 (closed); many projects write ZSO and ZSC instead, and the legend sheet says which.</figcaption>
+    </figure>
+
+    <h2 id="index">The instrument index</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Tag</th><th scope="col">Service</th><th scope="col">Type</th><th scope="col">Range</th><th scope="col">Signal or action</th><th scope="col">Datasheet</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">LT-101</th><td>TK-101 level</td><td>Radar level transmitter</td><td>0–4.0 m</td><td>0–10 V</td><td>DS-101</td></tr>
+        <tr><th scope="row">LIC-101</th><td>TK-101 level control</td><td>PLC function</td><td>0–3.0 m</td><td>Output to LV-101</td><td>–</td></tr>
+        <tr><th scope="row">LV-101</th><td>TK-101 inlet control</td><td>Globe valve, pneumatic actuator, positioner</td><td>DN50</td><td>4–20 mA, fails open (FO)</td><td>DS-LV101</td></tr>
+        <tr><th scope="row">LSHH-102</th><td>TK-101 high-high level</td><td>Vibrating-fork level switch</td><td>Set 2.85 m</td><td>Relay to independent trip</td><td>DS-102</td></tr>
+        <tr><th scope="row">PT-103</th><td>P-101 discharge pressure</td><td>Gauge pressure transmitter</td><td>0–600 kPa</td><td>4–20 mA HART</td><td>DS-103</td></tr>
+        <tr><th scope="row">PI-103</th><td>P-101 discharge pressure</td><td>PLC function</td><td>0–600 kPa</td><td>–</td><td>–</td></tr>
+        <tr><th scope="row">PI-104</th><td>P-101 discharge pressure</td><td>Dial gauge, 100 mm</td><td>0–600 kPa</td><td>Local</td><td>–</td></tr>
+        <tr><th scope="row">FT-105</th><td>Transfer flow</td><td>Magnetic flowmeter (FE and FT)</td><td>0–40 m³/h</td><td>4–20 mA HART</td><td>DS-105</td></tr>
+        <tr><th scope="row">FQI-105</th><td>Transfer flow, total</td><td>PLC function</td><td>–</td><td>–</td><td>–</td></tr>
+        <tr><th scope="row">TT-106</th><td>TK-101 temperature</td><td>Pt100 with head transmitter</td><td>0–50 °C</td><td>4–20 mA</td><td>DS-106</td></tr>
+        <tr><th scope="row">TI-106</th><td>TK-101 temperature</td><td>PLC function</td><td>0–50 °C</td><td>–</td><td>–</td></tr>
+        <tr><th scope="row">XV-107</th><td>Transfer outlet on/off</td><td>Ball valve, pneumatic, spring return, fails closed (FC)</td><td>DN50</td><td>24 V DC solenoid</td><td>DS-XV107</td></tr>
+        <tr><th scope="row">ZSH-107 / ZSL-107</th><td>XV-107 open / closed</td><td>Limit switches on the actuator</td><td>–</td><td>24 V DC inputs</td><td>DS-XV107</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="datasheets">Datasheet extracts</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">DS-101 · LT-101</th><th scope="col"></th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Type</th><td>Non-contact radar level transmitter, loop powered, 24 V DC</td></tr>
+        <tr><th scope="row">Calibrated range</th><td>0–3.0 m above the tank floor</td></tr>
+        <tr><th scope="row">Output</th><td>4–20 mA with HART</td></tr>
+        <tr><th scope="row">Process connection</th><td>DN80 flange on the tank roof</td></tr>
+      </tbody>
+    </table></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">DS-103 · PT-103</th><th scope="col"></th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Type</th><td>Gauge pressure transmitter, loop powered</td></tr>
+        <tr><th scope="row">Sensor limits</th><td>0–1600 kPa</td></tr>
+        <tr><th scope="row">Calibrated range</th><td>0–600 kPa</td></tr>
+        <tr><th scope="row">Output</th><td>4–20 mA with HART</td></tr>
+      </tbody>
+    </table></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">DS-105 · FE/FT-105</th><th scope="col"></th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Type</th><td>Electromagnetic flowmeter, remote transmitter</td></tr>
+        <tr><th scope="row">Meter size</th><td>DN80, flanged</td></tr>
+        <tr><th scope="row">Calibrated range</th><td>0–20 m³/h</td></tr>
+        <tr><th scope="row">Output</th><td>4–20 mA with HART, pulse output for totalising</td></tr>
+        <tr><th scope="row">Liner and electrodes</th><td>PTFE liner, 316L electrodes</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="tasks">Your tasks</h2>
+    <ol class="steps">
+      <li><b>Decode</b> every tag on the drawing in plain words, and say for each whether it is in the field or in the control system.</li>
+      <li><b>Trace the level loop:</b> what measures, what decides, what acts, and which way each signal goes. Then say why LSHH-102 is a separate device and not just an alarm in LIC-101.</li>
+      <li><b>Cross-check</b> the drawing, the index and the datasheets, line by line. There are six disagreements and one item that only looks like one.</li>
+      <li><b>Write each finding as a query</b> to the design engineer: the tag, what each document says, why it matters, and which you think is right. Do not "fix" a document yourself on site.</li>
+    </ol>
+
+    <h2 id="answers">Answers</h2>
+    <details class="quiz"><summary>Task 2: the level loop and LSHH-102</summary><div class="answer"><p>LT-101 (field) measures the level and sends 4–20 mA to LIC-101 in the PLC, which compares it with the setpoint and drives LV-101 on the inlet. LSHH-102 is a separate switch wired to an independent trip, so a failed or frozen LT-101, or a PLC fault, cannot stop the tank being protected from overflow.</p></div></details>
+    <details class="quiz"><summary>Finding 1: LT-101 range</summary><div class="answer"><p>The index says 0–4.0 m; the datasheet and LIC-101 say 0–3.0 m, and the tank shell is 3000 mm. The index is wrong. If the transmitter were configured from the index, every reading would be scaled against the wrong span.</p></div></details>
+    <details class="quiz"><summary>Finding 2: LT-101 signal</summary><div class="answer"><p>The index says 0–10 V; the datasheet says loop-powered 4–20 mA with HART. The PLC input must be a current input. The index is wrong, and the I/O list and loop drawing must be checked too.</p></div></details>
+    <details class="quiz"><summary>Finding 3: LV-101 fail action</summary><div class="answer"><p>The drawing says FC; the index says FO. On a tank inlet, failing closed stops the filling when the air or signal is lost, which protects against overflow, so the drawing is the safe choice. Raise it before the valve is ordered or set up; when it arrives, check the actuator's spring action matches.</p></div></details>
+    <details class="quiz"><summary>Finding 4: FE-105 size</summary><div class="answer"><p>The datasheet says a DN80 meter; the line 50-TW-002 is DN50 and the drawing shows no reducers. Either the meter or the drawing is wrong. A different meter size can be deliberate, but then the reducers must be on the drawing.</p></div></details>
+    <details class="quiz"><summary>Finding 5: FT-105 range</summary><div class="answer"><p>The datasheet calibrates 0–20 m³/h, but the pump's duty is 30 m³/h and the index says 0–40 m³/h. At duty the transmitter would sit above its range. The range must be agreed and set the same in the transmitter, the index and the PLC scaling.</p></div></details>
+    <details class="quiz"><summary>Finding 6: TW-106</summary><div class="answer"><p>The thermowell is on the drawing but not in the index. It is bought and installed separately from the Pt100 and holds the tank's pressure, so it needs its own entry and specification.</p></div></details>
+    <details class="quiz"><summary>The one that only looks wrong: PT-103</summary><div class="answer"><p>0–1600 kPa on the datasheet is the <b>sensor's limit</b>; the <b>calibrated range</b> is 0–600 kPa, the same as the index and the local gauge. Not an error.</p></div></details>
+
+    <h2 id="video">Watch</h2>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=j4EOTerfyTY">How to Read a P&amp;ID? (Piping &amp; Instrumentation Diagram) · RealPars</a><br>An industrial automation training channel walks through a P&amp;ID. Watch for how it reads the instrument bubbles and the signal lines, and compare it with this drawing's legend.</p>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=lBJnU1MJAts">How to Read a P&amp;ID Diagram, Basics for Beginners · RealPars</a><br>The same channel's beginner version. Watch for where it sends you to the legend sheet, the habit this exercise relies on.</p>
+
+    <h2 id="final-check">Final checks</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Check</th><th scope="col">Pass if</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Tags</th><td>Every instrument tag decoded (16, counting ZSH-107 and ZSL-107 separately), each placed in the field or the control system correctly</td></tr>
+        <tr><th scope="row">Loop</th><td>The level loop traced with the signal directions, and the reason LSHH-102 is independent</td></tr>
+        <tr><th scope="row">Findings</th><td>All six found, and PT-103 not reported as an error</td></tr>
+        <tr><th scope="row">Queries</th><td>Each finding written with what every document says, why it matters and a proposed answer</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="show-it">Show it to an employer</h2>
+    <p>Keep your query list. Commissioning and instrument technicians spend real time checking documents before anything is powered; showing that you can read a P&amp;ID against an index and a datasheet, and write a clean query instead of guessing, is exactly the habit a supervisor looks for in a new starter.</p>
+
+    <h2 id="check-yourself">Check yourself</h2>
+    <details class="quiz"><summary>A circle with a horizontal line through it: where is the function?</summary><div class="answer"><p>In the <strong>control system</strong>, where the operator can see it, on this drawing's legend. Always confirm on the project's own legend.</p></div></details>
+    <details class="quiz"><summary>What is FQI-105?</summary><div class="answer"><p>A <strong>flow totalising indicator</strong> in loop 105: Q modifies F to mean totalised flow.</p></div></details>
+    <details class="quiz"><summary>The datasheet and the index disagree on site. Which do you configure from?</summary><div class="answer"><p><strong>Neither until the query is answered</strong>: raise it and configure from the answer, then make sure every document is revised to match.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can decode instrument tags with their modifiers and read a legend sheet.</span></li>
+      <li><input type="checkbox"><span>I can trace a control loop and a separate safety trip on a P&amp;ID.</span></li>
+      <li><input type="checkbox"><span>I can cross-check a P&amp;ID, an instrument index and a datasheet.</span></li>
+      <li><input type="checkbox"><span>I can tell a sensor's limits from its calibrated range.</span></li>
+      <li><input type="checkbox"><span>I can write a clear technical query.</span></li>
+    </ul>
+    <a class="crosslink" href="../career/c10-plc-instrumentation.html#reading-a-p-id">C10 · Reading a P&amp;ID</a>
+    <a class="crosslink" href="p196-instrument-loop-check.html">P196 · Loop-check an instrument</a>
+    <a class="crosslink" href="p229-cascade-and-feedforward.html">P229 · Cascade and feedforward</a>
+  </main>
+</div>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-draw"></script>
+</body>
+</html>

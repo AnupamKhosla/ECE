@@ -42,7 +42,7 @@ Status: **covered** (a chapter teaches it with an exercise), **partial** (theory
 | UEEIC0018 | Diagnose and rectify faults in digital controls systems | P110, T15, T55, P21 | covered |
 | UEEIC0013 | Develop, enter and verify discrete control programs for programmable controllers | P39 start-stop sequence, C10 ladder | covered |
 | UEEIC0048 | Verify compliance and functionality of instrumentation and control installations | P196 loop check, P124 commissioning | covered |
-| UEEIC0047 | Use instrumentation drawings, specifications, standards and equipment manuals | C10, P196, P22 | partial: no P&ID and instrument-datasheet reading exercise |
+| UEEIC0047 | Use instrumentation drawings, specifications, standards and equipment manuals | C10, P196, P22; **P233 (1 Dec)** P&ID, instrument index and datasheets cross-check | covered (1 Dec): desk exercise on an invented document set |
 | UEEIC0043 | Solve problems in temperature measurement components and systems | T18 (thermocouple, RTD), P68 probe, P193; **P232 (1 Dec)** thermocouple against a Pt100, CJC by hand, four faults | covered (1 Dec): bench exercise written; checker run, probes not tested by us |
 | UEEIC0041 | Solve problems in pressure measurement components and systems | P37 4–20 mA pressure input, P77, T52 | covered |
 | UEEIC0039 | Solve problems in flow measurement components and systems | C10 mentions; P70 low-flow alarm; T76 how each flowmeter works and fails; P228 DP flow square-root checks | partly covered (1 Dec): calculated, no meter on a bench |
@@ -79,3 +79,6 @@ course), BSBOPS203, ICTICT214, UEECO0002, UEECO0015, UEECD0035, UEECO0017, UEECO
 4. Done 1 Dec: T77 hazardous areas and gas detection (theory only): zones, Ex markings, IS entity check, detectors.
 5. Done 1 Dec: P231 instrument tubing (UEEIC0023): a 1/4 in copper test board with ten two-ferrule joints, gap
    gauge, soap test and a temperature-corrected 500 kPa hold; Swagelok part numbers and Australian suppliers. Not built.
+6. Done 1 Dec: P232 thermocouple against a Pt100 (UEEIC0043), tc_check.py checked against NIST's type K table.
+7. Done 1 Dec: P233 P&ID, instrument index and datasheet cross-check (UEEIC0047): six planted disagreements.
+8. Still gaps: ratio and split-range loops (UEEIC0030), an HMI screen build (UEEIC0031), positioner set-up (UEEIC0021).
