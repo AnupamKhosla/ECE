@@ -537,3 +537,35 @@ Official sources checked the same night for the owner's Gemini answer:
 - Apprenticeship incentives: citizenship or residency status is a primary eligibility requirement (DEWR Australian
   Apprenticeships Incentive System FAQs, April 2026, on dewr.gov.au).
 
+## Apprenticeship adverts on SEEK (1 Dec, night)
+
+For the owner's ask (docs/FEATURES.md, "Find apprenticeship adverts that pay at least minimum wage"). He is an
+Australian permanent resident and accepts an adult apprenticeship (DECISIONS.md, "Career direction").
+
+SEEK "adult apprentice", All Melbourne VIC: 104 results; on page 1 (32) about 13 electrical, 5 air-conditioning or
+refrigeration, the rest carpentry, cabinet making, plumbing and others. Applicant counts from the owner's extension:
+
+| Advert | Year taken | Age | Applicants | Pay shown |
+| --- | --- | --- | ---: | --- |
+| Positive Control Electrics, first-year electrical apprentice | 1st | 8d | 698 | |
+| Evolution Electrical, security technician + electrical apprenticeship (needs a Victorian security licence) | 1st | 21d | 704 | from $28/h |
+| P&R A/C Services, 1st-year air-conditioning apprentice (Hallam) | 1st | 12d | 256 | |
+| Protector Air, 1st or 2nd year air-conditioning and refrigeration ("pre-apprenticeship highly recommended") | 1st–2nd | 19d | 179 | |
+| United Refrigeration, apprentice refrigeration mechanic | 1st | 6d | 108 | |
+| Lord Energy, electrical apprentice, solar and batteries | 1st–3rd | 3d | 94 | $25–35/h (card) |
+| Celik Group, air-conditioning/refrigeration apprentice (needs 1+ year domestic installs) | | 1d | 31 | $24–30/h (card) |
+| Otis, electrical apprentices, January 2027 intake (must already be in 1st–3rd year) | 2nd+ | 25d | not shown | |
+
+Reading: first-year air-conditioning and refrigeration adverts drew 108–256 applicants, first-year electrical ones about
+700: refrigeration is roughly three to six times less crowded, and it leads to BMS.
+
+Pay rules checked the same night: national minimum wage A$26.44 an hour from 1 July 2026
+(https://www.fairwork.gov.au/about-us/workplace-laws/annual-wage-review/annual-wage-review-2026). Adult apprentice
+first year in electrical contracting A$25.87 (third-party guide, https://www.rosterelf.com/guides/award-rates/electrical),
+a little under it; apprentices are paid award apprentice rates, so "minimum wage" is not guaranteed unless the advert
+or agreement pays more. GTO job boards also list first-year air-conditioning and refrigeration apprenticeships (MEGT
+40914 and 41668, https://www.megt.com.au/job-board/40914-first-year-air-conditioning-and-refrigeration-apprentice). The
+Air conditioning and Refrigeration Industry Board says refrigeration apprentices can get government support payments
+(https://www.arctick.org/media/42396/arc-media-release-20260202-financial-support-for-rac-apprentices-and-employers.pdf;
+amounts not checked).
+

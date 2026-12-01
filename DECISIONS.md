@@ -123,6 +123,11 @@ contradicting it. Goals are in [GOALS.md](GOALS.md).
   service work of this kind is what he now asks about.
 - The job is still to be chosen among BMS and its neighbours (automation, instrumentation and similar), from the SEEK
   data and outside sources (docs/career-target-analysis.md).
+- 1 Dec night, after the live SEEK and Reddit check: the owner holds Australian permanent residency and accepts an
+  adult apprenticeship at about A$51k a year: "yes. i dont mind any apprenticship if it is easier to get into say hvac
+  than electrician". So a licensed trade through an adult apprenticeship (refrigeration and air conditioning,
+  electrical or another that leads to BMS) is now in the plan, alongside newcomer service jobs. Which trade: the one
+  that is easiest to get into, from live adverts.
 
 ## Build now: three books, a BMS book and 2–3 more job books, 12 hours non-stop, deployed live (owner, 2026-12-01)
 
