@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W21 · The supply side: input current, PFC and running on a generator</title>
+<meta name="description">What a welding set draws from the wall: why a set without power factor correction pulls 65 A pulses, I1max and I1eff on the rating plate, breakers and extension leads, how a PFC stage works and how to design one, sizing a generator, input-side faults and final checks, with numbers for a 120 A set.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-orange">
+</head>
+<body class="book-welding">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Welding Equipment › Part E · Design your own sets and make them in a batch</div>
+    <span class="eyebrow">Welding · W21</span>
+    <h1>The supply side: input current, PFC and running on a generator</h1>
+    <p class="lede">Customers judge a welding set by what it does on their supply: whether it trips the breaker, how it welds at the end of a long lead, and whether it survives a site generator. This lesson works out what W13's 120 A set draws, why it draws it in short, large pulses, what power factor correction (PFC) changes, and how to repair, size and test the input side.</p>
+    <div class="meta"><span><b>Time</b> 3 hours</span><span><b>Kit</b> calculator, a clamp meter that reads true RMS and peak (ideally power factor), a meter rated CAT III 600 V, the set's rating plate and manual</span><span><b>Before this</b> <a href="w13-design-an-inverter-stick-welding-set.html">W13 · design an inverter set</a>, <a href="w06-repair-return-to-service.html">W06 · first power-up and return to service</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <div class="callout warn"><p><b>Before you start.</b> The input side of a set holds about 325 V DC without PFC and about 400 V with it, stored in capacitors that keep their charge after the plug is out (218 J in W13's capacitors at 400 V). Measure the bus with the set unplugged and wait for it to fall to a safe level before touching anything, as in <a href="w03-unpowered-diagnosis.html">W03</a>. Powered measurements follow <a href="w06-repair-return-to-service.html">W06</a>, with a mentor. Earth a generator as its manual says and feed the set through an RCD.</p></div>
+
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <img src="../assets/photos/rectifier.jpg" width="960" height="726" loading="lazy" decoding="async" alt="Bridge rectifiers in several packages laid out with their terminals visible">
+        <figcaption>Bridge rectifiers in several packages. The large square one is the kind on a welding set's input side: the first part after the switch and filter, and the commonest cause of a blown input fuse when it shorts.<br><small>Photo by Smial at German Wikipedia. <a href="https://commons.wikimedia.org/wiki/File:Brueckengleichrichter_IMGP5380.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/de/deed.en">CC BY-SA 2.0 de</a>.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Notstromaggregat.jpg/960px-Notstromaggregat.jpg" width="960" height="540" loading="lazy" decoding="async" alt="A small red Honda EU 20i portable inverter generator standing on the ground">
+        <figcaption>A Honda EU 20i, a 2 kVA inverter generator. The difference that matters: it is far too small for a 120 A set without PFC, which draws about 5.6 kVA at full current. Its clean inverter output suits a small PFC set at low current.<br><small>Photo by Petra19783. <a href="https://commons.wikimedia.org/wiki/File:Notstromaggregat.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</small></figcaption>
+      </figure>
+    </div>
+    <p><b>Built or calculated?</b> Calculated. The currents come from a step-by-step simulation of W13's input stage (a bridge, 2.72 mF of capacitors and a constant 3347 W load) with the supply and leads modelled as a resistance only; a real supply also has inductance, which softens the pulses a little. No set was measured for this page.</p>
+
+    <h2 id="pulses">Why a set without PFC draws pulses</h2>
+    <p>Without PFC, the mains goes through a bridge straight into the bus capacitors. The capacitors only take current when the mains is higher than their own voltage, which is only near each peak. So the set draws all its power in short, large pulses, and the <a href="../theory/t07-ac-fundamentals.html#real-reactive-and-apparent-power">power factor</a> (real power ÷ volts × RMS amps) falls well below 1, not because of reactance but because of the pulse shape.</p>
+    <figure>
+      <svg viewBox="0 0 860 300" role="img" aria-label="One mains cycle. The supply voltage is a sine reaching 325 volts. Without PFC the current is two narrow pulses of about 65 amps, one at each voltage peak. With PFC the current is a sine of about 21 amps peak, in step with the voltage.">
+        <path class="s-thin" d="M70 150 H790 M70 30 V270"/><text class="t t-small" x="62" y="44" text-anchor="end">325 V</text><text class="t t-small" x="62" y="154" text-anchor="end">0</text><text class="t t-small" x="62" y="264" text-anchor="end">−325 V</text><text class="t t-small" x="798" y="44" text-anchor="start">70 A</text><text class="t t-small" x="798" y="264" text-anchor="start">−70 A</text><path class="s-thin" d="M70.0 150.0 L73.6 146.7 L77.2 143.4 L80.8 140.1 L84.4 136.8 L88.0 133.5 L91.6 130.3 L95.2 127.0 L98.8 123.8 L102.4 120.6 L106.0 117.5 L109.6 114.4 L113.2 111.3 L116.8 108.2 L120.4 105.2 L124.0 102.2 L127.6 99.3 L131.2 96.4 L134.8 93.6 L138.4 90.8 L142.0 88.1 L145.6 85.5 L149.2 82.9 L152.8 80.4 L156.4 78.0 L160.0 75.6 L163.6 73.3 L167.2 71.1 L170.8 68.9 L174.4 66.8 L178.0 64.9 L181.6 63.0 L185.2 61.1 L188.8 59.4 L192.4 57.8 L196.0 56.2 L199.6 54.8 L203.2 53.4 L206.8 52.2 L210.4 51.0 L214.0 49.9 L217.6 48.9 L221.2 48.1 L224.8 47.3 L228.4 46.6 L232.0 46.1 L235.6 45.6 L239.2 45.2 L242.8 45.0 L246.4 44.8 L250.0 44.8 L253.6 44.8 L257.2 45.0 L260.8 45.2 L264.4 45.6 L268.0 46.1 L271.6 46.6 L275.2 47.3 L278.8 48.1 L282.4 48.9 L286.0 49.9 L289.6 51.0 L293.2 52.2 L296.8 53.4 L300.4 54.8 L304.0 56.2 L307.6 57.8 L311.2 59.4 L314.8 61.1 L318.4 63.0 L322.0 64.9 L325.6 66.8 L329.2 68.9 L332.8 71.1 L336.4 73.3 L340.0 75.6 L343.6 78.0 L347.2 80.4 L350.8 82.9 L354.4 85.5 L358.0 88.1 L361.6 90.8 L365.2 93.6 L368.8 96.4 L372.4 99.3 L376.0 102.2 L379.6 105.2 L383.2 108.2 L386.8 111.3 L390.4 114.4 L394.0 117.5 L397.6 120.6 L401.2 123.8 L404.8 127.0 L408.4 130.3 L412.0 133.5 L415.6 136.8 L419.2 140.1 L422.8 143.4 L426.4 146.7 L430.0 150.0 L433.6 153.3 L437.2 156.6 L440.8 159.9 L444.4 163.2 L448.0 166.5 L451.6 169.7 L455.2 173.0 L458.8 176.2 L462.4 179.4 L466.0 182.5 L469.6 185.6 L473.2 188.7 L476.8 191.8 L480.4 194.8 L484.0 197.8 L487.6 200.7 L491.2 203.6 L494.8 206.4 L498.4 209.2 L502.0 211.9 L505.6 214.5 L509.2 217.1 L512.8 219.6 L516.4 222.0 L520.0 224.4 L523.6 226.7 L527.2 228.9 L530.8 231.1 L534.4 233.2 L538.0 235.1 L541.6 237.0 L545.2 238.9 L548.8 240.6 L552.4 242.2 L556.0 243.8 L559.6 245.2 L563.2 246.6 L566.8 247.8 L570.4 249.0 L574.0 250.1 L577.6 251.1 L581.2 251.9 L584.8 252.7 L588.4 253.4 L592.0 253.9 L595.6 254.4 L599.2 254.8 L602.8 255.0 L606.4 255.2 L610.0 255.2 L613.6 255.2 L617.2 255.0 L620.8 254.8 L624.4 254.4 L628.0 253.9 L631.6 253.4 L635.2 252.7 L638.8 251.9 L642.4 251.1 L646.0 250.1 L649.6 249.0 L653.2 247.8 L656.8 246.6 L660.4 245.2 L664.0 243.8 L667.6 242.2 L671.2 240.6 L674.8 238.9 L678.4 237.0 L682.0 235.1 L685.6 233.2 L689.2 231.1 L692.8 228.9 L696.4 226.7 L700.0 224.4 L703.6 222.0 L707.2 219.6 L710.8 217.1 L714.4 214.5 L718.0 211.9 L721.6 209.2 L725.2 206.4 L728.8 203.6 L732.4 200.7 L736.0 197.8 L739.6 194.8 L743.2 191.8 L746.8 188.7 L750.4 185.6 L754.0 182.5 L757.6 179.4 L761.2 176.2 L764.8 173.0 L768.4 169.7 L772.0 166.5 L775.6 163.2 L779.2 159.9 L782.8 156.6 L786.4 153.3"/><path class="s-line s-dash" d="M70.0 150.0 L73.6 148.9 L77.2 147.9 L80.8 146.8 L84.4 145.8 L88.0 144.7 L91.6 143.7 L95.2 142.7 L98.8 141.6 L102.4 140.6 L106.0 139.6 L109.6 138.6 L113.2 137.6 L116.8 136.6 L120.4 135.7 L124.0 134.7 L127.6 133.8 L131.2 132.9 L134.8 132.0 L138.4 131.1 L142.0 130.2 L145.6 129.4 L149.2 128.5 L152.8 127.7 L156.4 126.9 L160.0 126.2 L163.6 125.5 L167.2 124.7 L170.8 124.1 L174.4 123.4 L178.0 122.8 L181.6 122.1 L185.2 121.6 L188.8 121.0 L192.4 120.5 L196.0 120.0 L199.6 119.5 L203.2 119.1 L206.8 118.7 L210.4 118.3 L214.0 118.0 L217.6 117.7 L221.2 117.4 L224.8 117.1 L228.4 116.9 L232.0 116.7 L235.6 116.6 L239.2 116.5 L242.8 116.4 L246.4 116.3 L250.0 116.3 L253.6 116.3 L257.2 116.4 L260.8 116.5 L264.4 116.6 L268.0 116.7 L271.6 116.9 L275.2 117.1 L278.8 117.4 L282.4 117.7 L286.0 118.0 L289.6 118.3 L293.2 118.7 L296.8 119.1 L300.4 119.5 L304.0 120.0 L307.6 120.5 L311.2 121.0 L314.8 121.6 L318.4 122.1 L322.0 122.8 L325.6 123.4 L329.2 124.1 L332.8 124.7 L336.4 125.5 L340.0 126.2 L343.6 126.9 L347.2 127.7 L350.8 128.5 L354.4 129.4 L358.0 130.2 L361.6 131.1 L365.2 132.0 L368.8 132.9 L372.4 133.8 L376.0 134.7 L379.6 135.7 L383.2 136.6 L386.8 137.6 L390.4 138.6 L394.0 139.6 L397.6 140.6 L401.2 141.6 L404.8 142.7 L408.4 143.7 L412.0 144.7 L415.6 145.8 L419.2 146.8 L422.8 147.9 L426.4 148.9 L430.0 150.0 L433.6 151.1 L437.2 152.1 L440.8 153.2 L444.4 154.2 L448.0 155.3 L451.6 156.3 L455.2 157.3 L458.8 158.4 L462.4 159.4 L466.0 160.4 L469.6 161.4 L473.2 162.4 L476.8 163.4 L480.4 164.3 L484.0 165.3 L487.6 166.2 L491.2 167.1 L494.8 168.0 L498.4 168.9 L502.0 169.8 L505.6 170.6 L509.2 171.5 L512.8 172.3 L516.4 173.1 L520.0 173.8 L523.6 174.5 L527.2 175.3 L530.8 175.9 L534.4 176.6 L538.0 177.2 L541.6 177.9 L545.2 178.4 L548.8 179.0 L552.4 179.5 L556.0 180.0 L559.6 180.5 L563.2 180.9 L566.8 181.3 L570.4 181.7 L574.0 182.0 L577.6 182.3 L581.2 182.6 L584.8 182.9 L588.4 183.1 L592.0 183.3 L595.6 183.4 L599.2 183.5 L602.8 183.6 L606.4 183.7 L610.0 183.7 L613.6 183.7 L617.2 183.6 L620.8 183.5 L624.4 183.4 L628.0 183.3 L631.6 183.1 L635.2 182.9 L638.8 182.6 L642.4 182.3 L646.0 182.0 L649.6 181.7 L653.2 181.3 L656.8 180.9 L660.4 180.5 L664.0 180.0 L667.6 179.5 L671.2 179.0 L674.8 178.4 L678.4 177.9 L682.0 177.2 L685.6 176.6 L689.2 175.9 L692.8 175.3 L696.4 174.5 L700.0 173.8 L703.6 173.1 L707.2 172.3 L710.8 171.5 L714.4 170.6 L718.0 169.8 L721.6 168.9 L725.2 168.0 L728.8 167.1 L732.4 166.2 L736.0 165.3 L739.6 164.3 L743.2 163.4 L746.8 162.4 L750.4 161.4 L754.0 160.4 L757.6 159.4 L761.2 158.4 L764.8 157.3 L768.4 156.3 L772.0 155.3 L775.6 154.2 L779.2 153.2 L782.8 152.1 L786.4 151.1"/><path class="s-accent" style="fill:none;stroke-width:2.5" d="M70.0 150.0 L73.6 150.0 L77.2 150.0 L80.8 150.0 L84.4 150.0 L88.0 150.0 L91.6 150.0 L95.2 150.0 L98.8 150.0 L102.4 150.0 L106.0 150.0 L109.6 150.0 L113.2 150.0 L116.8 150.0 L120.4 150.0 L124.0 150.0 L127.6 150.0 L131.2 150.0 L134.8 150.0 L138.4 150.0 L142.0 150.0 L145.6 150.0 L149.2 150.0 L152.8 150.0 L156.4 150.0 L160.0 150.0 L163.6 150.0 L167.2 150.0 L170.8 150.0 L174.4 150.0 L178.0 150.0 L181.6 150.0 L185.2 150.0 L188.8 149.1 L192.4 128.5 L196.0 110.7 L199.6 95.6 L203.2 82.9 L206.8 72.5 L210.4 64.1 L214.0 57.6 L217.6 52.8 L221.2 49.6 L224.8 47.9 L228.4 47.5 L232.0 48.3 L235.6 50.3 L239.2 53.3 L242.8 57.2 L246.4 62.1 L250.0 67.7 L253.6 74.0 L257.2 81.0 L260.8 88.6 L264.4 96.7 L268.0 105.3 L271.6 114.4 L275.2 123.8 L278.8 133.6 L282.4 143.7 L286.0 150.0 L289.6 150.0 L293.2 150.0 L296.8 150.0 L300.4 150.0 L304.0 150.0 L307.6 150.0 L311.2 150.0 L314.8 150.0 L318.4 150.0 L322.0 150.0 L325.6 150.0 L329.2 150.0 L332.8 150.0 L336.4 150.0 L340.0 150.0 L343.6 150.0 L347.2 150.0 L350.8 150.0 L354.4 150.0 L358.0 150.0 L361.6 150.0 L365.2 150.0 L368.8 150.0 L372.4 150.0 L376.0 150.0 L379.6 150.0 L383.2 150.0 L386.8 150.0 L390.4 150.0 L394.0 150.0 L397.6 150.0 L401.2 150.0 L404.8 150.0 L408.4 150.0 L412.0 150.0 L415.6 150.0 L419.2 150.0 L422.8 150.0 L426.4 150.0 L430.0 150.0 L433.6 150.0 L437.2 150.0 L440.8 150.0 L444.4 150.0 L448.0 150.0 L451.6 150.0 L455.2 150.0 L458.8 150.0 L462.4 150.0 L466.0 150.0 L469.6 150.0 L473.2 150.0 L476.8 150.0 L480.4 150.0 L484.0 150.0 L487.6 150.0 L491.2 150.0 L494.8 150.0 L498.4 150.0 L502.0 150.0 L505.6 150.0 L509.2 150.0 L512.8 150.0 L516.4 150.0 L520.0 150.0 L523.6 150.0 L527.2 150.0 L530.8 150.0 L534.4 150.0 L538.0 150.0 L541.6 150.0 L545.2 150.0 L548.8 150.9 L552.4 171.5 L556.0 189.3 L559.6 204.4 L563.2 217.1 L566.8 227.5 L570.4 235.9 L574.0 242.4 L577.6 247.2 L581.2 250.4 L584.8 252.1 L588.4 252.5 L592.0 251.7 L595.6 249.7 L599.2 246.7 L602.8 242.8 L606.4 237.9 L610.0 232.3 L613.6 226.0 L617.2 219.0 L620.8 211.4 L624.4 203.3 L628.0 194.7 L631.6 185.6 L635.2 176.2 L638.8 166.4 L642.4 156.3 L646.0 150.0 L649.6 150.0 L653.2 150.0 L656.8 150.0 L660.4 150.0 L664.0 150.0 L667.6 150.0 L671.2 150.0 L674.8 150.0 L678.4 150.0 L682.0 150.0 L685.6 150.0 L689.2 150.0 L692.8 150.0 L696.4 150.0 L700.0 150.0 L703.6 150.0 L707.2 150.0 L710.8 150.0 L714.4 150.0 L718.0 150.0 L721.6 150.0 L725.2 150.0 L728.8 150.0 L732.4 150.0 L736.0 150.0 L739.6 150.0 L743.2 150.0 L746.8 150.0 L750.4 150.0 L754.0 150.0 L757.6 150.0 L761.2 150.0 L764.8 150.0 L768.4 150.0 L772.0 150.0 L775.6 150.0 L779.2 150.0 L782.8 150.0 L786.4 150.0"/><text class="t t-small" x="430" y="290" text-anchor="middle">one mains cycle, 20 ms</text><text class="t t-small t-bold" x="245" y="22" text-anchor="middle">without PFC: 65 A pulses near each voltage peak</text><text class="t t-small" x="600" y="22" text-anchor="middle">with PFC: a 21.4 A peak sine (dashed)</text><text class="t t-small" x="420" y="112" text-anchor="start">supply voltage (thin)</text>
+      </svg>
+      <figcaption>Figure 1. Simulated, not measured: W13's 120 A set at full current on 230 V with 0.4 Ω of supply resistance. The pulses (solid) against the current with PFC (dashed).</figcaption>
+    </figure>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Supply (as resistance)</th><th scope="col">RMS current</th><th scope="col">Peak current</th><th scope="col">Power factor</th><th scope="col">Bus</th><th scope="col">Lost in supply, lead and bridge</th></tr></thead>
+      <tbody><tr><th scope="row">A socket near the board</th><td>24.3 A</td><td>65 A</td><td>0.64</td><td>278–309 V</td><td>259 W</td></tr><tr><th scope="row">Plus 30 m of 2.5 mm² lead</th><td>22.8 A</td><td>54 A</td><td>0.72</td><td>262–292 V</td><td>445 W</td></tr><tr><th scope="row">Plus 30 m of 1.5 mm² lead</th><td>22.4 A</td><td>50 A</td><td>0.76</td><td>252–282 V</td><td>571 W</td></tr>
+        <tr><th scope="row">With PFC, socket near the board</th><td>15.2 A</td><td>21.4 A</td><td>0.99</td><td>400 V, held</td><td>119 W</td></tr>
+      </tbody>
+    </table></div>
+    <p>Three things follow. The RMS current is 24.3 A for 3347 W, against 15.2 A with PFC. Every pulse drops voltage across the supply's resistance, so a long thin lead lowers the bus: down to 252 V with 30 m of 1.5 mm², right at W13's 250 V design trough, and to 214 V if the mains is also low (207 V), where that set must derate or trip on undervoltage. And the lead and supply heat up: 571 W lost in that case.</p>
+
+    <h2 id="rating-plate">The rating plate: I1max and I1eff</h2>
+    <p>IEC 60974-1 makes every set state its supply current twice. <b>I1max</b> is the input current at rated output: here 24.3 A without PFC. <b>I1eff</b> is the heating effect over the duty cycle, the figure for choosing the cable and the fuse: I1eff = √(I1max² × X + I0² × (1 − X)), where X is the duty cycle and I0 the idle current (formula from <a href="https://www.boc-gas.com.au/en/images/Electrical%20safety%20single%20phase%20equipment%20A3%20poster_tcm351-506394.pdf">BOC's single-phase equipment poster</a>, after AS 60974-1).</p>
+    <div class="formula">I1eff = √(24.3² × 0.35 + 0.3² × 0.65) = 14.4 A without PFC; 9.0 A with PFC (15.2 A at full current)</div>
+    <p>On a 16 A circuit: the 14.4 A average heating is within the cable's rating, but the 24.3 A drawn during a full-current weld is 1.52 times the breaker's rating, above the 1.45 times at which a breaker must trip within an hour (<a href="../practice/p199-household-wiring-meter-to-socket.html#circuits">P199</a>). Long welds at full current will trip it. The PFC version draws 15.2 A and never will. That is the selling point of a PFC set in a house or a small shop.</p>
+
+    <h2 id="pfc">What a PFC stage does</h2>
+    <figure>
+      <svg viewBox="0 0 800 320" role="img" aria-label="A boost PFC stage. The bridge rectifier feeds a boost choke. After the choke, a MOSFET switches to the negative rail, and a fast diode feeds the bus capacitors at 400 volts, which feed the forward stage of W13. A current shunt in the negative rail, the gate drive and a resistor divider on the bus connect to the PFC controller.">
+        <rect class="f-panel s-line" x="20" y="70" width="90" height="90" rx="4"/><text class="t t-small t-bold" x="65" y="110" text-anchor="middle">bridge</text><text class="t t-small" x="65" y="126" text-anchor="middle">rectifier</text><path class="s-line" d="M0 95 H20 M0 135 H20"/><text class="t t-small" x="0" y="58" text-anchor="start">AC in</text><path class="s-line" d="M110 85 H150"/><path class="s-line" d="M150 85 a7 7 0 0 1 14 0"/><path class="s-line" d="M164 85 a7 7 0 0 1 14 0"/><path class="s-line" d="M178 85 a7 7 0 0 1 14 0"/><path class="s-line" d="M192 85 a7 7 0 0 1 14 0"/><path class="s-line" d="M206 85 H300"/><text class="t t-small t-bold" x="178" y="70" text-anchor="middle">boost choke</text><text class="t t-small" x="178" y="56" text-anchor="middle">about 260 µH</text><circle class="f-ink" cx="260" cy="85" r="3"/><path class="s-line" d="M300 73 V97 L322 85 Z M322 73 V97"/><text class="t t-small" x="311" y="62" text-anchor="middle">fast diode</text><path class="s-line" d="M322 85 H660"/><circle class="f-ink" cx="400" cy="85" r="3"/><circle class="f-ink" cx="560" cy="85" r="3"/><path class="s-line" d="M260 85 V112 M260 148 V215"/><rect class="f-panel s-line" x="246" y="112" width="28" height="36" rx="3"/><text class="t t-small t-bold" x="260" y="135" text-anchor="middle">Q</text><text class="t t-small" x="282" y="128" text-anchor="start">PFC MOSFET</text><path class="s-line" d="M400 85 V125 M384 125 H416 M384 133 H416 M400 133 V215"/><text class="t t-small" x="414" y="158" text-anchor="start">bus capacitors</text><text class="t t-small" x="414" y="173" text-anchor="start">400 V, 450 V parts</text><path class="s-line" d="M110 145 H130 V215 H660"/><rect class="f-accent-soft s-line" x="140" y="203" width="40" height="24" rx="2"/><text class="t t-small" x="126" y="244" text-anchor="end">current shunt</text><rect class="f-panel s-line" x="660" y="60" width="130" height="180" rx="4"/><text class="t t-small t-bold" x="725" y="140" text-anchor="middle">forward stage</text><text class="t t-small" x="725" y="156" text-anchor="middle">of W13</text><path class="s-line" d="M560 85 V105 M560 135 V150 M560 180 V215"/><rect class="f-accent-soft s-line" x="552" y="105" width="16" height="30" rx="2"/><rect class="f-accent-soft s-line" x="552" y="150" width="16" height="30" rx="2"/><text class="t t-small" x="578" y="150" text-anchor="start">bus divider:</text><text class="t t-small t-bold" x="578" y="165" text-anchor="start">check these</text><rect class="f-accent-soft s-line" x="250" y="262" width="230" height="44" rx="4"/><text class="t t-small t-bold" x="365" y="280" text-anchor="middle">PFC controller</text><text class="t t-small" x="365" y="296" text-anchor="middle">shapes the current, holds the bus</text><path class="s-thin s-dash" d="M552 142 H540 V284 H480 M160 227 V284 H250 M250 270 H220 V130 H246"/><text class="t t-small" x="546" y="262" text-anchor="start">bus voltage</text><text class="t t-small" x="168" y="268" text-anchor="start">current</text><text class="t t-small" x="214" y="176" text-anchor="end">gate</text>
+      </svg>
+      <figcaption>Figure 2. A boost PFC stage between the bridge and W13's forward stage. A drawing for this lesson; a real board adds an inrush limiter, a bypass diode and filters.</figcaption>
+    </figure>
+    <p>A PFC stage is a <a href="../theory/t21-switching-converters-control.html#the-three-basic-dc-dc-converters">boost converter</a> (<a href="../theory/t75-zener-diodes-voltage-boost.html#boost-dc">how boost works</a>) placed after the bridge. Its controller switches the MOSFET tens of thousands of times a second and sets each pulse so that the choke current follows the rectified mains voltage: the set then draws a sine in step with the voltage (PF about 0.99), and the bus is held at about 400 V whatever the mains does. Controllers such as TI's UCC28180 or Infineon's ICE3PCS family do this with three inputs: the choke current from a shunt, the bus voltage from a divider, and (in some) the rectified mains voltage.</p>
+    <p><b>Design numbers for a PFC version of W13's set</b>, to run down to 180 V (a sagging generator):</p>
+    <ul>
+      <li><b>Input current at 180 V:</b> 3451 W ÷ (180 V × 0.99) = 19.4 A RMS, 27.4 A at the peak. Bridge, choke, MOSFET and fuse are sized for this, not for 230 V.</li>
+      <li><b>Choke:</b> at the low-line peak (255 V) the duty is 1 − 255/400 = 0.364. For a ripple of 20% of the peak current (5.5 A) at 65 kHz: L = 255 × 0.364 ÷ (5.5 × 65 000) ≈ 260 µH. The ripple is largest where the input is half the bus: 5.9 A.</li>
+      <li><b>Bus:</b> the same 2.72 mF ripples only 9.8 V peak to peak at 400 V, and no longer sags with the mains. But 400 V parts are not enough: use 450 V capacitors, and redesign the transformer for a 380–400 V bus by W13's method.</li>
+      <li><b>MOSFET and diode:</b> 600–650 V parts; a silicon-carbide Schottky diode avoids reverse-recovery loss. The stage costs about 3% in losses: 104 W at full output, more heatsink.</li>
+      <li><b>Inrush:</b> the bus still charges through the bridge at switch-on, so keep W13's inrush limiter; many designs add a bypass diode from the bridge straight to the bus so the switch-on surge does not pass through the choke.</li>
+    </ul>
+
+    <h2 id="generator">Running on a generator</h2>
+    <p>A generator is a weak, often distorted supply. Without PFC, the current pulses flatten the generator's voltage peaks, the bus sags, and the set derates or shows an undervoltage error (W18's E02). When the arc breaks, the load vanishes and the generator's voltage regulator can overshoot, tripping the overvoltage protection (E03) or stressing the input parts.</p>
+    <div class="formula">Apparent power drawn: S = U1 × I1max = 230 × 24.3 = 5.6 kVA; with a 30% margin, 7.3 kVA. With PFC: 3.5 kVA, so 4.5 kVA.</div>
+    <ul>
+      <li><b>Size:</b> the 30% margin is Jäckle's rule in its manuals; <a href="https://unimig.com.au/blog/how-to-choose-the-best-generator-to-suit-your-welding-machine/">Unimig's guide</a> recommends 8 kVA for sets up to 140 A without PFC, and less with PFC. Both agree with the arithmetic above. The set's own manual or data sheet wins where it names a minimum.</li>
+      <li><b>Quality:</b> both Unimig and <a href="https://www.prolineindustrial.co.nz/knowledge-hub/how-to-select-the-best-generator-for-your-inverter-welder">Proline</a> advise a generator with a total harmonic distortion of 6% or less and an automatic voltage regulator (AVR); an inverter generator is cleaner still.</li>
+      <li><b>Order:</b> start the generator and let it settle before switching the set on; switch the set off before stopping the generator; do not run grinders or compressors from it while welding.</li>
+    </ul>
+    <p><b>For your product line</b> (<a href="w14-from-one-set-to-a-production-line.html">W14</a>): a PFC variant is a new design pass, not a sticker. Its advantages to put on the data sheet are a 16 A plug at full current, a smaller generator, and full output on long leads and low mains.</p>
+
+    <div class="widget" id="w21-w">
+      <span class="label">Try it: what a set draws, and the generator it needs</span>
+      <label>Welding current <input type="number" id="w21-a" min="10" max="400" step="5" value="120" style="width:5.5em"> A</label>
+      <label>Efficiency <input type="number" id="w21-eff" min="50" max="98" step="0.1" value="88.9" style="width:5.5em"> %</label>
+      <label>Power factor <input type="number" id="w21-pf" min="0.4" max="1" step="0.01" value="0.64" style="width:5.5em"> </label>
+      <label>Duty cycle at that current <input type="number" id="w21-x" min="5" max="100" step="5" value="35" style="width:5.5em"> %</label>
+      <label>Supply <input type="number" id="w21-u" min="100" max="260" step="1" value="230" style="width:5.5em"> V</label>
+      <label>Idle current <input type="number" id="w21-i0" min="0" max="3" step="0.1" value="0.3" style="width:5.5em"> A</label>
+      <div class="readings">
+        <div><small>Power at the conventional load</small><span class="out" id="w21-p">–</span></div>
+        <div><small>Rating-plate currents</small><span class="out" id="w21-i">–</span></div>
+        <div><small>Generator</small><span class="out" id="w21-s">–</span></div>
+        <div><small>On a 16 A circuit</small><span class="out" id="w21-b">–</span></div>
+      </div>
+      <p class="note">Calculated: the conventional load 20 + 0.04 I (IEC 60974-1, stick), then I1max = power in ÷ (U1 × PF). Use about 0.64 for a set without PFC (simulated above) and 0.99 with it. The generator figure adds Jäckle's 30%.</p>
+    </div>
+    
+<script>
+(() => {
+  const g = id => document.getElementById(id);
+  function run() {
+    const a = +g('w21-a').value, eff = +g('w21-eff').value / 100, pf = +g('w21-pf').value, x = +g('w21-x').value / 100, u = +g('w21-u').value, i0 = +g('w21-i0').value;
+    const pout = (20 + 0.04 * a) * a, pin = pout / eff, i1 = pin / (u * pf);
+    const ie = Math.sqrt(i1 * i1 * x + i0 * i0 * (1 - x)), s = u * i1 / 1000;
+    g('w21-p').textContent = pout.toFixed(0) + ' W out, ' + pin.toFixed(0) + ' W in';
+    g('w21-i').textContent = 'I1max ' + i1.toFixed(1) + ' A, I1eff ' + ie.toFixed(1) + ' A';
+    g('w21-s').textContent = s.toFixed(1) + ' kVA drawn; generator at least ' + (s * 1.3).toFixed(1) + ' kVA';
+    g('w21-b').textContent = i1 <= 16 ? 'within a 16 A breaker even at full current' : (i1 <= 16 * 1.45 ? 'over 16 A at full current; I1eff decides the cable' : 'above 1.45 × 16 A: long welds will trip a 16 A breaker');
+  }
+  document.querySelectorAll('#w21-w input').forEach(e => e.addEventListener('input', run));
+  run();
+})();
+</script>
+
+
+    <h2 id="faults">Input-side faults</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Symptom</th><th scope="col">Likely cause</th><th scope="col">Check, unplugged first</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Input fuse or breaker blows at switch-on</th><td>Shorted bridge, PFC MOSFET or boost diode; or the inrush limiter stuck bypassed</td><td>Diode test across the bridge and the bus (W02); MOSFET drain to source; inrush relay contacts and resistor</td></tr>
+        <tr><th scope="row">Breaker trips only during long welds at full current</th><td>A non-PFC set on a 16 A circuit (I1max above 1.45 × 16 A)</td><td>Rating plate; move to a 20 A or 25 A circuit sized for I1eff, or turn down</td></tr>
+        <tr><th scope="row">Welds well on mains, cuts out on a generator</th><td>Undersized or distorted generator; undervoltage or overvoltage trip</td><td>Generator kVA against S × 1.3; its THD; the error code</td></tr>
+        <tr><th scope="row">PFC set: bus at idle reads about 325 V, not about 400 V</th><td>PFC not running: no controller supply, open MOSFET or gate drive, open choke; or the design only starts PFC under load</td><td>Manual first; then the controller's supply pin, the MOSFET and the choke continuity</td></tr>
+        <tr><th scope="row">PFC set: overvoltage error or bus capacitors vented</th><td>Bus divider resistor gone high or open, so the controller sees too little bus voltage</td><td>Measure each divider resistor; high-value resistors in series fail open</td></tr>
+        <tr><th scope="row">Weak arc only at the end of a long lead</th><td>Lead too thin: the pulses drop the bus</td><td>Shorter or thicker lead; compare bus voltage at the set with and without the lead</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="video">Watch</h2>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=rIhnBTFe--g">Introduction to power factor correction (PFC) and control · Sam Ben-Yaakov</a><br>A power-electronics professor's lecture. Watch for why a rectifier with a capacitor has a poor power factor, and how the boost stage's current loop forces a sine.</p>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=4kdVYxq60jU">How Boost PFC works · subcooledheatpump</a><br>A short explanation from a heat-pump channel; the same boost PFC sits in inverter heat pumps and air conditioners. Watch the choke current follow the rectified voltage.</p>
+
+    <h2 id="final-check">Final checks on the input side</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Check</th><th scope="col">Pass if (example limits; the maker's own win)</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Bus at idle, measured as in W06</th><td>No PFC: about 1.41 × the measured mains, within 3%. PFC: the design value (for example 400 V) within 2%</td></tr>
+        <tr><th scope="row">Input current at the conventional load</th><td>Not above the rating plate's I1max + 5%</td></tr>
+        <tr><th scope="row">Power factor at full load (PFC sets)</th><td>At least 0.95, on a clamp meter that reads PF</td></tr>
+        <tr><th scope="row">Low mains (from a variac, PFC sets)</th><td>Rated current, or the documented derating, at 180 V; no trip</td></tr>
+        <tr><th scope="row">Generator run</th><td>5 minutes at rated current on the smallest generator the manual names; no trip, steady arc</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="check-yourself">Check yourself</h2>
+    <details class="quiz"><summary>Why is the power factor of a set without PFC low, when it has no motor or big inductor?</summary><div class="answer"><p>Because it draws current only in <strong>short pulses near the voltage peaks</strong>; the RMS current is high for the power delivered.</p></div></details>
+    <details class="quiz"><summary>A plate says I1max 24 A, X 35%, I0 0.3 A. What is I1eff?</summary><div class="answer"><p>√(24² × 0.35 + 0.3² × 0.65) ≈ <strong>14.2 A</strong>.</p></div></details>
+    <details class="quiz"><summary>A PFC set's bus reads 330 V at idle on 230 V mains. Name two causes.</summary><div class="answer"><p>The <strong>PFC stage is not running</strong> (controller supply, MOSFET, gate drive or choke), or <strong>it only starts under load</strong> by design; read the manual first.</p></div></details>
+    <details class="quiz"><summary>What generator would you suggest for a 160 A set without PFC drawing 31 A?</summary><div class="answer"><p>230 × 31 = 7.1 kVA, plus 30%: about <strong>9.3 kVA, so a 10 kVA</strong> generator with an AVR and low distortion (Unimig's table also says 10 kVA for 140–180 A).</p></div></details>
+    <details class="quiz"><summary>Why must a PFC version of W13's set use 450 V capacitors?</summary><div class="answer"><p>The bus is held at <strong>about 400 V</strong>, plus ripple and overshoot, above a 400 V rating.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can explain why a capacitor-input set draws current pulses.</span></li>
+      <li><input type="checkbox"><span>I can read I1max and I1eff and choose a circuit and generator from them.</span></li>
+      <li><input type="checkbox"><span>I can describe a boost PFC stage and size its choke.</span></li>
+      <li><input type="checkbox"><span>I can fault-find a set that trips, runs weak on a lead or fails on a generator.</span></li>
+    </ul>
+    <a class="crosslink" href="w14-from-one-set-to-a-production-line.html">W14 · Turn a PFC variant into a product</a>
+    <a class="crosslink" href="w18-control-board-and-firmware.html">W18 · The supply error codes in firmware</a>
+  </main>
+</div>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-draw"></script>
+</body>
+</html>

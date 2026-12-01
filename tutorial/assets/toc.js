@@ -497,8 +497,9 @@ window.TOC = {
           { n: "W11", file: "welding/w11-make-and-test-welding-leads.html", title: "Make and test a welding lead set", d: "Cut 25 mm² copper, fit the holder and work clamp, and screen milliohm resistance on a bench jig." },
           { n: "W12", file: "welding/w12-hand-wind-a-ferrite-transformer.html", title: "Hand-wind and test a ferrite transformer", d: "Wind a 24-to-12-turn trainer, then measure inductance, ratio and polarity on a low-voltage bench." }
         ]},
-        { title: "Part E · Design your own sets and make them in a batch", blurb: "Work out every stage of an inverter set with numbers, then turn one proven design into a small production line.", chapters: [
+        { title: "Part E · Design your own sets and make them in a batch", blurb: "Work out every stage of an inverter set with numbers, its supply side and PFC too, then turn one proven design into a small production line.", chapters: [
           { n: "W13", file: "welding/w13-design-an-inverter-stick-welding-set.html", title: "Design an inverter stick welding set, stage by stage", d: "Bus, inrush, two-switch forward stage, transformer, output diodes and choke, control, losses and cooling, each with numbers." },
+          { n: "W21", file: "welding/w21-supply-side-pfc-and-generators.html", title: "The supply side: input current, PFC and running on a generator", d: "Why a set without PFC draws 65 A pulses, I1max and I1eff, breakers and long leads, a boost PFC stage with design numbers, generator sizing, input-side faults and final checks." },
           { n: "W14", file: "welding/w14-from-one-set-to-a-production-line.html", title: "From one proven set to a small production line", d: "Product file, custom variants, stations and floor plan, takt time and people, the test station and its limits, burn-in, quality and the monthly numbers." }
         ]},
         { title: "Part F · MIG, TIG, transformer sets and plasma cutters", blurb: "What wire feed, gas, HF start and AC output add to the stick inverter, the 50 Hz transformer set, and the plasma cutter's pilot arc: how to repair each.", chapters: [

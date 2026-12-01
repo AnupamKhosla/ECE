@@ -523,3 +523,9 @@
   constant-current (inverter 100 A held, drooping set 92 A, flat source 33 A for a 4 V longer arc), electrodes, sizes,
   currents and polarity, heat input and duty cycle, a test sequence with example limits, the fillet break test and a
   table of what each weld fault says about the machine. W01, W05 and W10 link to it.
+- Done 1 Dec: W21 (Part E, after W13) "The supply side: input current, PFC and running on a generator": a simulation of
+  W13's 120 A set on 0.4 Ω of supply resistance gives 24.3 A RMS in 65 A pulses (power factor 0.64); 30 m of 1.5 mm²
+  lead drops the bus trough to 252 V (214 V on low mains). I1max and I1eff (14.4 A at 35% duty) against a 16 A breaker,
+  a boost PFC stage (15.2 A, a 260 µH choke for a 180 V low line, 450 V capacitors), generator sizing (5.6 kVA drawn,
+  7.3 kVA with Jäckle's 30%, matching Unimig's 8 kVA up to 140 A), input-side faults and final checks. W13, W14 and
+  W18 link to it.
