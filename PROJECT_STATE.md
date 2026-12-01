@@ -34,8 +34,8 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
   moved after P15, and P189 took over the ESP32 board setup that had only been in P183 (Practice Library).
 - Each page hard-codes its book label: `<body class="book-<id>">`, the breadcrumb line and the eyebrow. After moving
   chapters, run `node scripts/sync-chapter-labels.mjs`; the catalogue test fails if a page's label drifts.
-- Shared files carry a cache version in every page: `style.css` `?v=20261201-phone` (1 Dec, drawings scroll sideways
-  on phones); `app.js`, `image-preview.js` and `image-preview.css` `?v=20261201-draw` (1 Dec, drawing enlargement;
+- Shared files carry a cache version in every page: `style.css` `?v=20261201-orange` (1 Dec, fixed orange drawing
+  classes; before that `-phone`, drawings scroll sideways on phones); `app.js`, `image-preview.js` and `image-preview.css` `?v=20261201-draw` (1 Dec, drawing enlargement;
   app.js also writes this version when it loads the preview files itself). Change it on
   all pages when toc.js, app.js or style.css change in a way readers must get at once. GitHub Pages lets browsers
   cache files for 10 minutes, so an unchanged version string only delays an update by that long.
@@ -63,6 +63,8 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
   inline HTML plus a small script in the page itself, `<div class="widget" id="…">` with `<span class="label">`, no
   shared widget library. Drawings use the stylesheet's SVG classes (`t-small`, `s-line`, `f-panel`, `f-green` …),
   which follow the light/dark theme; text drawn on a coloured fill uses `f-panel` so it stays readable in both.
+  `*-accent` takes the book's accent (orange Practice, teal Foundation, blue Theory, magenta job books), so never call
+  it by a colour name in a caption; something orange in real life (a Cat6 pair) uses `s-orange`/`f-orange`/`t-orange`.
   On phones (up to 600 px) app.js wraps every figure or widget drawing 500+ viewBox units wide in `.svg-scroll`,
   which keeps it at least 520 px wide and scrolls sideways with edge shadows (1 Dec; docs/BUGS.md).
 - Self-check questions (`<details class="quiz">`) and a skills checklist are on every published chapter except C21,

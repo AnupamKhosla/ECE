@@ -55,6 +55,16 @@ a higher priority.
   refuse scripted requests; element14, ST and Jobs and Skills Australia pages opened normally in a browser. GitHub
   answered 503 and its "Unicorn" error page during the check.
 
+## Drawings said "orange" for the book's accent colour, which is no longer orange (live check, 2026-12-01) — fixed
+- Not reported by the owner; found on 1 Dec at 11:55 IST while checking drawing enlargement live on P02. Drawings use
+  `s-accent`/`f-accent`, which take each book's accent: orange in the Practice Library, teal in Foundation, magenta in
+  the job books. Pages moved out of the Practice book kept captions and wire colours that assumed orange.
+- Found by a scan of every figure and widget that uses the accent and mentions orange: P02 (Figure 1 caption, "Orange
+  outlines" drawn teal), P12 (the ADC staircase, labelled orange, drawn teal) and P20 in Controls Core, where the
+  orange Cat6 pair was drawn magenta in Figures 1 and 3 and in the wire-map widget.
+- Fixed on 1 Dec: style.css has `s-orange`, `f-orange` and `t-orange` (the Practice colour, already contrast-tested in
+  both themes) for things that are orange in real life; those pages use them. Checked in the browser on P20.
+
 ## Widget drawings are too small to read on a phone (found while checking W04 and W10, 2026-12-01) — fixed
 - Not reported by the owner; found on 1 Dec at 11:10 IST by loading W10 and W04 in a 390 px wide frame. The widget
   drawings shrink with the page, so their 12 px labels show at about 6–7 px. Nothing overflows the screen.
