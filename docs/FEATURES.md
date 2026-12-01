@@ -151,7 +151,9 @@
   repeated? like in foundation book you goona explain same say led with battery circuit. i am confuesd. that is the
   whole point the fundmanetal archetecture of this tutorial." His decisions and the proposed division are in
   DECISIONS.md, "Course architecture".
-- Status: division proposed 30 Nov; waiting for his answer.
+- Status: built 1 Dec on his "Build now" go, following the proposed division: Foundation (32 lessons, the beginner
+  bench chapters moved in), Theory (77), the job books (Controls Core 14, BMS 21, Fire and Security 7, Field Service
+  12, Automation 10), and the remaining practice chapters as the Practice Library (117). Done.
 
 ## Restart the 30 Nov course work on Fable 5.2, starting with its understanding (owner, 2026-11-30) — Asked: 3×
 - Asked again twice on 30 Nov: "stop and answer my qqursetion", then "start seek tracker as i asked you and answer

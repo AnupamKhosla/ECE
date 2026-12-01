@@ -53,7 +53,7 @@ contradicting it. Goals are in [GOALS.md](GOALS.md).
   - Decided by him: the Foundation book is wanted. The Theory book stays a separate, complete book at undergraduate
     level. The earlier idea that theory chapters "drop the duplicated basics and point back" is withdrawn.
   - Open, his question: how one topic is divided between the books so nothing is repeated.
-- Division proposed to him on 30 Nov (waiting for his answer): one home for each level.
+- Division proposed to him on 30 Nov, and built on 1 Dec after his "Build now" go (below): one home for each level.
   - Foundation: how to use it. The rule, a worked number and one bench experiment. No derivations.
   - Theory: why it is so, at undergraduate level. Physics, derivations, limits. No bench builds or parts lists.
   - Practice: doing a job with it. Procedures, products, fault-finding. It never teaches a rule; it links.
@@ -65,7 +65,8 @@ contradicting it. Goals are in [GOALS.md](GOALS.md).
 - Accepted by the owner, 30 Nov: "I like most of your points especially the three books approach." So: Foundation
   (new, the basics of ECE for any job), Theory (separate, undergraduate level) and Practice (job skills), one home for
   each level.
-- Status: architecture accepted 30 Nov. Nothing built; planning continues with the job books below.
+- Status: architecture accepted 30 Nov and built 1 Dec (PROJECT_STATE.md, "Course structure"). The Practice role is
+  split: job skills went into the five job books, the other bench chapters into the Practice Library.
 - Owner, 1 Dec about 01:25 IST: "remember the archetecture of our tutroial books need realist ic for a human like me. you
   should have training data on teaching, you should know what to do." So the books are planned the way a good course is
   taught: a reading load one person can finish, a clear order, each lesson building on the last, practice and checks
