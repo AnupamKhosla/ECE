@@ -753,3 +753,8 @@ Sources read on 2 Dec; the Pathway book (C27–C35) is built from these.
   tmp/reddit/): NEXTDC Melbourne about $140k on 2D/2N/4 off; construction pay high with overtime but repetitive (tray
   and cable); a first-year GTO apprentice on a data-centre build hauled cable for 8 months (Nov 2026, 109 comments).
   SEEK sweep: data-centre adverts median stated pay A$110k; entry adverts median 814 applicants (n 2).
+- KAP and electrical, 2 Dec (night): the priority list itself is PDF/DOCX only (download needs the owner's yes), but the
+  Minister for Skills' joint media release of 19 July 2026 (HTML, ministers.dewr.gov.au) names a 32-year-old electrical
+  apprentice who started with Ausgrid in January 2026 as receiving the $10,000 KAP incentive; 26,826 New Energy
+  apprentices since 2023. So electrical apprenticeships can qualify; the exact qualification still needs the list.
+  Added to C27 and C35.
