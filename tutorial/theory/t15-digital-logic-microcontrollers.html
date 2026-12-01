@@ -702,6 +702,139 @@ PINB   =  (1 &lt;&lt; 5);   // AVR special: writing a 1 to PINB toggles that out
     })();
     </script>
 
+    <h2>Going the other way: making a voltage from a number</h2>
+    <p>An ADC turns a voltage into a number. A <b>DAC</b> (digital-to-analogue converter) turns a number back into a voltage: a speed set-point for a drive, a test voltage, a sound. You have already met one: the DAC inside the SAR ADC above makes its trial voltages. It uses the ADC's formula, run backwards:</p>
+    <div class="formula">V<sub>out</sub> = code × V<sub>ref</sub> / 2<sup>n</sup>
+      <small>n bits give 2<sup>n</sup> codes, and one step (1 LSB) is V<sub>ref</sub> / 2<sup>n</sup>. An 8-bit DAC on 3.3 V moves in 3.3 / 256 = 12.9 mV steps, and code 100 gives 100 × 3.3 / 256 = 1.289 V.</small></div>
+
+    <h3>Three ways a board makes a voltage</h3>
+    <p>Find out which one your board uses before you measure it, because a meter and a scope see each one differently.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Method</th><th scope="col">How it works</th><th scope="col">Where you meet it</th><th scope="col">What the meter and scope show</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">A built-in DAC</th><td>A resistor or capacitor network on the chip sets the pin voltage directly.</td><td>The original ESP32 has two 8-bit DACs, on GPIO25 and GPIO26: <code>dacWrite(25, 100)</code> gives about 1.29 V (<a href="https://docs.espressif.com/projects/arduino-esp32/en/latest/api/dac.html">Espressif’s DAC reference</a>). The Uno’s ATmega328P has none.</td><td>Both show a steady DC level that moves in 12.9 mV steps.</td></tr>
+        <tr><th scope="row">An R-2R ladder</th><td>Digital pins drive a chain of R and 2R resistors. Each bit adds half as much as the bit above it.</td><td>Built from spare pins and resistors. The same ladder sits inside many DAC chips.</td><td>A steady level, as accurate as the resistors match and the pins pull fully to 0 V and the supply.</td></tr>
+        <tr><th scope="row">PWM and an RC filter</th><td>The pin switches fully on and off, and an RC low-pass smooths the wave to its average.</td><td>The Uno’s <code>analogWrite()</code>: about 490 Hz on most pins and 980 Hz on pins 5 and 6.</td><td>The meter shows the average. The scope shows a square wave at the pin and a small ripple after the filter.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>The R-2R ladder</h3>
+    <p>In Figure 8, four pins set the code 1011 (eleven). Look left from any node and the ladder behind it measures 2R, the same as the node’s own 2R leg to its pin. So the current splits in half at every node, and each bit counts half as much as the bit one node nearer the output. The most significant bit, b3, adds V<sub>ref</sub>/2; b2 adds V<sub>ref</sub>/4, and so on:</p>
+    <div class="formula">V<sub>out</sub> = 5 V × (1/2 + 0/4 + 1/8 + 1/16) = 5 V × 11/16 = 3.44 V</div>
+    <figure id="t15-r2r">
+      <svg viewBox="0 0 620 250" role="img" aria-label="Four-bit R-2R ladder: four logic pins through 2R resistors into a chain of R resistors, code 1011 giving 3.44 volts at the output"><line class="s-line" x1="90" y1="56" x2="115" y2="56"/><path class="s-line" d="M115 56 L121.0 49 L127.0 63 L133.0 49 L139.0 63 L145.0 49 L151.0 63 L157.0 49 L163.0 63 L169.0 49 L175 56"/><line class="s-line" x1="175" y1="56" x2="200" y2="56"/><line class="s-line" x1="90" y1="56" x2="90" y2="78"/><line class="s-line" x1="78" y1="78" x2="102" y2="78"/><line class="s-line" x1="83" y1="84" x2="97" y2="84"/><line class="s-line" x1="88" y1="90" x2="92" y2="90"/><text class="t t-small" x="145" y="42" text-anchor="middle">2R</text><line class="s-line" x1="200" y1="56" x2="225" y2="56"/><path class="s-line" d="M225 56 L230.0 49 L235.0 63 L240.0 49 L245.0 63 L250.0 49 L255.0 63 L260.0 49 L265.0 63 L270.0 49 L275 56"/><line class="s-line" x1="275" y1="56" x2="300" y2="56"/><text class="t t-small" x="250" y="42" text-anchor="middle">R</text><line class="s-line" x1="300" y1="56" x2="325" y2="56"/><path class="s-line" d="M325 56 L330.0 49 L335.0 63 L340.0 49 L345.0 63 L350.0 49 L355.0 63 L360.0 49 L365.0 63 L370.0 49 L375 56"/><line class="s-line" x1="375" y1="56" x2="400" y2="56"/><text class="t t-small" x="350" y="42" text-anchor="middle">R</text><line class="s-line" x1="400" y1="56" x2="425" y2="56"/><path class="s-line" d="M425 56 L430.0 49 L435.0 63 L440.0 49 L445.0 63 L450.0 49 L455.0 63 L460.0 49 L465.0 63 L470.0 49 L475 56"/><line class="s-line" x1="475" y1="56" x2="500" y2="56"/><text class="t t-small" x="450" y="42" text-anchor="middle">R</text><line class="s-line" x1="500" y1="56" x2="574" y2="56"/><circle class="s-line f-panel" cx="578" cy="56" r="4"/><text class="t t-small t-bold" x="578" y="42" text-anchor="middle">V<tspan baseline-shift="sub" font-size="9">out</tspan></text><text class="t t-bold t-blue" x="612" y="92" text-anchor="end">= 3.44 V</text><text class="t t-small" x="612" y="110" text-anchor="end">source R = R</text><line class="s-line" x1="200" y1="56" x2="200" y2="81"/><path class="s-line" d="M200 81 L207 87.0 L193 93.0 L207 99.0 L193 105.0 L207 111.0 L193 117.0 L207 123.0 L193 129.0 L207 135.0 L200 141"/><line class="s-line" x1="200" y1="141" x2="200" y2="164"/><text class="t t-small" x="213" y="116" text-anchor="start">2R</text><circle cx="200" cy="56" r="4" class="f-ink"/><rect class="f-wash s-thin" x="158" y="164" width="84" height="40" rx="6"/><text class="t t-small t-bold" x="200" y="180" text-anchor="middle">b0 = 1</text><text class="t t-small" x="200" y="197" text-anchor="middle">5 V</text><text class="t t-small" x="200" y="222" text-anchor="middle">weight 1/16</text><text class="t t-small t-blue" x="200" y="238" text-anchor="middle">+0.3125 V</text><line class="s-line" x1="300" y1="56" x2="300" y2="81"/><path class="s-line" d="M300 81 L307 87.0 L293 93.0 L307 99.0 L293 105.0 L307 111.0 L293 117.0 L307 123.0 L293 129.0 L307 135.0 L300 141"/><line class="s-line" x1="300" y1="141" x2="300" y2="164"/><text class="t t-small" x="313" y="116" text-anchor="start">2R</text><circle cx="300" cy="56" r="4" class="f-ink"/><rect class="f-wash s-thin" x="258" y="164" width="84" height="40" rx="6"/><text class="t t-small t-bold" x="300" y="180" text-anchor="middle">b1 = 1</text><text class="t t-small" x="300" y="197" text-anchor="middle">5 V</text><text class="t t-small" x="300" y="222" text-anchor="middle">weight 1/8</text><text class="t t-small t-blue" x="300" y="238" text-anchor="middle">+0.625 V</text><line class="s-line" x1="400" y1="56" x2="400" y2="81"/><path class="s-line" d="M400 81 L407 87.0 L393 93.0 L407 99.0 L393 105.0 L407 111.0 L393 117.0 L407 123.0 L393 129.0 L407 135.0 L400 141"/><line class="s-line" x1="400" y1="141" x2="400" y2="164"/><text class="t t-small" x="413" y="116" text-anchor="start">2R</text><circle cx="400" cy="56" r="4" class="f-ink"/><rect class="f-wash s-thin" x="358" y="164" width="84" height="40" rx="6"/><text class="t t-small t-bold" x="400" y="180" text-anchor="middle">b2 = 0</text><text class="t t-small" x="400" y="197" text-anchor="middle">0 V</text><text class="t t-small" x="400" y="222" text-anchor="middle">weight 1/4</text><text class="t t-small t-muted" x="400" y="238" text-anchor="middle">+0 V (off)</text><line class="s-line" x1="500" y1="56" x2="500" y2="81"/><path class="s-line" d="M500 81 L507 87.0 L493 93.0 L507 99.0 L493 105.0 L507 111.0 L493 117.0 L507 123.0 L493 129.0 L507 135.0 L500 141"/><line class="s-line" x1="500" y1="141" x2="500" y2="164"/><text class="t t-small" x="513" y="116" text-anchor="start">2R</text><circle cx="500" cy="56" r="4" class="f-ink"/><rect class="f-wash s-thin" x="458" y="164" width="84" height="40" rx="6"/><text class="t t-small t-bold" x="500" y="180" text-anchor="middle">b3 = 1</text><text class="t t-small" x="500" y="197" text-anchor="middle">5 V</text><text class="t t-small" x="500" y="222" text-anchor="middle">weight 1/2</text><text class="t t-small t-blue" x="500" y="238" text-anchor="middle">+2.5 V</text><text class="t t-small t-bold" x="150" y="188" text-anchor="end">LSB</text><text class="t t-small t-bold" x="552" y="188" text-anchor="start">MSB</text></svg>
+      <figcaption>Figure 8. A 4-bit R-2R ladder with code 1011 on four 5 V logic pins. Each pin’s share of the output is under its box; together they give 3.44 V, behind a source resistance of R. A drawing with calculated values: this ladder has not been built for the course.</figcaption>
+    </figure>
+    <p>Two things limit a real ladder. Its output has a source resistance of R, so a load pulls the voltage down: with R = 10 kΩ, a 10 kΩ load halves it. Follow the ladder with a <a href="t54-source-resistance-loading-and-uncertainty.html#a-buffer-stops-the-load-from-pulling-the-signal">buffer</a>, an op-amp <a href="t14-op-amps.html#the-three-basic-amplifiers">voltage follower</a>. And the steps stay in order only if the resistors match to better than about one part in 2<sup>n</sup>: 1 % resistors are fine for 4 to 6 bits, not for 10. Each pin’s own output resistance, tens of ohms, adds to its 2R leg, so choose R of 10 kΩ or more.</p>
+
+    <h3>Filtered PWM: how the Uno does it</h3>
+    <p><code>analogWrite(pin, value)</code> on an Uno does not make a voltage. It switches the pin between 0 V and 5 V with a duty cycle D = value / 255. The average of that wave is D × 5 V, and an <a href="t25-filters-resonance.html#the-rc-low-pass-and-its-corner-frequency">RC low-pass filter</a> recovers it. The capacitor charges along the <a href="t05-capacitors-fields.html#charging-through-a-resistor-the-rc-curve">RC curve</a> while the pin is high and discharges while it is low, so the output wobbles around the average:</p>
+    <div class="formula">V<sub>avg</sub> = D × V<sub>supply</sub>, &nbsp; ripple ≈ V<sub>supply</sub> × D(1 − D) / (f × R × C)
+      <small>The ripple formula holds when RC is much longer than one PWM period; the calculator below uses the exact exponential version. The output settles to a new value in about 5RC.</small></div>
+    <p>The trade-off: a larger RC gives less ripple but a slower response. Ripple is largest at D = 0.5 and falls in proportion as the PWM frequency rises.</p>
+
+    <h3>Worked example: analogWrite(128) on pin 9 into 10 kΩ and 10 µF</h3>
+    <p>D = 128 / 255 = 0.502, so the average is 0.502 × 5 V = 2.51 V. RC = 10 kΩ × 10 µF = 0.1 s, and pin 9 switches at about 490 Hz:</p>
+    <div class="formula">ripple ≈ 5 × 0.502 × 0.498 / (490 × 0.1) = 25.5 mV peak to peak</div>
+    <p>That is 1.3 analogWrite steps of 5 / 255 = 19.6 mV, and the output takes 5 × 0.1 = 0.5 s to settle. With 1 µF instead, the ripple grows tenfold to 255 mV, but settling takes only 50 ms. Moving to pin 5 (980 Hz) halves the ripple to 12.8 mV without slowing anything down. A meter on the output reads about 2.51 V in every case; only a scope shows the ripple, as in <a href="../practice/p15-oscilloscope-logic-analyser.html#measurement-1-pwm-from-your-555-p09-and-arduino">P15’s PWM measurement</a>.</p>
+
+    <div class="widget" id="t15-pwm">
+      <span class="label">Interactive · Filter a PWM pin into a voltage</span>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.3em 1em;align-items:end">
+        <label>analogWrite value <span class="out" id="t15p-do">128</span><input type="range" id="t15p-d" min="0" max="255" step="1" value="128" style="display:block;max-width:none;width:100%"></label>
+        <label>PWM frequency <select id="t15p-f" style="display:block;max-width:none;width:100%"><option value="490" selected>490 Hz (Uno pins 3, 9, 10, 11)</option><option value="980">980 Hz (Uno pins 5, 6)</option><option value="5000">5 kHz (a faster timer)</option></select></label>
+        <label>Supply <select id="t15p-v" style="display:block;max-width:none;width:100%"><option value="5" selected>5 V (Uno)</option><option value="3.3">3.3 V (ESP32, Pico)</option></select></label>
+        <label>R, kΩ <input type="number" id="t15p-r" min="0.1" step="0.1" value="10" style="display:block;max-width:none;width:100%"></label>
+        <label>C, µF <input type="number" id="t15p-c" min="0.01" step="0.1" value="10" style="display:block;max-width:none;width:100%"></label>
+      </div>
+      <svg id="t15p-svg" viewBox="0 0 600 232" role="img" aria-label="Filter output rising from zero to its average, and its ripple over three PWM periods"></svg>
+      <div class="readings">
+        <div><small>Average out</small><span class="out" id="t15p-avg">2.510 V</span></div>
+        <div><small>Ripple, peak to peak</small><span class="out" id="t15p-pp">25.5 mV</span></div>
+        <div><small>Ripple in analogWrite steps</small><span class="out" id="t15p-st">1.30</span></div>
+        <div><small>Settles in (5RC)</small><span class="out" id="t15p-set">500 ms</span></div>
+        <div><small>Corner frequency</small><span class="out" id="t15p-fc">1.59 Hz</span></div>
+      </div>
+      <p id="t15p-msg"></p>
+      <p class="wsmall">Calculated from the RC equations, not measured: this filter has not been built for the course. On the bench the average follows the pin’s real high voltage, which sits a little under the supply when the pin sources current.</p>
+    </div>
+    <script>
+    (function(){
+      function $(i){return document.getElementById(i);}
+      var dS=$('t15p-d'),fS=$('t15p-f'),vS=$('t15p-v'),rI=$('t15p-r'),cI=$('t15p-c'),svg=$('t15p-svg'),msg=$('t15p-msg');
+      function fm(x,d){return x.toFixed(d).replace('-','−');}
+      function tf(s){return s>=1?fm(s,s>=10?1:2)+' s':s>=1e-3?fm(s*1e3,s>=0.01?0:1)+' ms':fm(s*1e6,0)+' µs';}
+      function ohm(x){return x>=1e6?fm(x/1e6,x<1e7?1:0)+' MΩ':x>=1e3?fm(x/1e3,x<1e4?1:0)+' kΩ':fm(x,0)+' Ω';}
+      function mv(v){return v<1e-3?fm(v*1e6,0)+' µV':fm(v*1e3,v<0.1?1:0)+' mV';}
+      function line(c,x1,y1,x2,y2){return '<line class="'+c+'" x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'"/>';}
+      function txt(c,x,y,t,a){return '<text class="t t-small '+c+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" text-anchor="'+(a||'middle')+'">'+t+'</text>';}
+      function poly(c,p){return '<polyline class="'+c+'" points="'+p.join(' ')+'"/>';}
+      function draw(){
+        var val=+dS.value,f=+fS.value,V=+vS.value,R=parseFloat(rI.value)*1e3,C=parseFloat(cI.value)*1e-6;
+        $('t15p-do').textContent=val;
+        if(!(R>0&&C>0)){msg.innerHTML='<span style="color:var(--red)">Enter R and C greater than zero.</span>';svg.innerHTML='';return;}
+        var D=val/255,T=1/f,tau=R*C,ea=Math.exp(-D*T/tau),eb=Math.exp(-(1-D)*T/tau),eT=Math.exp(-T/tau);
+        var vmax=V*(1-ea)/(1-eT),vmin=vmax*eb,vpp=vmax-vmin,avg=V*D,step=V/255,fc=1/(2*Math.PI*tau);
+        var h='',W=Math.max(5*tau,3*T),N=Math.ceil(W/T);
+        // Panel A: start-up from 0 V
+        function ax(t){return 55+230*Math.min(t,W)/W;} function ay(v){return 196-150*v/V;}
+        h+=txt('t-bold',55,20,'Start-up from 0 V','start');
+        h+=line('s-thin',55,46,55,196)+line('s-thin',55,196,285,196);
+        h+=txt('t-muted',49,200,'0','end')+txt('t-muted',49,50,fm(V,1)+' V','end');
+        h+=txt('t-muted',55,212,'0','start')+txt('t-muted',285,212,tf(W),'end');
+        h+=line('s-blue s-dash',55,ay(avg),285,ay(avg))+txt('t-blue',283,ay(avg)-6,'average','end');
+        var v=0,t=0,pts=['55,196'];
+        if(N<=60){
+          for(var k=0;k<N&&t<W;k++){
+            for(var i=1;i<=6;i++){var d1=D*T*i/6;pts.push(ax(t+d1).toFixed(1)+','+ay(V+(v-V)*Math.exp(-d1/tau)).toFixed(1));}
+            v=V+(v-V)*ea;t+=D*T;
+            for(var j=1;j<=6;j++){var d2=(1-D)*T*j/6;pts.push(ax(t+d2).toFixed(1)+','+ay(v*Math.exp(-d2/tau)).toFixed(1));}
+            v*=eb;t+=(1-D)*T;}
+          h+=poly('s-accent',pts);
+        }else{
+          var every=Math.max(1,Math.floor(N/200)),up=['55,196'],lo=['55,196'];
+          for(var k2=0;k2<N;k2++){var on=V+(v-V)*ea,off=on*eb;
+            if(k2%every===0){up.push(ax(t+D*T).toFixed(1)+','+ay(on).toFixed(1));lo.push(ax(t+T).toFixed(1)+','+ay(off).toFixed(1));}
+            v=off;t+=T;}
+          h+=poly('s-accent',up)+poly('s-accent',lo);
+        }
+        // Panel B: three periods in steady state, zoomed
+        var span=Math.max(vpp,step),mid=(vmax+vmin)/2,lo2=mid-span*0.65,hi2=mid+span*0.65;
+        function bx(t){return 345+240*t/(3*T);} function by(x){return 196-120*(x-lo2)/(hi2-lo2);}
+        h+=txt('t-bold',345,20,'Steady state, 3 periods, zoomed in','start');
+        h+=line('s-thin',345,76,345,196)+line('s-thin',345,196,585,196);
+        h+=txt('t-muted',339,47,'pin','end');
+        var pin='M345 52',out=[],tt=0,vv=vmin;
+        for(var p=0;p<3;p++){
+          pin+=' V36 H'+bx(tt+D*T).toFixed(1)+' V52 H'+bx(tt+T).toFixed(1);
+          for(var a=0;a<=12;a++){var e1=D*T*a/12;out.push(bx(tt+e1).toFixed(1)+','+by(V+(vv-V)*Math.exp(-e1/tau)).toFixed(1));}
+          vv=vmax;tt+=D*T;
+          for(var b=0;b<=12;b++){var e2=(1-D)*T*b/12;out.push(bx(tt+e2).toFixed(1)+','+by(vv*Math.exp(-e2/tau)).toFixed(1));}
+          vv=vmin;tt+=(1-D)*T;}
+        h+='<path class="s-thin" d="'+pin+'"/>';
+        h+=line('s-thin s-dash',345,by(vmax),585,by(vmax))+line('s-thin s-dash',345,by(vmin),585,by(vmin));
+        var dec=vpp<0.01?4:3;
+        h+=txt('t-muted',339,by(vmax)+(vpp<span*0.2?-2:4),fm(vmax,dec)+' V','end')+txt('t-muted',339,by(vmin)+(vpp<span*0.2?12:4),fm(vmin,dec)+' V','end');
+        h+=poly('s-accent',out);
+        h+=txt('t-muted',345,212,'0','start')+txt('t-muted',585,212,tf(3*T),'end');
+        h+=txt('t-muted',465,228,'pin not to scale; axis spans at least 1 step','middle');
+        svg.innerHTML=h;
+        $('t15p-avg').textContent=fm(avg,3)+' V';
+        $('t15p-pp').textContent=mv(vpp);
+        $('t15p-st').textContent=fm(vpp/step,2);
+        $('t15p-set').textContent=tf(5*tau);
+        $('t15p-fc').textContent=(fc<10?fm(fc,2):fm(fc,0))+' Hz';
+        var m=vpp<step?'<span style="color:var(--green)">Ripple stays under one analogWrite step ('+fm(step*1e3,1)+' mV).</span>'
+          :'<span style="color:var(--red)">Ripple is about '+fm(vpp/step,1)+' analogWrite steps.</span> Raise R or C, or use a faster PWM pin; a larger RC also slows the response.';
+        if(5*tau>1)m+=' It takes '+tf(5*tau)+' to follow a new value.';
+        m+=' The output comes through R = '+ohm(R)+', so a load of '+ohm(100*R)+' or more changes it by under 1 %; for a heavier load, add a buffer.';
+        msg.innerHTML=m;
+      }
+      [dS,fS,vS,rI,cI].forEach(function(e){e.addEventListener('input',draw);e.addEventListener('change',draw);});
+      draw();
+    })();
+    </script>
+
     <h2>Fetch, decode, execute</h2>
     <p>Now put it all together. The CPU is a big sequential circuit. Its most important register is the <b>program counter</b> (PC), which holds the flash address of the next instruction. Every instruction runs through three phases:</p>
     <ol class="steps">
@@ -737,6 +870,7 @@ out  0x05, r16     ; copy r16 to I/O address 0x05 (PORTB): PB5 goes HIGH, LED on
       <li>Pull-ups, floating inputs, debouncing, <code>digitalWrite</code> and the serial monitor (UART): <b>P11</b>.</li>
       <li><code>analogRead</code>, the 0–1023 range, converting back to volts, ratiometric sensors: <b>P12</b>.</li>
       <li>UART, I²C and SPI on real wires: P14. Watching the actual bits with a logic analyser: P15.</li>
+      <li>PWM from the Arduino on a scope: <a href="../practice/p15-oscilloscope-logic-analyser.html#measurement-1-pwm-from-your-555-p09-and-arduino">P15, Measurement 1</a>. Add a 10 kΩ and 10 µF filter after the pin and compare the meter’s average and the scope’s ripple with the calculator above.</li>
     </ul>
     <a class="crosslink" href="../practice/p11-arduino-first-steps.html">Practice P11 · Arduino first steps: blink, inputs, pull-ups and the serial monitor</a>
     <a class="crosslink" href="../practice/p12-sensors-adc.html">Practice P12 · Sensors and the ADC: how analogue becomes a number</a>
@@ -752,6 +886,8 @@ out  0x05, r16     ; copy r16 to I/O address 0x05 (PORTB): PB5 goes HIGH, LED on
     <details class="quiz"><summary>Write one line of C that makes Arduino pin 12 (PB4) HIGH without changing any other pin on port B. What hex value is involved?</summary><div class="answer"><p><code>PORTB |= (1 &lt;&lt; 4);</code> The mask is 1 shifted left 4 places = 0b00010000 = 0x10 = 16. OR-ing with it sets bit 4 and leaves the others alone, because x OR 0 = x. (DDRB bit 4 must already be 1, set by <code>pinMode(12, OUTPUT)</code>.)</p></div></details>
     <details class="quiz"><summary>A 10-bit ADC with V<sub>ref</sub> = 5 V returns 412. What voltage was measured? How many comparisons did the SAR make?</summary><div class="answer"><p>V = 412 × 5 / 1024 = 2.012 V (the true value lies between 2.012 V and 2.017 V, because the ADC rounds down within one 4.88 mV step). A SAR makes one comparison per bit, so 10 comparisons, not 1024. Binary search halves the range each time: 2¹⁰ = 1024.</p></div></details>
     <details class="quiz"><summary>At 9600 baud, how long does it take to send "Hello" plus a newline over UART? Why is this not 6 × 8 bits?</summary><div class="answer"><p>Each byte is framed by a start bit and a stop bit, so 10 bits per character. 6 characters × 10 bits = 60 bits. 60 / 9600 = 6.25 ms. That is 100,000 CPU clock cycles at 16 MHz, which is why the Arduino hands serial sending to the UART hardware and its interrupt, instead of waiting.</p></div></details>
+    <details class="quiz"><summary>An Uno’s pin 9 drives a 4.7 kΩ and 4.7 µF filter with analogWrite(64). What does a meter read, what ripple does a scope show, and how long does the output take to follow a change?</summary><div class="answer"><p>D = 64 / 255 = 0.251, so the meter reads about 0.251 × 5 = 1.25 V. RC = 4.7 kΩ × 4.7 µF = 22.1 ms, so the ripple is about 5 × 0.251 × 0.749 / (490 × 0.0221) = 87 mV peak to peak, about 4.4 analogWrite steps: too rough for a set-point. The output settles in 5RC ≈ 110 ms. A 10 µF capacitor or pin 5 or 6 (980 Hz) brings the ripple down; the larger capacitor also slows the response.</p></div></details>
+    <details class="quiz"><summary>A 4-bit R-2R ladder with R = 10 kΩ, driven from 5 V pins, gets the code 0110. What is the output with no load, and with a 10 kΩ load?</summary><div class="answer"><p>With no load, 5 V × 6 / 16 = 1.875 V. The ladder behaves as 1.875 V behind a source resistance of R = 10 kΩ, so a 10 kΩ load forms a divider with it and the output falls to half, 0.94 V. An op-amp voltage follower after the ladder keeps the full 1.875 V at the load.</p></div></details>
 
     <h2>Skills checklist</h2>
     <ul class="checklist">
@@ -763,6 +899,7 @@ out  0x05, r16     ; copy r16 to I/O address 0x05 (PORTB): PB5 goes HIGH, LED on
       <li><input type="checkbox"><span>I can name the main blocks of a microcontroller and what each peripheral (GPIO, timer, ADC, UART, I²C, SPI, interrupts) is for.</span></li>
       <li><input type="checkbox"><span>I can explain how <code>digitalWrite(13, HIGH)</code> becomes a write to bit 5 of PORTB, and write the set-bit and clear-bit patterns in C.</span></li>
       <li><input type="checkbox"><span>I can step through a successive-approximation conversion and convert an ADC code back to volts.</span></li>
+      <li><input type="checkbox"><span>I can make a voltage from a number with a DAC, an R-2R ladder or filtered PWM, and work out its step size, ripple and settling time.</span></li>
       <li><input type="checkbox"><span>I can describe fetch, decode and execute, and what the program counter does.</span></li>
     </ul>
   </main>

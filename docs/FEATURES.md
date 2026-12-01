@@ -302,7 +302,9 @@
   3.3 V ADC, fault-finding); T18's bridge links to it. T25 rebuilt from about 500 words: filters with a worked
   table, an interactive Bode plot, high-pass and band-pass, rise time, resonance and Q with ringing curves,
   oscillators (five types, Wien bridge and crystal examples) and unwanted oscillation. Laplace stays out (not needed
-  for bench work). Next: DAC basics in T15.
+  for bench work). Done 1 Dec: T15 "Going the other way: making a voltage from a number" (the DAC formula, built-in
+  DAC versus R-2R ladder versus filtered PWM, an R-2R drawing with a worked code, the PWM ripple and settling
+  trade-off with a worked Uno example and a calculator, two questions, a link to P15's PWM measurement).
 
 ## T01 is wordy; get to the point, and separate the maths from its uses (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov, on T01 (charge, current, voltage): "here you have water analogy a lot of word way of explaining
