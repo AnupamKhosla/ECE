@@ -472,6 +472,11 @@
   26.45 Ω and 8.7 A; insulation to the tank at 500 V, 1 MΩ minimum; earth 1 Ω), heat-up time (25 L from 15 to
   60 °C: 1.31 kWh, 39 min), what scale does, and replacing an element (fill before switching on). Calculated;
   nothing tested. P199, P211 and P214 link to it.
+- Done 1 Dec: P216 "Repair a relay-type voltage stabiliser: taps, relays, cut-offs and time delay" (Part L,
+  after P215): an example four-tap autotransformer (×1.40/1.22/1.06/0.92) holds 213–245 V for 175–266 V in, cut-offs
+  at 139 and 266 V (Figure 1 staircase), the time delay, why 150 V in makes 7 A out draw 9.8 A, a fault table, dead
+  and bench tests with a variac, and the contact-drop test (5 A: 0.1 V good, 1.5 V and 7.5 W burnt). Calculated;
+  nothing built or tested. P200 and P210 link to it.
 
 ## More HVAC that helps in a BMS job (owner, 2026-12-01) — Asked: 1×
 - Owner, 1 Dec: "things about hvac which may help me in bms job".

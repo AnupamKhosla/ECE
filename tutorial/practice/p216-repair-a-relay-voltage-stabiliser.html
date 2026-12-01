@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P216 · Repair a relay-type voltage stabiliser: taps, relays, cut-offs and time delay</title>
+<meta name="description">How the voltage stabiliser in front of an Indian AC or fridge keeps its output in a band by switching autotransformer taps with relays; its cut-offs and time delay; why a low supply raises its input current; and the faults and tests: burnt contacts, a stuck tap, chattering relays and a failing transformer.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-orange">
+</head>
+<body class="book-practice">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Practice Library › Part L · Power tools, household wiring and motor starters</div>
+    <span class="eyebrow">Practice · P216</span>
+    <h1>Repair a relay-type voltage stabiliser: taps, relays, cut-offs and time delay</h1>
+    <p class="lede">Where the mains swings from 170 V to 260 V, an air conditioner or fridge sits behind a voltage stabiliser. The common kind is a transformer with several taps and a small board that clicks relays to pick the tap that brings the output back into range. It is a good repair job: a few relays, a sense circuit and one transformer, and each fault has a clear sign.</p>
+    <div class="meta"><span><b>Time</b> 2 hours</span><span><b>Kit</b> a multimeter, a 500 V insulation tester, a variac (variable autotransformer) and a lamp or heater load for the bench test, an RCD-protected bench supply, the stabiliser's label and diagram</span><span><b>Before this</b> <a href="p200-relays-contactors-and-a-dol-starter.html">P200 · relays and contactors</a>, <a href="p204-verify-a-circuit-before-switch-on.html">P204 · circuit tests</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <div class="callout warn"><p><b>Before you start.</b> A stabiliser is an autotransformer: its output is not isolated from the mains, and every part of its board can be at mains voltage. Unplug it before opening it. The live bench test is done only by someone trained for live work, on an RCD-protected supply, with the cover's live parts out of reach and one hand away from the work.</p></div>
+
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <img src="../assets/photos/relaymechanism.jpg" width="960" height="605" loading="lazy" decoding="async" alt="An opened electromechanical relay showing the coil and switched contacts">
+        <figcaption>An opened relay: the coil pulls the armature and moves the contact arm. A stabiliser has two to four of these, each switching a transformer tap, and their contacts carry the whole load current.<br><small>Photo by David Boettcher, resized. <a href="https://commons.wikimedia.org/wiki/File:Relay_Parts.jpg">Original photo</a> · Public domain.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <img src="../assets/photos/smalltrafo.jpg" width="710" height="618" loading="lazy" decoding="async" alt="A toroidal transformer with insulated windings and leads">
+        <figcaption>A small toroidal transformer. Many stabilisers use a toroidal autotransformer like this, larger, with extra leads brought out from points along its one winding: the taps.<br><small>Photo by Omegatron, cropped by BillC. <a href="https://commons.wikimedia.org/wiki/File:Small_toroidal_transformer.jpg">Original photo</a> · <a href="http://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</small></figcaption>
+      </figure>
+    </div>
+    <p><b>Built or calculated?</b> Calculated for an example four-tap design; no stabiliser was built or tested for this page. Real stabilisers differ in their taps and settings: read the label and the circuit.</p>
+
+    <h2 id="how">How it works</h2>
+    <p>An autotransformer is one winding with taps. Feed the supply in at one tap and take the output from another, and the voltage changes by the ratio of turns (<a href="../theory/t08-transformers.html#turns-ratio-current-ratio-and-power-conservation">turns ratio</a>): output = input × ratio. Our example has four ratios, ×1.40, ×1.22, ×1.06 and ×0.92, picked by relays (<a href="p200-relays-contactors-and-a-dol-starter.html#relay-to-contactor">relays</a>).</p>
+    <p>The board measures the voltage through a small transformer and a rectifier, compares it with set levels (<a href="../theory/t14-op-amps.html#open-loop-a-comparator">comparators</a>, or a microcontroller in newer units) and drives each relay coil through a transistor with a diode across the coil. Its rule in our example: use the highest ratio that keeps the output at or below 245 V. A relay that has just switched waits until the input has moved a few volts back before switching again, so it does not chatter at the switch point.</p>
+    <figure>
+      <svg viewBox="0 0 860 340" role="img" aria-label="A staircase graph of output voltage against input voltage from 130 to 280 volts. The output rises with the input on the times 1.40 tap until it reaches 245 volts at 175 volts input, then drops to about 213 volts on the times 1.22 tap, and so on through times 1.06 and times 0.92. Below about 139 volts and above about 266 volts input the output is cut off.">
+        <rect class="f-panel s-thin" x="90" y="30" width="720" height="260"/><path class="s-thin s-dash" d="M90 290.0 H810"/><text class="t t-small" x="82" y="294" text-anchor="end">180 V</text><path class="s-thin s-dash" d="M90 241.2 H810"/><text class="t t-small" x="82" y="245" text-anchor="end">195 V</text><path class="s-thin s-dash" d="M90 225.0 H810"/><text class="t t-small" x="82" y="229" text-anchor="end">200 V</text><path class="s-thin s-dash" d="M90 160.0 H810"/><text class="t t-small" x="82" y="164" text-anchor="end">220 V</text><path class="s-thin s-dash" d="M90 78.8 H810"/><text class="t t-small" x="82" y="83" text-anchor="end">245 V</text><path class="s-thin s-dash" d="M90 30.0 H810"/><text class="t t-small" x="82" y="34" text-anchor="end">260 V</text><text class="t t-small" x="138" y="306" text-anchor="middle">140</text><text class="t t-small" x="234" y="306" text-anchor="middle">160</text><text class="t t-small" x="330" y="306" text-anchor="middle">180</text><text class="t t-small" x="426" y="306" text-anchor="middle">200</text><text class="t t-small" x="522" y="306" text-anchor="middle">220</text><text class="t t-small" x="618" y="306" text-anchor="middle">240</text><text class="t t-small" x="714" y="306" text-anchor="middle">260</text><text class="t t-small" x="810" y="306" text-anchor="middle">280</text><text class="t t-small" x="450" y="324" text-anchor="middle">input voltage (V)</text><text class="t t-small" x="82" y="18" text-anchor="end">output (V)</text><path class="s-accent" fill="none" stroke-width="3" d="M134.6 241.2 L135.8 240.1 L137.0 239.0 L138.2 237.8 L139.4 236.7 L140.6 235.6 L141.8 234.4 L143.0 233.3 L144.2 232.1 L145.4 231.0 L146.6 229.9 L147.8 228.7 L149.0 227.6 L150.2 226.5 L151.4 225.3 L152.6 224.2 L153.8 223.0 L155.0 221.9 L156.2 220.8 L157.4 219.6 L158.6 218.5 L159.8 217.4 L161.0 216.2 L162.2 215.1 L163.4 213.9 L164.6 212.8 L165.8 211.7 L167.0 210.5 L168.2 209.4 L169.4 208.3 L170.6 207.1 L171.8 206.0 L173.0 204.8 L174.2 203.7 L175.4 202.6 L176.6 201.4 L177.8 200.3 L179.0 199.2 L180.2 198.0 L181.4 196.9 L182.6 195.7 L183.8 194.6 L185.0 193.5 L186.2 192.3 L187.4 191.2 L188.6 190.1 L189.8 188.9 L191.0 187.8 L192.2 186.6 L193.4 185.5 L194.6 184.4 L195.8 183.2 L197.0 182.1 L198.2 181.0 L199.4 179.8 L200.6 178.7 L201.8 177.5 L203.0 176.4 L204.2 175.3 L205.4 174.1 L206.6 173.0 L207.8 171.9 L209.0 170.7 L210.2 169.6 L211.4 168.4 L212.6 167.3 L213.8 166.2 L215.0 165.0 L216.2 163.9 L217.4 162.8 L218.6 161.6 L219.8 160.5 L221.0 159.3 L222.2 158.2 L223.4 157.1 L224.6 155.9 L225.8 154.8 L227.0 153.7 L228.2 152.5 L229.4 151.4 L230.6 150.2 L231.8 149.1 L233.0 148.0 L234.2 146.8 L235.4 145.7 L236.6 144.6 L237.8 143.4 L239.0 142.3 L240.2 141.1 L241.4 140.0 L242.6 138.9 L243.8 137.7 L245.0 136.6 L246.2 135.5 L247.4 134.3 L248.6 133.2 L249.8 132.0 L251.0 130.9 L252.2 129.8 L253.4 128.6 L254.6 127.5 L255.8 126.4 L257.0 125.2 L258.2 124.1 L259.4 122.9 L260.6 121.8 L261.8 120.7 L263.0 119.5 L264.2 118.4 L265.4 117.3 L266.6 116.1 L267.8 115.0 L269.0 113.8 L270.2 112.7 L271.4 111.6 L272.6 110.4 L273.8 109.3 L275.0 108.2 L276.2 107.0 L277.4 105.9 L278.6 104.8 L279.8 103.6 L281.0 102.5 L282.2 101.3 L283.4 100.2 L284.6 99.1 L285.8 97.9 L287.0 96.8 L288.2 95.6 L289.4 94.5 L290.6 93.4 L291.8 92.2 L293.0 91.1 L294.2 90.0 L295.4 88.8 L296.6 87.7 L297.8 86.5 L299.0 85.4 L300.2 84.3 L301.4 83.1 L302.6 82.0 L303.8 80.9 L305.0 79.7 M306.2 181.0 L307.4 180.0 L308.6 179.0 L309.8 178.0 L311.0 177.0 L312.2 176.0 L313.4 175.0 L314.6 174.0 L315.8 173.1 L317.0 172.1 L318.2 171.1 L319.4 170.1 L320.6 169.1 L321.8 168.1 L323.0 167.1 L324.2 166.1 L325.4 165.1 L326.6 164.1 L327.8 163.1 L329.0 162.1 L330.2 161.2 L331.4 160.2 L332.6 159.2 L333.8 158.2 L335.0 157.2 L336.2 156.2 L337.4 155.2 L338.6 154.2 L339.8 153.2 L341.0 152.2 L342.2 151.2 L343.4 150.3 L344.6 149.3 L345.8 148.3 L347.0 147.3 L348.2 146.3 L349.4 145.3 L350.6 144.3 L351.8 143.3 L353.0 142.3 L354.2 141.3 L355.4 140.3 L356.6 139.4 L357.8 138.4 L359.0 137.4 L360.2 136.4 L361.4 135.4 L362.6 134.4 L363.8 133.4 L365.0 132.4 L366.2 131.4 L367.4 130.4 L368.6 129.4 L369.8 128.4 L371.0 127.5 L372.2 126.5 L373.4 125.5 L374.6 124.5 L375.8 123.5 L377.0 122.5 L378.2 121.5 L379.4 120.5 L380.6 119.5 L381.8 118.5 L383.0 117.5 L384.2 116.6 L385.4 115.6 L386.6 114.6 L387.8 113.6 L389.0 112.6 L390.2 111.6 L391.4 110.6 L392.6 109.6 L393.8 108.6 L395.0 107.6 L396.2 106.6 L397.4 105.6 L398.6 104.7 L399.8 103.7 L401.0 102.7 L402.2 101.7 L403.4 100.7 L404.6 99.7 L405.8 98.7 L407.0 97.7 L408.2 96.7 L409.4 95.7 L410.6 94.7 L411.8 93.8 L413.0 92.8 L414.2 91.8 L415.4 90.8 L416.6 89.8 L417.8 88.8 L419.0 87.8 L420.2 86.8 L421.4 85.8 L422.6 84.8 L423.8 83.8 L425.0 82.8 L426.2 81.9 L427.4 80.9 L428.6 79.9 L429.8 78.9 M431.0 182.4 L432.2 181.6 L433.4 180.7 L434.6 179.8 L435.8 179.0 L437.0 178.1 L438.2 177.3 L439.4 176.4 L440.6 175.5 L441.8 174.7 L443.0 173.8 L444.2 173.0 L445.4 172.1 L446.6 171.2 L447.8 170.4 L449.0 169.5 L450.2 168.7 L451.4 167.8 L452.6 166.9 L453.8 166.1 L455.0 165.2 L456.2 164.3 L457.4 163.5 L458.6 162.6 L459.8 161.8 L461.0 160.9 L462.2 160.0 L463.4 159.2 L464.6 158.3 L465.8 157.5 L467.0 156.6 L468.2 155.7 L469.4 154.9 L470.6 154.0 L471.8 153.1 L473.0 152.3 L474.2 151.4 L475.4 150.6 L476.6 149.7 L477.8 148.8 L479.0 148.0 L480.2 147.1 L481.4 146.3 L482.6 145.4 L483.8 144.5 L485.0 143.7 L486.2 142.8 L487.4 142.0 L488.6 141.1 L489.8 140.2 L491.0 139.4 L492.2 138.5 L493.4 137.6 L494.6 136.8 L495.8 135.9 L497.0 135.1 L498.2 134.2 L499.4 133.3 L500.6 132.5 L501.8 131.6 L503.0 130.8 L504.2 129.9 L505.4 129.0 L506.6 128.2 L507.8 127.3 L509.0 126.5 L510.2 125.6 L511.4 124.7 L512.6 123.9 L513.8 123.0 L515.0 122.1 L516.2 121.3 L517.4 120.4 L518.6 119.6 L519.8 118.7 L521.0 117.8 L522.2 117.0 L523.4 116.1 L524.6 115.3 L525.8 114.4 L527.0 113.5 L528.2 112.7 L529.4 111.8 L530.6 110.9 L531.8 110.1 L533.0 109.2 L534.2 108.4 L535.4 107.5 L536.6 106.6 L537.8 105.8 L539.0 104.9 L540.2 104.1 L541.4 103.2 L542.6 102.3 L543.8 101.5 L545.0 100.6 L546.2 99.8 L547.4 98.9 L548.6 98.0 L549.8 97.2 L551.0 96.3 L552.2 95.4 L553.4 94.6 L554.6 93.7 L555.8 92.9 L557.0 92.0 L558.2 91.1 L559.4 90.3 L560.6 89.4 L561.8 88.6 L563.0 87.7 L564.2 86.8 L565.4 86.0 L566.6 85.1 L567.8 84.2 L569.0 83.4 L570.2 82.5 L571.4 81.7 L572.6 80.8 L573.8 79.9 L575.0 79.1 M576.2 183.5 L577.4 182.7 L578.6 182.0 L579.8 181.2 L581.0 180.5 L582.2 179.7 L583.4 179.0 L584.6 178.2 L585.8 177.5 L587.0 176.7 L588.2 176.0 L589.4 175.2 L590.6 174.5 L591.8 173.7 L593.0 173.0 L594.2 172.2 L595.4 171.5 L596.6 170.7 L597.8 170.0 L599.0 169.3 L600.2 168.5 L601.4 167.8 L602.6 167.0 L603.8 166.3 L605.0 165.5 L606.2 164.8 L607.4 164.0 L608.6 163.3 L609.8 162.5 L611.0 161.8 L612.2 161.0 L613.4 160.3 L614.6 159.5 L615.8 158.8 L617.0 158.0 L618.2 157.3 L619.4 156.5 L620.6 155.8 L621.8 155.1 L623.0 154.3 L624.2 153.6 L625.4 152.8 L626.6 152.1 L627.8 151.3 L629.0 150.6 L630.2 149.8 L631.4 149.1 L632.6 148.3 L633.8 147.6 L635.0 146.8 L636.2 146.1 L637.4 145.3 L638.6 144.6 L639.8 143.8 L641.0 143.1 L642.2 142.3 L643.4 141.6 L644.6 140.8 L645.8 140.1 L647.0 139.4 L648.2 138.6 L649.4 137.9 L650.6 137.1 L651.8 136.4 L653.0 135.6 L654.2 134.9 L655.4 134.1 L656.6 133.4 L657.8 132.6 L659.0 131.9 L660.2 131.1 L661.4 130.4 L662.6 129.6 L663.8 128.9 L665.0 128.1 L666.2 127.4 L667.4 126.6 L668.6 125.9 L669.8 125.2 L671.0 124.4 L672.2 123.7 L673.4 122.9 L674.6 122.2 L675.8 121.4 L677.0 120.7 L678.2 119.9 L679.4 119.2 L680.6 118.4 L681.8 117.7 L683.0 116.9 L684.2 116.2 L685.4 115.4 L686.6 114.7 L687.8 113.9 L689.0 113.2 L690.2 112.4 L691.4 111.7 L692.6 110.9 L693.8 110.2 L695.0 109.5 L696.2 108.7 L697.4 108.0 L698.6 107.2 L699.8 106.5 L701.0 105.7 L702.2 105.0 L703.4 104.2 L704.6 103.5 L705.8 102.7 L707.0 102.0 L708.2 101.2 L709.4 100.5 L710.6 99.7 L711.8 99.0 L713.0 98.2 L714.2 97.5 L715.4 96.7 L716.6 96.0 L717.8 95.3 L719.0 94.5 L720.2 93.8 L721.4 93.0 L722.6 92.3 L723.8 91.5 L725.0 90.8 L726.2 90.0 L727.4 89.3 L728.6 88.5 L729.8 87.8 L731.0 87.0 L732.2 86.3 L733.4 85.5 L734.6 84.8 L735.8 84.0 L737.0 83.3 L738.2 82.5 L739.4 81.8 L740.6 81.0 L741.8 80.3 L743.0 79.6 L744.2 78.8"/><path class="s-thin s-dash" d="M306.0 78.8 V181.1"/><path class="s-thin s-dash" d="M429.9 78.8 V183.1"/><path class="s-thin s-dash" d="M575.4 78.8 V184.1"/><path class="s-line" stroke-width="2" d="M134.6 30 V290"/><text class="t t-small t-bold" x="140" y="44" text-anchor="start">low cut-off</text><path class="s-line" stroke-width="2" d="M744.3 30 V290"/><text class="t t-small t-bold" x="739" y="44" text-anchor="end">high cut-off</text><text class="t t-small t-bold" x="234" y="180" text-anchor="start">×1.40</text><text class="t t-small t-bold" x="382" y="150" text-anchor="start">×1.22</text><text class="t t-small t-bold" x="517" y="151" text-anchor="start">×1.06</text><text class="t t-small t-bold" x="674" y="151" text-anchor="start">×0.92</text><text class="t t-small" x="498" y="267" text-anchor="middle">output stays between about 213 and 245 V while the input runs from 175 to 266 V</text>
+      </svg>
+      <figcaption>Figure 1. Output against input for the example four-tap stabiliser. Each step down is a relay switching to the next lower ratio. Calculated for this lesson, not measured.</figcaption>
+    </figure>
+    <ul>
+      <li><b>Switch points:</b> 245 ÷ 1.40 = 175 V, 245 ÷ 1.22 = 201 V, 245 ÷ 1.06 = 231 V. Just above each, the output drops to about 213 V.</li>
+      <li><b>Low cut-off:</b> below 139 V in, even ×1.40 gives less than 195 V, so the output relay opens rather than starve a compressor.</li>
+      <li><b>High cut-off:</b> above 266 V in, even ×0.92 gives more than 245 V, so the output relay opens.</li>
+      <li><b>Time delay:</b> after power returns or a cut-off clears, the output relay waits, often a few minutes for an AC or a fridge, so the compressor's pressures can equalise before it restarts. Read the label for the unit's setting.</li>
+    </ul>
+
+    <h2 id="current">A low supply means more current</h2>
+    <p>The transformer passes power, not current, so the input current is the output current times the ratio. Example: at 150 V in, the stabiliser uses ×1.40 and gives 210 V. An AC drawing 7 A at the output takes <b>9.8 A</b> from the supply. The supply wiring, the plug and the stabiliser's own relays must carry that, which is why stabilisers are rated by the maker's chart for the appliance and why plugs burn on stabilisers run near their limit.</p>
+
+    <h2 id="faults">Symptom, likely cause, test</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Symptom</th><th scope="col">Likely cause</th><th scope="col">Test</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Relays click over and over at a steady supply</th><td>Supply sitting on a switch point; dried filter capacitor in the sense supply; a failing sense transformer</td><td>Measure the input; check the sense supply's DC for ripple; replace the capacitor</td></tr>
+        <tr><th scope="row">Output stuck high or low, no clicks</th><td>Relay coil open; driver transistor dead; contacts welded</td><td>Coil resistance; transistor diode test; contact continuity with the relay unpowered</td></tr>
+        <tr><th scope="row">Output dips or the AC trips under load; relay hot; burnt smell</th><td>Burnt relay contacts</td><td>Voltage across the closed contact under load, below</td></tr>
+        <tr><th scope="row">Display on, no output</th><td>Time delay running; cut-off active; output relay failed</td><td>Wait the delay; read the input; check the output relay</td></tr>
+        <tr><th scope="row">Loud hum, hot transformer, smell</th><td>Shorted turns in the transformer</td><td>Winding resistances between taps; insulation; replace the transformer</td></tr>
+        <tr><th scope="row">Fuse blows at switch-on</th><td>Shorted winding, failed surge varistor, wiring</td><td>Dead tests before replacing the fuse</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="tests">The tests, in order</h2>
+    <ol class="steps">
+      <li><p><b>Dead, unplugged:</b> fuse and any thermal fuse in the transformer; winding resistance between adjacent taps (low ohms; compare sections of similar size, an odd one out suggests shorted turns); insulation from the winding to the case at 500 V, 1 MΩ or more (<a href="p204-verify-a-circuit-before-switch-on.html#insulation">P204's minimum</a>); the case's earth to the plug's earth pin, 1 Ω or less.</p></li>
+      <li><p><b>Relays and drivers:</b> coil resistance against the coil's marking (example: a 12 V coil of 400 Ω draws 30 mA); the flyback diode and the driver transistor with the meter's diode test.</p></li>
+      <li><p><b>Live on the bench (trained person):</b> feed the stabiliser from a variac through an RCD with a lamp or heater load on its output. Raise the input slowly from 150 V to 260 V and back, and write down the input at each click and the output on each side of it. Compare with the label's range: the output should stay inside its band, and each switch point should be a few volts lower on the way down than on the way up.</p></li>
+      <li><p><b>Contacts under load:</b> with a known load current flowing, measure the voltage across each closed relay contact. Example at 5 A: a good contact of 20 mΩ drops 0.1 V and heats by 0.5 W; a burnt one of 300 mΩ drops <b>1.5 V</b> and heats by <b>7.5 W</b>, enough to blacken the relay and soften its solder joints. Our rule: more than about 0.3 V across a closed contact means replace the relay with one of the same coil voltage and a contact rating at least as high.</p></li>
+      <li><p><b>Time delay and cut-offs:</b> switch off and on, time the delay; take the variac to each cut-off and back.</p></li>
+    </ol>
+
+    <div class="widget" id="p216-w">
+      <span class="label">Try it: the example stabiliser</span>
+      <label>Input <input type="number" id="p216-v" min="100" max="300" step="1" value="150.0" style="width:5em"> V</label>
+      <label>Load current out <input type="number" id="p216-i" min="0" max="20" step="0.5" value="7.0" style="width:5em"> A</label>
+      <label>Contact resistance <input type="number" id="p216-c" min="1" max="1000" step="1" value="300.0" style="width:5em"> mΩ</label>
+      <div class="readings">
+        <div><small>Relay state</small><span class="out" id="p216-t">–</span></div>
+        <div><small>Output</small><span class="out" id="p216-o">–</span></div>
+        <div><small>Input current</small><span class="out" id="p216-n">–</span></div>
+        <div><small>Contact</small><span class="out" id="p216-h">–</span></div>
+      </div>
+      <p class="note">Calculated for the example ratios ×1.40, ×1.22, ×1.06 and ×0.92 with a 195–245 V output window, no hysteresis and no losses. The 0.3 V contact rule is ours.</p>
+    </div>
+    
+<script>
+(() => {
+  const g = id => document.getElementById(id);
+  const R = [1.40, 1.22, 1.06, 0.92];
+  function run() {
+    const vin = +g('p216-v').value, iout = +g('p216-i').value, rc = +g('p216-c').value / 1000;
+    let r = null, s = '';
+    if (vin * 0.92 > 245) s = 'high cut-off: output switched off';
+    else { r = R.find(x => vin * x <= 245); if (vin * r < 195) { r = null; s = 'low cut-off: output switched off'; } }
+    if (r === null) { g('p216-t').textContent = s; g('p216-o').textContent = '0 V'; g('p216-n').textContent = '–'; }
+    else {
+      g('p216-t').textContent = 'tap ×' + r.toFixed(2);
+      g('p216-o').textContent = (vin * r).toFixed(0) + ' V';
+      g('p216-n').textContent = (iout * r).toFixed(1) + ' A from the supply for ' + iout + ' A out';
+    }
+    g('p216-h').textContent = (iout * rc).toFixed(2) + ' V across the contact, ' + (iout * iout * rc).toFixed(1) + ' W of heat' + (iout * rc > 0.3 ? ': burnt, replace the relay' : '');
+  }
+  document.querySelectorAll('#p216-w input').forEach(e => e.addEventListener('input', run));
+  run();
+})();
+</script>
+
+
+    <h2 id="video">Watch</h2>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=jrM-pdU4tro">Relay Voltage Stabilizer Working Principle Explained | Tap Changing Transformer + Relays + PCB · MINGCH ELECTRIC</a><br>A stabiliser maker explains its relay type. Watch for the tap-changing transformer, the relays and the control board, and match them to Figure 1. Its taps and switch points are its own, not this lesson's example.</p>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=S1pAllcV-Yw">Automatic Stabilizer Relay Connection in Urdu/Hindi · Haider Electrical Solutions</a><br>A repair channel wires a stabiliser's relays to its transformer, in Urdu and Hindi. Watch which tap goes to each relay contact.</p>
+
+    <h2 id="final-check">Final checks</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Check</th><th scope="col">Pass if (example limits; the label wins)</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Output across the input range</th><td>Inside the label's output band at every input between the cut-offs</td></tr>
+        <tr><th scope="row">Switch points</th><td>Clean single clicks; a few volts lower going down than going up</td></tr>
+        <tr><th scope="row">Cut-offs and time delay</th><td>At the label's values</td></tr>
+        <tr><th scope="row">Contact drop under load</th><td>0.3 V or less across each closed contact</td></tr>
+        <tr><th scope="row">Insulation and earth</th><td>1 MΩ or more at 500 V; earth 1 Ω or less</td></tr>
+        <tr><th scope="row">Heat after an hour at full load</th><td>No relay or joint too hot to keep a finger on; no smell</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="check-yourself">Check yourself</h2>
+    <details class="quiz"><summary>The input is 190 V. Which tap does the example use, and what is the output?</summary><div class="answer"><p>×1.40 would give 266 V, too high; <strong>×1.22</strong> gives <strong>232 V</strong>.</p></div></details>
+    <details class="quiz"><summary>The input is 160 V and the AC draws 8 A from the output. What does the supply deliver?</summary><div class="answer"><p>×1.40 is in use, so 8 × 1.40 = <strong>11.2 A</strong>.</p></div></details>
+    <details class="quiz"><summary>A closed contact drops 1.2 V at 6 A. What is its resistance and heat?</summary><div class="answer"><p>1.2 ÷ 6 = <strong>0.2 Ω</strong>, and 6 × 1.2 = <strong>7.2 W</strong>: replace the relay.</p></div></details>
+    <details class="quiz"><summary>The relays chatter only when the supply sits near 200 V. What do you check?</summary><div class="answer"><p>A switch point is near 200 V, so the <strong>hysteresis</strong> is not working: check the sense supply's filter capacitor and the comparator's feedback parts.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can explain how relays and taps keep a stabiliser's output in its band.</span></li>
+      <li><input type="checkbox"><span>I can work out the tap, output and input current at a given supply voltage.</span></li>
+      <li><input type="checkbox"><span>I can find a burnt contact, a dead relay driver and a failing transformer.</span></li>
+      <li><input type="checkbox"><span>I can check the switch points, cut-offs and time delay on the bench.</span></li>
+    </ul>
+    <a class="crosslink" href="p200-relays-contactors-and-a-dol-starter.html">P200 · Relays and contactors</a>
+    <a class="crosslink" href="p210-split-and-vrf-air-conditioners.html">P210 · The air conditioner behind the stabiliser</a>
+    <a class="crosslink" href="../theory/t08-transformers.html">T08 · Transformers</a>
+  </main>
+</div>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-draw"></script>
+</body>
+</html>
