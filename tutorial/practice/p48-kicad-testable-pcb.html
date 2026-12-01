@@ -61,6 +61,110 @@
     <p>In a copy, reverse the LED placement or disconnect the link to R1. Open the board view and record whether ERC, DRC or your human checklist catches each fault. ERC and DRC understand declared constraints. They cannot know which connector an assembler will put in or whether the intended footprint matches the actual part.</p>
     <p>If you build a board, inspect soldering, compare diode orientation and prove the supply and ground before power. Use a 4.5 V bench supply with its current limit set around 10 mA for this circuit, or use the verified battery pack after checking for shorts. Measure each test point and infer LED current from the measured resistor voltage and resistance.</p>
 
+    <div class="widget" id="p48-w">
+      <span class="label">Interactive · Find a board mistake from the test pads</span>
+      <p>The drawing is the P48 circuit with its three test pads. Choose a mistake, or let the page hide one, then read the pads as you would with a meter on a 4.5 V supply limited to 10 mA. The readings are calculated for a red LED dropping about 2 V; they are not measurements.</p>
+      <label>Mistake on the board <select id="p48-f" style="display:block;max-width:none;width:100%">
+        <option value="none">None: built as drawn</option>
+        <option value="led">LED placed backwards</option>
+        <option value="open">Link from R1 to LED_A missing</option>
+        <option value="conn">Power connector wired backwards</option>
+        <option value="bridge">Solder bridge across the LED</option>
+        <option value="mystery">Hidden mistake</option>
+      </select></label>
+      <div class="lab-controls" id="p48-mc" style="display:none"><button type="button" id="p48-new">New hidden mistake</button> <button type="button" id="p48-rev">Reveal</button></div>
+      <svg id="p48-g" viewBox="0 0 600 236" role="img" aria-label="Schematic: J1 pin 1 through R1 to the LED anode, the LED cathode back to J1 pin 2, with test pads on VIN, LED_A and GND" style="margin-top:.6em"></svg>
+      <div class="readings" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
+        <div><small>VIN pad to GND</small><span class="out" id="p48-o1">–</span></div>
+        <div><small>LED_A pad to GND</small><span class="out" id="p48-o2">–</span></div>
+        <div><small>Across R1’s leads</small><span class="out" id="p48-o3">–</span></div>
+        <div><small>Current in R1</small><span class="out" id="p48-o4">–</span></div>
+        <div><small>LED</small><span class="out" id="p48-o5">–</span></div>
+      </div>
+      <p id="p48-v" role="status"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function fm(x, d) { var r = +x.toFixed(d); if (r === 0) r = 0; return r.toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d }).replace('-', '−'); }
+      var NS = 'http://www.w3.org/2000/svg';
+      function el(n, a, t) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (t !== undefined) e.textContent = t; return e; }
+      var R = {
+        none: [4.5, 2.0, 2.5, true],
+        led: [4.5, 4.5, 0, false],
+        open: [4.5, 0, 0, false],
+        conn: [-4.5, -4.5, 0, false],
+        bridge: [4.5, 0, 4.5, false]
+      };
+      var TXT = {
+        none: 'All three pads match the prediction: 2.5 V across 1 kΩ is 2.5 mA, and the LED drops about 2 V.',
+        led: 'LED_A sits at the full supply and R1 has no voltage across it, so no current flows. The LED is backwards. ERC and DRC pass this when the footprint is right; the silkscreen polarity mark, the 3D view and your own checklist catch it.',
+        open: 'LED_A is near 0 V and R1 has no voltage across it, so nothing reaches the LED: the link from R1 to LED_A is open. ERC reports an unconnected pin if the schematic wire is missing, and DRC reports an unrouted connection if the track is missing.',
+        conn: 'VIN reads negative: the supply arrives backwards, so the LED is reverse-biased and dark. ERC and DRC both pass this. Only checking the real plug and its wiring from the mating side catches it.',
+        bridge: 'R1 carries 4.5 mA, yet LED_A is at 0 V: something joins LED_A to GND. On a built board, inspect the LED pads for a solder bridge before replacing the LED.'
+      };
+      var NAMES = { none: 'no mistake', led: 'the LED placed backwards', open: 'the missing link from R1 to LED_A', conn: 'the power connector wired backwards', bridge: 'a solder bridge across the LED' };
+      var hidden = 'none', revealed = false;
+      function pick() { var k = Object.keys(R); hidden = k[Math.floor(Math.random() * k.length)]; revealed = false; }
+      function draw(f, show, lit) {
+        var svg = g('p48-g'); while (svg.firstChild) svg.removeChild(svg.firstChild);
+        var add = function (n, a, t) { svg.appendChild(el(n, a, t)); };
+        add('rect', { x: 20, y: 56, width: 50, height: 128, rx: 4, 'class': 'f-panel s-line' });
+        add('text', { x: 45, y: 50, 'class': 't t-bold', 'text-anchor': 'middle' }, 'J1');
+        var swap = show && f === 'conn';
+        add('text', { x: 45, y: 85, 'class': 't-small' + (swap ? ' t-red' : ''), 'text-anchor': 'middle' }, swap ? '1 −' : '1 +');
+        add('text', { x: 45, y: 165, 'class': 't-small' + (swap ? ' t-red' : ''), 'text-anchor': 'middle' }, swap ? '2 +' : '2 −');
+        add('line', { x1: 70, y1: 80, x2: 180, y2: 80, 'class': 's-line', 'stroke-width': 2 });
+        add('rect', { x: 180, y: 70, width: 70, height: 20, 'class': 'f-panel s-line', 'stroke-width': 2 });
+        add('text', { x: 215, y: 62, 'class': 't-small', 'text-anchor': 'middle' }, 'R1 1 kΩ');
+        if (show && f === 'open') {
+          add('line', { x1: 250, y1: 80, x2: 290, y2: 80, 'class': 's-line', 'stroke-width': 2 });
+          add('line', { x1: 330, y1: 80, x2: 380, y2: 80, 'class': 's-line', 'stroke-width': 2 });
+          add('text', { x: 310, y: 85, 'class': 't t-red t-bold', 'text-anchor': 'middle' }, '✕');
+        } else {
+          add('line', { x1: 250, y1: 80, x2: 380, y2: 80, 'class': 's-line', 'stroke-width': 2 });
+        }
+        add('line', { x1: 380, y1: 80, x2: 380, y2: 104, 'class': 's-line', 'stroke-width': 2 });
+        var up = show && f === 'led';
+        var tri = up ? 'M366 132 L394 132 L380 106 Z' : 'M366 106 L394 106 L380 132 Z';
+        add('path', { d: tri, 'class': (lit ? 'f-red' : 'f-panel') + (up ? ' s-red' : ' s-line'), 'stroke-width': 2 });
+        add('line', { x1: 366, y1: up ? 106 : 132, x2: 394, y2: up ? 106 : 132, 'class': up ? 's-red' : 's-line', 'stroke-width': 2 });
+        if (lit) { add('path', { d: 'M400 112 l14 -8 m-5 0 l5 0 l0 4 M400 124 l14 -8 m-5 0 l5 0 l0 4', 'class': 's-red', fill: 'none', 'stroke-width': 1.5 }); }
+        add('text', { x: 358, y: 124, 'class': 't-small', 'text-anchor': 'end' }, 'D1 red LED');
+        add('line', { x1: 380, y1: 132, x2: 380, y2: 160, 'class': 's-line', 'stroke-width': 2 });
+        add('line', { x1: 380, y1: 160, x2: 70, y2: 160, 'class': 's-line', 'stroke-width': 2 });
+        if (show && f === 'bridge') {
+          add('path', { d: 'M380 80 H470 V160 H380', 'class': 's-red', fill: 'none', 'stroke-width': 3 });
+          add('text', { x: 478, y: 130, 'class': 't-small t-red' }, 'solder bridge');
+        }
+        [[130, 80, 130, 30, 'VIN'], [380, 80, 300, 30, 'LED_A'], [230, 160, 230, 208, 'GND']].forEach(function (p) {
+          add('line', { x1: p[0], y1: p[1], x2: p[2], y2: p[3] + (p[3] < p[1] ? 8 : -8), 'class': 's-line', 'stroke-width': 1.5, 'stroke-dasharray': '3 2' });
+          add('circle', { cx: p[2], cy: p[3], r: 8, 'class': 'f-amber s-line' });
+          add('circle', { cx: p[0], cy: p[1], r: 3.5, 'class': 'f-ink' });
+          add('text', { x: p[2] + 14, y: p[3] + 4, 'class': 't-small t-bold' }, 'TP ' + p[4]);
+        });
+      }
+      function calc() {
+        var sel = g('p48-f').value, myst = sel === 'mystery', f = myst ? hidden : sel, r = R[f];
+        g('p48-mc').style.display = myst ? 'flex' : 'none';
+        var show = !myst || revealed;
+        draw(f, show, r[3]);
+        g('p48-o1').textContent = fm(r[0], 2) + ' V';
+        g('p48-o2').textContent = fm(r[1], 2) + ' V';
+        g('p48-o3').textContent = fm(r[2], 2) + ' V';
+        g('p48-o4').textContent = fm(r[2], 1) + ' mA';
+        g('p48-o5').textContent = r[3] ? 'Lit' : 'Dark';
+        g('p48-o5').style.color = r[3] ? 'var(--green)' : 'var(--red)';
+        g('p48-v').textContent = !show ? 'Compare each pad with the prediction (4.50 V, 2.00 V, 2.50 V), decide which mistake fits, then reveal.'
+          : (myst ? 'The hidden mistake was ' + NAMES[f] + '. ' : '') + TXT[f];
+      }
+      g('p48-f').addEventListener('change', function () { if (g('p48-f').value === 'mystery') pick(); calc(); });
+      g('p48-new').addEventListener('click', function () { pick(); calc(); });
+      g('p48-rev').addEventListener('click', function () { revealed = true; calc(); });
+      calc();
+    })();
+    </script>
+
     <h2>Check the real mating plug before sending the board out</h2>
     <p>Print the layout at actual size and measure a known length on the paper to check printer scaling. Put the real header, mating plug and enclosure against it. Check lug clearance, cable exit, keyed orientation and pin 1 from the mating side. The connector can fit and pass DRC while its wiring diagram is reversed. For a two-wire power connector, name the positive and return leads and trace both to their nets before approving fabrication.</p>
     <p>Have another person trace the same path using the marked parts and printout, then write a first-power check for the probe pads. <a href="https://docs.kicad.org/master/en/getting_started_in_kicad/getting_started_in_kicad.html">KiCad’s guided first project</a> · <a href="p58-board-production-test.html">P58 known-good and known-faulty fixtures</a>.</p>
