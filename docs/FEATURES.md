@@ -293,7 +293,9 @@
   complete for a beginner; two small inconsistencies fixed (the burden-voltage resistance, the fuse-check line in the
   checklist). P04 read 1 Dec: the branch-current step now says how to put the meter in series on a breadboard (lift
   one leg, bridge the gap, which probe where), and the loaded potentiometer step gives the reading to expect
-  (about 0.67 V). Next: P05 onward.
+  (about 0.67 V). P184 read 1 Dec: its "Before this" pointed at P182, which comes later in the book; it now points
+  at P04's divider, and it says how to run the lesson from the three-cell pack. P03's pointer to P182 now says it
+  comes later. A scan found no other Foundation "Before this" link pointing forward. Next: P107, P05 onward.
 
 ## Does the course cover buck converters? Check for missing core topics (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov: "Do we have buck converter topic in our books? If you missed this meaning you would have missed many
