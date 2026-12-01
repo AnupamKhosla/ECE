@@ -796,4 +796,8 @@
   building-services and controls firms; a shortlist that feeds the C32 tracker) published 2 Dec. C37 (Part 3, data centres:
   building vs running them, operators' adverts, CBRE's data-centre apprentices, the citizenship rule, VU's free
   courses, a roster pay calculator) published 2 Dec (night), for the "make my previous career useful" goal.
+  Later 2 Dec: KAP for electrical apprentices (C27, C30, C35); C34 has 37 question types and a typed-answer mode; C36 a
+  dated SEEK snapshot of first-year HVAC and electrical adverts with applicant counts; C31 rechecked (no BMS
+  apprenticeships advertised; Schneider vendor apprenticeships from year 2); C23 security-to-electrical bridge; C32/C33
+  evidence on interview binders, polished IT pitches and code-heavy projects that count against applicants (item 5).
 
