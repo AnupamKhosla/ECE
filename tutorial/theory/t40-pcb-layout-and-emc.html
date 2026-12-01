@@ -21,6 +21,12 @@
 
     <h2>Every current has a return path</h2>
     <p>A loop includes both the outgoing conductor and the return. At high frequency the return tends to flow close to the signal on a nearby reference plane to reduce loop inductance. A gap in that plane can force a longer return and increase coupling. Treat the geometry as part of the circuit.</p>
+    <figure>
+      <svg viewBox="0 0 700 196" role="img" aria-label="Two top views of a board. Left: a signal trace from a driver to a receiver over a solid plane; its fast return current flows in the plane just under the trace, enclosing a small loop. Right: the same trace crosses a slot cut in the plane; the return current must detour round the end of the slot, enclosing a much larger loop.">
+        <text class="t t-small t-bold" x="20" y="18">solid plane under the trace</text><rect class="f-wash s-line" x="20" y="40" width="310" height="120" rx="4" style="stroke-width:1"/><rect class="f-panel s-line" x="30" y="68" width="30" height="24" rx="2" style="stroke-width:1.5"/><text class="t t-small" x="45" y="62" text-anchor="middle">driver</text><rect class="f-panel s-line" x="290" y="68" width="30" height="24" rx="2" style="stroke-width:1.5"/><text class="t t-small" x="305" y="62" text-anchor="middle">receiver</text><path class="f-red" d="M60 80 H290 V88 H60 Z" style="fill-opacity:.18"/><path class="s-blue" fill="none" d="M290 88 H60" style="stroke-width:2;stroke-dasharray:5 3"/><path class="s-accent" d="M60 80 H290" style="stroke-width:3"/><text class="t t-small t-bold" x="370" y="18">same trace over a slot</text><rect class="f-wash s-line" x="370" y="40" width="310" height="120" rx="4" style="stroke-width:1"/><rect class="f-panel s-line" x="380" y="68" width="30" height="24" rx="2" style="stroke-width:1.5"/><text class="t t-small" x="395" y="62" text-anchor="middle">driver</text><rect class="f-panel s-line" x="640" y="68" width="30" height="24" rx="2" style="stroke-width:1.5"/><text class="t t-small" x="655" y="62" text-anchor="middle">receiver</text><path class="f-red" d="M410 80 H640 V96 H540 V146 H510 V96 H410 Z" style="fill-opacity:.18"/><rect class="f-panel s-line" x="515" y="40" width="20" height="98" style="stroke-width:1"/><text class="t t-small t-bold" x="525" y="34" text-anchor="middle">slot in the plane</text><path class="s-blue" fill="none" d="M640 96 H540 V146 H510 V96 H410" style="stroke-width:2;stroke-dasharray:5 3"/><path class="s-accent" d="M410 80 H640" style="stroke-width:3"/><text class="t t-small" x="175" y="124" text-anchor="middle">return flows just under the trace:</text><text class="t t-small" x="175" y="140" text-anchor="middle">small loop (shaded)</text><text class="t t-small t-red t-bold" x="560" y="128">return must go</text><text class="t t-small t-red t-bold" x="560" y="144">round: big loop</text><path class="s-accent" d="M20 184 H50" style="stroke-width:3"/><text class="t t-small" x="56" y="188">signal trace on the top layer</text><path class="s-blue" d="M260 184 H290" style="stroke-width:2;stroke-dasharray:5 3"/><text class="t t-small" x="296" y="188">fast return current in the plane below</text>
+      </svg>
+      <figcaption>Figure 1. Loop area follows the return path. A larger loop has more inductance, radiates more and picks up more from nearby fields. Drawn for explanation.</figcaption>
+    </figure>
     <div class="photo-pair">
       <figure class="course-photo">
         <img src="../assets/photos/labs/pcb.jpg" width="960" height="933" loading="lazy" decoding="async" alt="Assembled OpenSeaMap data-logger PCB with connectors and a red configuration jumper">
@@ -50,10 +56,87 @@
 
     <h2>Check whether cable capacitance erases a pulse</h2>
     <p>For an open-drain training output, model the high transition as a resistor charging capacitance from near zero. With 4.7 kΩ and 150 pF, the time constant is 0.705 µs and a theoretical 70% threshold is reached in about 0.85 µs. At 700 pF, it takes about 3.96 µs. A 2 µs high pulse can disappear at the receiver even while the source is generating every pulse. The real threshold and edge-rate limits come from the part documentation. Check low-state sink current before changing the pull-up resistor.</p>
+
+    <h2 id="pulse">Watch cable capacitance eat a pulse</h2>
+    <p>The dashed line is what the open-drain output does; the blue curve is what arrives at the receiver input. The pull-up resistor charges the cable capacitance slowly; the transistor discharges it quickly. The receiver reads high only above its threshold. The defaults match the 150 pF example above; slide the capacitance to 700 pF.</p>
+    <div class="widget" id="t40-w">
+      <span class="label">Interactive · Open-drain pulse through cable capacitance</span>
+      <svg viewBox="0 0 600 180" id="t40-g" role="img" aria-label="Source pulse, receiver input voltage and received logic level against time." style="width:100%;height:auto;margin:6px 0"></svg>
+      <label>Cable and input capacitance <span class="out" id="t40-co">–</span><input type="range" id="t40-c" min="50" max="1500" step="10" value="150"></label>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.4em 1em">
+        <label>Pull-up, kΩ <input type="number" id="t40-r" value="4.7" step="0.1" min="0.1"></label>
+        <label>High pulse, µs <input type="number" id="t40-w2" value="2" step="0.1" min="0.1"></label>
+        <label>Threshold, % of supply <input type="number" id="t40-th" value="70" step="5" min="10" max="95"></label>
+        <label>Supply <select id="t40-v"><option value="3.3">3.3 V</option><option value="5" selected>5 V</option><option value="12">12 V</option><option value="24">24 V</option></select></label>
+      </div>
+      <div class="readings">
+        <div><small>Time constant RC</small><span class="out" id="t40-tau">–</span></div>
+        <div><small>Time to threshold</small><span class="out" id="t40-tt">–</span></div>
+        <div><small>High time received</small><span class="out" id="t40-rx">–</span></div>
+        <div><small>Sink current when low</small><span class="out" id="t40-i">–</span></div>
+      </div>
+      <p id="t40-v2"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function upd() {
+        var C = +g('t40-c').value, R = parseFloat(g('t40-r').value), W = parseFloat(g('t40-w2').value), th = parseFloat(g('t40-th').value) / 100, V = +g('t40-v').value;
+        g('t40-co').textContent = C + ' pF';
+        if ([R, W, th].some(isNaN) || R <= 0 || W <= 0 || th <= 0 || th >= 1) { g('t40-v2').textContent = 'Enter a pull-up and a pulse width above zero and a threshold between 10 and 95 %.'; return; }
+        var tau = R * C * 1e-3, tt = -tau * Math.log(1 - th), rx = W - tt, I = V / R;
+        g('t40-tau').textContent = tau.toFixed(3) + ' µs'; g('t40-tt').textContent = tt.toFixed(2) + ' µs';
+        g('t40-rx').textContent = rx > 0 ? rx.toFixed(2) + ' µs' : 'none'; g('t40-i').textContent = I.toFixed(2) + ' mA';
+        var T = 2 * W, t0 = 0.3 * W, t1 = 1.3 * W, tf = tau / 40;
+        var X = function (t) { return 60 + t / T * 520; }, Y = function (v) { return 120 - v * 96; };
+        var h = '<path class="s-line" d="M60 18 V120 H580" style="stroke-width:1"/>';
+        h += '<text class="t t-small" x="54" y="' + (Y(1) + 4) + '" text-anchor="end">' + V + ' V</text><text class="t t-small" x="54" y="124" text-anchor="end">0</text>';
+        h += '<path class="s-line" fill="none" d="M60 120 H' + X(t0).toFixed(1) + ' V' + Y(1) + ' H' + X(t1).toFixed(1) + ' V120 H580" style="stroke-width:1.5;stroke-dasharray:5 3"/>';
+        var pts = [], hi = [], vend = 1 - Math.exp(-(t1 - t0) / tau);
+        for (var k = 0; k <= 400; k++) {
+          var t = k / 400 * T, v = t < t0 ? 0 : t <= t1 ? 1 - Math.exp(-(t - t0) / tau) : vend * Math.exp(-(t - t1) / tf);
+          pts.push(X(t).toFixed(1) + ' ' + Y(v).toFixed(1)); hi.push(v >= th ? 1 : 0);
+        }
+        h += '<path class="s-blue" fill="none" d="M' + pts.join(' L') + '" style="stroke-width:2.5"/>';
+        h += '<path class="s-red" d="M60 ' + Y(th).toFixed(1) + ' H580" style="stroke-width:1;stroke-dasharray:3 3"/><text class="t t-small t-red" x="576" y="' + (Y(th) - 4).toFixed(1) + '" text-anchor="end">threshold ' + Math.round(th * 100) + ' %</text>';
+        var d = 'M60 166', prev = 0;
+        for (var j = 0; j <= 400; j++) { if (hi[j] !== prev) { d += ' H' + X(j / 400 * T).toFixed(1) + ' V' + (hi[j] ? 146 : 166); prev = hi[j]; } }
+        d += ' H580';
+        h += '<path class="s-accent" fill="none" d="' + d + '" style="stroke-width:2.5"/><text class="t t-small t-bold" x="4" y="160">received</text>';
+        h += '<text class="t t-small" x="580" y="178" text-anchor="end">' + T.toFixed(1) + ' µs</text><text class="t t-small" x="60" y="178">0</text>';
+        g('t40-g').innerHTML = h;
+        var msg;
+        if (rx <= 0) msg = 'The input never reaches the threshold during the ' + W + ' µs pulse, so the receiver sees nothing though the source sent it. Shorten the cable, reduce the capacitance, or use a stronger pull-up within the output\u2019s sink rating.';
+        else if (rx < 0.5 * W) msg = 'The receiver sees only ' + rx.toFixed(2) + ' µs of the ' + W + ' µs pulse. Less than half survives; a little more cable or a faster pulse rate will lose it.';
+        else msg = 'The input crosses the threshold after ' + tt.toFixed(2) + ' µs, so the receiver sees ' + rx.toFixed(2) + ' µs of the ' + W + ' µs pulse.';
+        msg += ' Pulling low, the output must sink ' + V + ' V \u00f7 ' + R + ' k\u03a9 \u2248 ' + I.toFixed(2) + ' mA; check that against its rating before lowering the resistor.';
+        g('t40-v2').textContent = msg;
+      }
+      g('t40-c').addEventListener('input', upd); g('t40-v').addEventListener('change', upd);
+      ['t40-r', 't40-w2', 't40-th'].forEach(function (id) { g(id).addEventListener('input', upd); }); upd();
+    })();
+    </script>
+
     <p>Hysteresis uses different rising and falling thresholds and reduces repeated crossings near a noisy switching point. It still requires the pulse to reach the proper threshold. A differential sensor interface measures the voltage between its paired conductors, subject to the receiver’s common-mode range and specified termination. Check sensor output type and receiver compatibility before substituting interfaces. <a href="https://www.ti.com/document-viewer/lit/html/scea046">Texas Instruments · Understanding Schmitt triggers</a> · <a href="../practice/p154-encoder-signal-integrity.html">P154 · Diagnose missed and extra encoder pulses</a>.</p>
 
     <h2>Design access before assembly</h2>
     <p>Leave space for a ground probe beside important test points. Use polarity and connector labels that can be read after the wires are installed. Keep switch-node copper compact on a converter according to its vendor layout example. Measure rail voltage and noise at a repeatable point. EMC performance still requires suitable emissions and immunity tests for the finished product. <a href="https://docs.kicad.org/master/en/getting_started_in_kicad/getting_started_in_kicad.html">KiCad layout walkthrough</a> · <a href="https://www.analog.com/media/en/training-seminars/tutorials/MT-101.pdf">Analog Devices · Decoupling techniques</a>.</p>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>A device draws an extra 20 mA for 50 ns from an ideal 100 nF capacitor. How far does the rail dip?</summary><div class="answer"><p>Q = 0.020 × 50 × 10<sup>−9</sup> = 1 nC, so ΔV = 1 nC ÷ 100 nF = <strong>10 mV</strong>, before inductance and resistance add their share.</p></div></details>
+    <details class="quiz"><summary>A sensor shares 0.05 Ω of return with a 2 A load. How much can its reference move?</summary><div class="answer"><p>2 × 0.05 = <strong>100 mV</strong>, plus L di/dt during each edge.</p></div></details>
+    <details class="quiz"><summary>A 0.5 A step rises in 50 ns through 10 nH. What voltage appears during the edge?</summary><div class="answer"><p>L di/dt = 10 × 10<sup>−9</sup> × 0.5 ÷ 50 × 10<sup>−9</sup> = <strong>100 mV</strong>.</p></div></details>
+    <details class="quiz"><summary>An open-drain line has 10 kΩ and 300 pF. How long until it reaches 70 % of the supply?</summary><div class="answer"><p>τ = 3 µs; t = −τ ln(0.3) ≈ 1.20 τ ≈ <strong>3.6 µs</strong>. A shorter high pulse is lost.</p></div></details>
+    <details class="quiz"><summary>A fast clock trace crosses a slot in the plane below. Why change the layout?</summary><div class="answer"><p>The return current <strong>has to detour round the slot</strong>, enlarging the loop. That raises inductance, emissions and pickup. Route round the slot or bridge it with a reference.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can trace the return path of a signal and spot a plane gap under it.</span></li>
+      <li><input type="checkbox"><span>I place decoupling capacitors to keep the current loop short, not just to add capacitance.</span></li>
+      <li><input type="checkbox"><span>I can estimate a shared-return drop and an L di/dt spike.</span></li>
+      <li><input type="checkbox"><span>I can work out whether an open-drain pulse survives a given cable capacitance.</span></li>
+      <li><input type="checkbox"><span>I use a short ground connection on the probe before blaming the board.</span></li>
+    </ul>
 
     <h2>Related lessons</h2>
     <ul>
