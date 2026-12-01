@@ -374,7 +374,9 @@
   1 Dec: C03 "Plate heat exchangers: read the four temperatures" (energy balance as a sensor check, approach, a
   clean-versus-fouled table at the same flows, a question) and "Check the dampers with three temperatures" (outside
   air fraction from return, outside and mixed air, when a sensor error swamps it, averaging sensors, a question).
-  Still not covered: the psychrometric chart itself.
+  Done 1 Dec: T45 Figure 4, a psychrometric chart computed from the Magnus formula around the warm-sensor example
+  (dew point, RH at 21 and 27 °C), with how heating, a cooling coil and mixing move across it. Not yet: enthalpy
+  lines on the chart and coil process exercises.
 
 ## T01 is wordy; get to the point, and separate the maths from its uses (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov, on T01 (charge, current, voltage): "here you have water analogy a lot of word way of explaining
