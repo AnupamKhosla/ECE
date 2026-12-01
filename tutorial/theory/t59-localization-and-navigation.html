@@ -23,6 +23,12 @@
     <p>For a differential-drive model, let L and R be signed wheel travel in metres over the same interval and b be the effective track width in metres. Forward centre travel is their average. The distance difference is the angle turned multiplied by the track width. Right travel greater than left travel turns the body anticlockwise in the convention x forward, y left, z up.</p>
     <div class="formula">s = (R + L) / 2 &nbsp; · &nbsp; Δθ = (R − L) / b</div>
     <p>If the robot is at heading θ, for straight travel add s cos θ to x and s sin θ to y. Under constant curvature for a nonzero turn, the centre follows an arc of radius s/Δθ. Therefore Δx = (s/Δθ)[sin(θ+Δθ) − sin θ] and Δy = (s/Δθ)[cos θ − cos(θ+Δθ)]. Turn in place gives s = 0. For short samples a midpoint heading θ + Δθ/2 approximates the arc. Use signed cumulative count differences with rollover handled in the counter’s numeric range.</p>
+    <figure>
+      <svg viewBox="0 0 700 220" role="img" aria-label="Top view of a differential-drive robot facing right, its left wheel at the top and right wheel at the bottom, track width b between them. The right wheel travels further (R) than the left (L), so the robot turns anticlockwise about the instantaneous centre of rotation on the axle line above it. The centre follows an arc of radius s over delta theta to a new heading. Formulas: s equals R plus L over 2; delta theta equals R minus L over b.">
+        <circle class="f-red" cx="200" cy="20" r="4"/><text class="t t-small t-red t-bold" x="208" y="18">ICR: centre of the turn</text><path class="s-line" d="M200 24 V214" style="stroke-width:1;stroke-dasharray:3 3"/><rect class="f-panel s-line" x="165" y="88" width="70" height="104" rx="6" style="stroke-width:1.5"/><rect class="f-ink" x="175" y="73" width="50" height="14" rx="3"/><rect class="f-ink" x="175" y="193" width="50" height="14" rx="3"/><path class="s-blue" d="M232 80 H292" style="stroke-width:2.5"/><path class="f-blue" d="M300 80 l-9 -4.5 v9 z"/><text class="t t-small t-bold t-blue" x="306" y="84">L</text><path class="s-blue" d="M232 200 H342" style="stroke-width:2.5"/><path class="f-blue" d="M350 200 l-9 -4.5 v9 z"/><text class="t t-small t-bold t-blue" x="356" y="204">R</text><path class="s-line" d="M140 80 V200 M134 80 H146 M134 200 H146" style="stroke-width:1.2"/><text class="t t-small t-bold" x="130" y="144" text-anchor="end">b</text><path class="s-line" d="M200 140 H244" style="stroke-width:1.5"/><path class="f-ink" d="M250 140 l-7 -3.5 v7 z"/><text class="t t-small" x="208" y="132">x</text><path class="s-accent" fill="none" d="M200 140 A120 120 0 0 0 256.3 126.0" style="stroke-width:2;stroke-dasharray:6 4"/><path class="s-accent" d="M256.3 126.0 L282.8 111.9" style="stroke-width:2"/><text class="t t-small t-bold" x="288.4" y="122.0">new heading</text><text class="t t-small" x="206" y="64">s ÷ Δθ</text><text class="t t-small t-bold" x="430" y="50">s = (R + L) ÷ 2, centre travel</text><text class="t t-small t-bold" x="430" y="74">Δθ = (R − L) ÷ b, turn in radians</text><text class="t t-small" x="430" y="104">R &gt; L: turns anticlockwise (to the left)</text><text class="t t-small" x="430" y="126">The centre follows an arc of radius s ÷ Δθ</text><text class="t t-small" x="430" y="148">R = −L: turns on the spot, s = 0</text><text class="t t-small" x="430" y="180">x forward, y left, z up</text>
+      </svg>
+      <figcaption>Figure 1. Two wheel distances give one centre distance and one turn. The turn is the difference divided by the track width, so an error in b scales every turn. Drawn for explanation.</figcaption>
+    </figure>
     <figure class="course-photo">
       <img src="../assets/photos/labs/ros.png" width="921" height="960" loading="lazy" decoding="async" alt="Two-wheel TurtleBot chassis supporting computing and sensor equipment">
       <figcaption>On a mobile chassis, measure wheel separation and the offset from the body frame to each sensor.<br><small>Photo by Auledas, scaled. <a href="https://commons.wikimedia.org/wiki/File:TurtleBot_2.png">Original</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</small></figcaption>
@@ -33,11 +39,105 @@
 
     <h2>Use continuous local motion and global corrections</h2>
     <p>In the common ROS frame tree, <code>odom → base_link</code> provides smooth short-term motion and may drift. <code>map → odom</code> corrects that drift relative to the map and may change abruptly. An observation from a lidar or camera needs a transform from its frame at the observation time. The base-to-sensor mount is typically static. A transform from the wrong instant gives especially visible offsets during turns.</p>
+    <figure>
+      <svg viewBox="0 0 700 174" role="img" aria-label="The ROS frame tree: map to odom to base_link to laser. Map to odom is published by the localizer, such as AMCL or SLAM; it corrects drift and can jump. Odom to base_link comes from wheel odometry and the IMU; it is smooth but drifts slowly. Base_link to laser comes from the mount drawing and is static.">
+        <rect class="f-wash s-line" x="20" y="24" width="120" height="40" rx="5" style="stroke-width:1.5"/><text class="t t-small t-bold" x="80" y="49" text-anchor="middle">map</text><path class="s-line" d="M140 44 H193" style="stroke-width:1.5"/><path class="f-ink" d="M200 44 l-7 -4 v8 z"/><rect class="f-panel s-line" x="200" y="24" width="120" height="40" rx="5" style="stroke-width:1.5"/><text class="t t-small t-bold" x="260" y="49" text-anchor="middle">odom</text><path class="s-line" d="M320 44 H373" style="stroke-width:1.5"/><path class="f-ink" d="M380 44 l-7 -4 v8 z"/><rect class="f-panel s-line" x="380" y="24" width="120" height="40" rx="5" style="stroke-width:1.5"/><text class="t t-small t-bold" x="440" y="49" text-anchor="middle">base_link</text><path class="s-line" d="M500 44 H553" style="stroke-width:1.5"/><path class="f-ink" d="M560 44 l-7 -4 v8 z"/><rect class="f-panel s-line" x="560" y="24" width="120" height="40" rx="5" style="stroke-width:1.5"/><text class="t t-small t-bold" x="620" y="49" text-anchor="middle">laser</text><path class="s-line" d="M170 50 V86" style="stroke-width:1;stroke-dasharray:3 2"/><text class="t t-small t-bold t-red" x="170" y="102" text-anchor="middle">map → odom</text><text class="t t-small" x="170" y="118" text-anchor="middle">localizer: AMCL or SLAM</text><text class="t t-small" x="170" y="134" text-anchor="middle">corrects drift; can jump</text><path class="s-line" d="M350 50 V86" style="stroke-width:1;stroke-dasharray:3 2"/><text class="t t-small t-bold t-blue" x="350" y="102" text-anchor="middle">odom → base_link</text><text class="t t-small" x="350" y="118" text-anchor="middle">wheel odometry, IMU</text><text class="t t-small" x="350" y="134" text-anchor="middle">smooth; drifts slowly</text><path class="s-line" d="M530 50 V86" style="stroke-width:1;stroke-dasharray:3 2"/><text class="t t-small t-bold " x="530" y="102" text-anchor="middle">base_link → laser</text><text class="t t-small" x="530" y="118" text-anchor="middle">the mount drawing</text><text class="t t-small" x="530" y="134" text-anchor="middle">static</text><text class="t t-small" x="20" y="164">A scan must be placed with the transforms at its own timestamp; the wrong instant smears it during turns.</text>
+      </svg>
+      <figcaption>Figure 2. Three transforms with three owners. A jump in map → odom is the localizer doing its job; a jump in odom → base_link is a fault. Drawn for explanation.</figcaption>
+    </figure>
     <p>Wheel scale error accumulates with distance. Unequal rolling radii produce drift in yaw during straight travel. An IMU can help estimate yaw rate, but gyro bias integrates into heading drift. Two estimates from the same encoders share errors. An estimator that treats them as independent can become overconfident. With a known map, a localizer such as AMCL compares laser observations with candidate poses. SLAM estimates both a map and robot poses when the map is being built. Revisiting a known place can correct drift accumulated earlier.</p>
+
+    <h2 id="square">Drive a square on bad odometry</h2>
+    <p>The robot drives a square by its own odometry: forward until the wheels say one side is done, then turn on the spot until they say 90°. Odometry always believes it came back to the start. Add the errors a real robot has and see where it actually ends. Then reverse the direction: the two kinds of heading error behave differently.</p>
+    <div class="widget" id="t59-w">
+      <span class="label">Interactive · Square test with odometry errors</span>
+      <svg viewBox="0 0 600 300" id="t59-g" role="img" aria-label="The square the odometry believes it drove, dashed, and the path the robot actually took, with the gap between the true end point and the start." style="width:100%;height:auto;margin:6px 0"></svg>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.4em 1em">
+        <label>Wheel scale error <span class="out" id="t59-sco">–</span><input type="range" id="t59-sc" min="-5" max="5" step="0.1" value="0"></label>
+        <label>Right larger than left <span class="out" id="t59-mmo">–</span><input type="range" id="t59-mm" min="-2" max="2" step="0.05" value="-0.5"></label>
+        <label>True track wider than assumed <span class="out" id="t59-two">–</span><input type="range" id="t59-tw" min="-10" max="10" step="0.5" value="2"></label>
+        <label>Side length, m <input type="number" id="t59-L" value="2" min="0.2" step="0.5"></label>
+        <label>Assumed track width, m <input type="number" id="t59-b" value="0.3" min="0.05" step="0.05"></label>
+        <label>Direction <select id="t59-d"><option value="1" selected>anticlockwise (left turns)</option><option value="-1">clockwise (right turns)</option></select></label>
+      </div>
+      <div class="readings">
+        <div><small>First corner, true turn</small><span class="out" id="t59-c1">–</span></div>
+        <div><small>Heading error at the end</small><span class="out" id="t59-he">–</span></div>
+        <div><small>Distance from the start</small><span class="out" id="t59-pe">–</span></div>
+      </div>
+      <p id="t59-v"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function upd() {
+        var sc = +g('t59-sc').value / 100, mm = +g('t59-mm').value / 100, tw = +g('t59-tw').value / 100, side = parseFloat(g('t59-L').value), b0 = parseFloat(g('t59-b').value), dir = +g('t59-d').value;
+        g('t59-sco').textContent = (sc >= 0 ? '+' : '\u2212') + Math.abs(sc * 100).toFixed(1) + ' %';
+        g('t59-mmo').textContent = (mm >= 0 ? '+' : '\u2212') + Math.abs(mm * 100).toFixed(2) + ' %';
+        g('t59-two').textContent = (tw >= 0 ? '+' : '\u2212') + Math.abs(tw * 100).toFixed(1) + ' %';
+        if (isNaN(side) || isNaN(b0) || side <= 0 || b0 <= 0) { g('t59-v').textContent = 'Enter a side length and a track width above zero.'; return; }
+        var r0 = 0.05, rL = r0 * (1 + sc) * (1 - mm / 2), rR = r0 * (1 + sc) * (1 + mm / 2), b = b0 * (1 + tw);
+        var x = 0, y = 0, th = 0, pts = [[0, 0]], c1 = null;
+        function step(L, R) {
+          for (var i = 0; i < 30; i++) {
+            var l = L / 30, r = R / 30, s = (l + r) / 2, d = (r - l) / b;
+            if (Math.abs(d) < 1e-12) { x += s * Math.cos(th); y += s * Math.sin(th); }
+            else { x += s / d * (Math.sin(th + d) - Math.sin(th)); y += s / d * (Math.cos(th) - Math.cos(th + d)); }
+            th += d; pts.push([x, y]);
+          }
+        }
+        var phi = side / r0, psi = Math.PI / 2 * b0 / (2 * r0);
+        for (var k = 0; k < 4; k++) { step(rL * phi, rR * phi); var t0 = th; step(-dir * rL * psi, dir * rR * psi); if (k === 0) c1 = (th - t0) * 180 / Math.PI; }
+        var he = (th - dir * 2 * Math.PI) * 180 / Math.PI, pe = Math.hypot(x, y);
+        var sq = [[0, 0], [side, 0], [side, dir * side], [0, dir * side], [0, 0]];
+        var all = pts.concat(sq), x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+        all.forEach(function (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
+        var k2 = Math.min(540 / (x1 - x0), 250 / (y1 - y0)), ox = 300 - (x0 + x1) / 2 * k2, oy = 150 + (y0 + y1) / 2 * k2;
+        var P = function (p) { return (ox + p[0] * k2).toFixed(1) + ' ' + (oy - p[1] * k2).toFixed(1); };
+        var h = '<path class="s-line" fill="none" d="M' + sq.map(P).join(' L') + '" style="stroke-width:1.5;stroke-dasharray:6 4"/>';
+        h += '<path class="s-blue" fill="none" d="M' + pts.map(P).join(' L') + '" style="stroke-width:2.5"/>';
+        h += '<circle class="f-ink" cx="' + P([0, 0]).split(' ')[0] + '" cy="' + P([0, 0]).split(' ')[1] + '" r="4"/>';
+        var e = P([x, y]).split(' ');
+        h += '<path class="s-red" d="M' + P([0, 0]) + ' L' + P([x, y]) + '" style="stroke-width:1.5;stroke-dasharray:3 2"/><circle class="f-red" cx="' + e[0] + '" cy="' + e[1] + '" r="5"/>';
+        var lab = P([0, 0]).split(' ');
+        h += '<text class="t t-small t-bold" x="' + (+lab[0] - 8) + '" y="' + (+lab[1] + (dir > 0 ? 18 : -10)) + '" text-anchor="end">start</text>';
+        h += '<text class="t t-small t-red t-bold" x="' + (+e[0] + 8) + '" y="' + (+e[1] + 4) + '">true end</text>';
+        h += '<text class="t t-small" x="590" y="292" text-anchor="end">dashed: what odometry believes · blue: where the robot went</text>';
+        g('t59-g').innerHTML = h;
+        g('t59-c1').textContent = (Math.abs(c1)).toFixed(1) + '\u00b0'; g('t59-he').textContent = (he >= 0 ? '+' : '\u2212') + Math.abs(he).toFixed(1) + '\u00b0'; g('t59-pe').textContent = pe < 0.01 ? (pe * 1000).toFixed(1) + ' mm' : pe.toFixed(2) + ' m';
+        var v = 'Odometry reports a perfect return; the robot is really ' + (pe < 0.01 ? (pe * 1000).toFixed(1) + ' mm' : pe.toFixed(2) + ' m') + ' from the start. ';
+        var why = [];
+        if (Math.abs(tw) > 0) why.push('a track width ' + Math.abs(tw * 100).toFixed(1) + ' % ' + (tw > 0 ? 'wider' : 'narrower') + ' than assumed makes every corner ' + Math.abs(c1).toFixed(1) + '\u00b0 instead of 90\u00b0, in either direction');
+        if (Math.abs(mm) > 0) why.push('unequal wheel radii bend every side ' + (mm > 0 ? 'to the left' : 'to the right') + ', which adds to the corners one way round and subtracts the other way');
+        if (Math.abs(sc) > 0) why.push('a scale error stretches or shrinks each side by ' + Math.abs(sc * 100).toFixed(1) + ' %, but alone does not bend the path');
+        v += why.length ? 'Here ' + why.join('; ') + '. Run both directions and compare: that is how the two heading errors are told apart before correcting b and the wheel radii.' : 'With no errors the true path closes the square.';
+        g('t59-v').textContent = v;
+      }
+      ['t59-sc', 't59-mm', 't59-tw', 't59-L', 't59-b'].forEach(function (id) { g(id).addEventListener('input', upd); }); g('t59-d').addEventListener('change', upd); upd();
+    })();
+    </script>
+
 
     <h2>Distinguish an unreachable goal from poor tracking</h2>
     <p>A global planner looks for a route through traversable space. A controller follows it while accounting for current motion and nearby obstacles. A costmap describes occupied areas and clearance costs. Use the actual footprint including payload. Compare goal acceptance, global path, velocity commands, odometry and stopping evidence in that order. A valid global path can still fail if the local path is blocked, the wheel scale is wrong or the drive stops receiving fresh commands. See <a href="t64-robot-maps-costmaps-and-route-search.html">T64 · Costmaps and route search</a> for a clearance calculation and layer diagnostics.</p>
     <p>Navigation obstacle avoidance supports the task. For industrial vehicles the operating zone, stopping performance and protective functions are separately assessed for their intended use. <a href="https://docs.nav2.org/rolling/configuration_and_development/first_time_robot_setup_guide/transformation/setup_transforms/">Nav2 frame guide</a> · <a href="https://control.ros.org/jazzy/doc/ros2_controllers/diff_drive_controller/doc/userdoc.html">ros2_control differential drive</a> · <a href="https://www.iso.org/standard/83545.html">ISO driverless industrial trucks scope</a>.</p>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>In one interval L = 0.98 m and R = 1.02 m, with b = 0.40 m. What are s and Δθ?</summary><div class="answer"><p>s = (1.02 + 0.98) ÷ 2 = <strong>1.00 m</strong>; Δθ = 0.04 ÷ 0.40 = <strong>0.1 rad</strong> ≈ 5.7°, anticlockwise.</p></div></details>
+    <details class="quiz"><summary>L = −0.157 m and R = +0.157 m, with b = 0.40 m. What did the robot do?</summary><div class="answer"><p>It turned on the spot: s = 0 and Δθ = 0.314 ÷ 0.40 ≈ 0.785 rad = <strong>45° anticlockwise</strong>.</p></div></details>
+    <details class="quiz"><summary>The robot drives straight, yet its heading estimate slowly turns. What do you suspect first?</summary><div class="answer"><p><strong>Unequal wheel radii</strong>. A track-width error only matters when the wheels travel different distances, so it shows up in turns.</p></div></details>
+    <details class="quiz"><summary>map → odom jumps by 0.2 m while the robot is still. Is that a fault?</summary><div class="answer"><p><strong>Not by itself.</strong> The localizer is correcting drift. Check that the corrected pose agrees with the map and the scan; a jump in odom → base_link would be a fault.</p></div></details>
+    <details class="quiz"><summary>A global path exists, but the robot stops short of the goal. In what order do you check?</summary><div class="answer"><p><strong>Goal acceptance, global path, velocity commands, odometry, then stopping evidence</strong>. Each step shows whether the next layer received what it needed.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can compute centre travel and heading change from two wheel distances and the track width.</span></li>
+      <li><input type="checkbox"><span>I can tell a scale error, a radius mismatch and a track-width error apart by how the path goes wrong.</span></li>
+      <li><input type="checkbox"><span>I can name who publishes map → odom, odom → base_link and base_link → sensor, and which may jump.</span></li>
+      <li><input type="checkbox"><span>I check that each observation is transformed at its own timestamp.</span></li>
+      <li><input type="checkbox"><span>I separate an unreachable goal from poor tracking by checking each layer in order.</span></li>
+    </ul>
+
 
     <p><a href="../practice/p140-wheel-odometry.html">P140 · Verify scale and track width</a> · <a href="t63-robot-state-estimation.html">T63 · Calculate a sensor fusion update</a> · <a href="../practice/p141-ros2-mobile-bringup.html">P141 · Diagnose a live software simulation</a>.</p>
   </main>
