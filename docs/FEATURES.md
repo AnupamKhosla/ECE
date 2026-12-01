@@ -218,7 +218,9 @@
   P51 (two-point calibration checker), P56 (hidden-fault actuator chain), P82 (IO-Link decode-and-validate trainer),
   P89 (ten-item count simulator) and C25 (layers-and-owners drawing, applicants chart, advert-to-evidence exercise).
   BMS P127 (route map, point record, next-stage finder) and C22 (crowd-by-route chart, advert triage, weekly log) done
-  1 Dec. Next: the thin theory chapters.
+  1 Dec. Thin theory chapters done 1 Dec: T42, T35, T38, T52, T53, T30, T39, T32, T36, T37, T40, T41, T43 and T44
+  (drawings of each idea, a calculator, simulator or hidden-fault trainer per chapter, questions and checklists).
+  Next: T47–T51, T57, robotics T58–T69, then T20, T22 and T75.
 
 ## A beginner tutorial to follow from the start, with clickable parts (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov, after starting P01 as a first-time reader: P01 says "Start with a meter and one AA or AAA cell. Add a
