@@ -5,7 +5,9 @@
   var path = location.pathname;
   var inSub = /\/(practice|theory|career|reference|welding)\/[^\/]*$/.test(path);
   var ROOT = inSub ? "../" : "";
-  var here = inSub ? path.split("/").slice(-2).join("/") : "index.html";
+  // Cloudflare Pages (ecelab.pages.dev) serves /theory/t73-x.html as /theory/t73-x, so add ".html" back.
+  var leaf = path.split("/").slice(-2).join("/");
+  var here = !inSub ? "index.html" : /\.html$/.test(leaf) ? leaf : leaf + ".html";
   var LOCAL = /^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(location.hostname);
   var fromFile = location.protocol === "file:";
 

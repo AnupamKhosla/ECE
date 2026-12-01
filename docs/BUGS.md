@@ -16,6 +16,19 @@ a higher priority.
   mode and #b5bcc6 → #c3c9d1 in dark, so it is only slightly dimmer than the main text (global small-text rule).
   `node --test tests/theme.test.mjs` passes.
 
+## On ecelab.pages.dev chapters lost their sidebar mark, pager and progress (found 2026-12-01) — fixed
+- Not reported by the owner; found on 1 Dec ~20:00 IST testing the new free address (docs/FEATURES.md, "Free web
+  address(es)"). Cloudflare Pages always serves `/theory/t73-x.html` as `/theory/t73-x` (it redirects the .html form),
+  and app.js found the open chapter by the address's file name with ".html", so on that host no chapter was "current":
+  no sidebar mark, book colour, previous/next links or progress ticks. GitHub Pages and Firebase keep ".html".
+- Fixed 1 Dec: app.js adds ".html" back when the address has none. Tested on ecelab.pages.dev after the deploy.
+
+## The home page's "recent" box on the free copies (found 2026-12-01) — open, small
+- The hub's recently-updated list (app.js, `#feed`) sorts chapters by each file's Last-Modified header. Cloudflare
+  Pages sends none, so on ecelab.pages.dev the box says "Chapters will appear here as they are written." Firebase and
+  GitHub Pages send the deploy time for every file, so there the list is 12 chapters with the same time rather than
+  the ones really changed last. A true list needs the dates from git (for example written into toc.js by a script).
+
 ## The 95th-percentile cycle time was printed as "P155" (found while reviewing P146, 2026-12-01) — fixed
 - Not reported by the owner; found on 1 Dec while adding widgets to P146. Sixteen places in T68, P146, P165 and P137
   wrote "P155" (the stop-and-restart lesson's number) where they meant P95, the 95th-percentile cycle time, for
