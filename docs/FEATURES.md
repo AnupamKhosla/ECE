@@ -119,7 +119,8 @@
   check: the flyback converter (T21), triac outputs (T34), the PLL (T25), control-valve authority (T45), setpoint reset
   (T56), plate heat exchangers and the three-temperature damper check (C03), each linked both ways to its lessons.
   A 390 px phone check then compacted the new T56 and C03 tables so they fit without scrolling. Added 12:45–13:00
-  IST: a computed psychrometric chart in T45 (linked from T18) and cooling-coil condensate in C03.
+  IST: a computed psychrometric chart in T45 (linked from T18), and cooling-coil condensate and enthalpy changeover
+  in numbers in C03.
 
 ## Is BMS the final target, or what should the ultimate goal be? (owner, question, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov: "you also need to tell me if BMS is our final target or what should be my ultimater goal? you may go
@@ -378,8 +379,9 @@
   Done 1 Dec: T45 Figure 4, a psychrometric chart computed from the Magnus formula around the warm-sensor example
   (dew point, RH at 21 and 27 °C), with how heating, a cooling coil and mixing move across it, a question, and a link
   from T18. C03 "How much water a cooling coil makes" (2.0 m³/s from 26 °C 50 % to 13 °C 95 % condenses about 14 L/h;
-  latent about 10 kW beside 31 kW sensible), a blocked-drain row in the fault table and a question. Not yet: enthalpy
-  lines on the chart.
+  latent about 10 kW beside 31 kW sensible), a blocked-drain row in the fault table and a question. C03 "Enthalpy in
+  numbers" (20 °C 90 % outside air carries about 54 kJ/kg against 48 for 24 °C 50 % return, so an enthalpy economiser
+  stays shut where a dry-bulb one opens). Not yet: enthalpy lines drawn on the chart.
 
 ## T01 is wordy; get to the point, and separate the maths from its uses (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov, on T01 (charge, current, voltage): "here you have water analogy a lot of word way of explaining
