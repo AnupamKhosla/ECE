@@ -37,13 +37,108 @@
       </tbody>
     </table></div>
     <p>The discrepancy <i>e</i> is the <b>innovation</b>. Divide it by √<i>S</i> to report the signed discrepancy in standard deviations. The gain <i>K</i> is unitless. Larger predicted uncertainty puts more weight on an observation of a given quality. Larger observation variance puts less weight on it. <a href="https://sreal.ucf.edu/wp-content/uploads/2017/02/kalman_intro.pdf">Welch and Bishop · An Introduction to the Kalman Filter</a>.</p>
+    <figure>
+      <svg viewBox="0 0 700 222" role="img" aria-label="The scalar filter cycle. Predict: x minus equals x plus u, P minus equals P plus Q. Compare: the innovation e equals z minus x minus, and S equals P minus plus R. Gate: is the absolute value of e divided by the square root of S at most 3? If yes, update: K equals P minus over S, x equals x minus plus K e, P equals one minus K times P minus, then go to the next step. If no, reject and log, keep x minus and P minus, and predict again; the same happens when there is no landmark.">
+        <rect class="f-panel s-line" x="10" y="50" width="150" height="65" rx="5" style="stroke-width:1.5"/><text class="t t-small t-bold" x="85.0" y="69" text-anchor="middle">predict</text><text class="t t-small" x="85.0" y="84" text-anchor="middle">x⁻ = x + u</text><text class="t t-small" x="85.0" y="99" text-anchor="middle">P⁻ = P + Q</text><rect class="f-panel s-line" x="190" y="50" width="150" height="65" rx="5" style="stroke-width:1.5"/><text class="t t-small t-bold" x="265.0" y="69" text-anchor="middle">compare</text><text class="t t-small" x="265.0" y="84" text-anchor="middle">e = z − x⁻</text><text class="t t-small" x="265.0" y="99" text-anchor="middle">S = P⁻ + R</text><rect class="f-panel s-line" x="370" y="50" width="150" height="65" rx="5" style="stroke-width:1.5"/><text class="t t-small t-bold" x="445.0" y="69" text-anchor="middle">gate</text><text class="t t-small" x="445.0" y="84" text-anchor="middle">|e| ÷ √S ≤ 3 ?</text><text class="t t-small" x="445.0" y="99" text-anchor="middle"></text><rect class="f-panel s-line" x="550" y="50" width="140" height="80" rx="5" style="stroke-width:1.5"/><text class="t t-small t-bold t-blue" x="620.0" y="69" text-anchor="middle">update</text><text class="t t-small" x="620.0" y="84" text-anchor="middle">K = P⁻ ÷ S</text><text class="t t-small" x="620.0" y="99" text-anchor="middle">x = x⁻ + K e</text><text class="t t-small" x="620.0" y="114" text-anchor="middle">P = (1 − K) P⁻</text><rect class="f-panel s-line" x="370" y="140" width="150" height="50" rx="5" style="stroke-width:1.5"/><text class="t t-small t-bold t-red" x="445.0" y="159" text-anchor="middle">reject and log</text><text class="t t-small" x="445.0" y="174" text-anchor="middle">keep x⁻ and P⁻</text><path class="s-line" d="M160 80 H183" style="stroke-width:1.5"/><path class="f-ink" d="M190 80 l-7 -4 v8 z"/><path class="s-line" d="M340 80 H363" style="stroke-width:1.5"/><path class="f-ink" d="M370 80 l-7 -4 v8 z"/><path class="s-line" d="M520 80 H543" style="stroke-width:1.5"/><path class="f-ink" d="M550 80 l-7 -4 v8 z"/><text class="t t-small t-bold" x="533" y="72" text-anchor="middle">yes</text><path class="s-line" d="M445 115 V133" style="stroke-width:1.5"/><path class="f-ink" d="M445 140 l-4 -7 h8 z"/><text class="t t-small t-bold" x="452" y="130">no</text><path class="s-blue" d="M620 50 V22 H85 V43" fill="none" style="stroke-width:1.5"/><path class="f-blue" d="M85 50 l-4 -7 h8 z"/><text class="t t-small t-blue" x="350" y="16" text-anchor="middle">next step</text><path class="s-line" d="M370 160 H85 V117" fill="none" style="stroke-width:1.2;stroke-dasharray:5 3"/><path class="f-ink" d="M85 111 l-4 7 h8 z"/><text class="t t-small" x="230" y="154" text-anchor="middle">no landmark, or rejected: predict again</text><text class="t t-small" x="10" y="214">Q grows the uncertainty every step; only an accepted observation shrinks it.</text>
+      </svg>
+      <figcaption>Figure 1. One step of the scalar filter on the rail. The 3σ gate is the training threshold; real thresholds are chosen and validated for the sensor. Drawn for explanation.</figcaption>
+    </figure>
 
     <h2>Work one correction and one rejection</h2>
     <p>You expect position 2.20 m with standard deviation 0.12 m. A correctly identified landmark reports 2.05 m with standard deviation 0.09 m. Compute <i>S</i> = 0.0144 + 0.0081 = 0.0225 m². The innovation is −0.15 m, one combined standard deviation. The gain is 0.64, the corrected estimate is 2.104 m and the updated standard deviation is √(0.36 × 0.0144) = 0.072 m.</p>
     <p>Replay the same prediction with a decoded landmark at 2.80 m. The innovation becomes +0.60 m or +4 combined standard deviations. A 3σ gate would log and reject it. Repeated rejections could indicate that the prediction has drifted outside the filter’s assumptions. Compare the timestamp and landmarks against an independent reference before declaring the observations faulty. The threshold in this example is for the scalar lab. Choose and validate thresholds for the actual sensor, dimension and operating conditions.</p>
 
+    <h2 id="fuse">Fuse one landmark, then lose them</h2>
+    <p>Part A works one update. The defaults are the example above; change the landmark to 2.80 m to see the rejection. The curves are the prediction, the observation and the result, each drawn with its own spread. Part B repeats the cycle along the rail, with a landmark every few steps and a gap where they disappear.</p>
+    <div class="widget" id="t63-w">
+      <span class="label">Interactive · Scalar Kalman update on a rail</span>
+      <p style="margin:.2em 0"><b>A. One update</b></p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.4em 1em">
+        <label>Prediction x⁻, m <input type="number" id="t63-xp" value="2.2" step="0.01"></label>
+        <label>Prediction σ, m <input type="number" id="t63-sp" value="0.12" min="0.001" step="0.01"></label>
+        <label>Landmark z, m <input type="number" id="t63-z" value="2.05" step="0.05"></label>
+        <label>Landmark σ, m <input type="number" id="t63-sz" value="0.09" min="0.001" step="0.01"></label>
+        <label>Gate, σ <input type="number" id="t63-gt" value="3" min="0.5" step="0.5"></label>
+      </div>
+      <svg viewBox="0 0 600 156" id="t63-g" role="img" aria-label="Bell curves for the prediction, the landmark observation and the corrected estimate along the rail." style="width:100%;height:auto;margin:6px 0"></svg>
+      <div class="readings">
+        <div><small>Innovation e</small><span class="out" id="t63-e">–</span></div>
+        <div><small>In combined σ</small><span class="out" id="t63-ns">–</span></div>
+        <div><small>Gain K</small><span class="out" id="t63-k">–</span></div>
+        <div><small>Estimate</small><span class="out" id="t63-x">–</span></div>
+        <div><small>Estimate σ</small><span class="out" id="t63-s">–</span></div>
+      </div>
+      <p id="t63-v"></p>
+      <p style="margin:.8em 0 .2em"><b>B. Forty steps along the rail</b></p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.4em 1em">
+        <label>Travel σ per step, m <input type="number" id="t63-q" value="0.02" min="0" step="0.005"></label>
+        <label>Landmark every, steps <input type="number" id="t63-ev" value="5" min="1" step="1"></label>
+        <label>No landmarks from step <input type="number" id="t63-d0" value="15" min="0" max="40" step="1"></label>
+        <label>to step <input type="number" id="t63-d1" value="30" min="0" max="40" step="1"></label>
+      </div>
+      <svg viewBox="0 0 600 150" id="t63-gb" role="img" aria-label="The estimate's standard deviation over forty steps: it grows with every prediction, drops at each accepted landmark and climbs through the gap." style="width:100%;height:auto;margin:6px 0"></svg>
+      <p id="t63-vb"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function n(id) { return parseFloat(g(id).value); }
+      function bell(m, sd, X, Y, hmax, sMin) { var p = [], k; for (k = -40; k <= 40; k++) { var x = m + k / 10 * sd; p.push(X(x).toFixed(1) + ' ' + Y(Math.exp(-0.5 * (k / 10) * (k / 10)) * hmax * sMin / sd).toFixed(1)); } return 'M' + p.join(' L'); }
+      function updA() {
+        var xp = n('t63-xp'), sp = n('t63-sp'), z = n('t63-z'), sz = n('t63-sz'), gt = n('t63-gt');
+        if ([xp, sp, z, sz, gt].some(isNaN) || sp <= 0 || sz <= 0) { g('t63-v').textContent = 'Enter numbers, with both spreads above zero.'; return; }
+        var P = sp * sp, R = sz * sz, S = P + R, e = z - xp, ns = e / Math.sqrt(S), ok = Math.abs(ns) <= gt;
+        var K = ok ? P / S : 0, x = xp + K * e, Pn = (1 - K) * P, sn = Math.sqrt(Pn);
+        g('t63-e').textContent = (e >= 0 ? '+' : '\u2212') + Math.abs(e).toFixed(3) + ' m'; g('t63-ns').textContent = (ns >= 0 ? '+' : '\u2212') + Math.abs(ns).toFixed(2) + ' \u03c3';
+        g('t63-k').textContent = ok ? K.toFixed(2) : 'rejected'; g('t63-x').textContent = x.toFixed(3) + ' m'; g('t63-s').textContent = sn.toFixed(3) + ' m';
+        var lo = Math.min(xp - 4 * sp, z - 4 * sz), hi = Math.max(xp + 4 * sp, z + 4 * sz), X = function (v) { return 30 + (v - lo) / (hi - lo) * 540; }, Y = function (h) { return 120 - h; };
+        var sMin = Math.min(sp, sz, sn), h = '<path class="s-line" d="M30 120 H570" style="stroke-width:1"/>';
+        h += '<path class="s-blue" fill="none" d="' + bell(xp, sp, X, Y, 100, sMin) + '" style="stroke-width:2;stroke-dasharray:6 4"/>';
+        h += '<path class="s-red" fill="none" d="' + bell(z, sz, X, Y, 100, sMin) + '" style="stroke-width:2' + (ok ? '' : ';stroke-dasharray:2 3') + '"/>';
+        if (ok) h += '<path class="s-line" fill="none" d="' + bell(x, sn, X, Y, 100, sMin) + '" style="stroke-width:3"/>';
+        [[xp, 'prediction', 't-blue'], [z, ok ? 'landmark' : 'landmark (rejected)', 't-red']].forEach(function (L, i) { h += '<text class="t t-small t-bold ' + L[2] + '" x="' + X(L[0]).toFixed(1) + '" y="' + (136 + i * 12) + '" text-anchor="middle">' + L[1] + '</text>'; });
+        if (ok) h += '<text class="t t-small t-bold" x="' + X(x).toFixed(1) + '" y="14" text-anchor="middle">result</text>';
+        g('t63-g').innerHTML = h;
+        var v = 'S = ' + P.toFixed(4) + ' + ' + R.toFixed(4) + ' = ' + S.toFixed(4) + ' m\u00b2, so the innovation of ' + e.toFixed(3) + ' m is ' + Math.abs(ns).toFixed(2) + ' combined standard deviations. ';
+        v += ok ? 'Inside the ' + gt + '\u03c3 gate: K = ' + P.toFixed(4) + ' \u00f7 ' + S.toFixed(4) + ' = ' + K.toFixed(2) + ', estimate ' + xp + ' + ' + K.toFixed(2) + ' \u00d7 ' + e.toFixed(3) + ' = ' + x.toFixed(3) + ' m, \u03c3 ' + sn.toFixed(3) + ' m, narrower than either input.' : 'Outside the ' + gt + '\u03c3 gate: log it and keep the prediction. If rejections repeat, check timestamps and landmark identity against an independent reference before blaming the sensor.';
+        g('t63-v').textContent = v;
+      }
+      function updB() {
+        var q = n('t63-q'), ev = Math.round(n('t63-ev')), d0 = n('t63-d0'), d1 = n('t63-d1'), sz = n('t63-sz');
+        if ([q, ev, d0, d1, sz].some(isNaN) || ev < 1 || sz <= 0) { g('t63-vb').textContent = 'Enter a travel spread, a landmark interval of at least 1 and a landmark \u03c3 above zero.'; return; }
+        var P = 0.01, R = sz * sz, pts = [], peak = 0, gapPeak = 0;
+        for (var k = 1; k <= 40; k++) {
+          P += q * q; pts.push([k, Math.sqrt(P)]);
+          if (k >= d0 && k <= d1) gapPeak = Math.max(gapPeak, Math.sqrt(P));
+          if (k % ev === 0 && !(k >= d0 && k <= d1)) { P = P * R / (P + R); pts.push([k, Math.sqrt(P)]); }
+          peak = Math.max(peak, pts[pts.length - 2] ? pts[pts.length - 2][1] : Math.sqrt(P));
+        }
+        var ym = Math.max.apply(null, pts.map(function (p) { return p[1]; })) * 1.15, X = function (k) { return 50 + k / 40 * 530; }, Y = function (v) { return 125 - v / ym * 110; };
+        var h = '';
+        if (d1 >= d0) h += '<rect class="f-amber" x="' + X(Math.max(0, d0)).toFixed(1) + '" y="12" width="' + (X(Math.min(40, d1)) - X(Math.max(0, d0))).toFixed(1) + '" height="113" style="fill-opacity:.25"/><text class="t t-small t-bold" x="' + ((X(d0) + X(d1)) / 2).toFixed(1) + '" y="26" text-anchor="middle">no landmarks</text>';
+        h += '<path class="s-line" d="M50 10 V125 H585" style="stroke-width:1"/>';
+        h += '<path class="s-blue" fill="none" d="M' + X(0) + ' ' + Y(0.1).toFixed(1) + ' L' + pts.map(function (p) { return X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1); }).join(' L') + '" style="stroke-width:2"/>';
+        h += '<text class="t t-small" x="44" y="' + (Y(ym / 1.15) + 4).toFixed(1) + '" text-anchor="end">' + (ym / 1.15).toFixed(2) + '</text><text class="t t-small" x="44" y="129" text-anchor="end">0</text>';
+        h += '<text class="t t-small" x="585" y="142" text-anchor="end">step</text><text class="t t-small" x="56" y="14">\u03c3, m</text>';
+        g('t63-gb').innerHTML = h;
+        var last = pts[pts.length - 1][1];
+        g('t63-vb').textContent = 'Each step adds ' + (q * q).toFixed(5) + ' m\u00b2 of variance; each accepted landmark pulls the spread back down. Through the gap it climbs to about ' + gapPeak.toFixed(3) + ' m, then the first landmark afterwards removes most of it. It ends at ' + last.toFixed(3) + ' m. A filter whose \u03c3 does not grow through a gap, or does not shrink afterwards, has a model that does not match the robot.';
+      }
+      ['t63-xp', 't63-sp', 't63-z', 't63-gt'].forEach(function (id) { g(id).addEventListener('input', updA); });
+      g('t63-sz').addEventListener('input', function () { updA(); updB(); });
+      ['t63-q', 't63-ev', 't63-d0', 't63-d1'].forEach(function (id) { g(id).addEventListener('input', updB); }); updA(); updB();
+    })();
+    </script>
+
+
     <h2>Carry the idea into a moving robot</h2>
     <p>In a planar filter, the state can include position, yaw, velocities and sensor biases. The covariance matrix tracks variances on its diagonal and cross-covariances off the diagonal. Heading uncertainty today can become lateral position uncertainty after a long drive. A spare encoder field copied into both pose and twist can carry the same underlying errors. Counting both as independent evidence makes the reported certainty misleading. Coordinate signs, sensor lever arms, stale timestamps and wheel slip all matter before tuning variance.</p>
+    <figure>
+      <svg viewBox="0 0 700 222" role="img" aria-label="A robot at the left with a small heading uncertainty, plus or minus sigma theta. Driving forward, the possible paths spread into a widening fan, so the lateral uncertainty at the far end grows with the distance driven: lateral sigma is about d times sigma theta in radians; 2 degrees over 10 metres gives about 0.35 metres.">
+        <circle class="f-panel s-line" cx="60" cy="100" r="14" style="stroke-width:1.5"/><path class="s-line" d="M60 100 H86" style="stroke-width:2"/><path class="f-ink" d="M92 100 l-7 -4 v8 z"/><path class="f-blue" d="M74 100 L600 44.7 L600 155.3 Z" style="fill-opacity:.15"/><path class="s-blue" d="M74 100 L600 44.7 M74 100 L600 155.3" style="stroke-width:1.2;stroke-dasharray:5 3"/><path class="s-line" d="M74 100 H600" style="stroke-width:1.2"/><path class="s-red" d="M620 44.7 V155.3 M614 44.7 H626 M614 155.3 H626" style="stroke-width:1.8"/><text class="t t-small t-red t-bold" x="632" y="96">lateral</text><text class="t t-small t-red t-bold" x="632" y="112">spread</text><text class="t t-small t-blue t-bold" x="110" y="72">heading uncertain by ± σθ</text><text class="t t-small" x="337" y="190" text-anchor="middle">distance driven, d</text><path class="s-line" d="M74 176 H600 M74 171 V181 M600 171 V181" style="stroke-width:1"/><text class="t t-small" x="10" y="214">Lateral σ ≈ d × σθ (in radians): 2° is 0.035 rad, so after 10 m the spread is about 0.35 m.</text>
+      </svg>
+      <figcaption>Figure 2. A small heading error becomes a large sideways error with distance. The angle is exaggerated in the drawing. Drawn for explanation.</figcaption>
+    </figure>
     <p>In one common Nav2 configuration, wheel and inertial data feed a local estimator such as <code>robot_localization</code>. It can publish the continuous <code>odom → base_link</code> transform. Adaptive Monte Carlo Localization (AMCL) uses particles and a static map to estimate global pose using scan and odometry data. It can publish <code>map → odom</code>, allowing global corrections while local motion stays continuous. Trace both transform authorities and check the messages at their measurement timestamps. <a href="https://docs.nav2.org/jazzy/configuration_and_development/first_time_robot_setup_guide/odom/setup_robot_localization/">Nav2 · Odometry filtering</a> · <a href="https://docs.nav2.org/jazzy/configuration_and_development/configuration_guide/others/configuring_amcl/">Nav2 · AMCL</a>.</p>
 
     <h2>Choose evidence that exercises the assumptions</h2>
@@ -52,6 +147,23 @@
       <li>Plot signed innovations through starts, stops, direction changes and dropouts. A run of similar signed discrepancies can indicate synchronization or model error that one maximum value conceals.</li>
       <li>Measure endpoint error and recovery after observation returns, then repeat at a different site or speed. Check that the estimator’s confidence grows and shrinks plausibly through the interruption.</li>
     </ul>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>The prediction and the landmark both have σ = 0.10 m. What are K and the updated σ?</summary><div class="answer"><p>K = 0.01 ÷ 0.02 = <strong>0.5</strong>; P = 0.5 × 0.01 = 0.005 m², so σ ≈ <strong>0.071 m</strong>.</p></div></details>
+    <details class="quiz"><summary>P is 0.0025 m² when landmarks stop. Q is 0.0004 m² per step. What is σ after ten steps without one?</summary><div class="answer"><p>P = 0.0025 + 10 × 0.0004 = 0.0065 m², so σ ≈ <strong>0.081 m</strong>.</p></div></details>
+    <details class="quiz"><summary>With S = 0.0225 m², a landmark gives an innovation of +0.60 m. What does a 3σ gate do?</summary><div class="answer"><p>0.60 ÷ 0.15 = <strong>4σ</strong>, outside the gate: log and reject it, and keep the prediction.</p></div></details>
+    <details class="quiz"><summary>The innovations are small, but almost all positive for a whole run. What does that suggest?</summary><div class="answer"><p>A <strong>systematic error</strong>: a bias, a scale error, a timing offset or a landmark position error. The filter assumes zero-mean errors, so look for the cause rather than tuning variances.</p></div></details>
+    <details class="quiz"><summary>The same encoder value feeds both pose and twist in the filter. What goes wrong?</summary><div class="answer"><p>The filter counts one measurement as <strong>two independent ones</strong>, so it reports more certainty than it has.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can run one predict, compare, gate and update step by hand.</span></li>
+      <li><input type="checkbox"><span>I can express an innovation in combined standard deviations and apply a gate.</span></li>
+      <li><input type="checkbox"><span>I expect uncertainty to grow through a gap in observations and shrink after one.</span></li>
+      <li><input type="checkbox"><span>I can explain how heading uncertainty turns into lateral position uncertainty.</span></li>
+      <li><input type="checkbox"><span>I look for bias, timing and double-counted inputs before tuning variances.</span></li>
+    </ul>
+
     <a class="crosslink" href="../practice/p156-fuse-wheel-and-landmark-position.html">P156 · Replay a route with missing and wrong landmarks</a>
   </main>
 </div>
