@@ -136,3 +136,11 @@ contradicting it. Goals are in [GOALS.md](GOALS.md).
   (docs/career-target-analysis.md). "plc autoamtion" is his example; the data ranks the next least competitive
   branches.
 - Each finished piece is committed and pushed to main (GitHub Pages serves the site), with the catalogue test passing.
+
+## Second run: until 18:30 IST on 1 Dec, deployed every hour (owner, 2026-12-01)
+
+- The owner, 1 Dec 14:20 IST: "we have at least till 6:30PM today, so you are instructed to work non stop and keep
+  deploying every hour or so, so if I lose claude memebership, your latest work must have been already deployed."
+- So: work without stopping until 18:30 IST, and push finished work to main (live) at least once an hour; nothing
+  half-done is left unpushed for long. The asks for this run are in docs/FEATURES.md (1 Dec: power tools, household
+  electricity and relays, HVAC for BMS, board repair, welding to production).

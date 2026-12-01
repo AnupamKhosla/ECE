@@ -395,3 +395,39 @@
 - Status: done 1 Dec (the owner allowed "slightly improve it"). T01 opens with "The chapter in six results" (each
   result with its formula, a number and a link to its section); the history is an optional fold-out; the water
   analogy is its table plus five one-line limits. The maths-concept-first structure stays in T00, the maths chapter.
+
+## Power tools: the electronics inside drills and other tools, corded and DC (owner, 2026-12-01) — Asked: 1×
+- Owner, 1 Dec 14:20 IST: "add chapters about electroncis used in power tools, e.g. the switch main btn of drill
+  machin, how does it look internally, then dc powered machines etc etc."
+- Found 1 Dec: no chapter on power tools; only the blower builds (P135, P181) touch a universal motor.
+- Status: planned for 1 Dec afternoon: a corded-tool chapter and a cordless-tool chapter.
+
+## Household electricity, basic electrician practice and relays (owner, 2026-12-01) — Asked: 1×
+- Owner, 1 Dec: "house hold electricity, relays, stuff used in practical basic electrician".
+- Found 1 Dec: theory in T09 (Australia) and T74 (India); relays in P08, P13, P109 and T34. No practical chapter on
+  household circuits, and none on contactors or motor starters.
+- Status: planned for 1 Dec afternoon. Fixed wiring is licensed work, so the chapter teaches how it works and safe
+  testing; a 24 V trainer covers relays and contactors.
+
+## More HVAC that helps in a BMS job (owner, 2026-12-01) — Asked: 1×
+- Owner, 1 Dec: "things about hvac which may help me in bms job".
+- Found 1 Dec: C03, T45, T56, P77–P88, P111, P115, with the 1 Dec additions (valve authority, setpoint reset, heat
+  exchangers, damper check, psychrometric chart, condensate, enthalpy). Status: more after the items above if time.
+
+## IP basics for the job (owner, question, 2026-12-01) — Asked: 1×
+- Owner, 1 Dec: "do you have basics of ip stuff covered for my job prospectus?"
+- Answer 1 Dec: yes, in Controls Core: T17 (Ethernet, IP, TCP/UDP), P19 (IP, subnets, switches, PoE, VLANs), P20
+  (Cat6); BACnet/IP in C02, P38 and P125.
+
+## A general foundation for repairing circuit boards (owner, 2026-12-01) — Asked: 1×
+- Owner, 1 Dec: "do you have general foundation of repairing circuit boards?"
+- Found 1 Dec: pieces in T26, P26, P21, P97, P105 and P123, mostly laptop- and phone-specific; no general method.
+- Status: planned for 1 Dec afternoon: a Foundation chapter on repairing any board.
+
+## Welding machines in depth: repair, design, and a production line of custom sets (owner, 2026-12-01) — Asked: 1×
+- Owner, 1 Dec: "welding manchin repair and construction is equally important as bms job kinda stuff. you can go as
+  detailed in welding machines as possible startingwith the basics i need in it and then take me to the point I can
+  create my own produciton likne of custom welding machines, I could repair em and so on."
+- Found 1 Dec: W00–W12 (repair, a shop-made DC stick set, selling in India, leads, ferrite transformer). Missing:
+  inverter design with numbers for every stage, and production (jigs, test station, burn-in, QC, costing).
+- Status: planned for 1 Dec afternoon.
