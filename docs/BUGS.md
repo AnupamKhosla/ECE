@@ -11,7 +11,14 @@ a higher priority.
 - Cause: the opening paragraph of every page (`.lede`) and some other main paragraphs (book and part descriptions on
   the home page) use the secondary-text colour `--muted` (#5b6170 in light mode) instead of the main text colour
   `--ink` (#16181d).
-- Fixed locally on 30 Nov, not yet committed or live. `.lede`, the home page book and part descriptions, the chapter-card
-  descriptions and the legacy `.intro` now use `--ink`. Secondary text `--muted` is darker: #5b6170 → #3e434c in light
+- Fixed and live: committed in c0be6e5 on 1 Dec 00:37 IST and pushed to GitHub Pages. `.lede`, the home page book and
+  part descriptions, the chapter-card descriptions and the legacy `.intro` now use `--ink`. Secondary text `--muted` is darker: #5b6170 → #3e434c in light
   mode and #b5bcc6 → #c3c9d1 in dark, so it is only slightly dimmer than the main text (global small-text rule).
   `node --test tests/theme.test.mjs` passes.
+
+## The 95th-percentile cycle time was printed as "P155" (found while reviewing P146, 2026-12-01) — fixed
+- Not reported by the owner; found on 1 Dec while adding widgets to P146. Sixteen places in T68, P146, P165 and P137
+  wrote "P155" (the stop-and-restart lesson's number) where they meant P95, the 95th-percentile cycle time, for
+  example "P155 cycle ≤9.5 s" and "the pooled P155 hides B’s slow cycles". The wrong text was there from the commit
+  that added these pages (5ed278b); how it arose is not recorded. Links to the P155 lesson were left unchanged.
+- Fixed and live on 1 Dec: every percentile use reads P95 again.
