@@ -209,7 +209,12 @@
   P182, P107, P190, P191 and P124 in Foundation (LED-current, bridge-path, weak-joint, tach-proof, supervised-loop and
   hidden-fault widgets); and the BMS Technician field pages P77, P78, P79, P80, P81, P88, P38, P29 and P111 (drawings of
   each measurement chain, fault widgets, records, questions and checklists; P29's simulator runs the page's own
-  sketch, P111's drawing is read from ahu-simulator.js). Next: Controls Core P37, P54, P63, P83, then Field Service.
+  sketch, P111's drawing is read from ahu-simulator.js). Controls Core P37, P54, P63, P83 and P175 done 1 Dec
+  (calibrator, sensor-position, point-to-point, branch-protection and register-snapshot widgets). The whole Field
+  Service book done 1 Dec: P101, P104, P64, P65, P66, P67, P68, P70, P102 and P103 (drawings of each machine or signal
+  chain, hidden-fault trainers or calculators, records, questions and checklists), and C24 (service-call flow,
+  applicants chart, an example service report and an ordering exercise). Next: Automation C25, P39, P40, P41, P51, P56,
+  P82, P89, then BMS P127 and C22, then the thin theory chapters.
 
 ## A beginner tutorial to follow from the start, with clickable parts (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov, after starting P01 as a first-time reader: P01 says "Start with a meter and one AA or AAA cell. Add a
