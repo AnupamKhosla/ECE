@@ -785,3 +785,7 @@ Sources read on 2 Dec; the Pathway book (C27–C35) is built from these.
 - Free TAFE eligibility (vic.gov.au/free-tafe-eligibility, read 2 Dec): citizens, PRs, NZ citizens; first Free TAFE course
   "no matter what qualifications you already have"; usually only one Free TAFE course; priority pathways exclude
   pre-apprenticeships; Skills First limit of two subsidised qualifications started per calendar year. Added to C27, C36.
+- Apprentice support loan (DEWR page, read 2 Dec): up to $27,048 total (2026-27), monthly in arrears, priority-list
+  qualifications only; repay above $69,528; indexation capped at lower of WPI/CPI; 20% off on completion. r/tradies
+  (Apr 2026): "NOT free". r/tradies (Nov 2025): a six-person refrigeration firm hires only mature-age apprentices;
+  domestic contractors avoid the adult rate. Added to C30, C32, C35.
