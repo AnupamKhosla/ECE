@@ -731,3 +731,10 @@ Sources read on 2 Dec; the Pathway book (C27–C35) is built from these.
   and C34 updated. Still open: whether Electrician (General) is a New Energy occupation for the KAP payment; the
   answer is in DEWR's priority list, which is published only as a PDF/DOCX download (not fetched without the owner's
   yes).
+- Reddit, 2 Dec (night), 8 NECA threads saved in tmp/reddit/: a mature-age applicant (May 2026) was told by Frontline,
+  NECA and gforce they were "only looking at Junior Apprentices because its cheaper for the Client"; NECA's emailed
+  reply (Sep 2026): "We take mature age students for our courses", 2027 pre-apprenticeship classes not yet set; NECA's
+  pre-app about $700 vs free at RMIT (Mar 2026); pre-selection assessment $70; NECA pre-training review maths test
+  (2024 account): about 40 written questions in about 30 min, scientific calculator, no phone, pass 40%, no trig, areas
+  or electrical formulas; "apply for jobs in November December with an end date on your resume"; GTO apprentices must
+  ask to be moved if a host gives no variety. Used in C27, C34, C35 and C36.
