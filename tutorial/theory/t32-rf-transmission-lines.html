@@ -29,12 +29,96 @@
     <div class="formula">Γ = (Z<sub>L</sub> − Z<sub>0</sub>) / (Z<sub>L</sub> + Z<sub>0</sub>)</div>
     <p>This is the voltage reflection coefficient at the load. A matched load has Γ = 0. For a 75 Ω resistive load on a 50 Ω line, Γ = 0.20, about 4% of incident power reflects, positive return loss is about 14 dB, and voltage SWR is 1.5:1. An instrument displaying S11 log magnitude shows about −14 dB for the same reflection. A lossy cable can make a bad match look better at the instrument, so set the VNA reference plane at the measurement point with the appropriate calibration. <a href="https://helpfiles.keysight.com/csg/m9485a/s1_settings/measurement_parameters.htm">Keysight reflection measurement definitions</a>.</p>
 
+    <h2 id="match">See a mismatch on the line</h2>
+    <p>Enter a load and the line’s characteristic impedance. The plot shows the voltage amplitude along half a wavelength of lossless line in front of the load: a matched load gives a flat line, and a mismatch makes peaks and dips whose ratio is the SWR. The cable-loss setting shows why a long, lossy feed line makes a poor match look better at the instrument.</p>
+    <div class="widget" id="t32-w">
+      <span class="label">Interactive · Reflection, SWR and the standing wave</span>
+      <svg viewBox="0 0 600 160" id="t32-g" role="img" aria-label="Voltage amplitude along half a wavelength of line in front of the load, with the maximum and minimum marked." style="width:100%;height:auto;margin:6px 0"></svg>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.4em 1em">
+        <label>Line Z<sub>0</sub> <select id="t32-z0"><option value="50" selected>50 Ω</option><option value="75">75 Ω</option></select></label>
+        <label>Load resistance, Ω <input type="number" id="t32-r" value="75" step="1" min="0"></label>
+        <label>Load reactance, Ω <input type="number" id="t32-x" value="0" step="1"></label>
+      </div>
+      <label>Cable loss, one way <span class="out" id="t32-lo">–</span><input type="range" id="t32-l" min="0" max="6" step="0.5" value="0"></label>
+      <div class="readings">
+        <div><small>|Γ| at the load</small><span class="out" id="t32-g1">–</span></div>
+        <div><small>Power reflected</small><span class="out" id="t32-pr">–</span></div>
+        <div><small>Return loss at the load</small><span class="out" id="t32-rl">–</span></div>
+        <div><small>SWR at the load</small><span class="out" id="t32-swr">–</span></div>
+        <div><small>Seen at the instrument</small><span class="out" id="t32-in">–</span></div>
+      </div>
+      <p id="t32-v"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function swr(m) { return m >= 0.9999 ? '\u221e' : ((1 + m) / (1 - m)).toFixed(2) + ':1'; }
+      function rl(m) { return m < 1e-6 ? 'over 60 dB' : (-20 * Math.log10(m)).toFixed(1) + ' dB'; }
+      function upd() {
+        var Z0 = +g('t32-z0').value, R = parseFloat(g('t32-r').value), X = parseFloat(g('t32-x').value), Lc = +g('t32-l').value;
+        g('t32-lo').textContent = Lc.toFixed(1) + ' dB';
+        if (isNaN(R) || isNaN(X) || R < 0) { g('t32-v').textContent = 'Enter a load resistance of zero or more and a reactance (zero for a resistor).'; return; }
+        var D = (R + Z0) * (R + Z0) + X * X, gr = ((R - Z0) * (R + Z0) + X * X) / D, gi = 2 * X * Z0 / D;
+        var m = Math.min(1, Math.sqrt(gr * gr + gi * gi)), ph = Math.atan2(gi, gr), mi = m * Math.pow(10, -2 * Lc / 20);
+        g('t32-g1').textContent = m.toFixed(3); g('t32-pr').textContent = (m * m * 100).toFixed(1) + ' %';
+        g('t32-rl').textContent = rl(m); g('t32-swr').textContent = swr(m);
+        g('t32-in').textContent = Lc ? rl(mi) + ', ' + swr(mi) : 'no cable';
+        var Yv = function (v) { return 130 - v / 2 * 104; }, Xd = function (d) { return 530 - d / 0.5 * 470; };
+        var h = '<path class="s-line" d="M60 14 V130 H530" style="stroke-width:1"/>';
+        [0, 1, 2].forEach(function (v) { h += '<text class="t t-small" x="54" y="' + (Yv(v) + 4) + '" text-anchor="end">' + v + '</text>'; });
+        h += '<text class="t t-small" x="68" y="14">|V| ÷ |V+|, the voltage amplitude relative to the incident wave</text>';
+        h += '<path class="s-line" d="M60 ' + Yv(1) + ' H530" style="stroke-width:1;stroke-dasharray:2 4"/>';
+        var pts = [];
+        for (var k = 0; k <= 200; k++) { var d = k / 400, a = ph - 4 * Math.PI * d; pts.push(Xd(d).toFixed(1) + ' ' + Yv(Math.sqrt(1 + m * m + 2 * m * Math.cos(a))).toFixed(1)); }
+        h += '<path class="s-blue" fill="none" d="M' + pts.join(' L') + '" style="stroke-width:2.5"/>';
+        if (m > 0.01) {
+          h += '<path class="s-red" d="M60 ' + Yv(1 + m).toFixed(1) + ' H530 M60 ' + Yv(1 - m).toFixed(1) + ' H530" style="stroke-width:1;stroke-dasharray:4 3"/>';
+          h += '<text class="t t-small t-red t-bold" x="536" y="' + Math.min(Yv(1 + m) + 4, Yv(1) - 3).toFixed(1) + '">V max</text><text class="t t-small t-red t-bold" x="536" y="' + Math.max(Yv(1 - m) + 4, Yv(1) + 11).toFixed(1) + '">V min</text>';
+        }
+        h += '<rect class="f-ink" x="526" y="118" width="8" height="12"/><text class="t t-small t-bold" x="530" y="146" text-anchor="middle">load</text>';
+        h += '<text class="t t-small" x="60" y="146">λ/2 toward the source</text><text class="t t-small" x="295" y="146" text-anchor="middle">λ/4</text>';
+        g('t32-g').innerHTML = h;
+        var v;
+        if (m < 0.01) v = 'Matched: almost no power reflects and the amplitude is the same all along the line.';
+        else if (m > 0.999) v = 'Everything reflects: an open, a short or a pure reactance. The line carries a full standing wave with nulls a quarter-wavelength apart from the peaks.';
+        else v = (m * m * 100).toFixed(1) + ' % of the incident power reflects. Peaks and dips are a quarter-wavelength apart, and their ratio is the SWR, ' + swr(m) + '.';
+        if (Lc && m > 0.01) v += ' Through ' + Lc.toFixed(1) + ' dB of cable each way the instrument sees ' + rl(mi) + ' return loss and ' + swr(mi) + ' SWR: the same load looks better, because the reflection loses ' + (2 * Lc).toFixed(1) + ' dB on its round trip. Calibrate at the antenna end or allow for the cable.';
+        g('t32-v').textContent = v;
+      }
+      g('t32-z0').addEventListener('change', upd);
+      ['t32-r', 't32-x', 't32-l'].forEach(function (id) { g(id).addEventListener('input', upd); }); upd();
+    })();
+    </script>
+
+
     <h2>Antenna length, polarisation and placement</h2>
     <p>Free-space wavelength λ ≈ 300/f<sub>MHz</sub> metres. A half-wave dipole starts near two quarter-wave legs. Conductor diameter, nearby materials, feed arrangement and end effects shift resonance. A dipole’s orientation sets its linear polarisation. Mismatch in polarisation reduces received power, and indoor multipath can change the result when you move an antenna only a short distance. An antenna’s matching figure measures reflected power at the feed. Efficiency and direction determine where accepted power goes. <a href="https://www.arrl.org/single-band-dipoles">ARRL single-band dipole article</a>.</p>
 
     <h2>Read a link budget</h2>
     <p>Add gains and subtract losses in dB. An illustrative link with 10 dBm transmit power, 2 dBi gain at each end, 3 dB total cable loss and 80 dB path loss gives −69 dBm at the receiver. With a sensitivity of −85 dBm for the chosen data rate, nominal margin is 16 dB. Interference, fading, receiver bandwidth and overload can change real performance. RSSI is the receiver’s estimate and depends on the device and settings.</p>
+    <figure>
+      <svg viewBox="0 0 700 190" role="img" aria-label="The worked link budget as a chain: transmitter 10 dBm, cable minus 1.5 dB to 8.5, antenna plus 2 dBi to 10.5, path minus 80 dB to minus 69.5, antenna plus 2 dBi to minus 67.5, cable minus 1.5 dB to minus 69 dBm at the receiver. Below, a scale shows the received minus 69 dBm 16 dB above the receiver's minus 85 dBm sensitivity.">
+        <rect class="f-wash s-line" x="12" y="30" width="86" height="50" rx="5" style="stroke-width:1.5;fill-opacity:1"/><text class="t t-small t-bold" x="55" y="51" text-anchor="middle">transmitter</text><text class="t t-small" x="55" y="69" text-anchor="middle">10 dBm</text><text class="t t-small t-bold t-blue" x="55" y="100" text-anchor="middle">10 dBm</text><path class="s-line" d="M99 55 H106" style="stroke-width:1.5"/><path class="f-ink" d="M110 55 l-6 -4 v8 z"/><rect class="f-panel s-line" x="110" y="30" width="86" height="50" rx="5" style="stroke-width:1.5;fill-opacity:1"/><text class="t t-small t-bold" x="153" y="51" text-anchor="middle">cable</text><text class="t t-small" x="153" y="69" text-anchor="middle">−1.5 dB</text><text class="t t-small t-bold t-blue" x="153" y="100" text-anchor="middle">8.5 dBm</text><path class="s-line" d="M197 55 H204" style="stroke-width:1.5"/><path class="f-ink" d="M208 55 l-6 -4 v8 z"/><rect class="f-panel s-line" x="208" y="30" width="86" height="50" rx="5" style="stroke-width:1.5;fill-opacity:1"/><text class="t t-small t-bold" x="251" y="51" text-anchor="middle">antenna</text><text class="t t-small" x="251" y="69" text-anchor="middle">+2 dBi</text><text class="t t-small t-bold t-blue" x="251" y="100" text-anchor="middle">10.5 dBm</text><path class="s-line" d="M295 55 H302" style="stroke-width:1.5"/><path class="f-ink" d="M306 55 l-6 -4 v8 z"/><rect class="f-red s-red" x="306" y="30" width="86" height="50" rx="5" style="stroke-width:1.5;fill-opacity:.25"/><text class="t t-small t-bold" x="349" y="51" text-anchor="middle">path</text><text class="t t-small" x="349" y="69" text-anchor="middle">−80 dB</text><text class="t t-small t-bold t-blue" x="349" y="100" text-anchor="middle">−69.5 dBm</text><path class="s-line" d="M393 55 H400" style="stroke-width:1.5"/><path class="f-ink" d="M404 55 l-6 -4 v8 z"/><rect class="f-panel s-line" x="404" y="30" width="86" height="50" rx="5" style="stroke-width:1.5;fill-opacity:1"/><text class="t t-small t-bold" x="447" y="51" text-anchor="middle">antenna</text><text class="t t-small" x="447" y="69" text-anchor="middle">+2 dBi</text><text class="t t-small t-bold t-blue" x="447" y="100" text-anchor="middle">−67.5 dBm</text><path class="s-line" d="M491 55 H498" style="stroke-width:1.5"/><path class="f-ink" d="M502 55 l-6 -4 v8 z"/><rect class="f-panel s-line" x="502" y="30" width="86" height="50" rx="5" style="stroke-width:1.5;fill-opacity:1"/><text class="t t-small t-bold" x="545" y="51" text-anchor="middle">cable</text><text class="t t-small" x="545" y="69" text-anchor="middle">−1.5 dB</text><text class="t t-small t-bold t-blue" x="545" y="100" text-anchor="middle">−69 dBm</text><path class="s-line" d="M589 55 H596" style="stroke-width:1.5"/><path class="f-ink" d="M600 55 l-6 -4 v8 z"/><rect class="f-wash s-line" x="600" y="30" width="86" height="50" rx="5" style="stroke-width:1.5;fill-opacity:1"/><text class="t t-small t-bold" x="643" y="51" text-anchor="middle">receiver</text><text class="t t-small" x="643" y="69" text-anchor="middle">gets</text><text class="t t-small t-bold t-blue" x="643" y="100" text-anchor="middle">−69 dBm</text><text class="t t-small" x="12" y="18">running total after each stage</text><path class="s-line" d="M120 160 H610" style="stroke-width:1"/><path class="s-line" d="M120 156 v8" style="stroke-width:1"/><text class="t t-small" x="120" y="180" text-anchor="middle">−95</text><path class="s-line" d="M190 156 v8" style="stroke-width:1"/><text class="t t-small" x="190" y="180" text-anchor="middle">−90</text><path class="s-line" d="M260 156 v8" style="stroke-width:1"/><text class="t t-small" x="260" y="180" text-anchor="middle">−85</text><path class="s-line" d="M330 156 v8" style="stroke-width:1"/><text class="t t-small" x="330" y="180" text-anchor="middle">−80</text><path class="s-line" d="M400 156 v8" style="stroke-width:1"/><text class="t t-small" x="400" y="180" text-anchor="middle">−75</text><path class="s-line" d="M470 156 v8" style="stroke-width:1"/><text class="t t-small" x="470" y="180" text-anchor="middle">−70</text><path class="s-line" d="M540 156 v8" style="stroke-width:1"/><text class="t t-small" x="540" y="180" text-anchor="middle">−65</text><path class="s-line" d="M610 156 v8" style="stroke-width:1"/><text class="t t-small" x="610" y="180" text-anchor="middle">−60</text><text class="t t-small" x="626" y="180">dBm</text><path class="s-red" d="M260 132 V160" style="stroke-width:2"/><text class="t t-small t-red t-bold" x="256" y="128" text-anchor="end">sensitivity −85</text><circle class="f-blue s-blue" cx="484" cy="160" r="6"/><text class="t t-small t-blue t-bold" x="488" y="128">received −69</text><path class="s-accent" d="M260 144 H484" style="stroke-width:2"/><text class="t t-small t-bold" x="372.0" y="140" text-anchor="middle">margin 16 dB</text><text class="t t-small" x="12" y="164">receive level</text>
+      </svg>
+      <figcaption>Figure 1. The worked link budget, with the 3 dB of cable split equally between the two ends. The margin is what fading, interference and a worse position can use up before the link stops working. Drawn for explanation.</figcaption>
+    </figure>
+
+    <h2>Check yourself</h2>
     <details class="quiz"><summary>Does 1:1 SWR prove good reception?</summary><div class="answer"><p>It indicates little reflection at the measurement plane. A 50 Ω dummy load can also match well and receives very little from the air. Compare signal and noise under repeatable conditions and look at antenna placement and losses.</p></div></details>
+    <details class="quiz"><summary>A 25 Ω resistive load sits on a 50 Ω line. Find Γ and the SWR.</summary><div class="answer"><p>Γ = (25 − 50) ÷ (25 + 50) = <strong>−0.33</strong>, so about 11 % of the power reflects and the SWR is (1 + 0.33) ÷ (1 − 0.33) = <strong>2:1</strong>.</p></div></details>
+    <details class="quiz"><summary>What is the free-space wavelength at 433 MHz, and how long is a half-wave dipole before trimming?</summary><div class="answer"><p>λ ≈ 300 ÷ 433 ≈ <strong>0.69 m</strong>, so start near <strong>0.35 m</strong> tip to tip and trim to resonance on the analyser. End effects usually make the final length a little shorter.</p></div></details>
+    <details class="quiz"><summary>A coax has a velocity factor of 0.66. How long is one wavelength inside it at 433 MHz?</summary><div class="answer"><p>0.66 × 0.69 ≈ <strong>0.46 m</strong>. Lengths of cable that matter electrically are measured in this shorter wavelength.</p></div></details>
+    <details class="quiz"><summary>An antenna has 10 dB return loss. Through 3 dB of cable each way, what does the instrument show?</summary><div class="answer"><p>10 + 2 × 3 = <strong>16 dB</strong>. The match looks better only because the reflection is attenuated on its way back.</p></div></details>
+    <details class="quiz"><summary>14 dBm transmit, 0 dBi antennas, 4 dB total cable loss, 95 dB path loss, −90 dBm sensitivity. What is the margin?</summary><div class="answer"><p>14 − 4 − 95 = −85 dBm received, so the margin is <strong>5 dB</strong>: thin for a link that must survive fading.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can calculate Γ, return loss and SWR for a resistive load.</span></li>
+      <li><input type="checkbox"><span>I know a DMM cannot measure a coax’s characteristic impedance.</span></li>
+      <li><input type="checkbox"><span>I calibrate a VNA at the plane I want to measure, and allow for the cable when I cannot.</span></li>
+      <li><input type="checkbox"><span>I can estimate a wavelength in free space and in cable, and a starting dipole length.</span></li>
+      <li><input type="checkbox"><span>I can add up a link budget in dB and state the margin against sensitivity.</span></li>
+    </ul>
     <p><a class="crosslink" href="../practice/p31-antenna-receive-lab.html">Practice P31 · Compare antennas with a receiver</a></p>
   </main>
 </div>
