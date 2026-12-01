@@ -502,6 +502,11 @@
   after P220): the inputs and loads (Figure 1), what twin tubs, top loaders and front loaders contain, a symptom-to-part
   table with dead tests, the heater (2 kW = 26.45 Ω; 8 L from 20 to 40 °C in about 5.6 minutes), the RCD trip from a
   leaking heater, and the final safety checks. Calculated; nothing tested. P197, P215 and P218 link to it.
+- Done 1 Dec: P222 "Find why a microwave oven does not heat: interlocks, fuse, HV capacitor, diode and magnetron"
+  (Part L, after P221): the power circuit with interlocks, monitor switch and half-wave doubler (Figure 1; 2 kV rms gives
+  2828 V peak, 5657 V doubled with no load), 3.6 J in a 0.9 µF capacitor and its 41 s bleed-down, the discharge steps, the
+  dead tests for every HV part, and a 1 L water test of the heating power (12 K in 60 s = 837 W). Calculated; nothing
+  tested. P201 and P219 link to it.
 
 ## More HVAC that helps in a BMS job (owner, 2026-12-01) — Asked: 1×
 - Owner, 1 Dec: "things about hvac which may help me in bms job".
