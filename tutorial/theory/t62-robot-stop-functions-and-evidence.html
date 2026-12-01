@@ -33,16 +33,95 @@
 
     <h2>Measure the whole response</h2>
     <p>A stop record needs a defined start event and a defined end state. A trigger-to-output delay measures only part of the chain. Include the sensing, decision, drive and physical stopping intervals in the measurement definition. Configuration, speed, load and direction all affect the observed response. If the training design states at most 450 ms and the observations are 410, 435 and 460 ms, the longest observation already fails. Use the same measurement boundary for each run and keep the instrument’s uncertainty.</p>
+    <figure>
+      <svg viewBox="0 0 700 204" role="img" aria-label="Timeline of a stop. From the moment the beam is broken: a short sensing interval, a short decision interval in the safety controller, a short drive response, then a long physical stopping interval until standstill. A relay timer's trigger-to-output delay covers only sensing and decision; the stop test must cover the whole response, from the beam being broken to standstill, and compare it with the limit.">
+        <rect class="f-blue s-line" x="40.0" y="96" width="31.9" height="30" style="stroke-width:1;fill-opacity:.55"/><rect class="f-amber s-line" x="71.9" y="96" width="25.5" height="30" style="stroke-width:1;fill-opacity:.55"/><rect class="f-green s-line" x="97.4" y="96" width="19.1" height="30" style="stroke-width:1;fill-opacity:.55"/><rect class="f-grey s-line" x="116.6" y="96" width="478.7" height="30" style="stroke-width:1;fill-opacity:.55"/><text class="t t-small t-bold" x="356.0" y="116" text-anchor="middle">physical stopping: the axis slows to standstill</text><rect class="f-blue s-line" x="44.0" y="141" width="12" height="12" style="stroke-width:1;fill-opacity:.55"/><text class="t t-small" x="61.0" y="151">sensing</text><rect class="f-amber s-line" x="123.0" y="141" width="12" height="12" style="stroke-width:1;fill-opacity:.55"/><text class="t t-small" x="140.0" y="151">decision</text><rect class="f-green s-line" x="209.0" y="141" width="12" height="12" style="stroke-width:1;fill-opacity:.55"/><text class="t t-small" x="226.0" y="151">drive</text><path class="s-blue" d="M40.0 80 H97.4 M40.0 74 V86 M97.4 74 V86" style="stroke-width:1.5"/><text class="t t-small t-blue t-bold" x="103.4" y="84">trigger-to-output delay: all a relay timer measures</text><path class="s-line" d="M40.0 40 H595.3 M40.0 34 V46 M595.3 34 V46" style="stroke-width:1.5"/><text class="t t-small t-bold" x="317.7" y="30" text-anchor="middle">the whole response: what the stop test must cover</text><path class="s-red" d="M614.5 20 V136" style="stroke-width:2;stroke-dasharray:6 4"/><text class="t t-small t-red t-bold" x="614.5" y="152" text-anchor="middle">limit</text><text class="t t-small" x="40.0" y="196">beam broken</text><text class="t t-small" x="595.3" y="196" text-anchor="end">standstill</text><path class="s-line" d="M40.0 126 V186 M595.3 126 V186" style="stroke-width:1;stroke-dasharray:2 3"/>
+      </svg>
+      <figcaption>Figure 1. One stop, split into its intervals. The proportions are illustrative; the physical stop usually dominates, and it changes with speed, load and direction. Drawn for explanation.</figcaption>
+    </figure>
+
+    <h2 id="evidence">Judge a set of stop measurements</h2>
+    <p>Enter the limit from the approved design, the measured stop times for one condition (one mode, speed, load and direction) and the uncertainty of the measuring method. The checker applies a cautious rule: every observation, plus its uncertainty, must stay within the limit. Use the acceptance rule that the approved design actually states.</p>
+    <div class="widget" id="t62-w">
+      <span class="label">Interactive · Stop-time evidence checker</span>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.4em 1em">
+        <label>Design limit, ms <input type="number" id="t62-lim" value="450" min="1" step="10"></label>
+        <label>Measured stop times, ms <input type="text" id="t62-obs" value="410, 435, 460" style="width:100%"></label>
+        <label>Uncertainty, ± ms <input type="number" id="t62-u" value="5" min="0" step="1"></label>
+      </div>
+      <svg viewBox="0 0 600 100" id="t62-g" role="img" aria-label="Each measured stop time as a dot with its uncertainty bar, and the design limit as a line." style="width:100%;height:auto;margin:6px 0"></svg>
+      <div class="readings">
+        <div><small>Runs</small><span class="out" id="t62-n">–</span></div>
+        <div><small>Longest</small><span class="out" id="t62-mx">–</span></div>
+        <div><small>Longest + uncertainty</small><span class="out" id="t62-mu">–</span></div>
+        <div><small>Result</small><span class="out" id="t62-r">–</span></div>
+      </div>
+      <p id="t62-v"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function upd() {
+        var lim = parseFloat(g('t62-lim').value), u = parseFloat(g('t62-u').value);
+        var obs = g('t62-obs').value.split(/[^0-9.]+/).filter(Boolean).map(Number).filter(function (x) { return !isNaN(x); });
+        if (isNaN(lim) || isNaN(u) || lim <= 0 || !obs.length) { g('t62-v').textContent = 'Enter a limit, an uncertainty and at least one measured time.'; return; }
+        var mx = Math.max.apply(null, obs), mean = obs.reduce(function (a, b) { return a + b; }, 0) / obs.length;
+        var res = mx > lim ? 'fail' : mx + u > lim ? 'not shown' : 'pass';
+        g('t62-n').textContent = obs.length; g('t62-mx').textContent = mx + ' ms'; g('t62-mu').textContent = (mx + u) + ' ms'; g('t62-r').textContent = res;
+        var lo = Math.min(Math.min.apply(null, obs) - u, lim) * 0.9, hi = Math.max(mx + u, lim) * 1.05, X = function (t) { return 30 + (t - lo) / (hi - lo) * 540; };
+        var h = '<path class="s-line" d="M30 70 H570" style="stroke-width:1"/>';
+        h += '<path class="s-red" d="M' + X(lim).toFixed(1) + ' 10 V78" style="stroke-width:2;stroke-dasharray:6 4"/><text class="t t-small t-red t-bold" x="' + X(lim).toFixed(1) + '" y="92" text-anchor="middle">limit ' + lim + ' ms</text>';
+        obs.forEach(function (o, i) {
+          var y = 22 + (i % 4) * 12, over = o + u > lim;
+          h += '<path class="' + (over ? 's-red' : 's-blue') + '" d="M' + X(o - u).toFixed(1) + ' ' + y + ' H' + X(o + u).toFixed(1) + '" style="stroke-width:2"/>';
+          h += '<circle class="' + (over ? 'f-red' : 'f-blue') + '" cx="' + X(o).toFixed(1) + '" cy="' + y + '" r="4.5"/>';
+        });
+        h += '<text class="t t-small" x="30" y="92">' + Math.round(lo) + ' ms</text>';
+        g('t62-g').innerHTML = h;
+        var v = obs.length + ' run' + (obs.length > 1 ? 's' : '') + ', mean ' + mean.toFixed(0) + ' ms, longest ' + mx + ' ms. ';
+        if (res === 'fail') v += 'The longest run already exceeds the ' + lim + ' ms limit, so this condition fails. A passing average cannot rescue it: the limit applies to every stop.';
+        else if (res === 'not shown') v += 'Every run is inside the limit, but the longest plus the ' + u + ' ms uncertainty is not, so compliance is not shown. Improve the measurement or investigate before signing off.';
+        else v += 'Every run stays inside the limit, uncertainty included, for this one condition. Repeat for each mode, speed, load and direction that the design requires, and record the installed revision.';
+        if (obs.length < 3) v += ' One or two runs say little about spread; plan more.';
+        g('t62-v').textContent = v;
+      }
+      ['t62-lim', 't62-obs', 't62-u'].forEach(function (id) { g(id).addEventListener('input', upd); }); upd();
+    })();
+    </script>
+
     <p>Verification and validation evidence includes the applicable design, test setup, installed revision, representative modes and faults, observed outcomes, exceptions and sign-off from the responsible people. A PLC or ROS dashboard can show process state and still be the wrong source for evidence of an independent safety function. Use the test method required by the approved design. <a href="https://www.iso.org/standard/73934.html">ISO 10218-2 · Industrial robot applications and cells</a> · <a href="https://www.safeworkaustralia.gov.au/doc/model-code-practice-managing-risks-plant-workplace">Safe Work Australia · Managing plant risks</a>.</p>
 
     <h2>Make reset and restart visible</h2>
     <p>Test the sequence required by the application when an access condition clears. Acknowledging a stop, establishing readiness and authorising the next operation may be separate transitions. Draw the required transitions before looking at a trace. If the robot restarts when a guard closes or an alarm clears in a case requiring a distinct restart command, record that as a failure. Include a prior held command and power restoration among the planned acceptance cases.</p>
+    <figure>
+      <svg viewBox="0 0 700 212" role="img" aria-label="State diagram. Running goes to stopped and latched when the guard opens or the emergency stop is pressed. When the guard closes it goes to guard closed, awaiting reset. A reset from outside the guard leads to reset done, ready, not moving. Only a separate, deliberate start command returns it to running. A red crossed path from guard closed straight back to running marks a failure: moving again as soon as the guard closes.">
+        <rect class="f-wash s-line" x="10" y="80" width="130" height="50" rx="8" style="stroke-width:1.5"/><text class="t t-small t-bold" x="75" y="109" text-anchor="middle">running</text><path class="s-line" d="M140 105 H183" style="stroke-width:1.5"/><path class="f-ink" d="M190 105 l-7 -4 v8 z"/><rect class="f-panel s-line" x="190" y="80" width="130" height="50" rx="8" style="stroke-width:1.5"/><text class="t t-small t-bold" x="255" y="101" text-anchor="middle">stopped,</text><text class="t t-small t-bold" x="255" y="117" text-anchor="middle">latched</text><path class="s-line" d="M320 105 H363" style="stroke-width:1.5"/><path class="f-ink" d="M370 105 l-7 -4 v8 z"/><rect class="f-panel s-line" x="370" y="80" width="130" height="50" rx="8" style="stroke-width:1.5"/><text class="t t-small t-bold" x="435" y="101" text-anchor="middle">guard closed,</text><text class="t t-small t-bold" x="435" y="117" text-anchor="middle">awaiting reset</text><path class="s-line" d="M500 105 H543" style="stroke-width:1.5"/><path class="f-ink" d="M550 105 l-7 -4 v8 z"/><rect class="f-panel s-line" x="550" y="80" width="130" height="50" rx="8" style="stroke-width:1.5"/><text class="t t-small t-bold" x="615" y="101" text-anchor="middle">reset done,</text><text class="t t-small t-bold" x="615" y="117" text-anchor="middle">ready, not moving</text><text class="t t-small" x="165" y="150" text-anchor="middle">guard opens</text><text class="t t-small" x="165" y="164" text-anchor="middle">or E-stop</text><text class="t t-small" x="345" y="150" text-anchor="middle">guard closes</text><text class="t t-small" x="525" y="150" text-anchor="middle">reset, from</text><text class="t t-small" x="525" y="164" text-anchor="middle">outside the guard</text><path class="s-blue" d="M615 80 V40 H75 V73" fill="none" style="stroke-width:1.8"/><path class="f-blue" d="M75 80 l-4 -7 h8 z"/><text class="t t-small t-blue t-bold" x="345" y="34" text-anchor="middle">a separate, deliberate start command</text><path class="s-red" d="M435 130 V186 H75 V137" fill="none" style="stroke-width:1.8;stroke-dasharray:6 4"/><path class="f-red" d="M75 130 l-4 7 h8 z"/><path class="s-red" d="M132 178 l16 16 M148 178 l-16 16" style="stroke-width:2.5"/><text class="t t-small t-red t-bold" x="345" y="204" text-anchor="middle">moving again as soon as the guard closes: record a failure</text>
+      </svg>
+      <figcaption>Figure 2. Closing the guard, resetting and starting are three separate events when the design requires them to be. Draw the required transitions before reading a trace. Drawn for explanation.</figcaption>
+    </figure>
     <figure class="course-photo">
       <img src="../assets/photos/labs/arm.jpg" width="960" height="540" loading="lazy" decoding="async" alt="Robot end effectors operating over fixtures in a manufacturing cell">
       <figcaption>Include the end effector, workpiece and fixture when reviewing what continues to move or stays loaded after a stop.<br><small>Lexington Medical, Inc, scaled. <a href="https://commons.wikimedia.org/wiki/File:Lexington_Medical,_Inc._Manufacturing_Robot_Arm.jpg">Original</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>.</small></figcaption>
     </figure>
 
     <p class="course-video"><b>Watch.</b> Use the Safety videos to identify settings for speed and movement range. Write down the different evidence needed to verify a stop. <a href="https://academy.universal-robots.com/video-tutorials/">Universal Robots Academy · Safety video tutorials</a>.</p>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>The limit is 450 ms and three runs measure 410, 435 and 460 ms. Does the average of 435 ms pass?</summary><div class="answer"><p><strong>No.</strong> The 460 ms run already exceeds the limit, and the limit applies to every stop, not the average.</p></div></details>
+    <details class="quiz"><summary>Safe torque off is active on an axis. Can the axis still move?</summary><div class="answer"><p><strong>Yes.</strong> STO stops the drive making torque, but inertia, gravity or an outside force can still move the axis. Brakes, load holding and stored energy need their own treatment.</p></div></details>
+    <details class="quiz"><summary>A relay timer shows 40 ms from the beam breaking to the safety output switching. Is that the stop time?</summary><div class="answer"><p><strong>No</strong>, only the start of it. The drive response and the physical stopping still follow; measure to standstill.</p></div></details>
+    <details class="quiz"><summary>The design requires a separate start command, but the robot moves as soon as the guard closes. How do you record it?</summary><div class="answer"><p>As a <strong>failure</strong>, with the conditions, the revision and the trace. Do not reinterpret the requirement to fit what happened.</p></div></details>
+    <details class="quiz"><summary>The PLC dashboard shows “safety stop OK”. Is that validation evidence?</summary><div class="answer"><p><strong>Not by itself.</strong> A dashboard shows process state. Validation uses the test method in the approved design, on the installed revision, and is signed off by the responsible people.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can tell a process stop, a protective stop, an emergency stop and energy isolation apart, and say what proves each.</span></li>
+      <li><input type="checkbox"><span>I know what STO and SS1 do and what they leave to brakes and load holding.</span></li>
+      <li><input type="checkbox"><span>I define a stop measurement from a stated start event to a stated end state.</span></li>
+      <li><input type="checkbox"><span>I judge every run against the limit, uncertainty included, for each required condition.</span></li>
+      <li><input type="checkbox"><span>I draw the required reset and restart transitions and test held commands and power restoration.</span></li>
+    </ul>
+
 
     <a class="crosslink" href="../practice/p155-review-a-robot-stop-test.html">P155 · Review measured stop intervals and restart records</a>
   </main>
