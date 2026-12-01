@@ -107,10 +107,13 @@
   (now "Controllers, protocols and sequences"), before the platform lessons P125 and P112 to P114 that build on P111;
   P127, the route page, now follows C01. Automation: the PLC part comes before the instruments part, because P82 and
   P56 need P39. A test now fails if a job-book lesson needs a later lesson in the same book.
-- Still open (same scan): eight job-book lessons (ten links) point at lessons in another specialist book or the
-  Practice Library: P83 (Core) needs P41 (Automation); P81 needs P52 (Practice); P70 needs P56 (Automation); P64 needs W01
-  (Welding); P51 needs P24 (Practice); P39 needs P27 (Practice); P40 needs P29 and P38 (BMS) and P30 (Practice); P41
-  needs C03 (BMS). Each needs either the missing step taught in place or the prerequisite moved into Controls Core.
+- Same scan: eight job-book lessons (ten links) pointed at another specialist book or the Practice Library. Done
+  1 Dec 12:15 IST, after checking what each lesson uses (most named the other lesson only in "Before this"): P83
+  (Core) now needs P23's fused 24 V panel instead of P41; P70 keeps only P68 (P56's pneumatics were unused); P40
+  needs P39 (command and proof), P63 (point to screen) and P30 (data age) instead of BMS lessons; P41 needs P40
+  instead of C03. The test now also fails if a job-book lesson needs another specialist book (Controls Core is
+  shared). Left as they are, Library pointers used as reference: P81 to P52, P64 to W01, P39 to P27, P40 to P30,
+  P51 to P24.
 
 ## Is BMS the final target, or what should the ultimate goal be? (owner, question, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov: "you also need to tell me if BMS is our final target or what should be my ultimater goal? you may go

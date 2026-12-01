@@ -115,9 +115,10 @@ test('every Foundation prerequisite comes earlier in the Foundation book', () =>
   assert.deepEqual(problems, []);
 });
 
-test('no job-book lesson needs a lesson that comes later in the same book', () => {
+test('no job-book lesson needs a later lesson in its book, or a lesson in another specialist book', () => {
   const jobBooks = window.TOC.books.filter(book => book.group === 'Job books');
   const byFile = new Map(chapters.map(chapter => [chapter.file.split('/').pop(), chapter.n]));
+  const bookOf = new Map(jobBooks.flatMap(book => book.parts.flatMap(part => part.chapters).map(chapter => [chapter.file.split('/').pop(), book.id])));
   const problems = [];
   assert.ok(jobBooks.length >= 5);
 
@@ -129,6 +130,8 @@ test('no job-book lesson needs a lesson that comes later in the same book', () =
       for (const [, list] of content.matchAll(/<b>Before this<\/b>([\s\S]*?)<\/span>/g)) {
         for (const [, target] of list.matchAll(/href=["'](?:\.\.\/\w+\/)?([pctwr]\d+-[\w-]+\.html)/g)) {
           if (position.get(target) > index) problems.push(`${book.id}: ${chapter.n} needs ${byFile.get(target)}, which comes later`);
+          const other = bookOf.get(target);
+          if (other && other !== book.id && other !== 'core') problems.push(`${book.id}: ${chapter.n} needs ${byFile.get(target)} from the ${other} book`);
         }
       }
     });

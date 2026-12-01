@@ -32,9 +32,10 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
 - Foundation is read in catalogue order, so a lesson's "Before this" may only name earlier Foundation lessons (Theory
   links are fine). `tests/catalogue.test.mjs` fails otherwise (1 Dec). On 1 Dec P109 and P110, which need the scope,
   moved after P15, and P189 took over the ESP32 board setup that had only been in P183 (Practice Library).
-- Each job book assumes Foundation and Controls Core. Inside a job book, a "Before this" may not name a later lesson
-  of the same book (`tests/catalogue.test.mjs`, 1 Dec); BMS and Automation were reordered that day to meet it. Some
-  job-book lessons still point into another specialist book or the Practice Library (docs/FEATURES.md, job books).
+- Each job book assumes Foundation and Controls Core. A job-book lesson's "Before this" may not name a later lesson of
+  the same book, nor a lesson in another specialist book (`tests/catalogue.test.mjs`, 1 Dec); BMS and Automation
+  were reordered and four prerequisites repointed that day. Pointers into the Library (Practice, Welding) are allowed
+  as reference; five remain (docs/FEATURES.md, job books).
 - Each page hard-codes its book label: `<body class="book-<id>">`, the breadcrumb line and the eyebrow. After moving
   chapters, run `node scripts/sync-chapter-labels.mjs`; the catalogue test fails if a page's label drifts.
 - Shared files carry a cache version in every page: `style.css` `?v=20261201-orange` (1 Dec, fixed orange drawing
