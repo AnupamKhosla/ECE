@@ -78,6 +78,13 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
   controller in bacpypes3 and its shell, tested on the Mac (scripts in tmp/bmslab/, copied into the page); P226 a free
   Modbus TCP lab, a simulated power meter and reader in standard-library Python, cross-checked with pymodbus 3.16.2.
   A Node-RED front-end lab to follow.
+- Automation Part 4 "Process control loops" (1 Dec): P227 a free PID tuning lab. The simulator is
+  `tutorial/assets/labs/tank-pid/tank_pid.py` (standard library only, served for download); its figures come from
+  real runs via `tmp/tank_figs.py`, and the page is built by `tmp/build_p227.py` from `tmp/p227_body.html`.
+- `docs/uee42220-crosswalk.md` (1 Dec): every UEE42220 Instrumentation and Control unit against our chapters, with
+  the gaps in priority order.
+- Fixed 1 Dec: 25 pages built on 30 Nov–1 Dec (P206–P226, W20–W22, C26) had `<meta name="description">` without
+  `content=`, so the description showed as stray text at the top of the page. Pages and their tmp/build-*.py fixed.
 - Bench circuits not yet built for the course say so on the page ("Built or calculated?"), with what was calculated.
 - Foundation is read in catalogue order, so a lesson's "Before this" may only name earlier Foundation lessons (Theory
   links are fine). `tests/catalogue.test.mjs` fails otherwise (1 Dec). On 1 Dec P109 and P110, which need the scope,

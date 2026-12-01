@@ -298,6 +298,9 @@ window.TOC = {
           { n: "P82", file: "practice/p82-io-link-sensor-replacement.html", title: "Replace an IO-Link sensor and verify its data", d: "Identify a sensor, select its IODD, check parameter storage and prove live data and validity." },
           { n: "P89", file: "practice/p89-photoelectric-sensor-alignment.html", title: "Find why a photoelectric sensor misses a carton", d: "Compare opposed, retroreflective and diffuse sensing, then separate optical, output and counter faults." },
           { n: "P56", file: "practice/p56-electropneumatic-sequence.html", title: "Diagnose a pneumatic actuator from command to position", d: "Map a directional valve and cylinder, then separate logic, valve, air and feedback faults." }
+        ]},
+        { title: "Part 4 · Process control loops", blurb: "Bump-test, tune and fault-find a process loop on a free simulator.", chapters: [
+          { n: "P227", file: "practice/p227-free-pid-tuning-lab.html", title: "A free process-control lab: tune a level loop on a simulated tank", d: "Bump-test a simulated tank, calculate lambda tuning, compare five tunings, then find a reversed action and a sticky valve from the trend." }
         ]}
       ]
     },

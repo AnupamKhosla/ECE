@@ -1,0 +1,78 @@
+# UEE42220 Certificate IV in Instrumentation and Control: units against our chapters (1 Dec 2026)
+
+For the owner's TAFE ask (docs/FEATURES.md, "Australian TAFE courses", Asked: 2×): shape the course on official
+Australian units so the work he can show matches what local learners are taught.
+
+**Source.** The unit list was read on 1 Dec 2026 from the TAFE NSW course page
+(https://www.tafensw.edu.au/course-areas/electrotechnology/courses/certificate-iv-in-instrumentation-and-control--UEE42220-01):
+27 core units and 32 specialty units that TAFE NSW packages. A web search of the same day quoted the national rule as
+1280 weighting points, 1080 core and 200 specialty (TAFE NSW listing); the training.gov.au release 3 document
+(https://training.gov.au/assets/UEE/UEE42220_R3.pdf) was not opened. Check the current release before quoting a code to a
+reader. No prerequisite course is needed (docs/australian-tafe-research.md).
+
+**What "covered" means here.** Our chapters teach the skill and give a home or simulator exercise. They do not assess
+competency: a unit is only awarded by a registered training organisation after supervised practical assessment.
+Licensed work (anything on 230 V installation wiring) stays licensed work; C11 explains the licences.
+
+Status: **covered** (a chapter teaches it with an exercise), **partial** (theory or a related exercise, a gap remains),
+**gap** (nothing yet), **not for this course** (needs a licence, a site or an employer's systems).
+
+## Core units (27)
+
+| Code | Unit (as TAFE NSW lists it) | Our chapters | Status |
+| --- | --- | --- | --- |
+| UEEIC0023 | Install instrumentation and control cabling and tubing | P22 drawing and cable label, P104 M12 re-termination, P20 Cat6; impulse lines in P78/P115 | partial: no instrument tubing or compression-fitting exercise |
+| UEECD0010 | Compile and produce an energy sector detailed report | P40 fault handover, P196 check sheet, C16 records | partial |
+| UEECD0016 | Document and apply measures to control WHS risks associated with electrotechnology work | P01 bench safety, C13 first day on site | partial |
+| UEECD0045 | Solve problems in multiple path extra-low voltage (ELV) a.c. circuits | T07 AC, T08 transformers, P06 AC on the bench | covered |
+| UEECD0051 | Use drawings, diagrams, schedules, standards, codes and specifications | P22, C10 (P&ID), P196 loop diagram | covered |
+| UEECD0007 | Apply work health and safety regulations, codes and practices in the workplace | P01, C13, C11 | covered (theory) |
+| UEECD0043 | Solve problems in direct current circuits | Foundation P02–P04, T01–T04 | covered |
+| UEECD0027 | Participate in development and follow a personal competency development plan | C12 12-week plan, C25 | covered |
+| UEECD0024 | Implement and monitor energy sector WHS policies and procedures | C13 | not for this course (workplace supervision) |
+| UEEIC0020 | Fault find and repair analogue circuits and components in electronic control systems | P108, P186, T14, P21, P201 | covered |
+| UEECD0019 | Fabricate, assemble and dismantle utilities industry components | P23 DIN-rail panel | partial |
+| UEEIC0022 | Install instrumentation and control apparatus and associated equipment | P54 mount a sensor, P23 | partial |
+| UEEIC0021 | Find and rectify faults in process final control elements | P78 valve stroke, P56 pneumatic actuator, T42, **P227 stiction** | covered (positioner set-up still a gap) |
+| UEEIC0030 | Set up and adjust advanced PID process control loops | T31 | gap: cascade, feedforward and ratio loops |
+| UEEIC0029 | Set up and adjust PID control loops | T31, **P227 (1 Dec)** | covered |
+| UEERL0004 | Disconnect - reconnect electrical equipment connected to low voltage (LV) installation wiring | C11 | not for this course (licence: restricted electrical licence) |
+| UEERE0015 | Implement and monitor energy sector environmental and sustainable policies and procedures | none | not for this course |
+| UEECD0020 | Fix and secure electrotechnology equipment | P23, P54 | partial |
+| UEEIC0018 | Diagnose and rectify faults in digital controls systems | P110, T15, T55, P21 | covered |
+| UEEIC0013 | Develop, enter and verify discrete control programs for programmable controllers | P39 start-stop sequence, C10 ladder | covered |
+| UEEIC0048 | Verify compliance and functionality of instrumentation and control installations | P196 loop check, P124 commissioning | covered |
+| UEEIC0047 | Use instrumentation drawings, specifications, standards and equipment manuals | C10, P196, P22 | partial: no P&ID and instrument-datasheet reading exercise |
+| UEEIC0043 | Solve problems in temperature measurement components and systems | T18 (thermocouple, RTD), P68 probe, P193 | partial: no thermocouple bench exercise |
+| UEEIC0041 | Solve problems in pressure measurement components and systems | P37 4–20 mA pressure input, P77, T52 | covered |
+| UEEIC0039 | Solve problems in flow measurement components and systems | C10 mentions; P70 low-flow alarm | gap: DP, magnetic, vortex and Coriolis flowmeters |
+| UEEIC0038 | Solve problems in density/level measurement components and systems | C10 mentions; P227 uses a level loop | gap: level and density instruments |
+| UEEIC0031 | Set up and configure human-machine interface (HMI) and industrial networks | P14, P207, P19, P226, P40 | partial: no HMI screen build |
+
+## TAFE NSW specialty units (32)
+
+Covered or partial: UEEIC0004 calibrate, adjust and test measuring instruments (P37, P51, T35); UEEIC0046
+troubleshoot process control systems (P115, P196, P227); UEEEC0069 troubleshoot digital sub-systems (P110, T15);
+UEEEC0060 repair basic electronic apparatus faults by replacing components (P201, Foundation); UEEEC0075 troubleshoot
+single phase input d.c. power supplies (P10, P107); UEEIC0042 solve problems in single phase electronic power control
+circuits (T34 triacs, P197, P208); UEEIC0012 develop structured programs to control external devices (Foundation
+P11–P13, P189–P191); UEEIC0014 SCADA programs (P40 reads trends; no program build); UEEIC0026 / UEEIC0027 fluid and
+pneumatic-hydraulic operations (T42, P56; no hydraulics); UEEIC0003 assist in commissioning process and
+instrumentation control systems (P196, P124, P227); UEECD0011 scheduled and preventative maintenance (C01 mentions).
+
+Gaps: UEEIC0015 word and analogue PLC programs (scaling an analogue input and a PID block in a PLC); UEEIC0037 set up
+weighing instruments (P51 load cell is close); the hazardous-area units UEEHA0025, UEEHA0020, UEEHA0022, UEEHA0004,
+UEEHA0038 and UEEIC0044 (explosion protection: theory only is possible; the work itself needs the units and
+supervision); UEECD0050 portable gas detection (bump test and calibration of a gas detector).
+
+Not for this course: CPCWHS1001 (the construction White Card, a short accredited course), HLTAID009 (CPR, a first-aid
+course), BSBOPS203, ICTICT214, UEECO0002, UEECO0015, UEECD0035, UEECO0017, UEECO0001 (business and supervision units).
+
+## Next, by value to an instrument-technician job
+
+1. Flow and level measurement (UEEIC0039, UEEIC0038): one lesson on how each common meter works, what fails, and a
+   simulator or bench check for each.
+2. Analogue PLC programming (UEEIC0015): scale a 4–20 mA input and run a PID block in a free PLC runtime (OpenPLC).
+3. Advanced loops (UEEIC0030): cascade and feedforward on the P227 simulator.
+4. Hazardous areas and gas detection: theory chapter, labelled as theory, with what the units and site work require.
+5. Instrument tubing and compression fittings (UEEIC0023): a cheap bench exercise.

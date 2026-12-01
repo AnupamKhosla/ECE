@@ -646,6 +646,8 @@
   69 °C; a 0.45 K/W, 0.8 kg one at 84 °C, inside 85 °C), why the square-root rule (71 A) overstates that heatsink's
   100% current (66 A), junctions on top of the heatsink, placing the thermal cut-out, and the heat run at 40 °C with
   the winding temperature by resistance. Calculated and simulated; nothing built. W13, W14 and W21 link to it.
+- Status: done 1 Dec. The Welding book has W00–W22, all live (W13, W14, W18, W19, W21, W22 checked 200 on 1 Dec).
+  The new design chapters are calculated or simulated; no welding set was built or tested.
 
 ## Australian TAFE courses: syllabus, textbooks, training gear and free software tutorials (owner, 2026-12-01) — Asked: 2×
 - Owner, 1 Dec 18:28 IST: "how about you find text books and syllabus used in some ece dimploma or certivifacte course
@@ -671,13 +673,41 @@
   - Done 1 Dec: BMS Part 5 "A free home lab: the tools the adverts name", P225 free BACnet lab (simulated room
     controller in bacpypes3, discover, read, command with proof, override and release at priority 8, trend CSV,
     how to show it to an employer). Tested on this Mac; linked from C02 and P38.
-  - Next: P226 Modbus TCP meter lab (simulator and client tested 1 Dec), a Node-RED front-end lab, a careers page
-    on the jobs Australians get from each course, and a crosswalk of official units to our chapters.
+  - Done 1 Dec: P226 free Modbus TCP lab (simulated meter and reader in standard-library Python, four classic
+    mistakes reproduced, pymodbus cross-check). C26 careers page: each Australian electrotechnology course by
+    national code, the occupations it leads to with JSA's numbers and median pay (checked on the live pages), where
+    BMS fits and the licence line, textbooks and training gear, and evidence to show employers.
+  - Waiting on the owner: a Node-RED front-end lab. Node-RED 5.0.10 is installed in tmp/nodered, but starting it as a
+    local server was blocked by the session's permission check on 1 Dec; it needs his yes.
+  - Done 1 Dec night: docs/uee42220-crosswalk.md, all 27 core and 32 TAFE NSW specialty units of UEE42220 against
+    our chapters (unit list read from the TAFE NSW course page). Biggest gaps: PID tuning, flow and level
+    measurement, analogue PLC programs, advanced loops, hazardous areas and gas detection.
+  - Done 1 Dec night: Automation Part 4 "Process control loops", P227 a free PID tuning lab (tank_pid.py, standard-
+    library Python: bump test, lambda and SIMC tuning, five tunings compared, wrong action and valve stiction found
+    from trends and a valve travel test). Tested on this Mac.
+  - Next, in the crosswalk's order: flow and level measurement, analogue PLC programs, cascade and feedforward on the
+    P227 simulator, hazardous areas and gas detection (theory), instrument tubing.
 
-## Do BMS jobs take people without an electrical or HVAC licence? (owner, question, 2026-12-01) — Asked: 1×
+## Do BMS jobs take people without an electrical or HVAC licence? (owner, question, 2026-12-01) — Asked: 2×
 - Owner, 1 Dec: "It just makes be worried that are you sure BMS allow non electric or non hvac license people".
 - Answer 1 Dec, from docs/career-target-analysis.md (SEEK adverts read 30 Nov, and Energy Safe Victoria and ARC):
   in 72 BMS technician adverts, 39 name no licence, 12 require an electrical licence, 16 prefer one or accept one of
   several backgrounds, 5 unclear; in 60 other BMS adverts (engineers and others) 55 name none. Victoria requires a
   licensed electrician for work above 50 V AC (230 V supplies, motors, panels); 24 V controls are below that. The
   refrigerant licence is only for handling refrigerant. Status: answered.
+- Owner again, 1 Dec evening (2nd ask): "Check redsit etc spefici of aussie companies allow bms without locense get me
+  anecdotal evidence". Wants first-hand accounts (Reddit, Whirlpool and similar) of Australian employers hiring
+  unlicensed BMS technicians. Answer 1 Dec: 17 Reddit threads read (r/AusElectricians, r/BuildingAutomation) plus
+  Whirlpool via search; written up in docs/career-target-analysis.md, "BMS without an electrical licence: what people
+  in the trade say". Status: answered.
+
+## Fix the owner's own keyboards and laptops (owner, 2026-12-01) — Asked: 1×
+- Owner, 1 Dec night: "note that i will need to fix iclever bluetooth wireless keybaod and a few simple dell keyboards
+  btn issues etc. i have a leneovo yogo book which has btns issue and screen iussue btn O keeps autopressing. another hp
+  laptop screen issue some connecting wirebunchlead has issue, i would like to fix them myself."
+- Devices: iClever Bluetooth keyboard; several Dell keyboards with button faults; a Lenovo Yoga Book with button and
+  screen faults (the O key keeps pressing itself); an HP laptop whose screen fault looks like the display cable.
+- Already in the course: P131 (iClever and keyboard repair), P129 (Lenovo Yoga Book dual screen and Halo repair), P95
+  (salvage laptop display), P32 (laptop service). Next: check each lesson against these exact faults (a key that
+  presses itself, the display cable and its connector) and fill the gaps, so he can repair them himself.
+- Status: recorded 1 Dec; lesson check queued after the Mac cleanup.
