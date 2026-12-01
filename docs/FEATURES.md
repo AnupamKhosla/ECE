@@ -381,7 +381,7 @@
   from T18. C03 "How much water a cooling coil makes" (2.0 m³/s from 26 °C 50 % to 13 °C 95 % condenses about 14 L/h;
   latent about 10 kW beside 31 kW sensible), a blocked-drain row in the fault table and a question. C03 "Enthalpy in
   numbers" (20 °C 90 % outside air carries about 54 kJ/kg against 48 for 24 °C 50 % return, so an enthalpy economiser
-  stays shut where a dry-bulb one opens). Not yet: enthalpy lines drawn on the chart.
+  stays shut where a dry-bulb one opens). T45's chart now also draws the 30, 50 and 70 kJ/kg enthalpy lines.
 
 ## T01 is wordy; get to the point, and separate the maths from its uses (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov, on T01 (charge, current, voltage): "here you have water analogy a lot of word way of explaining
