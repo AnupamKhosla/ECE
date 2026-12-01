@@ -789,5 +789,7 @@
   6. Not mechanical fitter or similar mechanical trades.
 - Status: in progress. 2 Dec: book "Pathway" in tutorial/assets/toc.js; C27–C30 published (how an apprenticeship works,
   which trade, inside the refrigeration trade, pay and the cost of the four years); C31 (four routes into BMS) and C32
-  (getting taken on, with an application tracker) published the same day. C33–C35 planned.
+  (getting taken on, with an application tracker) published the same day; C33 (extra-low-voltage projects and a
+  project sheet), C34 (aptitude test practice, 30 questions) and C35 (the first year, take-home pay estimate) the same
+  night. All nine chapters (C27–C35) are published. Next: a list of Melbourne employers to apply to.
 

@@ -58,8 +58,9 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
   apprenticeship works in Victoria, C28 which trade (refrigeration, electrical, instrumentation), C29 inside the
   refrigeration trade (units, the restricted electrical licence), C30 pay and what the four years cost (calculator),
   C31 four routes from a trade into BMS. Part 2 "Get taken on": C32 channels, tickets, resume, interview, trial day
-  and an application tracker (localStorage key `ece-c32-apps`); C33 extra-low-voltage projects, C34 aptitude test, C35
-  first year (planned). Evidence: docs/career-target-analysis.md, "Pathway research (2 Dec 2026)". Mechanical
+  and an application tracker (localStorage key `ece-c32-apps`); C33 five extra-low-voltage projects and a one-page
+  project sheet; C34 a 30-question timed aptitude practice test; C35 the first year, with a take-home pay estimate
+  (ATO 2026-27 rates). All published 2 Dec. Evidence: docs/career-target-analysis.md, "Pathway research (2 Dec 2026)". Mechanical
   and fitter trades are left out on purpose. Personal details of the owner stay out of the book (public repo).
 - Practice Library Part L, "Power tools, household wiring and motor starters" (1 Dec afternoon): P197 corded tools,
   P198 cordless tools and packs, P199 household wiring, P200 contactors and a DOL starter, P204 (1 Dec) the

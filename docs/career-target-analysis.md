@@ -679,3 +679,15 @@ Sources read on 2 Dec; the Pathway book (C27–C35) is built from these.
   by Honeywell's training services; US providers list US$3,000-3,400. Ai Group: many Victorian employers prefer I&C
   apprentices who also do the electrician's certificate (dual trade). ARC trainee licence: apply online with the
   supervisor's licence number, a supervisor declaration and proof of enrolment (arctick.org).
+- Checked 2 Dec (night): Big Build Apprenticeships' pages no longer load. www.vic.gov.au/apprenticeships returns 404
+  and apprenticeships.vic.gov.au/big-build-apprenticeships redirects to the general getting-started page, which now
+  points to the Apprenticeship Employment Network (AEN, Victoria's not-for-profit GTOs, 6,000+ apprentices and
+  trainees; https://aen.org.au/find-an-apprenticeship-employer/). The Pathway book says so instead of "register
+  interest". pay-calculator-australia.com's apprentice page is 404; the $25.87 source is RosterElf's award guide.
+- Aptitude tests: the Electrical Apprentice Readiness Assessment (Exemplar Systems; literacy ACSF level 3, numeracy in
+  15 subtopics; used by NECA's GTO in SA/NT); Tasmania's practice quiz (about 1 h 45 min, Year 10, calculator); a
+  Victorian prep course lists literacy, numeracy, electrical and mechanical reasoning (Powerlogic).
+- Tax for C35's estimate (ATO, 2026-27): nil to $18,200; 15% to $45,000; $4,020 + 30% to $135,000; then 37% and 45%;
+  LITO $700 to $37,500, less 5c/$ to $45,000, then $325 less 1.5c/$ to $66,667; Medicare levy 2%. 38 h at $25.87 is
+  about $855 a week take-home. VRQA: after probation both parties must agree to cancel a training contract; the VRQA
+  can make a binding decision, asked within 30 days of employment ending.

@@ -64,9 +64,9 @@ window.TOC = {
         ]},
         { title: "Part 2 · Get taken on", blurb: "Tickets, applications, the aptitude test, projects that show what you can do, and the first year.", chapters: [
           { n: "C32", file: "career/c32-get-taken-on.html", title: "Get taken on: tickets, the pre-apprenticeship, applications and interviews", d: "Where adult apprentices are actually hired, what to have before you apply, how to present a technical past without overselling it, and the trial day." },
-          { n: "C33", file: "career/c33-projects-that-show-hvac-bms-skill.html", title: "Projects that show an HVAC or BMS employer you can do the work", d: "Legal, low-cost builds at extra-low voltage that match first-year tasks: controls wiring, sensors, a fan-coil sequence, a trend and a service report.", planned: true },
-          { n: "C34", file: "career/c34-apprenticeship-aptitude-test.html", title: "Practise the apprenticeship aptitude test", d: "The kinds of questions employers and group trainers use, with worked practice in maths, reading, mechanical and electrical reasoning.", planned: true },
-          { n: "C35", file: "career/c35-first-year-adult-apprentice.html", title: "Your first year as an adult apprentice", d: "Money, the body, TAFE blocks, the logbook, being the oldest apprentice on site, and moving towards controls from day one.", planned: true }
+          { n: "C33", file: "career/c33-projects-that-show-hvac-bms-skill.html", title: "Projects that show an HVAC or BMS employer you can do the work", d: "Legal, low-cost builds at extra-low voltage that match first-year tasks: controls wiring, sensors, a fan-coil sequence, a trend and a service report." },
+          { n: "C34", file: "career/c34-apprenticeship-aptitude-test.html", title: "Practise the apprenticeship aptitude test", d: "The kinds of questions employers and group trainers use, with worked practice in maths, reading, mechanical and electrical reasoning." },
+          { n: "C35", file: "career/c35-first-year-adult-apprentice.html", title: "Your first year as an adult apprentice", d: "Money, the body, TAFE blocks, the logbook, being the oldest apprentice on site, and moving towards controls from day one." }
         ]}
       ]
     },
