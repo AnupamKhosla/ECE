@@ -462,6 +462,11 @@
   winding balance (5.4% off flags shorted turns), insulation at 500 V with IEEE 43's 5 MΩ minimum and the PI, rotation,
   voltage unbalance (2.0%; NEMA derating, 6–10 times the current unbalance), single-phasing (about 14 A), a fault
   table and final checks. Calculated; no motor tested. P200, P203 and T19 link to it.
+- Done 1 Dec: P214 "Test a house earth: the earth pit, the fall-of-potential test and neutral–earth voltage" (Part L,
+  after P212): in a TT house a 10 Ω electrode lets a case fault sit at 148 V on 14.8 A, which a 16 A breaker never
+  clears and a 30 mA RCD does (RA × IΔn ≤ 50 V, 1667 Ω; above 200 Ω may not be stable, from the IET), the
+  fall-of-potential test with the 62% plateau check (3.1% spread with C at 60 m, 6.2% at 30 m in the example soil),
+  neutral–earth voltage and earth pit care. Calculated; nothing tested. P211 and T74 link to it.
 
 ## More HVAC that helps in a BMS job (owner, 2026-12-01) — Asked: 1×
 - Owner, 1 Dec: "things about hvac which may help me in bms job".
