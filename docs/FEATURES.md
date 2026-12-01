@@ -291,7 +291,9 @@
   points up to the right section. P02 read 1 Dec: P02 comes before P03, so its continuity check, resistance check
   and "measure across" step now say how to set the meter and where the probes go, with links to P03. P03 read 1 Dec:
   complete for a beginner; two small inconsistencies fixed (the burden-voltage resistance, the fuse-check line in the
-  checklist). Next: P04 onward.
+  checklist). P04 read 1 Dec: the branch-current step now says how to put the meter in series on a breadboard (lift
+  one leg, bridge the gap, which probe where), and the loaded potentiometer step gives the reading to expect
+  (about 0.67 V). Next: P05 onward.
 
 ## Does the course cover buck converters? Check for missing core topics (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov: "Do we have buck converter topic in our books? If you missed this meaning you would have missed many
