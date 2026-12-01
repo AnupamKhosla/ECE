@@ -467,3 +467,7 @@
   line-balance widget, and the test station with an 8-step routine test (limits marked standard or internal). Then
   transformer limits (Lp 3.24–5.26 mH from TDK's AL tolerance), burn-in (2.38 kWh a set), quality records, servicing
   your own sets, and monthly numbers (break-even 60 sets a month, labelled examples). W00, W10 and W13 link to it.
+- Done 1 Dec: W15 (new Part F) "MIG and TIG sets": what wire feed, gas valve, trigger loop, voltage control, HF or
+  lift-arc start and AC output add to the stick inverter; IEC 60974-1 conventional load per process (MIG 21.5 V, TIG
+  16 V at 150 A); a 6-second wire speed test, gas-coil resistance and fault tables; a three-check widget. W00, W01 and
+  W05 link to it.

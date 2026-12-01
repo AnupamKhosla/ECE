@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W15 · MIG and TIG sets: what they add to the stick inverter, and how to repair them</title>
+<meta name="description" content="The wire feeder, gas valve, trigger loop and voltage control of a MIG set; the HF or lift-arc start, gas timers and AC output of a TIG set; bench checks with numbers and a fault table for each part.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-orange">
+</head>
+<body class="book-welding">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Welding Equipment › Part F · MIG and TIG sets</div>
+    <span class="eyebrow">Welding · W15</span>
+    <h1>MIG and TIG sets: what they add to the stick inverter, and how to repair them</h1>
+    <p class="lede">Open a modern MIG or TIG set and most of it is the stick inverter you already know: bridge, bus, switches, ferrite transformer, output diodes and choke. What is new sits around it: a wire feeder, a gas valve, a trigger loop and a voltage loop for MIG; an arc starter, gas timers and sometimes an AC output bridge for TIG. This lesson explains each addition, how it fails, and the bench check that proves it.</p>
+    <div class="meta"><span><b>Time</b> 2 hours</span><span><b>Kit</b> multimeter, clamp meter, steel rule and stopwatch, a donor or customer set with a mentor</span><span><b>Before this</b> <a href="w05-fault-cases.html">worked faults (W05)</a>, <a href="w13-design-an-inverter-stick-welding-set.html">the inverter stage by stage (W13)</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <div class="callout warn"><p><b>Three new hazards.</b> A MIG wire is live at the full no-load voltage the moment the trigger closes, so keep it away from your body when you test feed. A TIG set's HF starter makes pulses of several thousand volts that bite through damaged insulation, upset nearby electronics and must not be used near anyone with a pacemaker (see <a href="https://www.ewm-group.com/cs/service/news/847.html">EWM's safety note on HF ignition</a>). Its high-voltage capacitor can hold charge: isolate the set, wait, and prove it dead before opening, as in <a href="w06-repair-return-to-service.html">W06</a>. Chain gas cylinders upright.</p></div>
+
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/FCAW_Wire_Feeder.jpg/960px-FCAW_Wire_Feeder.jpg" width="960" height="756" loading="lazy" decoding="async" alt="A cast aluminium wire drive with its drive rolls, pressure arms and tension knobs, and the wire entering the inlet guide">
+        <figcaption>A wire drive. The motor turns the lower rolls; the pressure arms and their knobs set how hard the upper rolls press the wire. Most feed faults are found here or in the liner beyond it.<br><small>Photo by Mgschuler. <a href="https://commons.wikimedia.org/wiki/File:FCAW_Wire_Feeder.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by/3.0">CC BY 3.0</a>.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Wig-sr17-teile.jpg/960px-Wig-sr17-teile.jpg" width="960" height="683" loading="lazy" decoding="async" alt="The parts of an SR17 TIG torch laid out: torch body, back cap, collet, collet body, ceramic gas cup and a 1.6 mm tungsten electrode">
+        <figcaption>A TIG torch (type SR17) in parts: body, back cap, collet and collet body, gas cup and a 1.6 mm tungsten. A cracked cup or a split hose here lets HF track to earth, and the arc will not start.<br><small>Photo by Nutzdatenbegleiter. <a href="https://commons.wikimedia.org/wiki/File:Wig-sr17-teile.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>.</small></figcaption>
+      </figure>
+    </div>
+
+    <h2 id="map">One power source, three processes</h2>
+    <figure>
+      <svg viewBox="0 0 900 362" role="img" aria-label="Three lanes. Top: the shared power source from mains and bus through switches and ferrite transformer to output diodes and choke, with a control board running a current loop for stick and TIG or a voltage loop for MIG. Middle, what MIG adds: the trigger loop, the control starting gas then wire then output, the feed driver with braking and burn-back, and the motor, rolls, liner and contact tip. Bottom, what TIG adds: an HF or lift-arc start, a coupling coil and bypass capacitor, an output H-bridge for AC TIG, and gas timers and a foot pedal.">
+        <defs><marker id="w15-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="f-ink" d="M0,0 L8,4 L0,8z"/></marker></defs><text class="t t-small t-bold" x="12" y="66">Shared power</text><text class="t t-small t-bold" x="12" y="82">source (W13)</text><rect class="f-panel s-line" x="160" y="30" width="150" height="80" rx="3"/><text class="t t-small t-bold" x="235" y="66" text-anchor="middle">Mains, bridge</text><text class="t t-small" x="235" y="82" text-anchor="middle">and DC bus</text><rect class="f-panel s-line" x="330" y="30" width="160" height="80" rx="3"/><text class="t t-small t-bold" x="410" y="66" text-anchor="middle">Switches and</text><text class="t t-small" x="410" y="82" text-anchor="middle">ferrite transformer</text><rect class="f-panel s-line" x="510" y="30" width="150" height="80" rx="3"/><text class="t t-small t-bold" x="585" y="66" text-anchor="middle">Output diodes</text><text class="t t-small" x="585" y="82" text-anchor="middle">and choke</text><rect class="f-panel s-line" x="680" y="30" width="205" height="80" rx="3"/><text class="t t-small t-bold" x="782" y="58" text-anchor="middle">Control board</text><text class="t t-small" x="782" y="74" text-anchor="middle">current loop (stick, TIG)</text><text class="t t-small" x="782" y="90" text-anchor="middle">voltage loop (MIG)</text><path class="s-line" d="M310 70.0 H327" marker-end="url(#w15-arrow)"/><path class="s-line" d="M490 70.0 H507" marker-end="url(#w15-arrow)"/><path class="s-line" d="M660 70.0 H677" marker-end="url(#w15-arrow)"/><text class="t t-small t-bold" x="12" y="176">MIG / MAG</text><text class="t t-small t-bold" x="12" y="192">adds</text><rect class="f-accent-soft s-line" x="160" y="140" width="150" height="80" rx="3"/><text class="t t-small t-bold" x="235" y="176" text-anchor="middle">Trigger loop</text><text class="t t-small" x="235" y="192" text-anchor="middle">in the torch cable</text><rect class="f-accent-soft s-line" x="330" y="140" width="160" height="80" rx="3"/><text class="t t-small t-bold" x="410" y="168" text-anchor="middle">Control starts</text><text class="t t-small" x="410" y="184" text-anchor="middle">gas, then wire,</text><text class="t t-small" x="410" y="200" text-anchor="middle">then output</text><rect class="f-accent-soft s-line" x="510" y="140" width="150" height="80" rx="3"/><text class="t t-small t-bold" x="585" y="168" text-anchor="middle">Feed driver</text><text class="t t-small" x="585" y="184" text-anchor="middle">PWM, brake,</text><text class="t t-small" x="585" y="200" text-anchor="middle">burn-back timer</text><rect class="f-accent-soft s-line" x="680" y="140" width="205" height="80" rx="3"/><text class="t t-small t-bold" x="782" y="176" text-anchor="middle">Motor, drive rolls,</text><text class="t t-small" x="782" y="192" text-anchor="middle">liner, contact tip</text><path class="s-line" d="M310 180.0 H327" marker-end="url(#w15-arrow)"/><path class="s-line" d="M490 180.0 H507" marker-end="url(#w15-arrow)"/><path class="s-line" d="M660 180.0 H677" marker-end="url(#w15-arrow)"/><text class="t t-small t-bold" x="12" y="294">TIG adds</text><rect class="f-accent-soft s-line" x="160" y="250" width="150" height="80" rx="3"/><text class="t t-small t-bold" x="235" y="286" text-anchor="middle">Arc start</text><text class="t t-small" x="235" y="302" text-anchor="middle">HF spark or lift-arc</text><rect class="f-accent-soft s-line" x="330" y="250" width="160" height="80" rx="3"/><text class="t t-small t-bold" x="410" y="278" text-anchor="middle">Coupling coil</text><text class="t t-small" x="410" y="294" text-anchor="middle">in the torch lead,</text><text class="t t-small" x="410" y="310" text-anchor="middle">bypass capacitor</text><rect class="f-accent-soft s-line" x="510" y="250" width="150" height="80" rx="3"/><text class="t t-small t-bold" x="585" y="286" text-anchor="middle">AC TIG only</text><text class="t t-small" x="585" y="302" text-anchor="middle">output H-bridge</text><rect class="f-accent-soft s-line" x="680" y="250" width="205" height="80" rx="3"/><text class="t t-small t-bold" x="782" y="278" text-anchor="middle">Gas pre- and</text><text class="t t-small" x="782" y="294" text-anchor="middle">post-flow,</text><text class="t t-small" x="782" y="310" text-anchor="middle">foot pedal</text><path class="s-line" d="M310 290.0 H327" marker-end="url(#w15-arrow)"/><path class="s-thin s-dash" d="M780 110 V140 M780 220 V250"/><text class="t t-small" x="12" y="352">Lanes 2 and 3 sit on the same power source; the control board runs each process with its own loop and timers.</text>
+      </svg>
+      <figcaption>Figure 1. What MIG and TIG add to the inverter of <a href="w13-design-an-inverter-stick-welding-set.html#stages">W13</a>. A block drawing, not a particular model.</figcaption>
+    </figure>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Process</th><th scope="col">What the control holds</th><th scope="col">What the operator sets</th><th scope="col">Conventional load at 150 A</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Stick (MMA)</th><td>Current, with hot start, arc force and anti-stick</td><td>Current</td><td>26.0 V</td></tr>
+        <tr><th scope="row">MIG / MAG</th><td>Voltage; the wire feed speed sets the current</td><td>Voltage and wire speed (or one knob on a synergic set), inductance</td><td>21.5 V</td></tr>
+        <tr><th scope="row">TIG</th><td>Current, with slopes and pulse</td><td>Current, pre-flow and post-flow, up and down slope; AC frequency and balance on AC sets</td><td>16.0 V</td></tr>
+      </tbody>
+    </table></div>
+    <p>The last column uses IEC 60974-1's conventional load lines, the same rule that gave <a href="w10-qualify-and-sell-a-stick-welding-set.html">W10</a> its 24.8 V at 120 A: 20 + 0.04 I for stick, 14 + 0.05 I for MIG and 10 + 0.04 I for TIG. Use the process's own line when you load-test a repaired set, or a TIG set will look weak against a stick figure.</p>
+    <p><b>Why MIG holds voltage.</b> The wire arrives at a fixed speed. If the arc gets longer, its voltage rises; at a fixed source voltage the current falls, the wire burns off more slowly and the arc shortens again. A constant-voltage source makes the arc length look after itself, which is why the control board's loop on a MIG set senses voltage, not current (the loops are in <a href="../theory/t21-switching-converters-control.html#from-a-knob-to-regulated-welding-current">T21</a>).</p>
+
+    <h2 id="feeder">The wire feeder</h2>
+    <p>A permanent-magnet <a href="../theory/t19-motors-vsds.html#brushed-dc-motors-back-emf-and-why-stall-current-is-huge">DC motor</a>, often 24 V, drives the rolls through a gearbox. The feed board sets its speed with PWM and holds it with feedback: a tacho on better feeders, the motor's back-EMF on cheaper ones. When the trigger opens it brakes the motor, and a <b>burn-back</b> timer keeps the output on for a moment so the wire end melts back clear of the pool instead of freezing in it.</p>
+    <ul>
+      <li><b>Deposit rate.</b> 0.8 mm wire is 0.503 mm² of steel. At an example 8 m/min that is 4.02 cm³ a minute, 31.6 g a minute or 1.89 kg an hour of arc time, so a 5 kg spool lasts about 2.6 hours of welding.</li>
+      <li><b>Stall current.</b> A motor with an example 4 Ω armature draws 24 ÷ 4 = 6 A if the rolls jam. Feed boards limit or fuse that current, and a driver that keeps blowing its fuse often has a jammed feed, not a bad board.</li>
+      <li><b>Speed check.</b> With the gas off and the wire away from the work, run the feed for 6 seconds and measure the wire that comes out. Centimetres in 6 s ÷ 10 = metres a minute. Compare with the setting.</li>
+    </ul>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Complaint</th><th scope="col">Check first</th><th scope="col">Then</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">No feed, no motor sound</th><td>Voltage at the motor with the trigger pressed</td><td>None: trigger loop, feed fuse, driver. Present: motor brushes and commutator, or a seized gearbox</td></tr>
+        <tr><th scope="row">Feeds in jerks, or slows</th><td>Roll groove matches the wire size and type (V for solid, knurled for flux-cored, U for aluminium); tension just past slipping</td><td>Liner kinked, worn or clogged; contact tip size and wear; spool brake too tight</td></tr>
+        <tr><th scope="row">Wire bunches at the rolls ("bird's nest")</th><td>Contact tip blocked or burnt to the wire</td><td>Liner blocked; tension too high, flattening the wire</td></tr>
+        <tr><th scope="row">Wire sticks in the tip at the end of a weld</th><td>Burn-back time too short</td><td>Tip worn or wrong size</td></tr>
+        <tr><th scope="row">Spatter and a harsh arc on gasless wire</th><td>Polarity: most gasless flux-cored wire runs electrode negative, solid wire with gas electrode positive</td><td>Voltage and wire speed settings; work clamp connection</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="gas">Gas valve and trigger loop</h2>
+    <figure class="course-photo">
+      <img src="../assets/photos/labs/solenoid.jpg" width="960" height="718" loading="lazy" decoding="async" alt="Close-up of a DC 24 V valve solenoid coil and a clear electrical plug">
+      <figcaption>A 24 V DC solenoid coil and its plug, from a pneumatic valve. A welder's gas valve has the same kind of coil, smaller. Measure its resistance cold, with the plug off.<br><small>Photo by Sarah Adrita, scaled for the course. <a href="https://commons.wikimedia.org/wiki/File:Solenoid_coil_of_a_pneumatic_valve.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>.</small></figcaption>
+    </figure>
+    <p>The gas valve is a solenoid valve, usually 24 V DC (some sets use 12 V or 36 V AC; read the coil). Its resistance follows from its rating: an example 24 V, 8 W coil is 24² ÷ 8 = <b>72 Ω</b> and draws 0.33 A. The driver needs a <a href="../theory/t06-magnetism-inductors.html#the-relay-coil-kick-and-the-flyback-diode">flyback diode</a> across it; a shorted diode or transistor there leaves the gas on all the time. The control opens the gas before the arc (pre-flow) and keeps it after (post-flow), so the weld and the TIG tungsten cool under gas.</p>
+    <p>The <b>trigger loop</b> is a low-voltage pair through the torch cable and its connector (two small pins on a Euro connector). Measure it at the set's socket: under 1 Ω with the trigger pressed, open when released. A loop that opens when the cable is flexed is a broken wire near the torch handle, the commonest MIG "intermittent" fault.</p>
+
+    <h2 id="tig">TIG: starting the arc and AC</h2>
+    <p><b>HF start.</b> An HF unit charges a capacitor to a few kilovolts and discharges it across a spark gap or through an electronic switch, ringing a coupling coil in series with the torch lead. The burst jumps from tungsten to work and ionises a path for the welding current. A bypass capacitor across the output keeps the HF out of the output diodes. Faults:</p>
+    <ul>
+      <li><b>Weak or no spark:</b> on sets with spark-gap points, dirty, burnt or wrongly set points. Set the gap to the manual's value with a feeler gauge; Kevin Caron's AHP AlphaTIG example sets 0.029 in (0.74 mm) for that machine (<a href="https://kevincaron.com/?p=656">his write-up</a>). Sets without points: the HV transformer, its capacitor or its driver.</li>
+      <li><b>Crackle at the gap, but no arc at the tungsten:</b> the HF is leaking away before the torch: a broken coupling-coil lead, or damaged torch hose or gas cup letting it track to earth. Look in the dark for tracking.</li>
+      <li><b>HF works, arc then dies:</b> the main output, not the starter: check the output as for a stick set, at the TIG conventional load.</li>
+    </ul>
+    <p><b>Lift-arc</b> sets have no HF: touch the tungsten, the set passes a small current, and lifting it draws the arc before the full current comes. They are quieter and safer for electronics, and faults are in the control, not in an HV unit.</p>
+    <p><b>AC TIG</b> for aluminium adds an output H-bridge after the choke, switching the DC to a square wave at an adjustable frequency, with a balance setting for how much of each cycle is electrode positive (that half cleans the oxide). Its IGBTs see the full welding current, so they fail like the primary switches in <a href="w04-switches-drivers.html">W04</a>, and the same driver checks apply. Keep AC TIG repairs on a referral route until you have done DC ones (<a href="w06-repair-return-to-service.html">W06</a>).</p>
+    <p>A worn <b>foot pedal</b> or torch-remote potentiometer gives jumpy current. Measure it end to end and wiper to end while pressing slowly: the reading should rise smoothly with no jumps or open patches.</p>
+
+    <div class="widget" id="w15-w">
+      <span class="label">Try it: three bench checks</span>
+      <label>Wire speed setting <input type="number" id="w15-set" min="1" max="25" step="0.5" value="8.0" style="width:5.5em"> m/min</label>
+      <label>Wire out in 6 s <input type="number" id="w15-cm" min="0" max="300" step="1" value="72" style="width:5.5em"> cm</label>
+      <label>Gas coil rating <input type="number" id="w15-v" min="6" max="240" step="1" value="24" style="width:5.5em"> V</label>
+      <label>Gas coil power <input type="number" id="w15-pw" min="1" max="50" step="0.5" value="8" style="width:5.5em"> W</label>
+      <label>Coil measured cold <input type="number" id="w15-r" min="0" max="100000" step="0.1" value="70" style="width:5.5em"> Ω</label>
+      <label>Process <select id="w15-p"><option>MMA</option><option selected>MIG</option><option>TIG</option></select></label>
+      <label>Load current <input type="number" id="w15-i" min="10" max="600" step="5" value="150" style="width:5.5em"> A</label>
+      <div class="readings">
+        <div><small>Measured wire speed</small><span class="out" id="w15-got">–</span></div>
+        <div><small>Expected coil</small><span class="out" id="w15-exp">–</span></div>
+        <div><small>Conventional load voltage and power</small><span class="out" id="w15-u">–</span></div>
+      </div>
+      <p class="note" id="w15-gv"></p>
+      <p class="note" id="w15-cv"></p>
+      <p class="note">Calculated. The ±5% speed and ±20% coil limits are examples for shop checks; the coil also reads about 0.4% higher for each °C warmer.</p>
+    </div>
+    
+<script>
+(() => {
+  const g = id => document.getElementById(id);
+  const conv = {MMA: [20, 0.04], MIG: [14, 0.05], TIG: [10, 0.04]};
+  function run() {
+    const set = +g('w15-set').value, cm = +g('w15-cm').value, got = cm / 10, err = (got - set) / set * 100;
+    g('w15-got').textContent = got.toFixed(1) + ' m/min (' + (err >= 0 ? '+' : '') + err.toFixed(1) + '%)';
+    g('w15-gv').textContent = Math.abs(err) <= 5 ? 'Within ±5% of the setting.'
+      : err < 0 ? 'Slow: look for drag (liner, tip, spool brake, roll tension), then the motor and its brushes, then the driver.'
+                : 'Fast: check the speed setting and the feedback (tacho or armature voltage) on the driver.';
+    const v = +g('w15-v').value, w = +g('w15-pw').value, r = +g('w15-r').value, exp = v * v / w;
+    g('w15-exp').textContent = exp.toFixed(1) + ' Ω, ' + (w / v).toFixed(2) + ' A';
+    g('w15-cv').textContent = r < 0.8 * exp ? 'Well below: shorted turns or a short in the plug. Replace the coil.'
+      : r > 1.2 * exp ? 'Well above, or open: a broken winding or a bad crimp. Check the plug, then replace the coil.'
+      : 'Within 20%: the coil is sound. If there is still no gas, check the voltage at the coil when the trigger is pressed.';
+    const p = g('w15-p').value, i = +g('w15-i').value, [a, b] = conv[p], u = a + b * i;
+    g('w15-u').textContent = u.toFixed(1) + ' V, ' + (u * i / 1000).toFixed(2) + ' kW';
+  }
+  document.querySelectorAll('#w15-w input, #w15-w select').forEach(x => x.addEventListener('input', run));
+  run();
+})();
+</script>
+
+
+    <h2 id="video">Watch</h2>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=VRZDeQmrnPk">Tips for Maintaining Your MIG Welder · Miller Welders</a><br>Follow the wire path the maker checks: spool and brake, drive rolls and tension, liner, contact tip and the gun's connections. Each one is a row in the feeder table above.</p>
+
+    <h2 id="final-check">Final check before returning a MIG or TIG set</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Check</th><th scope="col">Pass if</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Wire speed (MIG)</th><td>Within ±5% of the setting at low, middle and high speed, by the 6-second test (example limit)</td></tr>
+        <tr><th scope="row">Gas</th><td>Coil within 20% of its rated resistance; flow at the nozzle within the customer's procedure (a flowmeter on the nozzle, not only the regulator gauge); pre- and post-flow timed</td></tr>
+        <tr><th scope="row">Trigger loop</th><td>Under 1 Ω pressed and open released, while the cable is flexed along its length</td></tr>
+        <tr><th scope="row">Arc start (TIG)</th><td>HF starts the arc without touching, at the manual's gap; or lift-arc starts cleanly three times in three</td></tr>
+        <tr><th scope="row">Output</th><td>Load test at the process's conventional load voltage, as in W06 and W10; earth bond and insulation tests as for any set</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="check-yourself">Check yourself</h2>
+    <details class="quiz"><summary>The feed is set to 8 m/min and 72 cm comes out in 6 seconds. What next?</summary><div class="answer"><p>72 ÷ 10 = 7.2 m/min, <strong>10% slow</strong>. Look for drag first: liner, tip, spool brake, roll tension. Then the motor's brushes, then the driver's feedback.</p></div></details>
+    <details class="quiz"><summary>A 24 V, 10 W gas coil measures 2 Ω. Is it good?</summary><div class="answer"><p>It should be 24² ÷ 10 = 57.6 Ω. 2 Ω means <strong>shorted turns or a short</strong>; it will also overload the driver. Replace the coil, then check the driver transistor and its flyback diode.</p></div></details>
+    <details class="quiz"><summary>A customer's gasless MIG spatters badly and sounds harsh. What do you check before opening the set?</summary><div class="answer"><p><strong>Polarity.</strong> Most gasless flux-cored wire runs electrode negative; a set left on electrode positive from solid wire welds badly. Then the settings and the work clamp.</p></div></details>
+    <details class="quiz"><summary>A TIG set crackles at its spark gap, but no spark reaches the work. Where is the fault?</summary><div class="answer"><p>Between the gap and the tungsten: the <strong>coupling coil and its leads, or the torch</strong> (a split hose or cracked cup lets the HF track to earth). The starter itself is working.</p></div></details>
+    <details class="quiz"><summary>What voltage do you load-test a repaired MIG set to at 150 A, and why not 26 V?</summary><div class="answer"><p>MIG's conventional load is 14 + 0.05 × 150 = <strong>21.5 V</strong>. 26 V is the stick line; testing a MIG set against it would ask for more than its rating.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can point to what MIG and TIG add to the stick inverter on a real set.</span></li>
+      <li><input type="checkbox"><span>I can run the 6-second wire speed test and work through a feed complaint in order.</span></li>
+      <li><input type="checkbox"><span>I can check a gas coil and a trigger loop with a meter.</span></li>
+      <li><input type="checkbox"><span>I can tell an HF starter fault from a torch or output fault.</span></li>
+      <li><input type="checkbox"><span>I can load-test each process at its own conventional load voltage.</span></li>
+    </ul>
+    <a class="crosslink" href="w06-repair-return-to-service.html">W06 · Parts, first power-up and return to service</a>
+  </main>
+</div>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-draw"></script>
+</body>
+</html>
