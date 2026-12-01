@@ -105,6 +105,85 @@
       </tbody>
     </table></div>
 
+    <div class="widget" id="w08-w">
+      <span class="label">Interactive · Current regulation on a changing load</span>
+      <p>The blue line is the trainer’s output characteristic: the LM317 holds 1.25 V across R1, so the current stays fixed until the supply runs out of headroom. The red line is your dummy load. They cross at the operating point. This is a simplified model with a 2.5 V dropout and a sharp corner; the page’s ngspice model rounds the corner, so it gives 5.904 V at 100 Ω where this gives 5.909 V. The grey dots are the four modeled loads in the table.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.3em 1em;align-items:end">
+        <label>Bench supply, V <input type="number" id="w08-vin" value="9.0" min="0" step="0.5" style="display:block;max-width:none;width:100%"></label>
+        <label>R1, Ω <input type="number" id="w08-r1" value="10" min="1" step="1" style="display:block;max-width:none;width:100%"></label>
+      </div>
+      <label>Dummy load: <b id="w08-rv">22 Ω</b> <input type="range" id="w08-rl" min="0" max="150" step="1" value="22" style="display:block;width:100%"></label>
+      <div class="lab-controls"><button type="button" data-r="1">1 Ω</button> <button type="button" data-r="22">22 Ω</button> <button type="button" data-r="33">33 Ω</button> <button type="button" data-r="100">100 Ω</button></div>
+      <svg id="w08-g" viewBox="0 0 560 236" role="img" aria-label="Output characteristic: flat current up to the headroom limit, then falling; a load line from the origin; and the operating point where they cross" style="margin-top:.6em"></svg>
+      <div class="readings" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
+        <div><small>Load current</small><span class="out" id="w08-o1">–</span></div>
+        <div><small>Load voltage</small><span class="out" id="w08-o2">–</span></div>
+        <div><small>Regulating?</small><span class="out" id="w08-o3">–</span></div>
+        <div><small>U1 dissipation</small><span class="out" id="w08-o4">–</span></div>
+        <div><small>Heatsink rise at 22 K/W</small><span class="out" id="w08-o5">–</span></div>
+        <div><small>R1 dissipation</small><span class="out" id="w08-o6">–</span></div>
+      </div>
+      <p id="w08-v" role="status"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function fm(x, d) { var r = +x.toFixed(d); if (r === 0) r = 0; return r.toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d }).replace('-', '−'); }
+      var NS = 'http://www.w3.org/2000/svg';
+      function el(n, a, t) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (t !== undefined) e.textContent = t; return e; }
+      var pos = function (id, d) { var x = parseFloat(g(id).value); return isFinite(x) && x > 0 ? x : d; };
+      function op(vin, r1, rl) {
+        var iset = 1.25 / r1, vtop = Math.max(vin - 2.5, 0);
+        if (iset * (r1 + rl) <= vtop) return { i: iset, reg: true };
+        return { i: vtop / (r1 + rl), reg: false };
+      }
+      function calc() {
+        var vin = pos('w08-vin', 9), r1 = pos('w08-r1', 10), rl = +g('w08-rl').value;
+        var iset = 1.25 / r1, vtop = Math.max(vin - 2.5, 0), vknee = Math.max(vtop - 1.25, 0);
+        var o = op(vin, r1, rl), vl = o.i * rl, pu = Math.max(vin - o.i * (r1 + rl), 0) * o.i;
+        g('w08-rv').textContent = fm(rl, 0) + ' Ω';
+        g('w08-o1').textContent = fm(o.i * 1000, 1) + ' mA';
+        g('w08-o2').textContent = fm(vl, 3) + ' V';
+        g('w08-o3').textContent = o.reg ? 'Yes' : 'No';
+        g('w08-o3').style.color = o.reg ? 'var(--green)' : 'var(--red)';
+        g('w08-o4').textContent = fm(pu, 2) + ' W';
+        g('w08-o5').textContent = fm(pu * 22, 0) + ' K';
+        g('w08-o6').textContent = fm(o.i * o.i * r1 * 1000, 0) + ' mW';
+        g('w08-v').textContent = o.reg
+          ? 'The current stays at ' + fm(iset * 1000, 0) + ' mA while the load voltage changes, just as a stick welder holds its set current as the arc length changes. Regulation lasts up to about ' + fm(vknee, 2) + ' V across the load, which is ' + fm(vknee / iset, 0) + ' Ω here.'
+          : 'The load needs more than the ' + fm(vknee, 2) + ' V the supply can give after the regulator’s dropout and R1, so the current falls below its setting. A higher supply voltage or a lower set current restores regulation.';
+        var imax = Math.max(0.15, iset * 1.15), vmax = Math.max(8, Math.ceil(vtop + 1));
+        var X0 = 62, X1 = 540, Y0 = 196, Y1 = 14;
+        var X = function (v) { return X0 + v / vmax * (X1 - X0); }, Y = function (i) { return Y0 - i / imax * (Y0 - Y1); };
+        var svg = g('w08-g'); while (svg.firstChild) svg.removeChild(svg.firstChild);
+        var add = function (n, a, t) { svg.appendChild(el(n, a, t)); };
+        add('path', { d: 'M' + X0 + ' ' + Y1 + 'V' + Y0 + 'H' + X1, 'class': 's-line', fill: 'none' });
+        for (var v = 0; v <= vmax; v += 2) add('text', { x: X(v), y: Y0 + 16, 'class': 't-small', 'text-anchor': 'middle' }, String(v));
+        var step = imax > 0.3 ? 100 : 50;
+        for (var m = 0; m <= imax * 1000; m += step) add('text', { x: X0 - 6, y: Y(m / 1000) + 4, 'class': 't-small', 'text-anchor': 'end' }, String(m));
+        add('text', { x: (X0 + X1) / 2, y: Y0 + 34, 'class': 't-small', 'text-anchor': 'middle' }, 'load voltage, V');
+        add('text', { x: 14, y: (Y0 + Y1) / 2, 'class': 't-small', 'text-anchor': 'middle', transform: 'rotate(-90 14 ' + (Y0 + Y1) / 2 + ')' }, 'current, mA');
+        add('path', { d: 'M' + X(0) + ' ' + Y(iset) + 'H' + X(vknee) + 'L' + X(vtop) + ' ' + Y(0), 'class': 's-blue', fill: 'none', 'stroke-width': 2.5 });
+        add('text', { x: X(0) + 8, y: Y(iset) - 8, 'class': 't-small t-blue' }, 'constant current');
+        if (vtop > 0) add('text', { x: X(vknee) + 8, y: Y(iset) - 8, 'class': 't-small t-blue' }, 'headroom runs out');
+        if (rl > 0) {
+          var ve = Math.min(vmax, imax * rl), ie = ve / rl;
+          add('line', { x1: X(0), y1: Y(0), x2: X(ve), y2: Y(ie), 'class': 's-red', 'stroke-width': 2 });
+          var topExit = ie >= imax * 0.98; add('text', { x: X(ve) + (topExit ? 6 : -4), y: Y(ie) + (topExit ? 12 : -6), 'class': 't-small t-red', 'text-anchor': topExit ? 'start' : 'end' }, fm(rl, 0) + ' Ω load');
+        } else {
+          add('line', { x1: X(0), y1: Y(0), x2: X(0), y2: Y(imax), 'class': 's-red', 'stroke-width': 2 });
+        }
+        if (Math.abs(vin - 9) < 1e-9 && Math.abs(r1 - 10) < 1e-9) {
+          [[0.125, 0.125], [2.75, 0.125], [4.125, 0.125], [5.904, 0.059]].forEach(function (p) { add('circle', { cx: X(p[0]), cy: Y(p[1]), r: 4, 'class': 'f-grey s-line' }); });
+        }
+        add('circle', { cx: X(vl), cy: Y(o.i), r: 6.5, 'class': (o.reg ? 'f-green' : 'f-red') + ' s-line' });
+      }
+      ['w08-vin', 'w08-r1', 'w08-rl'].forEach(function (id) { g(id).addEventListener('input', calc); });
+      [].forEach.call(g('w08-w').querySelectorAll('button[data-r]'), function (b) { b.addEventListener('click', function () { g('w08-rl').value = b.getAttribute('data-r'); calc(); }); });
+      calc();
+    })();
+    </script>
+
     <h2>Turn the bench results into a full-size design brief</h2>
     <div class="table-wrap"><table>
       <thead><tr><th scope="col">Block</th><th scope="col">Design output to ask for</th><th scope="col">Evidence before release</th></tr></thead>
