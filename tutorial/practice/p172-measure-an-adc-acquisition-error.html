@@ -26,7 +26,13 @@
     <p class="course-video"><b>Watch.</b> Compare the proposed input network with measured ADC performance. Look for the effect of settling after the sample switch closes. <a href="https://www.ti.com/video/5752954742001">Texas Instruments · Hands-on amplifier settling and charge bucket filter design</a>.</p>
 
     <h2>Set both exercise requirements</h2>
-    <p>The training ADC has a 3.3 V range, 12 bits, a 20 pF sample capacitor and a 1 kΩ closed sampling switch. Use half an ideal count, 3.3 ÷ (2 × 4096) ≈ 0.403 mV, as the acquisition-only error limit. The previous channel could leave 2.80 V or 0.10 V on that capacitor. The selected sensor is initially 0.50 V through a source resistance of 47 kΩ.</p>
+    <p>The training ADC has a 3.3 V range, 12 bits, a 20 pF <a href="../theory/t24-measurement-datasheets.html#check-how-long-an-adc-can-follow-its-input">sample capacitor</a> and a 1 kΩ closed sampling switch. Use <a href="../theory/t16-signals-noise-loops.html#quantisation-and-resolution">half an ideal count</a>, 3.3 ÷ (2 × 4096) ≈ 0.403 mV, as the acquisition-only error limit. The previous channel could leave 2.80 V or 0.10 V on that capacitor. The selected sensor is initially 0.50 V through a source resistance of 47 kΩ.</p>
+    <figure>
+      <svg viewBox="0 0 760 222" role="img" aria-label="The exercise circuit. A 0.50 volt sensor feeds the ADC pin through a 47 kilohm source resistance. An optional pin capacitor of 10 or 220 nanofarads goes from the pin to ground. Inside the ADC, a sampling switch that closes at 10 microseconds and has 1 kilohm of on resistance connects the pin to a 20 picofarad hold capacitor, which starts at 2.80 or 0.10 volts left by the previous channel. Without the pin capacitor the time constant is 48 kilohms times 20 picofarads, 0.96 microseconds. Half a count at 12 bits and 3.3 volts is 0.403 millivolts.">
+        <rect class="s-line" x="330" y="18" width="410" height="172" rx="6" style="fill:none;stroke-width:1;stroke-dasharray:5 4"/><text class="t t-small t-bold" x="340" y="34">inside the ADC</text><circle class="f-panel s-line" cx="50" cy="115" r="18" style="stroke-width:1.4"/><text class="t t-small t-bold" x="50" y="112" text-anchor="middle">+</text><text class="t t-small t-bold" x="50" y="125" text-anchor="middle">−</text><text class="t t-small" x="8" y="152">sensor</text><text class="t t-small t-bold" x="8" y="165">0.50 V</text><path class="s-line" d="M50 97 V60 H110 M170 60 H360 M50 133 V170 H520" style="stroke-width:1.4"/><rect class="f-panel s-line" x="110" y="52" width="60" height="16" style="stroke-width:1.4"/><text class="t t-small" x="140" y="46" text-anchor="middle">source 47 kΩ</text><circle class="f-ink" cx="260" cy="60" r="3"/><text class="t t-small t-bold" x="260" y="48" text-anchor="middle">ADC pin</text><path class="s-line" d="M260 60 V108 M246 108 H274 M246 116 H274 M260 116 V170" style="stroke-width:1.4;stroke-dasharray:4 3"/><text class="t t-small" x="240" y="104" text-anchor="end">C pin, optional:</text><text class="t t-small" x="240" y="117" text-anchor="end">10 nF or 220 nF</text><circle class="f-ink" cx="360" cy="60" r="2.5"/><circle class="f-ink" cx="400" cy="60" r="2.5"/><path class="s-line" d="M360 60 L396 44 M400 60 H430" style="stroke-width:1.6"/><text class="t t-small" x="380" y="82" text-anchor="middle">closes at 10 µs</text><rect class="f-panel s-line" x="430" y="52" width="50" height="16" style="stroke-width:1.4"/><text class="t t-small" x="455" y="46" text-anchor="middle">switch 1 kΩ</text><path class="s-line" d="M480 60 H520 V108 M504 108 H536 M504 116 H536 M520 116 V170" style="stroke-width:1.6"/><circle class="f-ink" cx="520" cy="60" r="3"/><text class="t t-small t-bold" x="546" y="104">C hold 20 pF</text><text class="t t-small" x="546" y="118">starts at 2.80 V or 0.10 V</text><text class="t t-small" x="546" y="131">left by the previous channel</text><text class="t t-small" x="528" y="54">held voltage</text><text class="t t-small" x="10" y="212">Without C pin: τ = (47 kΩ + 1 kΩ) × 20 pF = 0.96 µs.   Half a count at 12 bits and 3.3 V: 3.3 ÷ 8192 ≈ 0.403 mV.</text>
+      </svg>
+      <figcaption>Figure 1. The circuit in <code>adc-acquisition.cir</code>: an ideal switch and capacitor with no quantizer. Drawn for explanation.</figcaption>
+    </figure>
     <p>Later the sensor changes from 0.50 V to 0.85 V. The voltage at the ADC input pin must come within 10 mV of that new target in 2 ms. Measure the acquisition error at the sampling capacitor and the slower sensor tracking error at the pin. The circuit includes a switch and capacitor model. Real converters also add reference, offset, gain, input leakage and other errors. <a href="https://www.ti.com/document-viewer/lit/html/SBAA531/GUID-C628EB31-82F2-49EE-9BCE-BC451204DC7F">TI · SAR acquisition time and input settling</a>.</p>
 
     <h2>Run the transient</h2>
@@ -50,13 +56,106 @@
         <tr><th scope="row">250 Ω source, 2 µs</th><td>0.500000 V as printed</td><td>Below output resolution at this precision</td><td>Pass in the simplified model</td></tr>
       </tbody>
     </table></div>
-    <p>Check the prediction for the high-impedance source. The effective resistance is 47 kΩ + 1 kΩ, so 20 pF gives a time constant of 0.96 µs. After a 2.30 V change the error magnitude is roughly 2.30 × exp(−2/0.96) = 0.286 V at 2 µs. In the model corner the time constant increases to about 1.38 µs. Use the 12-bit threshold to calculate when the corner should pass and compare with your run.</p>
+    <p>Check the prediction for the high-impedance source. The effective resistance is 47 kΩ + 1 kΩ, so 20 pF gives a <a href="../theory/t05-capacitors-fields.html#charging-through-a-resistor-the-rc-curve">time constant</a> of 0.96 µs. After a 2.30 V change the error magnitude is roughly 2.30 × exp(−2/0.96) = 0.286 V at 2 µs. In the model corner the time constant increases to about 1.38 µs. Use the 12-bit threshold to calculate when the corner should pass and compare with your run.</p>
 
     <h2>Compare charge sharing with sensor bandwidth</h2>
     <p>With a pin capacitor already at 0.50 V, connecting the higher-voltage sample capacitor initially shares charge. A simple estimate of the change is <code>2.30 V × C<sub>hold</sub> ÷ (C<sub>pin</sub> + C<sub>hold</sub>)</code> when the two capacitors equalize faster than the pin recharges through 47 kΩ. Ten nanofarads limits the short acquisition error to 4.572 mV in the simulation. It still misses the 0.403 mV limit. The 220 nF case passes at 0.209 mV.</p>
     <p>Now check the later 0.35 V sensor step. With 10 nF the pin reaches 0.845 V after 2 ms, within the 10 mV requirement. With 220 nF it reaches 0.562 V, still about 288 mV low. Its 47 kΩ × 220 nF time constant is 10.34 ms. A longer acquisition or a suitable low-impedance buffer gives a different tradeoff. Check the buffer’s actual settling, capacitive-load stability, noise and output range using the target converter and sensor.</p>
+    <div class="widget" id="p172-w">
+      <span class="label">Interactive · Acquisition error from the same linear model</span>
+      <p style="margin:.2em 0 .4em">The switch in the netlist closes at 9.999 µs, so its readings at 12, 20 and 23 µs are 2.001, 10.001 and 13.001 µs of acquisition. The presets use those times.</p>
+      <p style="margin:.2em 0 .4em"><button type="button" id="p172-b0">2.80 V, 2 µs</button> <button type="button" id="p172-b1">0.10 V, 2 µs</button> <button type="button" id="p172-b2">10 µs</button> <button type="button" id="p172-b3">Corner, 10 µs</button> <button type="button" id="p172-b4">Corner, 13 µs</button> <button type="button" id="p172-b5">250 Ω source</button> <button type="button" id="p172-b6">10 nF pin</button> <button type="button" id="p172-b7">220 nF pin</button></p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.3em 1em;align-items:end">
+        <label>Source, kΩ <input type="number" id="p172-rs" value="47" min="0.01" step="0.1" style="display:block;max-width:none"></label>
+        <label>Switch, kΩ <input type="number" id="p172-rw" value="1" min="0.01" step="0.1" style="display:block;max-width:none"></label>
+        <label>Hold capacitor, pF <input type="number" id="p172-ch" value="20" min="1" step="1" style="display:block;max-width:none"></label>
+        <label>Pin capacitor, nF <input type="number" id="p172-cp" value="0" min="0" step="1" style="display:block;max-width:none"></label>
+        <label>Previous channel, V <input type="number" id="p172-v0" value="2.8" step="0.05" style="display:block;max-width:none"></label>
+        <label>Sensor, V <input type="number" id="p172-vs" value="0.5" step="0.05" style="display:block;max-width:none"></label>
+        <label>Acquisition, µs <input type="number" id="p172-t" value="2.001" min="0" step="0.5" style="display:block;max-width:none"></label>
+        <label>Bits <input type="number" id="p172-n" value="12" min="6" max="24" step="1" style="display:block;max-width:none"></label>
+        <label>Range, V <input type="number" id="p172-fs" value="3.3" min="0.1" step="0.1" style="display:block;max-width:none"></label>
+      </div>
+      <svg id="p172-g" viewBox="0 0 640 230" role="img" aria-label="Error magnitude at the hold capacitor against acquisition time on a logarithmic scale, with the half-count limit and the chosen time." style="margin-top:.6em"></svg>
+      <div class="readings" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">
+        <div><small>Held voltage, V</small><span class="out" id="p172-o1">–</span></div>
+        <div><small>Signed error, mV</small><span class="out" id="p172-o2">–</span></div>
+        <div><small>Half-count limit, mV</small><span class="out" id="p172-o3">–</span></div>
+        <div><small>Acquisition needed</small><span class="out" id="p172-o4">–</span></div>
+        <div><small>Time constants</small><span class="out" id="p172-o5">–</span></div>
+        <div><small>Pin 2 ms after a 0.35 V step</small><span class="out" id="p172-o6">–</span></div>
+      </div>
+      <p id="p172-v"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function fm(x, d) { var r = +x.toFixed(d); if (r === 0) r = 0; return r.toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d }).replace('-', '−'); }
+      function tx(x, y, t, c, a) { return '<text class="t t-small' + (c ? ' ' + c : '') + '" x="' + x + '" y="' + y + '"' + (a ? ' text-anchor="' + a + '"' : '') + '>' + t + '</text>'; }
+      function ftime(t) { return t < 1e-6 ? fm(t * 1e9, 0) + ' ns' : t < 1e-3 ? fm(t * 1e6, t < 1e-5 ? 2 : t < 1e-4 ? 1 : 0) + ' µs' : fm(t * 1e3, 2) + ' ms'; }
+      function model(Rs, Rw, C1, C2, Vs, v0) {
+        if (C1 <= 0) { var tau = (Rs + Rw) * C2; return { taus: [tau], err: function (t) { return (v0 - Vs) * Math.exp(-t / tau); } }; }
+        var a11 = -(1 / Rs + 1 / Rw) / C1, a12 = (1 / Rw) / C1, a21 = (1 / Rw) / C2, a22 = -(1 / Rw) / C2, tr = a11 + a22, det = a11 * a22 - a12 * a21;
+        var d = Math.sqrt(tr * tr / 4 - det), l1 = tr / 2 + d, l2 = tr / 2 - d, x2 = v0 - Vs;
+        return { taus: [-1 / l2, -1 / l1], err: function (t) { var e1 = Math.exp(l1 * t), e2 = Math.exp(l2 * t); return ((l1 * e2 - l2 * e1) / (l1 - l2)) * x2 + ((e1 - e2) / (l1 - l2)) * (a22 * x2); } };
+      }
+      function upd() {
+        var Rs = Math.max(1, (+g('p172-rs').value || 0) * 1e3), Rw = Math.max(1, (+g('p172-rw').value || 0) * 1e3), C2 = Math.max(1e-13, (+g('p172-ch').value || 0) * 1e-12), C1 = Math.max(0, (+g('p172-cp').value || 0) * 1e-9);
+        var v0 = +g('p172-v0').value, Vs = +g('p172-vs').value, t = Math.max(0, (+g('p172-t').value || 0) * 1e-6), n = Math.round(+g('p172-n').value || 12), fs = +g('p172-fs').value || 3.3;
+        var lim = fs / Math.pow(2, n + 1), m = model(Rs, Rw, C1, C2, Vs, v0), e = m.err(t);
+        // time needed: last log-grid point above the limit, then bisect
+        var need = null, last = -1, N = 700, tg = function (k) { return Math.pow(10, -9 + 9 * k / N); };
+        for (var k = 0; k <= N; k++) if (Math.abs(m.err(tg(k))) > lim) last = k;
+        if (Math.abs(v0 - Vs) <= lim) need = 0; else if (last === N) need = Infinity; else if (last < 0) need = 0; else {
+          var lo = tg(last), hi = tg(last + 1); for (var it = 0; it < 60; it++) { var mid = (lo + hi) / 2; if (Math.abs(m.err(mid)) > lim) lo = mid; else hi = mid; } need = hi; }
+        // plot
+        var T = Math.max(20e-6, need && isFinite(need) ? need * 1.4 : 0, t * 1.2); T = (function (v) { var p = Math.pow(10, Math.floor(Math.log10(v))); return [1, 2, 2.5, 5, 10].map(function (m) { return m * p; }).filter(function (x) { return x >= v * 0.999; })[0]; })(T); var X0 = 70, X1 = 625, Y0 = 14, Y1 = 196, LO = -5, HI = 1;
+        var sx = function (u) { return (X0 + u / T * (X1 - X0)).toFixed(1); }, sy = function (v) { var l = Math.log10(Math.max(Math.abs(v), 1e-7)); l = Math.max(LO, Math.min(HI, l)); return (Y1 - (l - LO) / (HI - LO) * (Y1 - Y0)).toFixed(1); };
+        var o = '<rect class="f-wash" x="' + X0 + '" y="' + Y0 + '" width="' + (X1 - X0) + '" height="' + (Y1 - Y0) + '"/>';
+        [[1, '1 V'], [1e-1, '100 mV'], [1e-2, '10 mV'], [1e-3, '1 mV'], [1e-4, '0.1 mV'], [1e-5, '0.01 mV']].forEach(function (p) { o += '<path class="s-line" d="M' + X0 + ' ' + sy(p[0]) + ' H' + X1 + '" style="stroke-width:.5;stroke-opacity:.35"/>' + tx(X0 - 6, +sy(p[0]) + 4, p[1], '', 'end'); });
+        var pts = []; for (var q = 0; q <= 300; q++) { var u = T * q / 300; pts.push(sx(u) + ',' + sy(m.err(u))); }
+        o += '<polyline class="s-blue" points="' + pts.join(' ') + '" style="fill:none;stroke-width:1.8"/>';
+        o += '<path class="s-red" d="M' + X0 + ' ' + sy(lim) + ' H' + X1 + '" style="stroke-width:1.2;stroke-dasharray:5 3"/>' + tx(X1 - 4, +sy(lim) - 5, 'half a count, ' + fm(lim * 1000, 3) + ' mV', 't-red', 'end');
+        if (t <= T) o += '<path class="s-line" d="M' + sx(t) + ' ' + Y0 + ' V' + Y1 + '" style="stroke-width:1;stroke-dasharray:2 2"/><circle class="f-ink" cx="' + sx(t) + '" cy="' + sy(e) + '" r="4"/>';
+        for (var j = 0; j <= 5; j++) { var uu = T * j / 5; o += '<path class="s-line" d="M' + sx(uu) + ' ' + Y1 + ' V' + (Y1 + 4) + '" style="stroke-width:1"/>' + tx(sx(uu), Y1 + 16, T < 2e-3 ? fm(uu * 1e6, uu * 1e6 < 100 && T < 1e-4 ? 0 : 0) : fm(uu * 1e3, 1), '', 'middle'); }
+        o += tx(X1, Y1 + 30, T < 2e-3 ? 'acquisition, µs' : 'acquisition, ms', '', 'end') + tx(X0, 10, '|error| at the hold capacitor', 't-bold');
+        g('p172-g').innerHTML = o;
+        g('p172-o1').textContent = fm(Vs + e, 6); g('p172-o2').textContent = (e > 0 ? '+' : '') + fm(e * 1000, 3);
+        var pass = Math.abs(e) <= lim; g('p172-o2').style.color = pass ? 'var(--green)' : 'var(--red)';
+        g('p172-o3').textContent = fm(lim * 1000, 3);
+        g('p172-o4').textContent = need === 0 ? 'none' : isFinite(need) ? ftime(need) : 'over 1 s';
+        g('p172-o5').textContent = m.taus.map(ftime).join(' · ');
+        if (C1 > 0) { var tp = Rs * C1, ep = 0.35 * Math.exp(-2e-3 / tp); g('p172-o6').textContent = '−' + fm(ep * 1000, 1) + ' mV'; g('p172-o6').style.color = ep <= 0.010 ? 'var(--green)' : 'var(--red)'; }
+        else { g('p172-o6').textContent = 'no pin C'; g('p172-o6').style.color = ''; }
+        var msg = pass ? 'Passes the ' + fm(lim * 1000, 3) + ' mV acquisition limit at ' + ftime(t) + '.' : 'Misses the ' + fm(lim * 1000, 3) + ' mV acquisition limit by ' + fm((Math.abs(e) - lim) * 1000, 3) + ' mV.';
+        if (C1 > 0) msg += ' The pin capacitor first shares charge with the hold capacitor in about ' + ftime(m.taus[0]) + ', leaving roughly ' + fm((v0 - Vs) * C2 / (C1 + C2) * 1000, 3) + ' mV, then recovers through the source with τ ≈ ' + ftime(m.taus[1]) + '. The same capacitor slows the sensor step: ' + (0.35 * Math.exp(-2e-3 / (Rs * C1)) <= 0.010 ? 'within' : 'outside') + ' 10 mV after 2 ms.';
+        g('p172-v').textContent = msg + ' Linear model only: no reference, offset, gain, leakage or quantizer error.';
+      }
+      function set(v) { var k = ['rs', 'rw', 'ch', 'cp', 'v0', 'vs', 't']; v.forEach(function (x, i) { g('p172-' + k[i]).value = x; }); upd(); }
+      var P = [[47, 1, 20, 0, 2.8, 0.5, 2.001], [47, 1, 20, 0, 0.1, 0.5, 2.001], [47, 1, 20, 0, 2.8, 0.5, 10.001], [56.4, 1, 24, 0, 2.8, 0.5, 10.001], [56.4, 1, 24, 0, 2.8, 0.5, 13.001], [0.25, 1, 20, 0, 2.8, 0.5, 2.001], [47, 1, 20, 10, 2.8, 0.5, 2.001], [47, 1, 20, 220, 2.8, 0.5, 2.001]];
+      P.forEach(function (p, i) { g('p172-b' + i).addEventListener('click', function () { set(p); }); });
+      ['rs', 'rw', 'ch', 'cp', 'v0', 'vs', 't', 'n', 'fs'].forEach(function (k) { g('p172-' + k).addEventListener('input', upd); }); upd();
+    })();
+    </script>
     <details class="quiz"><summary>Why would a DMM on a steady 0.50 V node miss this error?</summary><div class="answer"><p>The stored voltage builds only while the sample switch is closed. A slow average on the source cannot show whether the capacitor has settled at the actual end of acquisition. Check raw ADC readings after different preceding channels and record the acquisition configuration.</p></div></details>
     <p>Save the before-and-after traces, the input impedances, the sample times and results for both requirements. For bench verification, use two known extra-low-voltage inputs within the converter range. Reverse the channel order and compare first-sample error, repeat readings and longer acquisitions using the actual device specifications.</p>
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>At the modeling corner, when should the acquisition first pass 0.403 mV?</summary><div class="answer"><p>τ = 57.4 kΩ × 24 pF ≈ 1.38 µs, and 1.38 × ln(2.30 ÷ 0.000403) ≈ <strong>11.9 µs</strong>. The run fails at 10 µs and passes at 13 µs.</p></div></details>
+    <details class="quiz"><summary>Why is the low-history error smaller and negative?</summary><div class="answer"><p>The capacitor starts 0.40 V below the input instead of 2.30 V above it. −0.40 × e<sup>−2/0.96</sup> ≈ <strong>−49.8 mV</strong>. The error depends on the previous channel.</p></div></details>
+    <details class="quiz"><summary>Estimate the charge-sharing error with a 10 nF pin capacitor.</summary><div class="answer"><p>2.30 V × 20 pF ÷ 10.02 nF ≈ <strong>4.59 mV</strong>, close to the simulated 4.572 mV. The pin recovers slowly because 47 kΩ × 10 nF is 470 µs.</p></div></details>
+    <details class="quiz"><summary>Why does the 220 nF pin fail the sensor requirement?</summary><div class="answer"><p>τ = 47 kΩ × 220 nF = 10.34 ms. After 2 ms the pin has covered only 1 − e<sup>−2/10.34</sup> ≈ 18% of the step, about <strong>288 mV short</strong>.</p></div></details>
+    <details class="quiz"><summary>How can one design meet both requirements?</summary><div class="answer"><p>Use <strong>a low-impedance buffer</strong> that settles within the acquisition time, or lengthen the acquisition. Check the buffer’s settling, stability with the capacitive load, noise and output range.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I calculate the acquisition time constant from source, switch and hold capacitance.</span></li>
+      <li><input type="checkbox"><span>I set an acquisition limit in counts and convert it to volts.</span></li>
+      <li><input type="checkbox"><span>I test the error after both a high and a low previous channel.</span></li>
+      <li><input type="checkbox"><span>I check the timing at component tolerance corners.</span></li>
+      <li><input type="checkbox"><span>I estimate charge sharing with a pin capacitor and its effect on sensor tracking.</span></li>
+      <li><input type="checkbox"><span>I record the channel order, acquisition setting and impedances with each result.</span></li>
+    </ul>
+
     <a class="crosslink" href="p51-load-cell-data-acquisition.html">Practice P51 · Separately qualify sensor calibration and drift</a>
   </main>
 </div>
