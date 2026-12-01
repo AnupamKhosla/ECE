@@ -457,6 +457,11 @@
   a damp geyser element leaks 8 mA, against the 15 mA lowest trip of a 30 mA RCD), a neutral-to-earth fault (2 A of a
   5 A load through earth) and a borrowed neutral, and which causes are the electrician's. Calculated; no installation
   tested. P199, P205 and T09 link to it.
+- Done 1 Dec: P212 "Test and fault-find a three-phase induction motor" (Part L, after P211): nameplate and star or
+  delta links (a drawing of an IEC terminal box), a 4 kW fan motor's 8.2 A and star-delta starting (49 A to 16.4 A),
+  winding balance (5.4% off flags shorted turns), insulation at 500 V with IEEE 43's 5 MΩ minimum and the PI, rotation,
+  voltage unbalance (2.0%; NEMA derating, 6–10 times the current unbalance), single-phasing (about 14 A), a fault
+  table and final checks. Calculated; no motor tested. P200, P203 and T19 link to it.
 
 ## More HVAC that helps in a BMS job (owner, 2026-12-01) — Asked: 1×
 - Owner, 1 Dec: "things about hvac which may help me in bms job".

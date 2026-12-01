@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P212 · Test and fault-find a three-phase induction motor</title>
+<meta name="description">The tests an electrician or BMS technician runs on a three-phase motor: the nameplate and star or delta links, winding resistance balance, insulation resistance and polarisation index, phase rotation, running current, voltage unbalance and single-phasing, with numbers for a 4 kW fan motor.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-orange">
+</head>
+<body class="book-practice">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Practice Library › Part L · Power tools, household wiring and motor starters</div>
+    <span class="eyebrow">Practice · P212</span>
+    <h1>Test and fault-find a three-phase induction motor</h1>
+    <p class="lede">Air-handler fans, pumps, compressors and workshop machines run on three-phase induction motors. When one trips, hums or runs hot, the same short series of tests tells whether the motor, its supply or its starter is at fault. This lesson works them through on an example 4 kW, 400 V fan motor.</p>
+    <div class="meta"><span><b>Time</b> 2 hours</span><span><b>Kit</b> a meter that reads low ohms (or a 4-wire milliohm meter), an insulation tester with a 500 V range, a clamp meter, a phase-rotation tester, a voltage indicator, lock-out padlock and tag</span><span><b>Before this</b> <a href="p200-relays-contactors-and-a-dol-starter.html">P200 · contactors and a DOL starter</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <div class="callout warn"><p><b>Before you start.</b> Three-phase work on fixed equipment is a licensed electrician's job in Australia; learn these tests alongside one. Lock out and tag the isolator, prove dead at the motor terminals, and remember a drive's DC bus stays charged for minutes. <b>Disconnect the motor leads from any drive or soft starter before an insulation test</b>: 500 V DC on a drive's output can destroy it. An insulation tester's output can give a painful shock and the winding holds charge afterwards: let the tester discharge it.</p></div>
+
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Silniki_by_Zureks.jpg/960px-Silniki_by_Zureks.jpg" width="960" height="612" loading="lazy" decoding="async" alt="Two small three-phase induction motors with cooling fins and terminal boxes on top">
+        <figcaption>Two small three-phase induction motors, 0.75 kW, rated 230/400 V. Their terminal boxes hold the six winding ends and the links that set star or delta. These are 60 Hz motors; the difference that matters on a 50 Hz supply is that they run about 17% slower.<br><small>Photo by Zureks. <a href="https://commons.wikimedia.org/wiki/File:Silniki_by_Zureks.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <img src="../assets/photos/vfd.jpg" width="960" height="1280" loading="lazy" decoding="async" alt="Siemens variable-frequency drive keypad and display" style="max-width:300px">
+        <figcaption>A variable-speed drive. Most BMS fans and pumps run from one; its output leads must be disconnected before the motor's insulation test, and its fault log (<a href="p203-wire-and-commission-a-vsd-on-the-bms.html#faults">P203</a>) is the first thing to read when a motor trips.<br><small>Photo by Sarah Adrita. <a href="https://commons.wikimedia.org/wiki/File:Siemens_VFD.jpg">Original photograph</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</small></figcaption>
+      </figure>
+    </div>
+    <p><b>Built or calculated?</b> Calculated with labelled example readings; no motor was tested for this page.</p>
+
+    <h2 id="nameplate">Read the nameplate, then the links</h2>
+    <p>An example 4 kW motor: 400 V, power factor 0.82, efficiency 86%. Its full-load current is P ÷ (√3 × V × PF × η) = 4000 ÷ (1.732 × 400 × 0.82 × 0.86) = 8.2 A; the plate gives the real figure, and the overload relay is set to it (<a href="p200-relays-contactors-and-a-dol-starter.html#overload">P200</a>). The <a href="../theory/t19-motors-vsds.html#the-three-phase-induction-motor">induction motor</a> has three windings, and the plate says how to join them:</p>
+    <ul>
+      <li><b>"Δ 230 V / Y 400 V":</b> on a 400 V supply connect it in <b>star</b>. It cannot use a star-delta starter on 400 V.</li>
+      <li><b>"Δ 400 V / Y 690 V":</b> on 400 V connect it in <b>delta</b>; it can start in star and change to delta. Starting in star draws a third of the direct-on-line current: with a typical 6 × full load, 49 A becomes 16.4 A, and the starting torque also falls to a third (<a href="../theory/t19-motors-vsds.html#starting-a-motor-dol-star-delta-soft-starter-and-vsd">starting methods</a>).</li>
+    </ul>
+    <figure>
+      <svg viewBox="0 0 860 310" role="img" aria-label="Two motor terminal boxes. Top row U1, V1, W1 connected to supply lines L1, L2, L3; bottom row W2, U2, V2. Left, star: one bar joins W2, U2 and V2. Right, delta: three vertical bars join U1 to W2, V1 to U2 and W1 to V2.">
+        <rect class="f-panel s-line" x="40" y="60" width="300" height="190" rx="6"/><text class="t t-small t-bold" x="190" y="30" text-anchor="middle">Star (Y): for the higher nameplate voltage</text><rect class="f-accent-soft s-line" x="92" y="194" width="196" height="12" rx="3"/><text class="t t-small" x="190.0" y="268" text-anchor="middle">one bar joins W2, U2, V2: the star point</text><path class="s-line" d="M100 62 V95"/><text class="t t-small t-bold" x="100" y="56" text-anchor="middle">L1</text><circle class="f-panel s-line" cx="100" cy="110" r="14"/><text class="t t-small" x="100" y="114" text-anchor="middle">U1</text><path class="s-line" d="M190 62 V95"/><text class="t t-small t-bold" x="190" y="56" text-anchor="middle">L2</text><circle class="f-panel s-line" cx="190" cy="110" r="14"/><text class="t t-small" x="190" y="114" text-anchor="middle">V1</text><path class="s-line" d="M280 62 V95"/><text class="t t-small t-bold" x="280" y="56" text-anchor="middle">L3</text><circle class="f-panel s-line" cx="280" cy="110" r="14"/><text class="t t-small" x="280" y="114" text-anchor="middle">W1</text><circle class="f-panel s-line" cx="100" cy="200" r="14"/><text class="t t-small" x="100" y="204" text-anchor="middle">W2</text><circle class="f-panel s-line" cx="190" cy="200" r="14"/><text class="t t-small" x="190" y="204" text-anchor="middle">U2</text><circle class="f-panel s-line" cx="280" cy="200" r="14"/><text class="t t-small" x="280" y="204" text-anchor="middle">V2</text><rect class="f-panel s-line" x="470" y="60" width="300" height="190" rx="6"/><text class="t t-small t-bold" x="620" y="30" text-anchor="middle">Delta (Δ): for the lower nameplate voltage</text><rect class="f-accent-soft s-line" x="524" y="126" width="12" height="58" rx="3"/><rect class="f-accent-soft s-line" x="614" y="126" width="12" height="58" rx="3"/><rect class="f-accent-soft s-line" x="704" y="126" width="12" height="58" rx="3"/><text class="t t-small" x="620.0" y="268" text-anchor="middle">three bars: U1–W2, V1–U2, W1–V2</text><path class="s-line" d="M530 62 V95"/><text class="t t-small t-bold" x="530" y="56" text-anchor="middle">L1</text><circle class="f-panel s-line" cx="530" cy="110" r="14"/><text class="t t-small" x="530" y="114" text-anchor="middle">U1</text><path class="s-line" d="M620 62 V95"/><text class="t t-small t-bold" x="620" y="56" text-anchor="middle">L2</text><circle class="f-panel s-line" cx="620" cy="110" r="14"/><text class="t t-small" x="620" y="114" text-anchor="middle">V1</text><path class="s-line" d="M710 62 V95"/><text class="t t-small t-bold" x="710" y="56" text-anchor="middle">L3</text><circle class="f-panel s-line" cx="710" cy="110" r="14"/><text class="t t-small" x="710" y="114" text-anchor="middle">W1</text><circle class="f-panel s-line" cx="530" cy="200" r="14"/><text class="t t-small" x="530" y="204" text-anchor="middle">W2</text><circle class="f-panel s-line" cx="620" cy="200" r="14"/><text class="t t-small" x="620" y="204" text-anchor="middle">U2</text><circle class="f-panel s-line" cx="710" cy="200" r="14"/><text class="t t-small" x="710" y="204" text-anchor="middle">V2</text><text class="t t-small" x="430" y="300" text-anchor="middle">Each winding runs from x1 to x2 (U1–U2, V1–V2, W1–W2); the bottom row is offset by one so the bars sit straight.</text>
+      </svg>
+      <figcaption>Figure 1. Star and delta links in an IEC terminal box. A drawing for this lesson; old motors and some makers mark the ends differently, so follow the diagram inside the box lid.</figcaption>
+    </figure>
+
+    <h2 id="tests">The tests, in order, with the motor isolated</h2>
+    <ol class="steps">
+      <li><p><b>Look, smell and turn.</b> Burnt varnish smell, discoloured leads, water or oil in the box. Turn the shaft by hand: it should turn freely and quietly; grinding or play means bearings (<a href="p180-fit-a-blower-shaft-and-bearings.html">P180</a>).</p></li>
+      <li><p><b>Remove the links</b> so each winding stands alone, and note how they were fitted.</p></li>
+      <li><p><b>Winding resistance:</b> U1–U2, V1–V2, W1–W2 on a low-ohms range (null the leads first). The three should agree within about 5% (our rule; makers' limits vary). Example readings 2.1, 2.11 and 1.94 Ω average 2.05 Ω, and the lowest is 5.4% off: suspect shorted turns in W. A high reading points to a poor joint or broken strands. An open winding reads infinite.</p></li>
+      <li><p><b>Insulation resistance:</b> each winding to the frame at 500 V DC (the usual test voltage for motors rated below 1000 V), then winding to winding. A random-wound motor below 1000 V should read at least 5 MΩ (IEEE 43's recommended minimum, as reviewed in <a href="https://www.ecmweb.com/content/review-polarization-index-and-ieee-std-43-2000">EC&amp;M's review of IEEE 43</a>); a healthy dry one reads hundreds of MΩ or more.</p></li>
+      <li><p><b>Polarisation index</b> for a suspect motor: hold the test for 10 minutes and divide the 10-minute reading by the 1-minute one. Example: 1200 ÷ 450 MΩ = 2.67. About 2 or more means dry, sound insulation; near 1 means damp or contaminated (same source).</p></li>
+      <li><p><b>Refit the links</b> exactly as found, tighten the nuts, and close the box with its gasket.</p></li>
+    </ol>
+
+    <h2 id="running">Running checks: rotation, current and the supply</h2>
+    <ol class="steps">
+      <li><p><b>Phase rotation</b> before coupling a pump or fan: check the supply with a rotation tester, then bump the motor and watch the shaft. Swap any two supply lines to reverse it. A backward pump or fan still runs, so a wrong rotation shows as low flow, not as a fault.</p></li>
+      <li><p><b>Current in all three lines</b> with a clamp: compare with the nameplate. Equal currents near the plate value are normal; one line high means unbalance or a winding fault.</p></li>
+      <li><p><b>Voltage unbalance:</b> measure the three line voltages. Unbalance = largest difference from the average ÷ the average. Example: 400, 408, 392 V average 400 V, so 2.0%. The currents become unbalanced by 6 to 10 times as much, and NEMA MG 1 asks for the motor to be derated (<a href="https://electrical-engineering-portal.com/voltage-unbalance-nema-motor-performance">Electrical Engineering Portal, voltage unbalance and NEMA motor performance</a>). A widely used rule of thumb says the winding's temperature rise grows by about 2 × (unbalance %)² percent, here 8%. ABB's note works the same formula on 460, 467 and 450 V and gets 1.96% (<a href="https://library.e.abb.com/public/772bbffb5d6f41ffb88fc5d9da927dfd/LVD-EOTKN113U-EN_Three_Phase_Voltage_Imbalance_A.pdf">ABB, three-phase voltage imbalance</a>).</p></li>
+      <li><p><b>Single-phasing:</b> when one line is lost (a blown fuse, a burnt contactor tip, a loose lug), a running motor keeps turning on two lines and draws about √3 times the current to give the same power: 8.2 A becomes about 14.2 A. It hums and will not start from rest. A correctly set overload relay trips; a relay with phase-loss sensing trips sooner.</p></li>
+    </ol>
+
+    <div class="widget" id="p212-w">
+      <span class="label">Try it: voltage unbalance, winding balance and the polarisation index</span>
+      <label>L1–L2 <input type="number" id="p212-v1" min="300" max="500" step="1" value="400.0" style="width:5.5em"> V</label>
+      <label>L2–L3 <input type="number" id="p212-v2" min="300" max="500" step="1" value="408.0" style="width:5.5em"> V</label>
+      <label>L3–L1 <input type="number" id="p212-v3" min="300" max="500" step="1" value="392.0" style="width:5.5em"> V</label>
+      <label>U1–U2 <input type="number" id="p212-r1" min="0.01" max="500" step="0.01" value="2.1" style="width:5.5em"> Ω</label>
+      <label>V1–V2 <input type="number" id="p212-r2" min="0.01" max="500" step="0.01" value="2.11" style="width:5.5em"> Ω</label>
+      <label>W1–W2 <input type="number" id="p212-r3" min="0.01" max="500" step="0.01" value="1.94" style="width:5.5em"> Ω</label>
+      <label>Insulation at 1 min <input type="number" id="p212-m1" min="0.1" max="10000" step="1" value="450.0" style="width:5.5em"> MΩ</label>
+      <label>Insulation at 10 min <input type="number" id="p212-m10" min="0.1" max="10000" step="1" value="1200.0" style="width:5.5em"> MΩ</label>
+      <div class="readings">
+        <div><small>Voltage unbalance</small><span class="out" id="p212-vu">–</span></div>
+        <div><small>Winding balance</small><span class="out" id="p212-ru">–</span></div>
+        <div><small>Insulation</small><span class="out" id="p212-pi">–</span></div>
+      </div>
+      <p class="note">Calculated: unbalance as NEMA defines it; the current factor is from the NEMA article cited above and the temperature factor a rule of thumb; the 5% winding rule is ours; 5 MΩ and the PI of 2 follow the IEEE 43 review cited above. The motor maker's limits win.</p>
+    </div>
+    
+<script>
+(() => {
+  const g = id => document.getElementById(id);
+  const ub = a => { const m = (a[0] + a[1] + a[2]) / 3; return [m, Math.max(...a.map(v => Math.abs(v - m))) / m * 100]; };
+  function run() {
+    const [va, vu] = ub([+g('p212-v1').value, +g('p212-v2').value, +g('p212-v3').value]);
+    g('p212-vu').textContent = vu.toFixed(1) + '% (average ' + va.toFixed(0) + ' V); about ' + (2 * vu * vu).toFixed(0) + '% more temperature rise; current unbalance perhaps ' + (6 * vu).toFixed(0) + '–' + (10 * vu).toFixed(0) + '%';
+    const [ra, ru] = ub([+g('p212-r1').value, +g('p212-r2').value, +g('p212-r3').value]);
+    g('p212-ru').textContent = ru.toFixed(1) + '% from the average ' + ra.toFixed(2) + ' Ω: ' + (ru <= 5 ? 'balanced' : 'investigate: a low winding suggests shorted turns, a high one a poor joint');
+    const r1 = +g('p212-m1').value, r10 = +g('p212-m10').value, pi = r10 / r1;
+    g('p212-pi').textContent = 'PI ' + pi.toFixed(2) + ': ' + (r1 < 5 ? 'below 5 MΩ, do not run it' : (pi >= 2 ? 'insulation dry and sound' : 'low PI: damp or dirty, dry it and test again'));
+  }
+  document.querySelectorAll('#p212-w input').forEach(e => e.addEventListener('input', run));
+  run();
+})();
+</script>
+
+
+    <h2 id="faults">Faults and what they look like</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Symptom</th><th scope="col">Likely cause</th><th scope="col">Test that shows it</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Hums, will not start, overload trips</th><td>A lost phase, or a seized bearing or load</td><td>Three line voltages at the motor; turn the shaft by hand</td></tr>
+        <tr><th scope="row">Trips the breaker at once</th><td>Winding to frame or winding to winding fault</td><td>Insulation test, then winding resistance</td></tr>
+        <tr><th scope="row">Runs hot, one line current high</th><td>Voltage unbalance or shorted turns</td><td>Voltage unbalance; winding balance</td></tr>
+        <tr><th scope="row">Trips after rain or a wash-down</th><td>Water in the terminal box or windings</td><td>Insulation and PI; dry it and test again</td></tr>
+        <tr><th scope="row">Runs, but low flow or air</th><td>Wrong rotation, slipping belt, closed damper or valve</td><td>Watch the shaft; check the belt and the BMS command and proof (<a href="p79-fan-run-proof.html">P79</a>)</td></tr>
+        <tr><th scope="row">Noisy, vibrating</th><td>Bearings, misalignment, loose base</td><td>Turn by hand; listen with the belt off</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="video">Watch</h2>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=ZfXcXCB_RjE">How to test 3-phase motor using MEGGER. Winding resistance and insulation test. · AboutElectricity</a><br>The two isolated tests on one motor. Watch that the links are removed first and how each winding is tested to the frame.</p>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=MMZUvD2lUww">How to test 3-Phase motor winding insulation #MEGGER METER #Fluke 1587 insulation meter · LifeOfEngineering</a><br>An insulation test with a Fluke 1587. Watch the test voltage chosen and how the reading settles over time, which is what the polarisation index measures.</p>
+
+    <h2 id="final-check">Final checks before handing the motor back</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Check</th><th scope="col">Pass if (example limits; the maker's win)</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Winding resistance</th><td>The three within 5% of their average</td></tr>
+        <tr><th scope="row">Insulation at 500 V DC</th><td>At least 5 MΩ to frame and between windings; PI about 2 or more if measured</td></tr>
+        <tr><th scope="row">Links and terminals</th><td>Match the nameplate's connection for the supply; nuts tight; gasket fitted</td></tr>
+        <tr><th scope="row">Rotation</th><td>Correct direction seen on the shaft</td></tr>
+        <tr><th scope="row">Running current</th><td>All three lines at or below the nameplate, within about 10% of each other</td></tr>
+        <tr><th scope="row">Supply</th><td>Voltage unbalance 1% or less</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="check-yourself">Check yourself</h2>
+    <details class="quiz"><summary>A plate says "Δ 230 V / Y 400 V". How do you connect it on a 400 V supply?</summary><div class="answer"><p>In <strong>star</strong>; it cannot be started star-delta on 400 V.</p></div></details>
+    <details class="quiz"><summary>Line voltages are 415, 410 and 400 V. What is the unbalance?</summary><div class="answer"><p>Average 408.3 V; largest difference 8.3 V; <strong>2.0%</strong>.</p></div></details>
+    <details class="quiz"><summary>The 1-minute reading is 800 MΩ and the 10-minute reading 900 MΩ. Is the insulation sound?</summary><div class="answer"><p>PI = <strong>1.1</strong>: well above 5 MΩ, but the low PI suggests damp or dirt; dry it and test again.</p></div></details>
+    <details class="quiz"><summary>Why must the drive be disconnected before the insulation test?</summary><div class="answer"><p>500 V DC on its output can <strong>damage the drive's transistors</strong>, and the drive's own leakage spoils the reading.</p></div></details>
+    <details class="quiz"><summary>An 8.2 A motor loses a phase while running. Roughly what current does it draw?</summary><div class="answer"><p>About √3 × 8.2 ≈ <strong>14 A</strong>, so the overload relay should trip.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can read a motor nameplate and set the star or delta links for the supply.</span></li>
+      <li><input type="checkbox"><span>I can measure winding balance and insulation resistance safely, with the drive disconnected.</span></li>
+      <li><input type="checkbox"><span>I can work out voltage unbalance and explain what it does to a motor.</span></li>
+      <li><input type="checkbox"><span>I can recognise single-phasing and wrong rotation.</span></li>
+    </ul>
+    <a class="crosslink" href="p203-wire-and-commission-a-vsd-on-the-bms.html">P203 · The drive that runs most of these motors on a BMS</a>
+    <a class="crosslink" href="../theory/t19-motors-vsds.html#field-faults-you-can-reason-about">T19 · Motor field faults, from the theory side</a>
+  </main>
+</div>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-draw"></script>
+</body>
+</html>
