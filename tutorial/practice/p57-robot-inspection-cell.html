@@ -6,7 +6,7 @@
 <title>P57 · Commission a simulated robot inspection cell</title>
 <meta name="description" content="Combine fixture signals, 3D depth and AI inspection, then simulate faults before a robot uses the decision.">
 <script src="../assets/theme.js?v=20261105-theme"></script>
-<link rel="stylesheet" href="../assets/style.css?v=20261201-books">
+<link rel="stylesheet" href="../assets/style.css?v=20261201-inputs">
 </head>
 <body class="book-practice">
 <div class="shell">
@@ -21,6 +21,12 @@
 
     <h2>Follow one part through the cell</h2>
     <p>A fixture holds a part. A camera reports the part ID, a capture timestamp, a qualified depth and the model’s label and score. A separate controller receives those signals and the fixture inputs. Its simulated response can be hold, review, request inspection reject or request a simulated pick. Each new part gets its own record before image processing starts.</p>
+    <figure>
+      <svg viewBox="0 0 700 228" role="img" aria-label="Five sources feed the controller: the fixture sensor gives fixture_id and fixture_ready; the camera gives frame_id and age_ms; the depth sensor gives depth_mm and depth_valid; the inspection model gives model_label and model_score; the cell permit is simulated. The controller checks them in a fixed order and answers hold, review, request reject or request simulated pick.">
+        <rect class="f-panel s-line" x="20" y="16" width="140" height="32" rx="5" style="stroke-width:1.3"/><text class="t t-small t-bold" x="90" y="36" text-anchor="middle">Fixture sensor</text><path class="s-blue" d="M160 32 H371" style="stroke-width:2"/><path class="f-blue" d="M380 32 l-9 -5 v10 z"/><text class="t t-small" x="268" y="27" text-anchor="middle">fixture_id, fixture_ready</text><rect class="f-panel s-line" x="20" y="58" width="140" height="32" rx="5" style="stroke-width:1.3"/><text class="t t-small t-bold" x="90" y="78" text-anchor="middle">Camera</text><path class="s-blue" d="M160 74 H371" style="stroke-width:2"/><path class="f-blue" d="M380 74 l-9 -5 v10 z"/><text class="t t-small" x="268" y="69" text-anchor="middle">frame_id, age_ms</text><rect class="f-panel s-line" x="20" y="100" width="140" height="32" rx="5" style="stroke-width:1.3"/><text class="t t-small t-bold" x="90" y="120" text-anchor="middle">Depth sensor</text><path class="s-blue" d="M160 116 H371" style="stroke-width:2"/><path class="f-blue" d="M380 116 l-9 -5 v10 z"/><text class="t t-small" x="268" y="111" text-anchor="middle">depth_mm, depth_valid</text><rect class="f-panel s-line" x="20" y="142" width="140" height="32" rx="5" style="stroke-width:1.3"/><text class="t t-small t-bold" x="90" y="162" text-anchor="middle">Inspection model</text><path class="s-blue" d="M160 158 H371" style="stroke-width:2"/><path class="f-blue" d="M380 158 l-9 -5 v10 z"/><text class="t t-small" x="268" y="153" text-anchor="middle">model_label, model_score</text><rect class="f-panel s-line" x="20" y="184" width="140" height="32" rx="5" style="stroke-width:1.3"/><text class="t t-small t-bold" x="90" y="204" text-anchor="middle">Cell permit</text><path class="s-blue" d="M160 200 H371" style="stroke-width:2"/><path class="f-blue" d="M380 200 l-9 -5 v10 z"/><text class="t t-small" x="268" y="195" text-anchor="middle">permit (simulated)</text><rect class="f-wash s-line" x="380" y="16" width="130" height="200" rx="6" style="stroke-width:1.6"/><text class="t t-small t-bold" x="445" y="106" text-anchor="middle">Controller</text><text class="t t-small" x="445" y="122" text-anchor="middle">checks in a</text><text class="t t-small" x="445" y="136" text-anchor="middle">fixed order</text><path class="s-line" d="M510 64 H537" style="stroke-width:1.6"/><path class="f-ink" d="M545 64 l-8 -4.5 v9 z"/><text class="t t-small t-bold t-red" x="550" y="68">hold</text><path class="s-line" d="M510 96 H537" style="stroke-width:1.6"/><path class="f-ink" d="M545 96 l-8 -4.5 v9 z"/><text class="t t-small t-bold" x="550" y="100">review</text><path class="s-line" d="M510 128 H537" style="stroke-width:1.6"/><path class="f-ink" d="M545 128 l-8 -4.5 v9 z"/><text class="t t-small t-bold t-red" x="550" y="132">request reject</text><path class="s-line" d="M510 160 H537" style="stroke-width:1.6"/><path class="f-ink" d="M545 160 l-8 -4.5 v9 z"/><text class="t t-small t-bold t-green" x="550" y="164">request simulated pick</text>
+      </svg>
+      <figcaption>Figure 1. What the controller combines for each part, and its four possible answers. In this lab every signal comes from the worksheet, not from equipment. Drawn for explanation.</figcaption>
+    </figure>
     <div class="photo-pair">
       <figure class="course-photo">
         <img src="../assets/photos/labs/arm.jpg" width="960" height="540" loading="lazy" decoding="async" alt="Pick-and-place grippers above trays of parts in a manufacturing cell">
@@ -51,6 +57,88 @@
       </table>
     </div>
     <p>In the worksheet, age means time since capture using a comparable time base, with a 250 ms training limit. Depth must be valid and land between 725 and 775 mm. With normal, defect or uncertain outcome, use the model confidence cutoff chosen from validation data. The worksheet’s 0.85 cutoff is only an example.</p>
+    <h2>Step through the checks in the browser</h2>
+    <p>This is the simulator’s <code>decision()</code> function, check for check, with the ten worksheet rows as presets. Load a case, predict the answer, then change one field at a time and watch which check stops the part. Try 250 and 251 ms, and 725 and 775 mm.</p>
+    <div class="widget" id="p57-w">
+      <span class="label">Interactive · The controller’s order of checks</span>
+      <div style="display:flex;flex-wrap:wrap;gap:.3em;margin-bottom:.6em" id="p57-pre"></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.4em 1em">
+        <label>fixture_id <input type="text" id="p57-fid" value="A01"></label>
+        <label>frame_id <input type="text" id="p57-frid" value="A01"></label>
+        <label>age_ms <input type="number" id="p57-age" value="120" step="1"></label>
+        <label>depth_mm <input type="number" id="p57-dep" value="752" step="1"></label>
+        <label>model_label <select id="p57-lab"><option>normal</option><option>defect</option><option>uncertain</option></select></label>
+        <label>model_score <input type="number" id="p57-sc" value="0.93" min="0" max="1" step="0.01"></label>
+        <label><input type="checkbox" id="p57-dv" checked> depth_valid</label>
+        <label><input type="checkbox" id="p57-fr" checked> fixture_ready</label>
+        <label><input type="checkbox" id="p57-pm" checked> permit</label>
+      </div>
+      <svg viewBox="0 0 600 236" id="p57-g" role="img" aria-label="The controller's checks in order, each marked passed, failed or not reached, with the resulting answer." style="width:100%;height:auto;margin:8px 0"></svg>
+      <div class="readings">
+        <div><small>Controller answer</small><span class="out" id="p57-r">–</span></div>
+        <div><small>Worksheet expects</small><span class="out" id="p57-x">–</span></div>
+      </div>
+      <p id="p57-v"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var CASES = [{"fixture_id": "A01", "frame_id": "A01", "age_ms": "120", "depth_mm": "752", "depth_valid": "1", "model_label": "normal", "model_score": "0.93", "fixture_ready": "1", "permit": "1", "expected": "request simulated pick"}, {"fixture_id": "A02", "frame_id": "A02", "age_ms": "405", "depth_mm": "750", "depth_valid": "1", "model_label": "normal", "model_score": "0.98", "fixture_ready": "1", "permit": "1", "expected": "hold: frame age"}, {"fixture_id": "A03", "frame_id": "A02", "age_ms": "95", "depth_mm": "751", "depth_valid": "1", "model_label": "normal", "model_score": "0.97", "fixture_ready": "1", "permit": "1", "expected": "hold: frame belongs to another part"}, {"fixture_id": "A04", "frame_id": "A04", "age_ms": "88", "depth_mm": "0", "depth_valid": "0", "model_label": "normal", "model_score": "0.92", "fixture_ready": "1", "permit": "1", "expected": "hold: invalid depth"}, {"fixture_id": "A05", "frame_id": "A05", "age_ms": "100", "depth_mm": "749", "depth_valid": "1", "model_label": "normal", "model_score": "0.52", "fixture_ready": "1", "permit": "1", "expected": "review: model evidence"}, {"fixture_id": "A06", "frame_id": "A06", "age_ms": "103", "depth_mm": "750", "depth_valid": "1", "model_label": "defect", "model_score": "0.93", "fixture_ready": "1", "permit": "1", "expected": "request inspection reject"}, {"fixture_id": "A07", "frame_id": "A07", "age_ms": "80", "depth_mm": "746", "depth_valid": "1", "model_label": "normal", "model_score": "0.95", "fixture_ready": "1", "permit": "0", "expected": "hold: simulator permit"}, {"fixture_id": "A08", "frame_id": "A08", "age_ms": "60", "depth_mm": "755", "depth_valid": "1", "model_label": "normal", "model_score": "0.90", "fixture_ready": "0", "permit": "1", "expected": "hold: fixture not ready"}, {"fixture_id": "A09", "frame_id": "A09", "age_ms": "93", "depth_mm": "814", "depth_valid": "1", "model_label": "normal", "model_score": "0.91", "fixture_ready": "1", "permit": "1", "expected": "hold: target outside depth window"}, {"fixture_id": "A10", "frame_id": "A10", "age_ms": "-20", "depth_mm": "751", "depth_valid": "1", "model_label": "normal", "model_score": "0.93", "fixture_ready": "1", "permit": "1", "expected": "hold: frame age"}];
+      var CHECKS = [["permit", "Simulator permit is on", "hold: simulator permit"], ["fixture", "Fixture is ready", "hold: fixture not ready"], ["id", "Frame ID matches the part in the fixture", "hold: frame belongs to another part"], ["age", "Frame age is 0 to 250 ms", "hold: frame age"], ["dvalid", "Depth is valid and a number", "hold: invalid depth"], ["dwin", "Depth is 725 to 775 mm", "hold: target outside depth window"], ["model", "Score 0.85 to 1, label normal or defect", "review: model evidence"]];
+      var current = null;
+      function read() {
+        return { fixture_id: g('p57-fid').value.trim(), frame_id: g('p57-frid').value.trim(), age_ms: g('p57-age').value, depth_mm: g('p57-dep').value,
+                 depth_valid: g('p57-dv').checked ? '1' : '0', model_label: g('p57-lab').value, model_score: g('p57-sc').value,
+                 fixture_ready: g('p57-fr').checked ? '1' : '0', permit: g('p57-pm').checked ? '1' : '0' };
+      }
+      function evaluate(c) {
+        var age = parseInt(c.age_ms, 10), depth = parseFloat(c.depth_mm), conf = parseFloat(c.model_score);
+        var res = {
+          permit: c.permit === '1', fixture: c.fixture_ready === '1', id: c.frame_id === c.fixture_id,
+          age: !isNaN(age) && age >= 0 && age <= 250, dvalid: c.depth_valid === '1' && isFinite(depth),
+          dwin: depth >= 725 && depth <= 775, model: conf >= 0.85 && conf <= 1 && (c.model_label === 'normal' || c.model_label === 'defect')
+        };
+        for (var i = 0; i < CHECKS.length; i++) if (!res[CHECKS[i][0]]) return { stop: i, answer: CHECKS[i][2] };
+        return { stop: -1, answer: c.model_label === 'defect' ? 'request inspection reject' : 'request simulated pick' };
+      }
+      function upd() {
+        var c = read(), r = evaluate(c), h = '';
+        CHECKS.forEach(function (k, i) {
+          var y = 14 + i * 28, st = r.stop === -1 || i < r.stop ? 'pass' : (i === r.stop ? 'fail' : 'skip');
+          var cls = st === 'pass' ? 'f-green' : (st === 'fail' ? 'f-red' : 'f-grey');
+          h += '<circle class="' + cls + '" cx="22" cy="' + y + '" r="9" style="fill-opacity:' + (st === 'skip' ? '.3' : '.85') + '"/>';
+          h += '<text class="t t-small t-bold" x="22" y="' + (y + 4) + '" text-anchor="middle">' + (i + 1) + '</text>';
+          h += '<text class="t t-small' + (st === 'fail' ? ' t-bold' : '') + '" x="42" y="' + (y + 4) + '">' + k[1] + '</text>';
+          h += '<text class="t t-small' + (st === 'fail' ? ' t-red t-bold' : '') + '" x="590" y="' + (y + 4) + '" text-anchor="end">' + (st === 'pass' ? 'passed' : st === 'fail' ? k[2] : 'not reached') + '</text>';
+        });
+        var y8 = 14 + 7 * 28, fin = r.stop === -1;
+        h += '<circle class="' + (fin ? 'f-green' : 'f-grey') + '" cx="22" cy="' + y8 + '" r="9" style="fill-opacity:' + (fin ? '.85' : '.3') + '"/><text class="t t-small t-bold" x="22" y="' + (y8 + 4) + '" text-anchor="middle">8</text>';
+        h += '<text class="t t-small' + (fin ? ' t-bold' : '') + '" x="42" y="' + (y8 + 4) + '">Act on the label</text><text class="t t-small' + (fin ? ' t-green t-bold' : '') + '" x="590" y="' + (y8 + 4) + '" text-anchor="end">' + (fin ? r.answer : 'not reached') + '</text>';
+        g('p57-g').innerHTML = h;
+        g('p57-r').textContent = r.answer;
+        var exp = current && current.expected ? current.expected : '';
+        var same = current && ['fixture_id', 'frame_id', 'age_ms', 'depth_mm', 'depth_valid', 'model_label', 'model_score', 'fixture_ready', 'permit'].every(function (f) { return String(parseFloat(current[f]) || current[f]) === String(parseFloat(c[f]) || c[f]); });
+        g('p57-x').textContent = same ? exp : 'your own case';
+        var v;
+        if (same) v = r.answer === exp ? 'Matches the worksheet row ' + current.fixture_id + '.' : 'Differs from the worksheet: ' + exp + '.';
+        else v = 'Edited case. Write down what you expect before reading the answer, then add the row to your copy of the worksheet.';
+        if (r.stop >= 0 && r.stop < 2) v += ' Permission and fixture state come before any image evidence: a perfect frame cannot make an unready cell safe to act.';
+        if (!isNaN(parseInt(c.age_ms, 10)) && parseInt(c.age_ms, 10) < 0) v += ' A negative age means the clocks do not share a time base, not that the frame is very fresh.';
+        g('p57-v').textContent = v;
+      }
+      function load(c) {
+        current = c;
+        g('p57-fid').value = c.fixture_id; g('p57-frid').value = c.frame_id; g('p57-age').value = c.age_ms; g('p57-dep').value = c.depth_mm;
+        g('p57-dv').checked = c.depth_valid === '1'; g('p57-lab').value = c.model_label; g('p57-sc').value = c.model_score;
+        g('p57-fr').checked = c.fixture_ready === '1'; g('p57-pm').checked = c.permit === '1'; upd();
+      }
+      CASES.forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.textContent = c.fixture_id; b.addEventListener('click', function () { load(c); }); g('p57-pre').appendChild(b); });
+      ['p57-fid', 'p57-frid', 'p57-age', 'p57-dep', 'p57-sc'].forEach(function (id) { g(id).addEventListener('input', upd); });
+      ['p57-lab', 'p57-dv', 'p57-fr', 'p57-pm'].forEach(function (id) { g(id).addEventListener('change', upd); });
+      load(CASES[0]);
+    })();
+    </script>
+
 
     <h2>Change one variable and record the commissioning result</h2>
     <ol class="steps">
@@ -60,6 +148,22 @@
       <li>For your portfolio, state which signals were from simulated values, which you measured, how you created a fault and what the same test showed after the correction.</li>
     </ol>
     <p>A production integrator also proves the transformation from the camera to the robot base with known targets, measures total cycle time and verifies independent safety functions. Compare the layout of commercial 3D systems. <a href="https://video.universal-robots.com/vision-handling-set-3d-r">Universal Robots 3D vision and handling demonstration</a>.</p>
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>A frame scores 0.99 normal, but fixture_ready is off. What happens, and why is that check before the model?</summary><div class="answer"><p><strong>Hold: fixture not ready.</strong> The state of the equipment and the permission to act come before evidence: no image can make an unready cell safe.</p></div></details>
+    <details class="quiz"><summary>Why compare the frame ID with the part in the fixture?</summary><div class="answer"><p>A frame of the <strong>previous part</strong> can pass every other check, as in A03. The answer would then be applied to the wrong part.</p></div></details>
+    <details class="quiz"><summary>What does the controller answer at 251 ms, and at −20 ms?</summary><div class="answer"><p><strong>Hold: frame age</strong> for both. A negative age means the <strong>clocks are not comparable</strong>, not that the frame is extra fresh.</p></div></details>
+    <details class="quiz"><summary>Score 0.52, label normal. Why review rather than pick?</summary><div class="answer"><p>The model is <strong>not confident</strong> at the cutoff chosen from validation data, so a person decides.</p></div></details>
+    <details class="quiz"><summary>Depth is valid but reads 814 mm. Why hold?</summary><div class="answer"><p>The target is <strong>outside the 725–775 mm window</strong>: the part is misplaced or the measurement is wrong. Recheck the geometry before any motion.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can explain the order of the checks and why permission comes first.</span></li>
+      <li><input type="checkbox"><span>I write the expected answer before I run a case.</span></li>
+      <li><input type="checkbox"><span>I test exact boundaries: 250 and 251 ms, 725 and 775 mm.</span></li>
+      <li><input type="checkbox"><span>I tie each frame to its part by ID and time before using its result.</span></li>
+      <li><input type="checkbox"><span>I say which values were simulated and which I measured.</span></li>
+    </ul>
+
     <div class="callout why">
       <span class="label">Why it works</span>
       <p><a href="../theory/t33-robot-motion-and-feedback.html">T33 · Robot frames</a><br><a href="../theory/t34-industrial-control-signals.html">T34 · Control and proof</a><br><a href="../theory/t37-edge-ai-evaluation.html">T37 · Inspection metrics</a><br><a href="../theory/t38-time-series-and-digital-buses.html">T38 · Freshness and timestamps</a></p>
@@ -69,6 +173,6 @@
   </main>
 </div>
 <script src="../assets/toc.js?v=20261201-books"></script>
-<script src="../assets/app.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-inputs"></script>
 </body>
 </html>

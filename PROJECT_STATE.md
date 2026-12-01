@@ -28,8 +28,8 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
 - Bench circuits not yet built for the course say so on the page ("Built or calculated?"), with what was calculated.
 - Each page hard-codes its book label: `<body class="book-<id>">`, the breadcrumb line and the eyebrow. After moving
   chapters, run `node scripts/sync-chapter-labels.mjs`; the catalogue test fails if a page's label drifts.
-- Shared files carry a cache version (`?v=20261201-books`) in every page. Change it on all pages when toc.js,
-  app.js or style.css change in a way readers must get at once.
+- Shared files carry a cache version (`?v=20261201-inputs`, set 1 Dec when widget text inputs got the number-input
+  style) in every page. Change it on all pages when toc.js, app.js or style.css change in a way readers must get at once.
 
 ## Page features
 - `app.js`: sidebar and pager from the catalogue, home-page book cards grouped by `group`, chapter search, the
