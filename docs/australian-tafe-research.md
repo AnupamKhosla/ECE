@@ -45,7 +45,8 @@ MQTT, P210 split and VRF air conditioners, C11 licences and pathways.
 ## Jobs after each course: Jobs and Skills Australia occupation profiles (searched 1 Dec 2026)
 ANZSCO-basis profiles on jobsandskills.gov.au; JSA says ANZSCO is superseded and no longer updated, with OSCA-based
 profiles to follow in mid-2026. Earnings are median full-time weekly earnings (ABS Survey of Employee Earnings and
-Hours, May 2025, unless noted); all occupations: $1,852. Search snippets only, pages not opened.
+Hours, May 2025, unless noted); all occupations: $1,852. All seven figures checked on the live JSA pages in Chrome
+on 1 Dec (the site times out for scripts); /occupations/<slug> redirects to /occupations-anzsco/<slug>.
 - 3411 Electricians: 197,300 employed, $2,191, median age 33, female 2%.
 - 3421 Airconditioning and Refrigeration Mechanics: 29,700 employed, $2,100, median age 31, female about 1%.
 - 3423 Electronics Trades Workers: 31,600 employed, $1,882, median age 38, female 6%.
