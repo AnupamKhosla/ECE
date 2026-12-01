@@ -20,14 +20,54 @@
     <nav class="otp" aria-label="On this page" data-auto></nav>
 
     <h2>Keep arrival time, source time and transform time separate</h2>
-    <p>A logger records when it receives each observation. A stamped sensor message represents when the producer says the observation happened. TF2 needs a suitable transform chain at that source time. For a chain with several dynamic edges, the common interval is the intersection of the edge histories. The newest transform on one edge can be too recent or too old relative to the history available on another. A static camera mount transform has different timing semantics. <a href="https://github.com/ros2/geometry2/blob/jazzy/tf2_ros/src/tf2_echo.cpp">ROS 2 Jazzy · TF inspection tool</a>.</p>
+    <p>A logger records when it receives each observation. A <a href="../theory/t38-time-series-and-digital-buses.html#record-data-freshness-and-meaning">stamped sensor message</a> represents when the producer says the observation happened. TF2 needs a suitable transform chain at that source time. For a chain with several dynamic edges, the common interval is the intersection of the edge histories. The newest transform on one edge can be too recent or too old relative to the history available on another. A static camera mount transform has different timing semantics. <a href="https://github.com/ros2/geometry2/blob/jazzy/tf2_ros/src/tf2_echo.cpp">ROS 2 Jazzy · TF inspection tool</a>.</p>
+    <figure>
+      <svg viewBox="0 0 760 310" role="img" aria-label="Three snapshots from the trace worksheet when the host clock reads 200 milliseconds. In each, the simulation clock reads 48,200 milliseconds and the scan is stamped 48,130, so the scan is 70 milliseconds old. In run A the common transform history runs from 47,000 to 48,200 and contains the scan, so the lookup succeeds. In run B the history ends at 48,060, 70 milliseconds before the scan, so the lookup waits and then fails. In run G the history starts at 48,160, 30 milliseconds after the scan, so the lookup fails.">
+        <text class="t t-small t-bold" x="8" y="49">Run A</text><rect class="f-blue" x="70" y="36" width="576.0" height="16" style="fill-opacity:.35"/><text class="t t-small" x="76" y="48">← common TF history since 47,000 ms</text><path class="s-red" d="M520.0 32 V56" style="stroke-width:2"/><text class="t t-small t-red" x="520.0" y="29" text-anchor="middle">scan 48,130</text><path class="s-line" d="M646.0 32 V56" style="stroke-width:2"/><text class="t t-small" x="646.0" y="29" text-anchor="middle">clock 48,200</text><path class="s-line" d="M520.0 62 H646.0 M520.0 58 V66 M646.0 58 V66" style="stroke-width:1"/><text class="t t-small" x="583.0" y="76" text-anchor="middle">scan age 70 ms</text><text class="t t-small t-bold t-green" x="70" y="88">Scan inside the TF interval and 70 ms old: the lookup succeeds.</text><text class="t t-small t-bold" x="8" y="135">Run B</text><rect class="f-blue" x="70" y="122" width="324.0" height="16" style="fill-opacity:.35"/><text class="t t-small" x="76" y="134">← common TF history since 47,000 ms</text><rect class="f-red" x="394.0" y="122" width="126.0" height="16" style="fill-opacity:.3"/><path class="s-red" d="M520.0 118 V142" style="stroke-width:2"/><text class="t t-small t-red" x="520.0" y="115" text-anchor="middle">scan 48,130</text><path class="s-line" d="M646.0 118 V142" style="stroke-width:2"/><text class="t t-small" x="646.0" y="115" text-anchor="middle">clock 48,200</text><path class="s-line" d="M520.0 148 H646.0 M520.0 144 V152 M646.0 144 V152" style="stroke-width:1"/><text class="t t-small" x="583.0" y="162" text-anchor="middle">scan age 70 ms</text><text class="t t-small t-bold t-red" x="70" y="174">Scan 70 ms newer than the newest transform: the lookup waits, then fails.</text><text class="t t-small t-bold" x="8" y="221">Run G</text><rect class="f-blue" x="574.0" y="208" width="72.0" height="16" style="fill-opacity:.35"/><text class="t t-small" x="652.0" y="220">TF</text><rect class="f-red" x="520.0" y="208" width="54.0" height="16" style="fill-opacity:.3"/><path class="s-red" d="M520.0 204 V228" style="stroke-width:2"/><text class="t t-small t-red" x="520.0" y="201" text-anchor="middle">scan 48,130</text><path class="s-line" d="M646.0 204 V228" style="stroke-width:2"/><text class="t t-small" x="646.0" y="201" text-anchor="middle">clock 48,200</text><path class="s-line" d="M520.0 234 H646.0 M520.0 230 V238 M646.0 230 V238" style="stroke-width:1"/><text class="t t-small" x="583.0" y="248" text-anchor="middle">scan age 70 ms</text><text class="t t-small t-bold t-red" x="70" y="260">Scan 30 ms older than the oldest transform: the lookup fails.</text><path class="s-line" d="M70 272 H718" style="stroke-width:1"/><path class="s-line" d="M106.0 272 V276" style="stroke-width:1"/><text class="t t-small" x="106.0" y="288" text-anchor="middle">47,900</text><path class="s-line" d="M196.0 272 V276" style="stroke-width:1"/><path class="s-line" d="M286.0 272 V276" style="stroke-width:1"/><text class="t t-small" x="286.0" y="288" text-anchor="middle">48,000</text><path class="s-line" d="M376.0 272 V276" style="stroke-width:1"/><path class="s-line" d="M466.0 272 V276" style="stroke-width:1"/><text class="t t-small" x="466.0" y="288" text-anchor="middle">48,100</text><path class="s-line" d="M556.0 272 V276" style="stroke-width:1"/><path class="s-line" d="M646.0 272 V276" style="stroke-width:1"/><text class="t t-small" x="646.0" y="288" text-anchor="middle">48,200</text><text class="t t-small" x="718" y="302" text-anchor="end">simulation time, ms</text>
+      </svg>
+      <figcaption>Figure 1. Runs A, B and G at host time 200 ms: the scan stamp, the simulation clock and the common TF interval. The same 70 ms scan age passes in A and fails in B and G because of where the transforms are. Drawn for explanation.</figcaption>
+    </figure>
     <figure class="course-photo">
       <img src="../assets/photos/labs/ros.png" width="921" height="960" loading="lazy" decoding="async" alt="Mobile robot platform with electronics mounted above the driven base">
       <figcaption>Follow sensor measurements and wheel feedback to the computer. Each can arrive with a different delay while the base moves.<br><small>Photo by Auledas, scaled. <a href="https://commons.wikimedia.org/wiki/File:TurtleBot_2.png">Original</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</small></figcaption>
     </figure>
 
     <p class="course-video"><b>Watch.</b> Identify the map and pose in RViz. Relate the displayed route and the actual motion to separate timestamps. <a href="https://www.youtube.com/watch?v=cAEibVaxTvE">Dávid Dudás · TurtleBot3 navigation in Gazebo and ROS 2 Jazzy</a>.</p>
-    <p>At 30°/s yaw, a pose paired 120 ms late is rotated by 3.6°. A feature 2 m away can appear displaced sideways by about 126 mm. Confirm whether the observation time and transform time share the same clock before blaming calibration.</p>
+    <p>At 30°/s yaw, a pose paired 120 ms late is rotated by 3.6°. A feature 2 m away can appear displaced sideways by about 126 mm. Confirm whether the observation time and transform time <a href="../theory/t38-time-series-and-digital-buses.html#measure-clock-offset-and-drift-before-joining-traces">share the same clock</a> before blaming calibration.</p>
+    <div class="widget" id="p150-y">
+      <span class="label">Interactive · Error from a late pose</span>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.3em 1em;align-items:end">
+        <label>Yaw rate, °/s <input type="number" id="p150-yr" value="30" min="0" step="5" style="display:block;max-width:none"></label>
+        <label>Pairing error, ms <input type="number" id="p150-yd" value="120" min="0" step="10" style="display:block;max-width:none"></label>
+        <label>Feature distance, m <input type="number" id="p150-yx" value="2" min="0" step="0.5" style="display:block;max-width:none"></label>
+        <label>Allowed displacement, mm <input type="number" id="p150-ya" value="20" min="0" step="5" style="display:block;max-width:none"></label>
+      </div>
+      <div class="readings">
+        <div><small>Heading error</small><span class="out" id="p150-y1">–</span></div>
+        <div><small>Feature displaced by</small><span class="out" id="p150-y2">–</span></div>
+        <div><small>Longest pairing error allowed</small><span class="out" id="p150-y3">–</span></div>
+      </div>
+      <p id="p150-yv"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function n(id) { return parseFloat(g(id).value); }
+      function fm(x, d) { return x.toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+      function upd() {
+        var w = n('p150-yr'), dt = n('p150-yd'), d = n('p150-yx'), a = n('p150-ya');
+        if ([w, dt, d, a].some(isNaN) || d <= 0) { g('p150-yv').textContent = 'Enter all the values; the distance must be above zero.'; return; }
+        var th = w * dt / 1000, disp = 2 * d * 1000 * Math.sin(th * Math.PI / 360);
+        var thm = a < 2 * d * 1000 ? 2 * Math.asin(a / (2 * d * 1000)) * 180 / Math.PI : 180, dmax = w > 0 ? thm / w * 1000 : Infinity;
+        g('p150-y1').textContent = fm(th, 2) + '°';
+        g('p150-y2').textContent = fm(disp, 0) + ' mm';
+        g('p150-y2').style.color = disp <= a ? 'var(--green)' : 'var(--red)';
+        g('p150-y3').textContent = isFinite(dmax) ? fm(dmax, 1) + ' ms' : 'any (not turning)';
+        g('p150-yv').textContent = 'A pose paired ' + fm(dt, 0) + ' ms late turns the scan by ' + fm(th, 2) + '°, which moves a feature ' + fm(d, 1) + ' m away by about ' + fm(disp, 0) + ' mm. ' + (isFinite(dmax) ? 'To stay within ' + fm(a, 0) + ' mm while turning at ' + fm(w, 0) + '°/s, keep the pairing error under ' + fm(dmax, 1) + ' ms.' : 'Without rotation a late pose adds no heading error; forward motion still adds speed × delay.');
+      }
+      ['p150-yr', 'p150-yd', 'p150-yx', 'p150-ya'].forEach(function (id) { g(id).addEventListener('input', upd); }); upd();
+    })();
+    </script>
 
     <h2>Work a trace without ROS installed</h2>
     <p><a href="../assets/labs/ros-navigation-trace.csv" download>Download the navigation trace</a>. The compact synthetic worksheet represents snapshots of a trace, with all times in milliseconds. Use a spreadsheet or subtract by hand. Each run has three rows. Only compare times within a single run.</p>
@@ -54,10 +94,78 @@
       <p><b>F.</b> Simulation time advances while the scan stamp stays at 47,930 ms. The scan is 270 ms old by the second row, although the transform interval includes it. Check new scans at the sensor publisher and bridge, then compare whether the consumer receives unique source stamps.</p>
       <p><b>G.</b> The second scan is 70 ms old, but requires a lookup 30 ms earlier than the first available transform. Check for a TF publisher restart or an incomplete buffer. In the third row the dynamic history covers the current scan again.</p>
     </div></details>
+    <div class="widget" id="p150-w">
+      <span class="label">Interactive · Trace checker for runs A–G</span>
+      <label>Run <select id="p150-r" style="display:block;margin-top:4px;width:100%;max-width:16em"><option value="A">Run A</option><option value="B">Run B</option><option value="C">Run C</option><option value="D">Run D</option><option value="E">Run E</option><option value="F">Run F</option><option value="G">Run G</option></select></label>
+      <div class="table-wrap" style="margin-top:.6em"><table style="font-size:.9em">
+        <thead><tr><th scope="col">Host, ms</th><th scope="col">Clock, ms</th><th scope="col">Scan stamp, ms</th><th scope="col">Scan age, ms</th><th scope="col">Common TF, ms</th><th scope="col">Command, m/s</th><th scope="col">x, m (change)</th><th scope="col">Checks</th></tr></thead>
+        <tbody id="p150-tb"></tbody>
+      </table></div>
+      <div class="readings" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+        <div><small>First failing boundary</small><span class="out" id="p150-o1">–</span></div>
+        <div><small>First seen at host time</small><span class="out" id="p150-o2">–</span></div>
+      </div>
+      <p id="p150-v"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var D = {"A":[[0,48000,47930,47000,48000,0.18,1.0,47980],[200,48200,48130,47000,48200,0.18,1.036,48180],[400,48400,48330,47000,48400,0.18,1.072,48380]],"B":[[0,48000,47930,47000,47980,0.18,1.0,47980],[200,48200,48130,47000,48060,0.18,1.036,48180],[400,48400,48330,47000,48110,0.0,1.058,48380]],"C":[[0,48000,47930,47000,48000,0.18,1.0,47980],[200,48000,47930,47000,48000,0.18,1.0,47980],[400,48000,47930,47000,48000,0.18,1.0,47980]],"D":[[0,48000,47930,47000,48000,0.18,1.0,47980],[200,48200,1760000048130,47000,48200,0.0,1.02,48180],[400,48400,1760000048330,47000,48400,0.0,1.021,48380]],"E":[[0,48000,47930,47000,48000,0.18,1.0,47980],[200,48200,48130,47000,48200,0.18,1.0,48180],[400,48400,48330,47000,48400,0.18,1.0,48380]],"F":[[0,48000,47930,47000,48000,0.18,1.0,47980],[200,48200,47930,47000,48200,0.0,1.018,48180],[400,48400,47930,47000,48400,0.0,1.018,48380]],"G":[[0,48000,47930,47000,48000,0.18,1.0,47980],[200,48200,48130,48160,48200,0.0,1.018,48180],[400,48400,48330,48160,48400,0.18,1.024,48380]]};
+      var LIM = 150;
+      var NAME = { clock: 'Simulation clock', stamp: 'Scan stamp clock', scan: 'New scans', age: 'Scan age', tf: 'Transform history', motion: 'Motion under command' };
+      var NEXT = {
+        clock: 'The host advances while the simulation clock and every source stamp stay fixed. Next, check whether the simulator is paused and whether the clock bridge still publishes /clock. Recovery: /clock advancing with the host and new scan stamps.',
+        stamp: 'The scan header is not in simulation time. A stamp near 1.76 × 10¹² ms is Unix wall-clock time. Next, compare use_sim_time on the sensor publisher, the bridge and every consumer. The TF check means nothing until this is fixed. Recovery: a scan age between 0 and 150 ms.',
+        scan: 'The clock advances but the scan stamp does not, so the newest scan keeps ageing. Next, look for new scans at the sensor publisher and the bridge, then check that the consumer receives unique stamps. Recovery: a new stamp every scan period and an age under 150 ms.',
+        age: 'New scans arrive, but too late to use. Next, measure the delay at each hop from the sensor to the consumer. Recovery: an age under 150 ms.',
+        tf: 'The scan is valid and fresh, but the common TF interval does not contain it. Next, check each dynamic edge’s history at the scan time and look for a delayed or restarted publisher. Recovery: the scan stamp inside the interval.',
+        motion: 'Timing and geometry are healthy and odometry time advances, but the position does not change under a nonzero command. Next, check the command subscriber, the controller state, wheel feedback and an independent measure of motion. Recovery: x advancing by about command × time.'
+      };
+      function fm(x, d) { return x.toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+      function flags(rows, i) {
+        var r = rows[i], p = i ? rows[i - 1] : null, f = [], age = r[1] - r[2];
+        if (p && r[0] > p[0] && r[1] === p[1]) f.push(['clock', 'clock frozen for ' + (r[0] - p[0]) + ' ms of host time']);
+        if (age < 0) f.push(['stamp', 'stamp ' + fm(-age, 0) + ' ms ahead of the clock']);
+        else {
+          if (p && r[2] === p[2] && r[1] > p[1]) f.push(['scan', 'same scan stamp as the previous row']);
+          if (age > LIM) f.push(['age', 'scan older than ' + LIM + ' ms']);
+          if (r[2] < r[3]) f.push(['tf', 'scan ' + (r[3] - r[2]) + ' ms before the oldest transform']);
+          else if (r[2] > r[4]) f.push(['tf', 'scan ' + (r[2] - r[4]) + ' ms after the newest transform']);
+        }
+        if (p && p[5] > 0 && r[7] > p[7] && r[6] === p[6]) f.push(['motion', 'no change in x under ' + p[5] + ' m/s']);
+        return f;
+      }
+      function upd() {
+        var rows = D[g('p150-r').value], h = '', first = null;
+        rows.forEach(function (r, i) {
+          var p = i ? rows[i - 1] : null, f = flags(rows, i), age = r[1] - r[2];
+          if (!first && f.length) first = [f[0], r[0]];
+          var dx = p ? (r[6] - p[6] >= 0 ? '+' : '−') + fm(Math.abs(r[6] - p[6]), 3) + (p[5] > 0 ? ' (' + fm(p[5] * (r[7] - p[7]) / 1000, 3) + ' expected)' : '') : '';
+          h += '<tr><td>' + fm(r[0], 0) + '</td><td>' + fm(r[1], 0) + '</td><td>' + fm(r[2], 0) + '</td><td style="color:' + (age < 0 || age > LIM ? 'var(--red)' : 'inherit') + '">' + fm(age, 0) + '</td><td>' + fm(r[3], 0) + '–' + fm(r[4], 0) + '</td><td>' + fm(r[5], 2) + '</td><td>' + fm(r[6], 3) + (dx ? ' ' + dx : '') + '</td><td style="color:' + (f.length ? 'var(--red)' : 'var(--green)') + '">' + (f.length ? f.map(function (x) { return x[1]; }).join('; ') : 'pass') + '</td></tr>';
+        });
+        g('p150-tb').innerHTML = h;
+        if (first) {
+          g('p150-o1').textContent = NAME[first[0][0]]; g('p150-o1').style.color = 'var(--red)';
+          g('p150-o2').textContent = fm(first[1], 0) + ' ms';
+          g('p150-v').textContent = NEXT[first[0][0]];
+        } else {
+          g('p150-o1').textContent = 'none'; g('p150-o1').style.color = 'var(--green)'; g('p150-o2').textContent = '–';
+          g('p150-v').textContent = 'Every row passes: the scan is 70 ms old and inside the TF interval, and x advances by 0.036 m per 200 ms, as 0.18 m/s × 0.2 s predicts. Keep this run as the reference.';
+        }
+      }
+      g('p150-r').addEventListener('change', upd); upd();
+    })();
+    </script>
 
     <h2>Compare with an observed simulator pause</h2>
     <p><a href="../assets/labs/ros-navigation-pause-run.csv" download>Download the measured pause run</a>. The data comes from a headless ROS 2 Jazzy and Gazebo Harmonic TurtleBot3 sandbox. A subscriber sampled the last received clock and scan stamp at approximately half-second intervals measured by the observer’s monotonic clock. These are snapshots of delivered values. Keep phase labels hidden for a first pass and find the longest interval over which both simulation timestamps stay fixed.</p>
     <details class="quiz"><summary>Check what the real pause evidence establishes</summary><div class="answer"><p>Between observer times 3.352 s and 5.852 s, at least 2.500 observable seconds elapsed with <code>/clock</code> at 280.149 s and the last scan stamped 280.002 s. A fixed difference of 147 ms alone gives no indication that the stream was frozen. The next sampled run state at 6.412 s contains a newer clock and scan stamp. This run had a deliberate Gazebo pause. For a new investigation, check simulator state and the clock bridge to distinguish the causes of a similar gap.</p></div></details>
+    <figure>
+      <svg viewBox="0 0 760 270" role="img" aria-label="Plot of the measured pause run: the last clock value and the last scan stamp against observer time from 0.3 to 8.9 seconds. Both rise steadily until 2.7 seconds, stay fixed at 280.149 and 280.002 seconds for the samples from 3.352 to 5.852 seconds, a span of 2.500 observer seconds, then rise again from 6.412 seconds.">
+        <rect class="f-red" x="291.2" y="26" width="165.0" height="204" style="fill-opacity:.12"/><text class="t t-small t-red t-bold" x="373.7" y="42" text-anchor="middle">both stamps fixed</text><text class="t t-small t-red" x="373.7" y="56" text-anchor="middle">2.500 s of observer time</text><path class="s-line" d="M70 230 H700 M70 230 V26" style="stroke-width:1"/><path class="s-line" d="M70 230 V234" style="stroke-width:1"/><text class="t t-small" x="70" y="247" text-anchor="middle">0</text><path class="s-line" d="M136 230 V234" style="stroke-width:1"/><text class="t t-small" x="136" y="247" text-anchor="middle">1</text><path class="s-line" d="M202 230 V234" style="stroke-width:1"/><text class="t t-small" x="202" y="247" text-anchor="middle">2</text><path class="s-line" d="M268 230 V234" style="stroke-width:1"/><text class="t t-small" x="268" y="247" text-anchor="middle">3</text><path class="s-line" d="M334 230 V234" style="stroke-width:1"/><text class="t t-small" x="334" y="247" text-anchor="middle">4</text><path class="s-line" d="M400 230 V234" style="stroke-width:1"/><text class="t t-small" x="400" y="247" text-anchor="middle">5</text><path class="s-line" d="M466 230 V234" style="stroke-width:1"/><text class="t t-small" x="466" y="247" text-anchor="middle">6</text><path class="s-line" d="M532 230 V234" style="stroke-width:1"/><text class="t t-small" x="532" y="247" text-anchor="middle">7</text><path class="s-line" d="M598 230 V234" style="stroke-width:1"/><text class="t t-small" x="598" y="247" text-anchor="middle">8</text><path class="s-line" d="M664 230 V234" style="stroke-width:1"/><text class="t t-small" x="664" y="247" text-anchor="middle">9</text><path class="s-line" d="M66 230 H70" style="stroke-width:1"/><text class="t t-small" x="62" y="234" text-anchor="end">277</text><path class="s-line" d="M66 196 H70" style="stroke-width:1"/><text class="t t-small" x="62" y="200" text-anchor="end">278</text><path class="s-line" d="M66 162 H70" style="stroke-width:1"/><text class="t t-small" x="62" y="166" text-anchor="end">279</text><path class="s-line" d="M66 128 H70" style="stroke-width:1"/><text class="t t-small" x="62" y="132" text-anchor="end">280</text><path class="s-line" d="M66 94 H70" style="stroke-width:1"/><text class="t t-small" x="62" y="98" text-anchor="end">281</text><path class="s-line" d="M66 60 H70" style="stroke-width:1"/><text class="t t-small" x="62" y="64" text-anchor="end">282</text><path class="s-line" d="M66 26 H70" style="stroke-width:1"/><text class="t t-small" x="62" y="30" text-anchor="end">283</text><text class="t t-small" x="700" y="262" text-anchor="end">observer time, s</text><text class="t t-small" x="70" y="16">simulation time, s</text><polyline class="s-line" points="87.6,216.3 116.3,201.5 149.4,184.4 182.2,167.5 215.3,150.5 248.2,134.0 291.2,122.9 324.2,122.9 357.9,122.9 390.3,122.9 423.2,122.9 456.2,122.9 493.2,116.1 526.2,100.7 559.4,86.3 592.6,72.0 625.1,56.3 658.3,40.9" style="fill:none;stroke-width:3;stroke-opacity:.45"/><polyline class="s-blue" points="87.6,216.4 116.3,202.8 149.4,189.1 182.2,168.7 215.3,155.2 248.2,134.8 291.2,127.9 324.2,127.9 357.9,127.9 390.3,127.9 423.2,127.9 456.2,127.9 493.2,121.2 526.2,100.8 559.4,87.1 592.6,73.6 625.1,60.0 658.3,46.3" style="fill:none;stroke-width:1.2;stroke-dasharray:4 2"/><circle class="f-ink" cx="87.6" cy="216.3" r="2.6"/><circle class="f-blue" cx="87.6" cy="216.4" r="2"/><circle class="f-ink" cx="116.3" cy="201.5" r="2.6"/><circle class="f-blue" cx="116.3" cy="202.8" r="2"/><circle class="f-ink" cx="149.4" cy="184.4" r="2.6"/><circle class="f-blue" cx="149.4" cy="189.1" r="2"/><circle class="f-ink" cx="182.2" cy="167.5" r="2.6"/><circle class="f-blue" cx="182.2" cy="168.7" r="2"/><circle class="f-ink" cx="215.3" cy="150.5" r="2.6"/><circle class="f-blue" cx="215.3" cy="155.2" r="2"/><circle class="f-ink" cx="248.2" cy="134.0" r="2.6"/><circle class="f-blue" cx="248.2" cy="134.8" r="2"/><circle class="f-ink" cx="291.2" cy="122.9" r="2.6"/><circle class="f-blue" cx="291.2" cy="127.9" r="2"/><circle class="f-ink" cx="324.2" cy="122.9" r="2.6"/><circle class="f-blue" cx="324.2" cy="127.9" r="2"/><circle class="f-ink" cx="357.9" cy="122.9" r="2.6"/><circle class="f-blue" cx="357.9" cy="127.9" r="2"/><circle class="f-ink" cx="390.3" cy="122.9" r="2.6"/><circle class="f-blue" cx="390.3" cy="127.9" r="2"/><circle class="f-ink" cx="423.2" cy="122.9" r="2.6"/><circle class="f-blue" cx="423.2" cy="127.9" r="2"/><circle class="f-ink" cx="456.2" cy="122.9" r="2.6"/><circle class="f-blue" cx="456.2" cy="127.9" r="2"/><circle class="f-ink" cx="493.2" cy="116.1" r="2.6"/><circle class="f-blue" cx="493.2" cy="121.2" r="2"/><circle class="f-ink" cx="526.2" cy="100.7" r="2.6"/><circle class="f-blue" cx="526.2" cy="100.8" r="2"/><circle class="f-ink" cx="559.4" cy="86.3" r="2.6"/><circle class="f-blue" cx="559.4" cy="87.1" r="2"/><circle class="f-ink" cx="592.6" cy="72.0" r="2.6"/><circle class="f-blue" cx="592.6" cy="73.6" r="2"/><circle class="f-ink" cx="625.1" cy="56.3" r="2.6"/><circle class="f-blue" cx="625.1" cy="60.0" r="2"/><circle class="f-ink" cx="658.3" cy="40.9" r="2.6"/><circle class="f-blue" cx="658.3" cy="46.3" r="2"/><path class="s-line" d="M92 72 H112" style="stroke-width:3;stroke-opacity:.45"/><text class="t t-small" x="118" y="76">last /clock value</text><path class="s-blue" d="M92 90 H112" style="stroke-width:1.2;stroke-dasharray:4 2"/><circle class="f-blue" cx="102" cy="90" r="2"/><text class="t t-small t-blue" x="118" y="94">last scan stamp</text>
+      </svg>
+      <figcaption>Figure 2. The measured pause run, plotted from <a href="../assets/labs/ros-navigation-pause-run.csv">ros-navigation-pause-run.csv</a>. Each dot is one observer sample of the last delivered /clock value and scan stamp. The shading spans the samples where both stayed fixed. Plotted from measured data.</figcaption>
+    </figure>
 
     <h2>Record a comparable case in the isolated simulator</h2>
     <p>After completing P141, discover which topics your local simulation actually publishes and use their names below. In a new terminal in that same isolated simulation, record a normal run and a separate run with a short controlled pause in the simulator. Keep the two bags distinct and record the scenario in a note. Stop the recorder with <kbd>Ctrl</kbd>+<kbd>C</kbd> after the run. The recorder waits for the first simulation clock sample when given <code>--use-sim-time</code>.</p>
@@ -66,6 +174,23 @@ ros2 bag info nav_case</code></pre>
     <p>Check topic types and message counts first. A topic may be listed with a count of zero if the robot never moved or the recorder did not receive it. Use the host time you observed or logged at pauses, because the bag’s recording time also follows simulation time in this configuration. Header timestamps are part of the message. Keep both when investigating timing. The example below replays only sensor, clock and transform topics in a separate isolated software session after the simulator closes.</p>
     <pre><code>ros2 bag play nav_case --topics /clock /tf /tf_static /scan /odom</code></pre>
     <p>Repeat the same observation with live playback topics. A compressed gap in simulated time may only be visible in the host notes. Save the run conditions, relevant message stamps, transform evidence and the first change after recovery. In one measured goal run, the MCAP recorded 178 scans, 990 odometry messages and 62 velocity messages. Compare message counts with actual run duration and topic behavior. <a href="https://github.com/ros2/rosbag2/tree/jazzy">ROS 2 Jazzy · Recording and playback reference</a>.</p>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>At 45°/s yaw a pose is paired 80 ms late. How far does a feature 3 m away move?</summary><div class="answer"><p>45 × 0.08 = 3.6°; 3,000 mm × 0.0628 rad ≈ <strong>188 mm</strong>.</p></div></details>
+    <details class="quiz"><summary>How far outside the TF interval is the scan in run B’s third row?</summary><div class="answer"><p>48,330 − 48,110 = <strong>220 ms</strong> after the newest transform. The gap grew from 70 ms, so the transform publisher is falling further behind.</p></div></details>
+    <details class="quiz"><summary>In run D, why check the scan stamp before the TF interval?</summary><div class="answer"><p>The stamp 1,760,000,048,130 ms is Unix wall-clock time while the clock reads simulation time. <strong>Every TF lookup fails for that reason alone</strong>, so fix the clock source first and then test the transforms.</p></div></details>
+    <details class="quiz"><summary>From the measured run, how fast did simulation time advance before the pause?</summary><div class="answer"><p>(279.825 − 277.404) ÷ (2.700 − 0.266) = 2.421 ÷ 2.434 ≈ <strong>0.99</strong> simulated seconds per observer second.</p></div></details>
+    <details class="quiz"><summary>Run E: what x would you expect at host time 400 ms, and what observation separates a drive fault from an odometry fault?</summary><div class="answer"><p>About <strong>1.072 m</strong>, as in run A. Watch the robot or the wheels directly: real movement with fixed x points to odometry; no movement points to the command path or the drive.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I keep arrival, source and transform times separate.</span></li>
+      <li><input type="checkbox"><span>I calculate scan age and compare it with a limit.</span></li>
+      <li><input type="checkbox"><span>I check whether a scan falls inside the common TF interval and by how much it misses.</span></li>
+      <li><input type="checkbox"><span>I detect a frozen simulation clock from host and simulation times.</span></li>
+      <li><input type="checkbox"><span>I find the first failing boundary before looking at command and feedback.</span></li>
+      <li><input type="checkbox"><span>I estimate the pose error caused by a pairing delay.</span></li>
+    </ul>
 
     <a class="crosslink" href="p145-mobile-robot-fleet.html">P145 · Use the same evidence when a fleet mission stops making progress</a>
   </main>
