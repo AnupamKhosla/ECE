@@ -50,6 +50,9 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
   News, control.com) and T19; terminal names and limits are labelled examples, not tested on a drive.
 - BMS P207 (1 Dec), after P125: RS-485 field-bus faults (MS/TP and Modbus RTU), from TIA-485 figures, Beckhoff's MS/TP
   bias value and Chipkin's checklist; readings calculated, the bench trunk not built.
+- BMS P210 (1 Dec), at the end of Part 2 after P88: split and VRF air conditioners (superheat and subcooling, compressor
+  and run-capacitor checks, inverter units, VRF gateway points and integration faults); calculated, refrigerant work left
+  to ARC-licensed technicians (C11).
 - Bench circuits not yet built for the course say so on the page ("Built or calculated?"), with what was calculated.
 - Foundation is read in catalogue order, so a lesson's "Before this" may only name earlier Foundation lessons (Theory
   links are fine). `tests/catalogue.test.mjs` fails otherwise (1 Dec). On 1 Dec P109 and P110, which need the scope,

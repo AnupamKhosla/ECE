@@ -469,6 +469,11 @@
   55, 38 Ω for 24 quarter-load devices) and the idle bias voltage (270 mV with two, 185 mV with three), polarity names,
   common mode, MS/TP token timing and Max_Master, a fault table, the settings-ohms-split-volts method and a Modbus
   bench trunk with seven faults to make. Calculated, bench not built. C02, P14 and P125 link to it.
+- Done 1 Dec: P210, split and VRF air conditioners (BMS Part 2, after P88; also serves split-AC repair in Indian homes):
+  the cycle with its electrical parts, superheat and subcooling from pipe temperatures (5 K and 5 K examples), a 1.5 ton
+  unit's 5.28 kW cooling and 6.9 A, the dual run capacitor and the compressor's three-terminal test (same method as
+  P208), inverter outdoor boards (PFC and a three-phase bridge, linked to W21 and P206), VRF gateway points and five
+  integration faults, and what needs an ARC licence. Calculated; no unit tested. C03, P202 and P208 link to it.
 
 ## IP basics for the job (owner, question, 2026-12-01) — Asked: 1×
 - Owner, 1 Dec: "do you have basics of ip stuff covered for my job prospectus?"

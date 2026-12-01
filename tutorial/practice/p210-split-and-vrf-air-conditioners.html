@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P210 · Split and VRF air conditioners: the cycle, the electrical faults and the BMS gateway</title>
+<meta name="description">For a BMS or electronics technician: the refrigeration cycle in a split air conditioner, superheat and subcooling, the compressor's three-terminal test and its run capacitor, inverter units, VRF systems and the points a BACnet gateway gives the BMS, integration faults and what needs a refrigerant licence.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-orange">
+</head>
+<body class="book-bms">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › BMS Technician › Part 2 · Field devices in buildings</div>
+    <span class="eyebrow">BMS · P210</span>
+    <h1>Split and VRF air conditioners: the cycle, the electrical faults and the BMS gateway</h1>
+    <p class="lede">Many offices are cooled by VRF systems, one outdoor unit serving dozens of rooms, and the BMS reads and commands them through a gateway. Homes in India and Australia use split air conditioners built the same way. This lesson explains the cycle, the two temperatures that tell a technician how it is running, the electrical checks you may do without a refrigerant licence, and the gateway points and faults a BMS technician handles.</p>
+    <div class="meta"><span><b>Time</b> 2 hours</span><span><b>Kit</b> multimeter with a capacitance range, clamp meter, two clamp-on pipe thermometers or a thermocouple meter, a voltage indicator</span><span><b>Before this</b> <a href="../career/c03-hvac-for-technicians.html">C03 · HVAC for technicians</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <div class="callout warn"><p><b>Before you start.</b> Opening the refrigerant circuit or connecting gauges needs a refrigerant handling licence in Australia (ARC, see <a href="../career/c11-licences-pathways.html">C11</a>); this lesson keeps to electrical checks and pipe temperatures. Isolate the outdoor unit at its own isolator, prove dead, and discharge the run capacitor before touching it. Inverter outdoor boards hold about 300–400 V DC on their capacitors for minutes after switch-off: wait for the board's LED to go out and measure.</p></div>
+
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/d/d8/Inside_of_split_type_ac_outdoor_unit.jpg" width="960" height="720" loading="lazy" decoding="async" alt="The inside of a split air conditioner's outdoor unit with its cover off, showing the compressor, the fan and the condenser coil">
+        <figcaption>Inside a split air conditioner's outdoor unit: the compressor (the black dome), the condenser fan and coil, and the electrical box with the capacitor and terminals.<br><small>Photo by Amila Ruwan 20. <a href="https://commons.wikimedia.org/wiki/File:Inside_of_split_type_ac_outdoor_unit.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <img src="../assets/photos/kmc.jpg" width="917" height="1000" loading="lazy" decoding="async" alt="KMC building-controls hardware including electronic controllers, valve and damper actuators, and pneumatic devices.">
+        <figcaption>Building-controls hardware: controllers and actuators that the BMS wires to directly. The difference that matters: a VRF system has its own controllers inside each unit, and the BMS reaches them only through the maker's gateway.<br><small>Photo by Mstucky2, hardware courtesy of KMC Controls. <a href="https://commons.wikimedia.org/wiki/File:KMC_Controls_BAS_Product_Family_Samples_2010_Large.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</small></figcaption>
+      </figure>
+    </div>
+    <p><b>Built or calculated?</b> Calculated, with labelled example values; no unit was tested for this page. Pressures, temperatures and limits for a real unit come from its maker's service manual.</p>
+
+    <h2 id="cycle">The cycle, and where the electrical parts sit</h2>
+    <figure>
+      <svg viewBox="0 0 860 320" role="img" aria-label="A split air conditioner. Indoors, the evaporator coil and blower, with a coil thermistor and a room return-air thermistor. The suction gas line runs outdoors to the compressor, marked C S R, with a discharge thermistor and a 35 plus 5 microfarad run capacitor. The compressor feeds the condenser coil and fan. The liquid line returns through the expansion device to the evaporator. Superheat is measured on the suction line and subcooling on the liquid line.">
+        <rect class="f-panel s-dash s-thin" x="20" y="20" width="370" height="290" rx="6"/><text class="t t-small t-bold" x="205" y="40" text-anchor="middle">indoor unit</text><rect class="f-panel s-dash s-thin" x="450" y="20" width="390" height="290" rx="6"/><text class="t t-small t-bold" x="645" y="40" text-anchor="middle">outdoor unit</text><rect class="f-accent-soft s-line" x="60" y="80" width="200" height="60" rx="4"/><text class="t t-small t-bold" x="160" y="106" text-anchor="middle">evaporator coil</text><text class="t t-small" x="160" y="122" text-anchor="middle">liquid boils, takes in room heat</text><circle class="f-panel s-line" cx="150" cy="212" r="24"/><text class="t t-small" x="150" y="216" text-anchor="middle">blower</text><text class="t t-small" x="150" y="254" text-anchor="middle">room air in, cooled air out</text><circle class="f-ink" cx="268" cy="118" r="4"/><text class="t t-small" x="278" y="132" text-anchor="start">coil thermistor</text><circle class="f-ink" cx="48" cy="152" r="4"/><text class="t t-small" x="40" y="168" text-anchor="start">room (return-air)</text><text class="t t-small" x="40" y="182" text-anchor="start">thermistor</text><path class="s-line" d="M260 95 H560"/><text class="t t-small t-bold" x="405" y="88" text-anchor="middle">suction (gas): measure superheat here</text><path class="s-line" d="M560 95 V112"/><circle class="f-accent-soft s-line" cx="560" cy="150" r="38"/><text class="t t-small" x="560" y="146" text-anchor="middle">compressor</text><text class="t t-small" x="560" y="162" text-anchor="middle">C, S, R</text><circle class="f-ink" cx="619" cy="150" r="4"/><text class="t t-small" x="604" y="176" text-anchor="start">discharge</text><text class="t t-small" x="604" y="190" text-anchor="start">thermistor</text><path class="s-line" d="M598 150 H640 V90 H660"/><rect class="f-panel s-line" x="660" y="70" width="160" height="60" rx="4"/><text class="t t-small t-bold" x="740" y="96" text-anchor="middle">condenser coil</text><text class="t t-small" x="740" y="112" text-anchor="middle">gas gives heat, turns liquid</text><circle class="f-panel s-line" cx="775" cy="190" r="26"/><text class="t t-small" x="775" y="194" text-anchor="middle">fan</text><rect class="f-panel s-line" x="490" y="200" width="70" height="40" rx="3"/><text class="t t-small" x="525" y="225" text-anchor="middle">35+5 µF</text><text class="t t-small" x="525" y="256" text-anchor="middle">run capacitor</text><path class="s-line" d="M700 130 V270 H300"/><text class="t t-small t-bold" x="560" y="290" text-anchor="middle">liquid line: measure subcooling here</text><rect class="f-panel s-line" x="270" y="255" width="30" height="30" rx="2"/><text class="t t-small" x="300" y="248" text-anchor="middle">expansion</text><path class="s-line" d="M270 270 H240 V140"/>
+      </svg>
+      <figcaption>Figure 1. A split air conditioner's cycle with its electrical parts. A drawing for this lesson; inverter units replace the capacitor with a drive board, and many use an electronic expansion valve.</figcaption>
+    </figure>
+    <p>The <a href="../career/c03-hvac-for-technicians.html#the-refrigeration-cycle">refrigeration cycle</a> in brief: the compressor pumps hot gas to the outdoor coil, where it gives up heat and condenses to liquid; the expansion device drops its pressure; the liquid boils in the indoor coil, taking heat from the room; the gas returns to the compressor. An example 1.5 ton unit gives 5.28 kW of cooling. At an energy-efficiency ratio of 3.5 it takes 1.51 kW, about 6.9 A on 230 V, and its outdoor coil rejects 6.78 kW: the room's heat plus the compressor's.</p>
+
+    <h2 id="superheat">Superheat and subcooling: the two numbers that tell how it runs</h2>
+    <p>A refrigerant boils at a temperature set by its pressure (the saturation temperature, read off the gauge's scale for that refrigerant). <b>Superheat</b> is how far the suction gas has warmed above its boiling temperature; <b>subcooling</b> is how far the liquid has cooled below its condensing temperature.</p>
+    <div class="formula">Superheat = suction-line temperature − suction saturation temperature = 12 − 7 = 5 K &nbsp;·&nbsp; Subcooling = condensing saturation temperature − liquid-line temperature = 45 − 40 = 5 K (example readings)</div>
+    <ul>
+      <li><b>High superheat, low subcooling:</b> too little refrigerant reaches the indoor coil: a leak (undercharge) or a blocked expansion device or filter.</li>
+      <li><b>Low superheat:</b> too much liquid reaches the compressor (overcharge, or a stuck-open valve): it can damage the compressor.</li>
+      <li><b>Without gauges</b> you can still read the air: an indoor coil cooling well drops the air across it by roughly 10 K or more in normal room conditions (here about 13 K with an example 0.25 m³/s of air and 75% of the cooling going to temperature). A small drop with a running compressor points to the refrigerant side, which is the licensed technician's job.</li>
+    </ul>
+    <p>The target superheat or subcooling depends on the unit and the conditions; the maker's chart wins.</p>
+
+    <h2 id="electrical">Electrical checks a BMS or electronics technician can do</h2>
+    <ol class="steps">
+      <li><p><b>Run capacitor.</b> A fixed-speed unit's compressor and outdoor fan are capacitor-run motors, the same kind as a ceiling fan (<a href="../practice/p208-repair-a-ceiling-fan-and-its-regulator.html#capacitor">P208</a>), usually on one dual capacitor, for example 35 + 5 µF, 440 V AC, with terminals C, HERM (compressor) and FAN. Discharge, then measure each section: it should read within the tolerance printed on it (often ±5% or ±6%). A weak capacitor makes the compressor hum and trip on its overload.</p></li>
+      <li><p><b>Compressor windings.</b> Three terminals: common, start and run. Measure all three pairs; the largest reading is start and run in series, so the terminal not in that pair is common. Example: C–R 1.8 Ω, C–S 3.2 Ω, S–R 5.0 Ω = 1.8 + 3.2. Then each terminal to the copper pipe must read open (megger at 500 V where allowed: at least 1 MΩ, as in <a href="../practice/p205-test-and-tag-plug-in-equipment.html">P205</a>).</p></li>
+      <li><p><b>Current.</b> Clamp the compressor's common wire while it runs: compare with the nameplate's rated load amps (RLA). Starting current, the locked-rotor amps (LRA), lasts a fraction of a second; if it stays, the compressor is not starting.</p></li>
+      <li><p><b>Thermistors.</b> Room, coil, discharge and outdoor thermistors are read by the boards; unplug each and compare its resistance at a known temperature with the maker's table. A wrong reading makes the unit stop, defrost or show an error for no visible reason.</p></li>
+    </ol>
+    <p><b>Inverter units</b> have no run capacitor. The outdoor board has a <a href="../welding/w21-supply-side-pfc-and-generators.html#pfc">PFC stage</a>, a DC bus and a three-phase bridge (an intelligent power module) driving a brushless compressor, the same idea as an e-bike controller at mains voltage (<a href="../practice/p206-repair-an-e-bike-or-e-rickshaw-controller.html">P206</a>). Faults show as error codes; the service manual's code table and test points are the way in.</p>
+
+    <h2 id="vrf">VRF systems and the BMS</h2>
+    <figure>
+      <svg viewBox="0 0 860 310" role="img" aria-label="A VRF system. One outdoor unit feeds three indoor units through refrigerant pipes with branch joints; each indoor unit has its own electronic expansion valve and thermistors. A two-wire unit bus links the outdoor and indoor units to a central controller or BACnet gateway, which connects over IP to the BMS.">
+        <rect class="f-accent-soft s-line" x="30" y="40" width="150" height="70" rx="4"/><text class="t t-small t-bold" x="105" y="70" text-anchor="middle">outdoor unit</text><text class="t t-small" x="105" y="86" text-anchor="middle">one for many rooms</text><path class="s-line" d="M180 65 H640 M180 85 H640"/><text class="t t-small" x="410" y="58" text-anchor="middle">refrigerant pipes with branch joints</text><path class="s-line" d="M260 85 V140"/><rect class="f-panel s-line" x="210" y="140" width="100" height="44" rx="3"/><text class="t t-small t-bold" x="260" y="160" text-anchor="middle">indoor unit 1</text><text class="t t-small" x="260" y="176" text-anchor="middle">own EEV, thermistors</text><path class="s-line" d="M420 85 V140"/><rect class="f-panel s-line" x="370" y="140" width="100" height="44" rx="3"/><text class="t t-small t-bold" x="420" y="160" text-anchor="middle">indoor unit 2</text><text class="t t-small" x="420" y="176" text-anchor="middle">own EEV, thermistors</text><path class="s-line" d="M580 85 V140"/><rect class="f-panel s-line" x="530" y="140" width="100" height="44" rx="3"/><text class="t t-small t-bold" x="580" y="160" text-anchor="middle">indoor unit 3</text><text class="t t-small" x="580" y="176" text-anchor="middle">own EEV, thermistors</text><path class="s-thin s-dash" d="M105 110 V220 H630 M260 184 V220 M420 184 V220 M580 184 V220"/><text class="t t-small" x="130" y="236" text-anchor="start">two-wire unit bus (maker-specific)</text><path class="s-thin s-dash" d="M630 220 V250"/><rect class="f-panel s-line" x="560" y="250" width="140" height="44" rx="3"/><text class="t t-small t-bold" x="630" y="270" text-anchor="middle">central controller</text><text class="t t-small" x="630" y="286" text-anchor="middle">or BACnet gateway</text><path class="s-line" d="M700 272 H740"/><text class="t t-small" x="720" y="264" text-anchor="middle">IP</text><rect class="f-accent-soft s-line" x="740" y="250" width="90" height="44" rx="3"/><text class="t t-small t-bold" x="785" y="276" text-anchor="middle">BMS</text>
+      </svg>
+      <figcaption>Figure 2. How the BMS reaches a VRF system. A drawing for this lesson; bus names and gateway models differ between makers.</figcaption>
+    </figure>
+    <p>A VRF (variable refrigerant flow) system has one inverter outdoor unit serving many indoor units, each with its own electronic expansion valve. The units talk on the maker's own two-wire bus. The BMS does not wire to them; it reads and writes points through the maker's central controller or gateway, usually over <a href="../career/c02-bms-protocols-commissioning.html">BACnet/IP</a>. Typical points for each indoor unit:</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Point</th><th scope="col">Direction</th><th scope="col">What to watch</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">On/off command and status</th><td>Write / read</td><td>Status must follow the command; a mismatch is a unit fault or a lockout</td></tr>
+        <tr><th scope="row">Mode (cool, heat, fan, auto)</th><td>Write / read</td><td>On many systems all units on one outdoor unit must share heat or cool</td></tr>
+        <tr><th scope="row">Setpoint</th><td>Write / read</td><td>A wall remote and the BMS both write it: the last writer wins</td></tr>
+        <tr><th scope="row">Fan speed</th><td>Write / read</td><td>Values are maker-specific numbers; map them in the gateway's table</td></tr>
+        <tr><th scope="row">Room temperature</th><td>Read</td><td>Often the return-air thermistor in the ceiling, warmer than the desk</td></tr>
+        <tr><th scope="row">Alarm and error code</th><td>Read</td><td>Show the code text on the graphic; trend it</td></tr>
+        <tr><th scope="row">Filter sign, thermo on/off</th><td>Read</td><td>Thermo off means the unit is on but not calling for cooling</td></tr>
+      </tbody>
+    </table></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Integration fault</th><th scope="col">Likely cause</th><th scope="col">Check</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">All units offline on the BMS</th><td>Gateway, its IP settings or licence, or the network</td><td>Ping the gateway; its own web page; BACnet device instance and port (<a href="p125-bms-bacnet-modbus-integration-diagnostics.html">P125</a>)</td></tr>
+        <tr><th scope="row">One unit offline</th><td>That unit's power, its unit-bus wiring or address</td><td>Unit powered; bus terminals; the address set at commissioning</td></tr>
+        <tr><th scope="row">Setpoint or mode keeps changing back</th><td>Two masters: a schedule, a wall remote and the BMS all writing</td><td>Decide who owns each point; lock the remote's functions if the client wants that</td></tr>
+        <tr><th scope="row">Room "too hot" on the BMS, comfortable at the desk</th><td>Return-air thermistor in the ceiling</td><td>Use a remote-sensor option or a separate room sensor for display</td></tr>
+        <tr><th scope="row">Unit on, cooling weak, no error</th><td>Dirty filter or coil, or a refrigerant problem</td><td>Filter; supply-air temperature; then a licensed refrigeration technician</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="widget" id="p210-wid">
+      <span class="label">Try it: capacity and current, superheat and subcooling, and the compressor's common terminal</span>
+      <label>Unit size <input type="number" id="p210-t" min="0.5" max="20" step="0.25" value="1.5" style="width:5.5em"> ton</label>
+      <label>Energy-efficiency ratio <input type="number" id="p210-e" min="2" max="6" step="0.1" value="3.5" style="width:5.5em"> </label>
+      <label>Supply <input type="number" id="p210-v" min="100" max="415" step="1" value="230" style="width:5.5em"> V</label>
+      <label>Suction saturation <input type="number" id="p210-ss" min="-20" max="25" step="0.5" value="7" style="width:5.5em"> °C</label>
+      <label>Suction line <input type="number" id="p210-sl" min="-20" max="40" step="0.5" value="12" style="width:5.5em"> °C</label>
+      <label>Condensing saturation <input type="number" id="p210-sc" min="20" max="65" step="0.5" value="45" style="width:5.5em"> °C</label>
+      <label>Liquid line <input type="number" id="p210-ll" min="10" max="65" step="0.5" value="40" style="width:5.5em"> °C</label>
+      <label>Terminals 1–2 <input type="number" id="p210-a" min="0.1" max="100" step="0.1" value="1.8" style="width:5.5em"> Ω</label>
+      <label>Terminals 1–3 <input type="number" id="p210-b" min="0.1" max="100" step="0.1" value="3.2" style="width:5.5em"> Ω</label>
+      <label>Terminals 2–3 <input type="number" id="p210-c" min="0.1" max="100" step="0.1" value="5.0" style="width:5.5em"> Ω</label>
+      <div class="readings">
+        <div><small>Cooling and input power</small><span class="out" id="p210-q">–</span></div>
+        <div><small>Current at PF 0.95</small><span class="out" id="p210-i">–</span></div>
+        <div><small>From the pipe temperatures</small><span class="out" id="p210-sh">–</span></div>
+        <div><small>Compressor windings</small><span class="out" id="p210-w">–</span></div>
+      </div>
+      <p class="note">Calculated: 1 ton of refrigeration = 3.517 kW; input = cooling ÷ EER. Saturation temperatures come from the gauge's scale for the refrigerant in use (a licensed job). The winding check allows a 5% mismatch.</p>
+    </div>
+    
+<script>
+(() => {
+  const g = id => document.getElementById(id);
+  function run() {
+    const tons = +g('p210-t').value, eer = +g('p210-e').value, v = +g('p210-v').value;
+    const q = tons * 3.517, p = q / eer, i = p * 1000 / (v * 0.95);
+    g('p210-q').textContent = q.toFixed(2) + ' kW of cooling, ' + p.toFixed(2) + ' kW in';
+    g('p210-i').textContent = 'about ' + i.toFixed(1) + ' A; the outdoor coil rejects ' + (q + p).toFixed(2) + ' kW';
+    const sh = +g('p210-sl').value - +g('p210-ss').value, sc = +g('p210-sc').value - +g('p210-ll').value;
+    g('p210-sh').textContent = 'superheat ' + sh.toFixed(1) + ' K, subcooling ' + sc.toFixed(1) + ' K';
+    const a = +g('p210-a').value, b = +g('p210-b').value, c = +g('p210-c').value;
+    const m = Math.max(a, b, c), rest = a + b + c - m;
+    const ok = Math.abs(rest - m) <= 0.05 * m + 0.1;
+    const common = m === a ? '3' : (m === b ? '2' : '1');
+    g('p210-w').textContent = ok ? 'common is terminal ' + common + ' (largest pair = the other two added)' : 'the largest reading is not the sum of the other two: suspect a winding fault or a bad reading';
+  }
+  document.querySelectorAll('#p210-wid input').forEach(e => e.addEventListener('input', run));
+  run();
+})();
+</script>
+
+
+    <h2 id="video">Watch</h2>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=NxseKu60kYA">How to Find Common, Start, and Run on a PSC Compressor Motor · AC Service Tech LLC</a><br>A US service technician. The difference that matters: a US unit runs on 240 V split phase rather than 230 V single phase, but the three-reading method is the same. Watch how the largest reading identifies start and run.</p>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=epfMNxTkmns">How to Test Motor Start and Motor Run AC Capacitor of ac fan and compressor · Tech StudyCell</a><br>Testing the run capacitors of an AC's fan and compressor. Watch the discharge before testing and the comparison with the printed µF value.</p>
+
+    <h2 id="final-check">Final checks after an electrical repair or an integration</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Check</th><th scope="col">Pass if (example limits; the maker's own win)</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Run capacitor</th><td>Each section within its printed tolerance</td></tr>
+        <tr><th scope="row">Compressor windings</th><td>Largest pair = sum of the other two within 5%; each terminal to the pipe open, at least 1 MΩ at 500 V</td></tr>
+        <tr><th scope="row">Running current</th><td>At or below the nameplate RLA after 10 minutes</td></tr>
+        <tr><th scope="row">Air across the indoor coil</th><td>A clear temperature drop (roughly 10 K or more in normal conditions)</td></tr>
+        <tr><th scope="row">Every gateway point</th><td>Command from the BMS seen at the unit and its status back within the gateway's poll time; alarms and error codes reach the alarm list</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="check-yourself">Check yourself</h2>
+    <details class="quiz"><summary>The three compressor readings are 2.1 Ω, 3.4 Ω and 5.5 Ω. Which terminal is common?</summary><div class="answer"><p>The one <strong>not in the 5.5 Ω pair</strong>, since 5.5 = 2.1 + 3.4 is start and run in series.</p></div></details>
+    <details class="quiz"><summary>Suction saturation is 5 °C and the suction line is 18 °C. What is the superheat, and what might it mean?</summary><div class="answer"><p><strong>13 K</strong>, high: too little refrigerant reaching the coil, from a leak or a restriction; a job for a licensed technician.</p></div></details>
+    <details class="quiz"><summary>What current does a 2 ton unit with an EER of 3.2 draw on 230 V at a power factor of 0.95?</summary><div class="answer"><p>2 × 3.517 = 7.03 kW; 7.03 ÷ 3.2 = 2.20 kW; 2200 ÷ (230 × 0.95) ≈ <strong>10.1 A</strong>.</p></div></details>
+    <details class="quiz"><summary>The BMS sets a VRF unit to 24 °C every morning, but by noon it reads 20 °C. Why?</summary><div class="answer"><p>Something else <strong>writes the setpoint</strong>, usually the wall remote; decide who owns the point.</p></div></details>
+    <details class="quiz"><summary>An inverter AC has no run capacitor. What replaces it?</summary><div class="answer"><p>A <strong>drive board</strong>: PFC, DC bus and a three-phase bridge driving a brushless compressor.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can explain the cycle and where superheat and subcooling are measured.</span></li>
+      <li><input type="checkbox"><span>I can test a run capacitor and find a compressor's common terminal.</span></li>
+      <li><input type="checkbox"><span>I know which work needs a refrigerant licence.</span></li>
+      <li><input type="checkbox"><span>I can list a VRF gateway's points and find why a unit is offline or its setpoint keeps changing.</span></li>
+    </ul>
+    <a class="crosslink" href="../career/c03-hvac-for-technicians.html#the-refrigeration-cycle">C03 · The refrigeration cycle and central plant</a>
+    <a class="crosslink" href="p202-chilled-water-plant-sequence-and-chiller-points.html">P202 · The same cycle at plant size: a chiller on the BMS</a>
+  </main>
+</div>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-draw"></script>
+</body>
+</html>
