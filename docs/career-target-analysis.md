@@ -713,3 +713,11 @@ Sources read on 2 Dec; the Pathway book (C27–C35) is built from these.
     and North Queensland, not Melbourne. Ai Group: Victorian employers recruit dual electrical apprentices (with an
     electrical engineering degree, six years); AGA advertised a five-year dual electrical and instrumentation
     apprenticeship at the Wonthaggi desalination plant (Watersure).
+- Pay checked against official sources, 2 Dec (night): the Fair Work Ombudsman's MA000025 pay guide (published
+  7 Aug 2026, the .docx in the project root) and the award (clause B.4.1): adult apprentice who started after
+  1 Jan 2014, 1st year $25.87/h ($982.95/week), 2nd-4th year $28.90/h ($1,098.29/week); overtime Mon-Sat first two
+  hours $38.81, after that $51.74. Award coverage for refrigeration mechanics depends on the employer (FWO K600597):
+  electrical contractors MA000025; air-conditioning plumbing contractors the Plumbing and Fire Sprinklers Award
+  MA000036 (adult apprentice, plumbing and mechanical services, clause E.3.1: $27.53/h in years 1-3, $28.93 in year 4,
+  allowances included); otherwise the Manufacturing award or, on a construction site, the Building and Construction
+  award. C27, C30 and C35 now cite the awards instead of RosterElf.
