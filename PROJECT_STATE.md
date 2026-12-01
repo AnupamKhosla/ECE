@@ -12,7 +12,7 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
   deploy-pages with "No artifacts named github-pages" although the upload step had passed (a GitHub-side hiccup). The
   fix each time: `gh run rerun <run id> --repo AnupamKhosla/ECE` (or the next push).
 - Live check: `python3 tmp/live-sweep.py` (gitignored) fetches every page and every local image, script and stylesheet
-  they use from the live site and lists anything not 200. Last run 1 Dec 12:49 IST: 319 pages, 322 assets, 0 problems. A single
+  they use from the live site and lists anything not 200. Last run 1 Dec 12:57 IST: 319 pages, 322 assets, 0 problems. A single
   503 right after a deploy is GitHub Pages settling: fetch that page again, then rerun the sweep.
 - Since 1 Dec 12:20 IST the workflow uses checkout@v7, configure-pages@v6, upload-pages-artifact@v5 and
   deploy-pages@v5, all on Node.js 24 (read from each release's action.yml); before that, every run warned about

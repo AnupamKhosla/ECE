@@ -119,8 +119,9 @@
   check: the flyback converter (T21), triac outputs (T34), the PLL (T25), control-valve authority (T45), setpoint reset
   (T56), plate heat exchangers and the three-temperature damper check (C03), each linked both ways to its lessons.
   A 390 px phone check then compacted the new T56 and C03 tables so they fit without scrolling. Added 12:45–13:00
-  IST: a computed psychrometric chart in T45 (linked from T18), and cooling-coil condensate and enthalpy changeover
-  in numbers in C03.
+  IST: a computed psychrometric chart in T45 with enthalpy lines (linked from T18), and cooling-coil condensate and
+  enthalpy changeover in numbers in C03. Run ended 1 Dec 13:00 IST with everything committed and live; the 12:57 IST
+  live sweep found 319 pages and 322 local assets all 200, internal links 0 issues (6,223 references), 20 tests pass.
 
 ## Is BMS the final target, or what should the ultimate goal be? (owner, question, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov: "you also need to tell me if BMS is our final target or what should be my ultimater goal? you may go
