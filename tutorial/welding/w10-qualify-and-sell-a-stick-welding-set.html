@@ -92,6 +92,79 @@
       </tbody>
     </table></div>
     <p>At the example ₹2,000 contribution, ₹1,20,000 of fixed development and test costs would take 60 released units to recover. Use the quotes and timed pilot builds to decide whether to change design, route to market or price before ordering ten assemblies.</p>
+
+    <div class="widget" id="w10-w">
+      <span class="label">Interactive · Split one unit’s price and test it against a quote</span>
+      <p>The loaded values are the worked shop example in the table. Replace them with the channel’s net payment, your batch quotes and your timed first article. Enter the written quote for the inverter, sockets, case and harness when you have it; until then the bar shows only the budget left for them.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.3em 1em;align-items:end">
+        <label>Net receipts, ₹ <input type="number" id="w10-r" value="9000" min="0" step="100" style="display:block;max-width:none;width:100%"></label>
+        <label>Target contribution, ₹ <input type="number" id="w10-c" value="2000" min="0" step="100" style="display:block;max-width:none;width:100%"></label>
+        <label>Cable, holder, clamp, ₹ <input type="number" id="w10-l" value="2589" min="0" step="10" style="display:block;max-width:none;width:100%"></label>
+        <label>Assembly minutes <input type="number" id="w10-m" value="60" min="0" step="5" style="display:block;max-width:none;width:100%"></label>
+        <label>Labour rate, ₹ per hour <input type="number" id="w10-h" value="600" min="0" step="50" style="display:block;max-width:none;width:100%"></label>
+        <label>Routine test, ₹ <input type="number" id="w10-t" value="500" min="0" step="10" style="display:block;max-width:none;width:100%"></label>
+        <label>Packing, ₹ <input type="number" id="w10-p" value="350" min="0" step="10" style="display:block;max-width:none;width:100%"></label>
+        <label>Warranty reserve, ₹ <input type="number" id="w10-s" value="300" min="0" step="10" style="display:block;max-width:none;width:100%"></label>
+        <label>Fixed development and tests, ₹ <input type="number" id="w10-f" value="120000" min="0" step="1000" style="display:block;max-width:none;width:100%"></label>
+        <label>Inverter, sockets, case, harness quote, ₹ <input type="number" id="w10-q" placeholder="your written quote" min="0" step="10" style="display:block;max-width:none;width:100%"></label>
+      </div>
+      <svg id="w10-g" viewBox="0 0 600 110" role="img" aria-label="One unit's net receipts split into leads, labour, test, packing and reserve, the inverter budget or quote, and the contribution" style="margin-top:.6em"></svg>
+      <div class="readings" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+        <div><small>Labour per unit</small><span class="out" id="w10-o1">–</span></div>
+        <div><small>Budget for inverter set</small><span class="out" id="w10-o2">–</span></div>
+        <div><small>Contribution at the quote</small><span class="out" id="w10-o3">–</span></div>
+        <div><small>Units to recover fixed costs</small><span class="out" id="w10-o4">–</span></div>
+      </div>
+      <p id="w10-msg" role="status"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function fm(x, d) { var r = +x.toFixed(d); if (r === 0) r = 0; return r.toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d }).replace('-', '−'); }
+      var NS = 'http://www.w3.org/2000/svg';
+      function el(n, a, t) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (t !== undefined) e.textContent = t; return e; }
+      var IDS = ['w10-r', 'w10-c', 'w10-l', 'w10-m', 'w10-h', 'w10-t', 'w10-p', 'w10-s', 'w10-f', 'w10-q'];
+      var v = function (id) { var x = parseFloat(g(id).value); return isFinite(x) && x > 0 ? x : 0; };
+      var rs = function (x) { return '₹' + fm(x, 0); };
+      function calc() {
+        var R = v('w10-r'), C = v('w10-c'), lab = v('w10-m') / 60 * v('w10-h');
+        var tpr = v('w10-t') + v('w10-p') + v('w10-s'), varc = v('w10-l') + lab + tpr, budget = R - C - varc;
+        var hasQ = g('w10-q').value !== '' && isFinite(parseFloat(g('w10-q').value)), Q = v('w10-q');
+        var contrib = hasQ ? R - varc - Q : C, F = v('w10-f');
+        g('w10-o1').textContent = rs(lab);
+        g('w10-o2').textContent = rs(budget);
+        g('w10-o2').style.color = budget < 0 ? 'var(--red)' : '';
+        g('w10-o3').textContent = hasQ ? rs(contrib) : 'enter a quote';
+        g('w10-o3').style.color = hasQ ? (contrib >= C ? 'var(--green)' : 'var(--red)') : '';
+        g('w10-o4').textContent = contrib > 0 ? fm(Math.ceil(F / contrib), 0) : 'never';
+        var msg;
+        if (budget < 0) msg = 'The listed costs and the target contribution already exceed the receipts, before any electronics. Raise the price, change the channel or cut a cost line.';
+        else if (!hasQ) msg = 'At ' + rs(C) + ' a unit, ' + rs(F) + ' of fixed costs takes ' + fm(Math.ceil(F / (C || 1)), 0) + ' released units to recover. A quote above ' + rs(budget) + ' eats into that contribution.';
+        else if (contrib >= C) msg = 'The quote fits the budget with ' + rs(contrib - C) + ' to spare, so each unit contributes ' + rs(contrib) + '.';
+        else if (contrib > 0) msg = 'The quote is ' + rs(Q - budget) + ' over budget. Each unit now contributes ' + rs(contrib) + ', so recovery takes ' + fm(Math.ceil(F / contrib), 0) + ' units instead of ' + fm(Math.ceil(F / (C || 1)), 0) + '.';
+        else msg = 'At this quote every unit loses ' + rs(-contrib) + '. Do not order the batch until the design, channel or price changes.';
+        g('w10-msg').textContent = msg;
+        var svg = g('w10-g'); while (svg.firstChild) svg.removeChild(svg.firstChild);
+        var add = function (n, a, t) { svg.appendChild(el(n, a, t)); };
+        var mid = hasQ ? Q : Math.max(budget, 0), last = hasQ ? contrib : C;
+        var parts = [[v('w10-l'), 'leads', 'f-wash'], [lab, 'labour', 'f-wash'], [tpr, 'test, pack, reserve', 'f-wash'], [mid, hasQ ? 'quote' : 'inverter budget', hasQ ? 'f-amber' : 'f-panel'], [last, 'contribution', last >= 0 ? 'f-green' : 'f-red']];
+        var total = Math.max(R, parts.reduce(function (a, p) { return a + Math.max(p[0], 0); }, 0), 1), X0 = 10, X1 = 590, x = X0;
+        parts.forEach(function (p, k) {
+          var w = Math.max(p[0], 0) / total * (X1 - X0);
+          if (w <= 0) return;
+          add('rect', { x: x, y: 30, width: w, height: 34, 'class': p[2] + ' s-line' });
+          var cx = x + w / 2, up = k % 2 === 0;
+          if (w > 70) add('text', { x: cx, y: 52, 'class': 't-small t-bold' + (k >= 3 && (hasQ || k === 4) ? ' f-panel' : ''), 'text-anchor': 'middle' }, rs(p[0]));
+          add('text', { x: cx, y: up ? 22 : 82, 'class': 't-small', 'text-anchor': 'middle' }, p[1]);
+          x += w;
+        });
+        add('line', { x1: X0 + R / total * (X1 - X0), y1: 26, x2: X0 + R / total * (X1 - X0), y2: 96, 'class': 's-red', 'stroke-width': 2 });
+        add('text', { x: X0 + R / total * (X1 - X0) - 4, y: 104, 'class': 't-small t-red', 'text-anchor': 'end' }, 'receipts ' + rs(R));
+      }
+      IDS.forEach(function (id) { g(id).addEventListener('input', calc); });
+      calc();
+    })();
+    </script>
     <p>Prepare the qualified rating plate and manual with verified input and installation requirements, current and duty ratings, operating limits, consumables and service contacts. Confirm retail-package declarations and applicable producer obligations for the exact sales model. Release units after the finished model has the applicable approvals and each serial has its signed test record. <a href="https://consumeraffairs.gov.in/index.php/pages/legal-metrology-overview">Department of Consumer Affairs · Legal Metrology</a> · <a href="https://cpcb.nic.in/uploads/Projects/E-Waste/FAQ_ewaste_23012024.pdf">CPCB · E-waste scope</a>.</p>
     <h2>Check yourself</h2>
     <details class="quiz"><summary>What load resistance represents 120 A at 24.8 V?</summary><div class="answer"><p>24.8 ÷ 120 ≈ <strong>0.207 Ω</strong>, dissipating about 3 kW.</p></div></details>
