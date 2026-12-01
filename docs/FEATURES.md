@@ -361,8 +361,10 @@
   though T31 blamed "loop hunts only at low load" on an oversized valve. Done 1 Dec: T45 "Control valves: Kv,
   authority and hunting at low load" (Kv and Cv, authority, a Kvs 4 versus line-size Kvs 10 worked example, installed
   curves computed from the authority formula, the smallest controllable flow Kvs ÷ R as the cause of low-load
-  hunting, PICVs, a sizing widget, a question); T31's row now gives that cause and links to it. Still not covered in
-  depth: psychrometrics (dew point appears only in T18), duct static pressure reset, heat exchangers.
+  hunting, PICVs, a sizing widget, a question); T31's row now gives that cause and links to it, and so does C03's
+  tuning paragraph. Humidity: T18 already teaches RH, dew point and condensation; T45 now works out why a sensor 3 °C
+  warm reads 42% instead of 50% RH. Still not covered: duct static pressure reset, heat exchangers, the psychrometric
+  chart itself.
 
 ## T01 is wordy; get to the point, and separate the maths from its uses (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov, on T01 (charge, current, voltage): "here you have water analogy a lot of word way of explaining
