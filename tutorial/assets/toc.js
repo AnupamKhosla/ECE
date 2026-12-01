@@ -301,8 +301,9 @@ window.TOC = {
           { n: "P56", file: "practice/p56-electropneumatic-sequence.html", title: "Diagnose a pneumatic actuator from command to position", d: "Map a directional valve and cylinder, then separate logic, valve, air and feedback faults." },
           { n: "P228", file: "practice/p228-check-dp-flow-and-level.html", title: "Check a DP flow and a DP level loop: square roots, wet legs and density", d: "Work square-root flow scaling and a wet-leg tank's LRV and URV by hand, then see what four common faults do to the reading." }
         ]},
-        { title: "Part 4 · Process control loops", blurb: "Bump-test, tune and fault-find a process loop on a free simulator.", chapters: [
-          { n: "P227", file: "practice/p227-free-pid-tuning-lab.html", title: "A free process-control lab: tune a level loop on a simulated tank", d: "Bump-test a simulated tank, calculate lambda tuning, compare five tunings, then find a reversed action and a sticky valve from the trend." }
+        { title: "Part 4 · Process control loops", blurb: "Bump-test, tune and fault-find process loops, single, cascade and feedforward, on a free simulator.", chapters: [
+          { n: "P227", file: "practice/p227-free-pid-tuning-lab.html", title: "A free process-control lab: tune a level loop on a simulated tank", d: "Bump-test a simulated tank, calculate lambda tuning, compare five tunings, then find a reversed action and a sticky valve from the trend." },
+          { n: "P229", file: "practice/p229-cascade-and-feedforward.html", title: "Cascade and feedforward on a simulated tank: tune the inner loop first", d: "Add a flow loop under the level loop, tune it first, then measure which disturbances cascade and feedforward each reject, and break them three ways." }
         ]}
       ]
     },

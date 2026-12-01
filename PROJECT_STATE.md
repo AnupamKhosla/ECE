@@ -81,6 +81,9 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
 - Automation Part 4 "Process control loops" (1 Dec): P227 a free PID tuning lab. The simulator is
   `tutorial/assets/labs/tank-pid/tank_pid.py` (standard library only, served for download); its figures come from
   real runs via `tmp/tank_figs.py`, and the page is built by `tmp/build_p227.py` from `tmp/p227_body.html`.
+- P229 cascade and feedforward (1 Dec): simulator `tutorial/assets/labs/tank-pid/tank_cascade.py` (P227's tank plus a
+  supply pressure, FT-100, FT-102 and FIC-100; tank_pid.py is unchanged), figures from real runs via
+  `tmp/cascade_figs.py`, page built by `tmp/build_p229.py` from `tmp/p229_body.html`. Simulated only.
 - Flow and level (1 Dec): T76 theory (built by `tmp/build_t76.py` from `tmp/t76_body.html`, which draws the square-law
   figure) and P228, whose numbers come from `tutorial/assets/labs/dp-check/dp_check.py` (standard library, served for
   download). Calculated only; no meter or transmitter was used.

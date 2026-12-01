@@ -34,7 +34,7 @@ Status: **covered** (a chapter teaches it with an exercise), **partial** (theory
 | UEECD0019 | Fabricate, assemble and dismantle utilities industry components | P23 DIN-rail panel | partial |
 | UEEIC0022 | Install instrumentation and control apparatus and associated equipment | P54 mount a sensor, P23 | partial |
 | UEEIC0021 | Find and rectify faults in process final control elements | P78 valve stroke, P56 pneumatic actuator, T42, **P227 stiction** | covered (positioner set-up still a gap) |
-| UEEIC0030 | Set up and adjust advanced PID process control loops | T31 | gap: cascade, feedforward and ratio loops |
+| UEEIC0030 | Set up and adjust advanced PID process control loops | T31 (cascade and feedforward section); P227; P229 cascade and feedforward on a simulator | partly covered (1 Dec): simulated; ratio and split-range loops still a gap |
 | UEEIC0029 | Set up and adjust PID control loops | T31, **P227 (1 Dec)** | covered |
 | UEERL0004 | Disconnect - reconnect electrical equipment connected to low voltage (LV) installation wiring | C11 | not for this course (licence: restricted electrical licence) |
 | UEERE0015 | Implement and monitor energy sector environmental and sustainable policies and procedures | none | not for this course |
@@ -72,6 +72,6 @@ course), BSBOPS203, ICTICT214, UEECO0002, UEECO0015, UEECD0035, UEECO0017, UEECO
 
 1. Done 1 Dec: flow and level measurement (UEEIC0039, UEEIC0038), T76 theory and P228 DP checks with dp_check.py.
 2. Analogue PLC programming (UEEIC0015): scale a 4–20 mA input and run a PID block in a free PLC runtime (OpenPLC).
-3. Advanced loops (UEEIC0030): cascade and feedforward on the P227 simulator.
+3. Done 1 Dec: advanced loops (UEEIC0030), P229 cascade and feedforward on tank_cascade.py, plus a T31 section.
 4. Hazardous areas and gas detection: theory chapter, labelled as theory, with what the units and site work require.
 5. Instrument tubing and compression fittings (UEEIC0023): a cheap bench exercise.
