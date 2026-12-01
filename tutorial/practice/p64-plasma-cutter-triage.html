@@ -16,7 +16,7 @@
     <span class="eyebrow">Field service · P64</span>
     <h1>Triage a plasma cutter that will not start</h1>
     <p class="lede">Separate the torch, air supply and power-source branches before quoting a repair.</p>
-    <div class="meta"><span><b>Time</b> 30–45 minutes</span><span><b>Before this</b> <a href="../welding/w01-machine-map-safety.html">W01</a> · <a href="p03-multimeter-mastery.html">P03</a></span></div>
+    <div class="meta"><span><b>Time</b> 30–45 minutes</span><span><b>Status</b> Trainer calculated, not yet bench-tested for this page</span><span><b>Before this</b> <a href="../welding/w01-machine-map-safety.html">W01</a> · <a href="p03-multimeter-mastery.html">P03</a></span></div>
     <nav class="otp" aria-label="On this page" data-auto></nav>
 
     <h2>Find the parts the operator can describe</h2>
@@ -48,6 +48,12 @@
 
     <h2>Practise separating a trigger fault from a missing permissive</h2>
     <p>Use only a switched 3×AA battery pack, two 330 Ω resistors, two red LEDs, two switches and a breadboard. Make two branches. In the first, connect battery positive → trigger switch → resistor → LED → battery negative. In the second, connect the node after the trigger switch → second switch labelled AIR OK → resistor → second LED → battery negative. The first LED shows a trigger request and the second shows the request passed the air condition. The actual cutter stays disconnected. Leave its enclosure closed and use no compressed air or arc in this lab.</p>
+    <figure>
+      <svg viewBox="0 0 660 206" role="img" aria-label="The trainer schematic. A 4.5 volt pack of three AA cells feeds the trigger switch. After the trigger, one branch runs through 330 ohms and the red request LED to battery negative. The same node continues through the AIR OK switch, then 330 ohms and the red accepted LED to battery negative. Each lit LED carries about 8 milliamps.">
+        <rect class="f-panel s-line" x="20" y="80" width="70" height="50" rx="5"/><text class="t t-small t-bold" x="28" y="102">3×AA</text><text class="t t-small" x="28" y="120">4.5 V</text><text class="t t-small t-red t-bold" x="60" y="76">+</text><path class="s-red" fill="none" d="M55 80 V40 H140" style="stroke-width:2"/><circle class="f-ink" cx="140" cy="40" r="3"/><circle class="f-ink" cx="180" cy="40" r="3"/><path class="s-line" d="M140 40 L176 26" style="stroke-width:2.5"/><text class="t t-small t-bold" x="140" y="20">trigger</text><path class="s-line" d="M180 40 H400 M440 40 H520" style="stroke-width:2"/><circle class="f-ink" cx="240" cy="40" r="4"/><circle class="f-ink" cx="400" cy="40" r="3"/><circle class="f-ink" cx="440" cy="40" r="3"/><path class="s-line" d="M400 40 L436 26" style="stroke-width:2.5"/><text class="t t-small t-bold" x="400" y="20">AIR OK</text><path class="s-line" d="M240 40 V70 M240 110 V120 M240 140 V180" style="stroke-width:2"/><rect class="f-amber s-line" x="232" y="70" width="16" height="40" rx="3"/><text class="t t-small t-bold" x="254" y="94">330 Ω</text><path class="f-red s-line" d="M228 120 H252 L240 140 Z"/><path class="s-line" d="M228 140 H252" style="stroke-width:2.5"/><text class="t t-small t-bold" x="258" y="136">request</text><path class="s-line" d="M520 40 V70 M520 110 V120 M520 140 V180" style="stroke-width:2"/><rect class="f-amber s-line" x="512" y="70" width="16" height="40" rx="3"/><text class="t t-small t-bold" x="534" y="94">330 Ω</text><path class="f-red s-line" d="M508 120 H532 L520 140 Z"/><path class="s-line" d="M508 140 H532" style="stroke-width:2.5"/><text class="t t-small t-bold" x="538" y="136">accepted</text><path class="s-blue" fill="none" d="M55 130 V180 H520" style="stroke-width:2"/><text class="t t-small t-blue t-bold" x="330" y="198">battery −</text><text class="t t-small t-accent" x="300" y="100">about 8 mA in each lit LED</text>
+      </svg>
+      <figcaption>Figure 1. The request LED shows the trigger was pulled; the accepted LED shows the request also passed AIR OK. (4.5 − 1.9) V ÷ 330 Ω ≈ 8 mA, taking 1.9 V as a typical red LED drop. Drawn for explanation.</figcaption>
+    </figure>
     <div class="table-wrap"><table>
       <thead><tr><th scope="col">Training fault</th><th scope="col">Request / accepted LEDs when you pull the trigger</th><th scope="col">Next observation</th></tr></thead>
       <tbody>
@@ -57,15 +63,100 @@
       </tbody>
     </table></div>
 
+    <h2 id="trainer">Diagnose the trainer from its LEDs</h2>
+    <p>The trainer below hides one condition. Pull the trigger with AIR OK open and then closed, read the two LEDs and name the condition.</p>
+    <div class="widget" id="p64-w">
+      <span class="label">Interactive · Trigger and permissive trainer</span>
+      <svg viewBox="0 0 600 80" id="p64-g" role="img" aria-label="The request and accepted LEDs, lit or dark." style="width:100%;height:auto;margin:6px 0"></svg>
+      <label><input type="checkbox" id="p64-t"> Pull the trigger</label>
+      <label><input type="checkbox" id="p64-a"> AIR OK switch closed</label>
+      <div class="readings">
+        <div><small>Request LED</small><span class="out" id="p64-r">–</span></div>
+        <div><small>Accepted LED</small><span class="out" id="p64-c">–</span></div>
+      </div>
+      <label>Your diagnosis <select id="p64-d" style="max-width:360px"><option value="">choose…</option><option value="none">no fault</option><option value="trig">trigger wire open</option><option value="air">AIR OK path open</option><option value="bypass">AIR OK bypassed</option></select></label>
+      <div class="lab-controls"><button type="button" id="p64-k">Check</button> <button type="button" id="p64-n">New hidden condition</button></div>
+      <p id="p64-v"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var F = ['none', 'trig', 'air', 'bypass'], fault = F[Math.floor(Math.random() * F.length)], I = ((4.5 - 1.9) / 330 * 1000).toFixed(1) + ' mA';
+      var WHY = {
+        none: 'Request follows the trigger, and accepted needs the trigger and AIR OK together.',
+        trig: 'Neither LED lights whatever AIR OK does: the request never leaves the trigger. Turn the trainer off and check the trigger switch and wire for continuity.',
+        air: 'Request lights, but accepted stays dark even with AIR OK closed: the permissive path is open. On a real cutter, find which condition is absent before anything else.',
+        bypass: 'Accepted lights with AIR OK open: the permissive has been bypassed. A real machine must never run like this. Trace the wiring against the drawing.'
+      };
+      function lamp(x, on, label) {
+        return '<circle class="' + (on ? 'f-red' : 'f-grey') + ' s-line" cx="' + x + '" cy="34" r="18" style="stroke-width:2' + (on ? '' : ';fill-opacity:.4') + '"/>' +
+          '<text class="t t-small t-bold" x="' + (x + 28) + '" y="39">' + label + (on ? ' · lit' : ' · dark') + '</text>';
+      }
+      function draw() {
+        var trig = g('p64-t').checked && fault !== 'trig', air = g('p64-a').checked && fault !== 'air';
+        var req = trig, acc = trig && (air || fault === 'bypass');
+        g('p64-g').innerHTML = lamp(60, req, 'request') + lamp(340, acc, 'accepted');
+        g('p64-r').textContent = req ? 'on, ' + I : 'off, 0 mA'; g('p64-c').textContent = acc ? 'on, ' + I : 'off, 0 mA';
+      }
+      g('p64-k').addEventListener('click', function () {
+        var d = g('p64-d').value;
+        g('p64-v').textContent = !d ? 'Choose a diagnosis first.' : d === fault ? 'Right. ' + WHY[fault] : 'Not this one. Try all four combinations of trigger and AIR OK, and write down both LEDs each time.';
+      });
+      g('p64-n').addEventListener('click', function () { fault = F[Math.floor(Math.random() * F.length)]; g('p64-t').checked = false; g('p64-a').checked = false; g('p64-d').value = ''; g('p64-v').textContent = 'A new condition is hidden.'; draw(); });
+      ['p64-t', 'p64-a'].forEach(function (id) { g(id).addEventListener('change', draw); }); draw();
+    })();
+    </script>
+
     <p>For a documented Powermax45 XP case, work through <a href="p102-plasma-gas-torch-service.html">P102 gas delivery and cold torch service</a>. It shows how to distinguish a pressure reading at rest from one measured while air is flowing.</p>
 
     <h2>Write a fabrication-shop intake and choose the next job</h2>
+    <figure>
+      <svg viewBox="0 0 660 220" role="img" aria-label="A triage flow. The intake records the model, a nameplate photo, the full fault code, when the fault happens and the consumables just fitted. A fault at power-up goes to the power-source branch: record the code, check the supply and refer to an equipped repairer. A fault when air starts goes to the air branch: pressure and flow measured while flowing, filter and moisture. A fault after a tip change goes to the torch branch: part numbers, stack order, cap and lead, with power and air isolated. All three end in proven observations, used to quote the service or refer it.">
+        <rect class="f-wash s-line" x="150" y="8" width="360" height="46" rx="6"/><text class="t t-small t-bold" x="160" y="26">Intake: model, nameplate photo, full fault code,</text><text class="t t-small" x="160" y="41">when it happens, consumables just fitted</text><path class="s-line" fill="none" d="M330 54 V70 M110 70 H550 M110 70 V86 M330 70 V86 M550 70 V86" style="stroke-width:2"/><path class="f-ink" d="M110 90 l-5 -9 h10 z"/><path class="f-ink" d="M330 90 l-5 -9 h10 z"/><path class="f-ink" d="M550 90 l-5 -9 h10 z"/><rect class="f-panel s-line" x="10" y="90" width="200" height="76" rx="6"/><text class="t t-small t-bold" x="20" y="108">At power-up</text><text class="t t-small" x="20" y="123">power-source branch: record</text><text class="t t-small" x="20" y="138">the code, check the supply,</text><text class="t t-small" x="20" y="153">refer to an equipped repairer</text><rect class="f-panel s-line" x="230" y="90" width="200" height="76" rx="6"/><text class="t t-small t-bold" x="240" y="108">When air starts</text><text class="t t-small" x="240" y="123">air branch: pressure and flow</text><text class="t t-small" x="240" y="138">measured while flowing,</text><text class="t t-small" x="240" y="153">filter and moisture</text><rect class="f-panel s-line" x="450" y="90" width="200" height="76" rx="6"/><text class="t t-small t-bold" x="460" y="108">After a tip change</text><text class="t t-small" x="460" y="123">torch branch: part numbers,</text><text class="t t-small" x="460" y="138">stack order, cap and lead,</text><text class="t t-small" x="460" y="153">power and air isolated</text><path class="s-line" fill="none" d="M110 166 V176 H550 V166 M330 166 V180" style="stroke-width:2"/><path class="f-ink" d="M330 186 l-5 -9 h10 z"/><rect class="f-accent-soft s-accent" x="150" y="186" width="360" height="28" rx="6"/><text class="t t-small t-bold" x="160" y="204">Proven observations → quote the service or refer</text>
+      </svg>
+      <figcaption>Figure 2. When the fault appears chooses the branch. Each branch ends in observations you can show, not a guess at a board. Drawn for explanation.</figcaption>
+    </figure>
     <ol class="steps">
       <li><p><b>Air indication under flow.</b> An equipped operator verifies inlet pressure and flow using the model procedure and checks restrictions, moisture and filter condition. An idle gauge reading is only one observation. Record the manufacturer’s required flow and whether supply holds under the specified test.</p></li>
       <li><p><b>Consumable warning after a tip change.</b> Check the part numbers and review installed order against the exact torch manual. The qualified technician isolates power and air before handling the torch, and checks the retaining cap and lead for damage. Matching the right consumables is a separately quotable service.</p></li>
       <li><p><b>Fault persists with documented checks passed.</b> Send the authorised or equipped repairer the full code, model, torch family and proven observations. Cap-sense devices and other protections stay in circuit throughout service. A qualified operator records the specified function and test cut under the actual service procedure before release.</p></li>
     </ol>
     <p><a href="https://www.hypertherm.com/resources/more-resources/videos/powermax-0-30-fault-code/">Hypertherm fault guide</a> · <a href="https://www.hypertherm.com/resources/more-resources/videos/powermax-preventive-maintenance/">Torch lead and consumables checks</a> · <a href="../reference/r04-welding-job-sheet.html">Printable job sheet</a>.</p>
+    <h2>Record the trainer and the intake</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Trainer state</th><th scope="col">Expected request / accepted</th><th scope="col">Your LEDs</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Trigger off</th><td>off / off</td><td>______</td></tr>
+        <tr><th scope="row">Trigger on, AIR OK open</th><td>on / off</td><td>______</td></tr>
+        <tr><th scope="row">Trigger on, AIR OK closed</th><td>on / on</td><td>______</td></tr>
+        <tr><th scope="row">LED current, from the voltage across one 330 Ω</th><td>about 8 mA</td><td>______</td></tr>
+      </tbody>
+    </table></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Intake</th><th scope="col">Entry</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Model and serial, nameplate photo</th><td>______</td></tr>
+        <tr><th scope="row">Full fault code or indication</th><td>______</td></tr>
+        <tr><th scope="row">When: power-up, air start, after a tip change, when hot</th><td>______</td></tr>
+        <tr><th scope="row">Consumables just fitted, part numbers</th><td>______</td></tr>
+        <tr><th scope="row">Branch chosen and why</th><td>______</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>The request LED lights but accepted stays dark. Which branch do you check?</summary><div class="answer"><p>The <strong>permissive</strong>: the condition between request and accepted, here AIR OK.</p></div></details>
+    <details class="quiz"><summary>Why is an idle gauge reading not enough to clear the air supply?</summary><div class="answer"><p>A restriction, a small hose or a weak regulator can hold pressure at rest and <strong>drop under flow</strong>. Measure while air is flowing, as the model procedure says.</p></div></details>
+    <details class="quiz"><summary>Why must the cap-sense protection stay in circuit during service?</summary><div class="answer"><p>It stops the torch being energised with the <strong>retaining cap off</strong>, when live parts would be exposed.</p></div></details>
+    <details class="quiz"><summary>With 4.5 V, a 1.9 V LED and 330 Ω, what current flows?</summary><div class="answer"><p>(4.5 − 1.9) ÷ 330 ≈ <strong>7.9 mA</strong>.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I built the two-branch trainer and recorded all three states.</span></li>
+      <li><input type="checkbox"><span>I can tell a trigger fault, an open permissive and a bypassed permissive apart.</span></li>
+      <li><input type="checkbox"><span>I wrote an intake with the full code and when the fault happens.</span></li>
+      <li><input type="checkbox"><span>I chose a branch and named what a qualified person must do next.</span></li>
+    </ul>
+
     <div class="callout why"><span class="label">Why it works</span><p><a href="../theory/t04-circuit-laws.html">T04 · Open paths and voltage</a> · <a href="../theory/t34-industrial-control-signals.html">T34 · Command, permissive and proof</a> · <a href="p56-electropneumatic-sequence.html">P56 · Air supply and actuator diagnostics</a> · <a href="../career/c19-ludhiana-repair-shop.html">C19 · Check local demand</a></p></div>
 
   </main>
