@@ -490,7 +490,8 @@ window.TOC = {
           { n: "W12", file: "welding/w12-hand-wind-a-ferrite-transformer.html", title: "Hand-wind and test a ferrite transformer", d: "Wind a 24-to-12-turn trainer, then measure inductance, ratio and polarity on a low-voltage bench." }
         ]},
         { title: "Part E · Design your own sets and make them in a batch", blurb: "Work out every stage of an inverter set with numbers, then turn one proven design into a small production line.", chapters: [
-          { n: "W13", file: "welding/w13-design-an-inverter-stick-welding-set.html", title: "Design an inverter stick welding set, stage by stage", d: "Bus, inrush, two-switch forward stage, transformer, output diodes and choke, control, losses and cooling, each with numbers." }
+          { n: "W13", file: "welding/w13-design-an-inverter-stick-welding-set.html", title: "Design an inverter stick welding set, stage by stage", d: "Bus, inrush, two-switch forward stage, transformer, output diodes and choke, control, losses and cooling, each with numbers." },
+          { n: "W14", file: "welding/w14-from-one-set-to-a-production-line.html", title: "From one proven set to a small production line", d: "Product file, custom variants, stations and floor plan, takt time and people, the test station and its limits, burn-in, quality and the monthly numbers." }
         ]}
       ]
     },

@@ -458,4 +458,9 @@
   swing, a volt-second clamp, and the copper checked against TDK's 435 mm² former. Then the output diodes and the
   20 µH choke, control and protection, a 371 W loss table (89%), heatsinks and airflow, a buy-or-make BOM, the order
   of proof, a transformer-sizing widget and three figures. TDK data were read from its October 2024 data sheet.
-- Next: W14, from one proven set to a small production line.
+- Done 1 Dec: W14 "From one proven set to a small production line". It covers the product file, custom variants
+  sorted by the tests they need (10 m leads drop 1.65 V at 120 A, so no new approval), stations with jigs and
+  checks, a dimensioned 9 × 6 m floor plan, takt time (46.2 min at 200 sets a month: 6 people, 4 burn-in slots), a
+  line-balance widget, and the test station with an 8-step routine test (limits marked standard or internal). Then
+  transformer limits (Lp 3.24–5.26 mH from TDK's AL tolerance), burn-in (2.38 kWh a set), quality records, servicing
+  your own sets, and monthly numbers (break-even 60 sets a month, labelled examples). W00, W10 and W13 link to it.
