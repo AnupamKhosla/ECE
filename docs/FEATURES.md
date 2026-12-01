@@ -479,3 +479,8 @@
   shunt (OCV² = V_arc² + (I·X)², 141.5 A at 25.7 V from 55 V OCV and 160 A short circuit), why a 140 A set draws 33.8 A
   at a power factor near 0.47, the extension-lead drop, a fault table, DC rectifier sets, insulation, ratio and no-load
   tests, and turns per volt for a new core (173/41 turns, labelled examples). W00, W01 and T08 link to it.
+- Done 1 Dec: W17 (Part F) "Plasma cutters": what the cutter adds to the inverter (pilot resistor and relay, HF or
+  blowback start, air solenoid and pressure switch, parts-in-place switch, DC current sensor for transfer), the start
+  sequence with a timing chart, the conventional load 80 + 0.4 I (40 A = 96 V, 3.84 kW, 20.8 A from 230 V), pilot
+  resistor heat, a fault table and unplugged bench checks (Hypertherm, ESAB, Lincoln sources). W00, W15 and P102 link
+  to it; P102's video now carries the video's real title.

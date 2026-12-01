@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W17 · Plasma cutters: the pilot arc, the start sequence and how to repair them</title>
+<meta name="description" content="What a plasma cutter adds to the welding inverter: high open-circuit voltage, a pilot circuit, HF or blowback start, air interlocks and transfer sensing; the start sequence, why a 40 A cutter draws more than a 120 A stick set, and a fault table with bench checks.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-orange">
+</head>
+<body class="book-welding">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Welding Equipment › Part F · MIG, TIG, transformer sets and plasma cutters</div>
+    <span class="eyebrow">Welding · W17</span>
+    <h1>Plasma cutters: the pilot arc, the start sequence and how to repair them</h1>
+    <p class="lede">The same customers who bring welding sets bring plasma cutters, and inside most of them is the inverter you already know. What is new is around the output: a much higher open-circuit voltage, a pilot circuit that lights an arc inside the torch, an HF or blowback start, air interlocks, and a sensor that tells the control when the arc has reached the plate. Most "it won't cut" faults sit in that sequence, and each step can be checked.</p>
+    <div class="meta"><span><b>Time</b> 2 hours</span><span><b>Kit</b> multimeter, clamp meter, air pressure gauge, the set's service manual, a mentor for the first live tests</span><span><b>Before this</b> <a href="w13-design-an-inverter-stick-welding-set.html">the inverter stage by stage (W13)</a>, <a href="w15-mig-and-tig-sets.html">HF start (W15)</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <div class="callout warn"><p><b>Higher voltage than a welder.</b> A plasma cutter's open-circuit voltage is several times a stick welder's, a few hundred volts DC on many air-plasma sets: lethal, not just a tingle. The nozzle is live while the pilot arc runs. HF-start sets add kilovolt pulses (see <a href="w15-mig-and-tig-sets.html#tig">W15</a>). Never defeat the torch's parts-in-place switch, and never fire the torch toward a person. The arc's ultraviolet burns eyes and skin: shade 5–8 lenses as the manual says. Isolate, wait for the capacitors and prove dead before opening, as in <a href="w06-repair-return-to-service.html">W06</a>.</p></div>
+
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <img src="../assets/photos/shop/plasma-machine.jpg" width="960" height="631" loading="lazy" decoding="async" alt="Portable plasma cutter with its pressure gauge and hand torch">
+        <figcaption>A portable air-plasma cutter. The pressure gauge on the front is the first reading of any "no arc" job: many start faults are air faults.<br><small>Photo by Thomas S., resized. <a href="https://commons.wikimedia.org/wiki/File:Plasmaschneider.jpg">Original photo</a> · Public domain.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <img src="../assets/photos/shop/plasma-torch.jpg" width="619" height="960" loading="lazy" decoding="async" alt="Gloved hand holding a plasma torch with its end and trigger visible">
+        <figcaption>The torch. Behind its retaining cap sit the nozzle, swirl ring and electrode, and a small switch that proves the cap is on; a loose or wrong cap stops the set before any arc.<br><small>Photo by Tim Drivas, resized. <a href="https://commons.wikimedia.org/wiki/File:Plasma_Cutter.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</small></figcaption>
+      </figure>
+    </div>
+
+    <h2 id="circuit">What the plasma set adds to the inverter</h2>
+    <p>The electrode is negative and the plate positive. A plain arc cannot start across 6–13 mm of fast-moving air, so the torch first lights a small <b>pilot arc</b> from the electrode to the nozzle, which the control connects to the positive side through a resistor and a relay (Lincoln Electric's <a href="https://prodcd.lincolnelectric.com/en/Welding-and-Cutting-Resource-Center/Plasma-Cutting-Resource-Center/Process-and-Theory/How-a-Plasma-Cutter-Works">explanation of how a plasma cutter works</a>). The pilot's plasma blows out of the nozzle, touches the plate, and current starts to flow to the work clamp. A sensor sees that current, and the control opens the pilot relay: the arc has <b>transferred</b>.</p>
+    <figure>
+      <svg viewBox="0 0 900 325" role="img" aria-label="Output circuit of a plasma cutter. The inverter's positive output goes through a current sensor to the work clamp, and also through a pilot resistor and a pilot relay to the nozzle. The negative output goes through an HF coupling coil to the electrode. The pilot arc runs from the electrode to the nozzle; after transfer the cutting arc runs from the electrode to the work.">
+        <defs><marker id="w17-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="f-ink" d="M0,0 L8,4 L0,8z"/></marker></defs><rect class="f-panel s-line" x="30" y="110" width="170" height="110" rx="3"/><text class="t t-small t-bold" x="115" y="145" text-anchor="middle">Inverter output</text><text class="t t-small" x="115" y="161" text-anchor="middle">current-regulated,</text><text class="t t-small" x="115" y="177" text-anchor="middle">OCV a few hundred V</text><text class="t t-small" x="115" y="193" text-anchor="middle">(as in W13)</text><text class="t t-small t-bold" x="210" y="134">+</text><text class="t t-small t-bold" x="210" y="214">−</text><path class="s-line" d="M200 140 H300 V60 H560"/><rect class="f-panel s-line" x="560" y="42" width="150" height="36" rx="3"/><text class="t t-small t-bold" x="635" y="64" text-anchor="middle">Current sensor</text><path class="s-line" d="M710 60 H800 V250"/><rect class="f-accent-soft s-line" x="740" y="250" width="120" height="36" rx="3"/><text class="t t-small t-bold" x="800" y="264" text-anchor="middle">Work (+)</text><text class="t t-small" x="800" y="280" text-anchor="middle">clamp on the plate</text><path class="s-line" d="M300 140 H340"/><rect class="f-panel s-line" x="340" y="122" width="120" height="36" rx="3"/><text class="t t-small t-bold" x="400" y="144" text-anchor="middle">Pilot resistor</text><path class="s-line" d="M460 140 H500"/><rect class="f-panel s-line" x="500" y="122" width="130" height="36" rx="3"/><text class="t t-small t-bold" x="565" y="144" text-anchor="middle">Pilot relay or IGBT</text><path class="s-line" d="M630 140 H660 V190 H600"/><rect class="f-accent-soft s-line" x="520" y="176" width="80" height="28" rx="3"/><text class="t t-small t-bold" x="560" y="194" text-anchor="middle">Nozzle</text><rect class="f-panel s-line" x="430" y="226" width="90" height="28" rx="3"/><text class="t t-small t-bold" x="475" y="244" text-anchor="middle">Electrode</text><path class="s-line" d="M200 220 H260 V240"/><rect class="f-panel s-line" x="240" y="240" width="140" height="36" rx="3"/><text class="t t-small t-bold" x="310" y="254" text-anchor="middle">HF coupling coil</text><text class="t t-small" x="310" y="270" text-anchor="middle">(HF-start sets)</text><path class="s-line" d="M380 240 H430"/><path class="s-thin s-dash" d="M410 170 H640 V275 H410 Z"/><text class="t t-small" x="416" y="186">torch head</text><path class="s-line s-accent" d="M520 240 Q545 222 556 206" marker-end="url(#w17-arrow)"/><text class="t t-small" x="652" y="214">pilot arc:</text><text class="t t-small" x="652" y="230">electrode to nozzle</text><path class="s-line s-accent s-dash" d="M520 254 Q640 300 736 270" marker-end="url(#w17-arrow)"/><text class="t t-small" x="560" y="312">cutting arc after transfer: electrode to work</text><text class="t t-small" x="30" y="60">The control opens the pilot relay</text><text class="t t-small" x="30" y="76">when the sensor sees work current.</text>
+      </svg>
+      <figcaption>Figure 1. The output side of an air-plasma cutter. A block drawing, not a particular model; blowback-start sets have no HF coil.</figcaption>
+    </figure>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Part</th><th scope="col">What it does</th><th scope="col">How it fails</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Power transformer and output</th><td>A higher turns ratio than a welder gives the high open-circuit voltage; the control regulates current, as in <a href="../theory/t21-switching-converters-control.html#from-a-knob-to-regulated-welding-current">T21</a></td><td>As the stick inverter: <a href="w05-fault-cases.html">W05</a></td></tr>
+        <tr><th scope="row">Pilot resistor and relay (or IGBT)</th><td>Connect the nozzle to the positive side, limited, only until transfer</td><td>Worn relay contacts, a dead relay coil, an open resistor: no pilot (<a href="https://www.hypertherm.com/resources/articles/pac-systems-starting-problems">Hypertherm</a>)</td></tr>
+        <tr><th scope="row">Arc start</th><td>HF sets: a spark generator and coupling coil, as on a TIG set. Blowback sets: the electrode touches the nozzle and air pressure pushes it back, drawing the pilot</td><td>HF: points, HV parts, tracking. Blowback: a sticking electrode or piston, wrong consumables</td></tr>
+        <tr><th scope="row">Air solenoid, pressure switch, regulator and filter</th><td>Pre-flow, cutting air and post-flow cooling; no arc without enough pressure</td><td>Coil open, switch stuck, water and oil in the air (<a href="../practice/p102-plasma-gas-torch-service.html">P102</a>)</td></tr>
+        <tr><th scope="row">Parts-in-place switch</th><td>Proves the retaining cap is on before output is allowed</td><td>Bent actuator, wrong or loose cap, broken wire in the torch lead</td></tr>
+        <tr><th scope="row">Current sensor</th><td>Sees current in the work lead: switches the pilot off and HF off. The current is DC, so a Hall-effect sensor or a shunt, not a CT</td><td>No transfer signal: the pilot times out although the arc reached the plate</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="sequence">The start sequence</h2>
+    <figure>
+      <svg viewBox="0 0 900 284" role="img" aria-label="Timing chart. The trigger is pressed; air flows first as pre-flow; the HF or blowback start fires briefly; pilot current flows until the arc transfers to the plate, when cutting current begins and the pilot stops; when the trigger is released cutting stops and the air keeps flowing as post-flow.">
+        <text class="t t-small t-bold" x="190" y="44" text-anchor="end">Trigger</text><polyline class="s-line" fill="none" points="200,52 224,52 224,30 624,30 624,52 860,52"/><text class="t t-small t-bold" x="190" y="88" text-anchor="end">Air</text><polyline class="s-line" fill="none" points="200,96 224,96 224,74 836,74 836,96 860,96"/><text class="t t-small t-bold" x="190" y="132" text-anchor="end">HF or blowback start</text><polyline class="s-line" fill="none" points="200,140 271,140 271,118 304,118 304,140 860,140"/><text class="t t-small t-bold" x="190" y="176" text-anchor="end">Pilot current</text><polyline class="s-line s-accent" fill="none" points="200,184 275,184 275,162 360,162 360,184 860,184"/><text class="t t-small t-bold" x="190" y="220" text-anchor="end">Cutting current</text><polyline class="s-line s-accent" fill="none" points="200,228 351,228 351,206 624,206 624,228 860,228"/><path class="s-thin s-dash" d="M271 22 V240"/><text class="t t-small" x="271" y="256" text-anchor="middle">start fires</text><path class="s-thin s-dash" d="M351 22 V240"/><text class="t t-small" x="351" y="274" text-anchor="middle">transfer: pilot off</text><path class="s-thin s-dash" d="M624 22 V240"/><text class="t t-small" x="624" y="256" text-anchor="middle">trigger released</text><path class="s-thin s-dash" d="M836 22 V240"/><text class="t t-small" x="836" y="274" text-anchor="middle">post-flow ends</text>
+      </svg>
+      <figcaption>Figure 2. One start, as Hypertherm describes it: start signal, air, pilot relay closed, start spark, transfer, then the pilot and HF off. Times are examples; the manual gives the set's own pre-flow, pilot timeout and post-flow.</figcaption>
+    </figure>
+    <ol class="steps">
+      <li><p><b>Trigger.</b> The control checks the parts-in-place switch and the pressure switch, then opens the air valve.</p></li>
+      <li><p><b>Pilot.</b> It closes the pilot relay, turns on the output and fires the start (an HF burst, or air pushing the electrode back). A pilot arc burns inside the torch.</p></li>
+      <li><p><b>Transfer.</b> Within the transfer distance, about 6–13 mm (Hypertherm gives 0.25–0.50 inch), the arc reaches the plate. The sensor sees work current; the control opens the pilot relay, stops the HF and raises the current to the setting.</p></li>
+      <li><p><b>Timeout.</b> If no transfer comes within the pilot time (an example: 3 s), the control stops the pilot to protect the nozzle and the pilot resistor.</p></li>
+      <li><p><b>Post-flow.</b> After the trigger is released, air keeps flowing to cool the torch. Never unplug the air or the set during post-flow.</p></li>
+    </ol>
+
+    <h2 id="numbers">Two numbers that surprise people</h2>
+    <p><b>Supply current.</b> IEC 60974-1's conventional load for plasma cutting is 80 + 0.4 I volts, far above a welding arc. A 40 A cutter works at 96 V: 3.84 kW in the arc, against 2.98 kW for W13's 120 A stick set. At W13's example 89% efficiency that is 4.31 kW from the mains, 20.8 A at a power factor of 0.9 and 26.8 A at 0.7. A small cutter needs a bigger socket than a big stick welder.</p>
+    <p><b>Pilot heat.</b> With an example pilot current of 15 A through a 5 Ω resistor, the resistor drops 75 V and turns 1125 W into heat, 3.4 kJ in a full 3-second pilot. That is why the pilot resistor is a large wire-wound part on the heatsink, why pilot time is limited, and why cutting mesh or expanded metal, which re-lights the pilot again and again, wears pilot parts and nozzles fastest. Nozzle life is set by the number of starts more than by cutting time.</p>
+    <div class="widget" id="w17-w">
+      <span class="label">Try it: arc, supply and pilot</span>
+      <label>Cutting current <input type="number" id="w17-i" min="10" max="120" step="1" value="40" style="width:5.5em"> A</label>
+      <label>Efficiency <input type="number" id="w17-eff" min="60" max="98" step="1" value="89" style="width:5.5em"> %</label>
+      <label>Power factor <input type="number" id="w17-pf" min="0.5" max="1" step="0.05" value="0.9" style="width:5.5em"> </label>
+      <label>Pilot current <input type="number" id="w17-ip" min="5" max="40" step="1" value="15" style="width:5.5em"> A</label>
+      <label>Pilot resistor <input type="number" id="w17-r" min="0.5" max="20" step="0.5" value="5.0" style="width:5.5em"> Ω</label>
+      <label>Pilot time <input type="number" id="w17-t" min="0.5" max="10" step="0.5" value="3.0" style="width:5.5em"> s</label>
+      <div class="readings">
+        <div><small>Conventional load (80 + 0.4 I)</small><span class="out" id="w17-u">–</span></div>
+        <div><small>From the mains</small><span class="out" id="w17-in">–</span></div>
+        <div><small>Pilot resistor</small><span class="out" id="w17-pr">–</span></div>
+      </div>
+      <p class="note">Calculated. Pilot current, resistor and time are examples; use the service manual's values.</p>
+    </div>
+    
+<script>
+(() => {
+  const g = id => document.getElementById(id);
+  function run() {
+    const i = +g('w17-i').value, u = 80 + 0.4 * i, p = u * i, pin = p / (+g('w17-eff').value / 100), pf = +g('w17-pf').value;
+    g('w17-u').textContent = u.toFixed(0) + ' V, ' + (p / 1000).toFixed(2) + ' kW in the arc';
+    g('w17-in').textContent = (pin / 1000).toFixed(2) + ' kW, ' + (pin / (230 * pf)).toFixed(1) + ' A from 230 V';
+    const ip = +g('w17-ip').value, r = +g('w17-r').value, t = +g('w17-t').value;
+    g('w17-pr').textContent = (ip * r).toFixed(0) + ' V across it, ' + (ip * ip * r).toFixed(0) + ' W, ' + (ip * ip * r * t / 1000).toFixed(1) + ' kJ per full pilot';
+  }
+  document.querySelectorAll('#w17-w input').forEach(e => e.addEventListener('input', run));
+  run();
+})();
+</script>
+
+
+    <h2 id="faults">Faults, in the order to check them</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Complaint</th><th scope="col">Check first</th><th scope="col">Then</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Nothing at all on the trigger, no air</th><td>Fault light: parts-in-place (cap), pressure, over-temperature</td><td>Cap switch and its wires; pressure switch; trigger loop in the torch lead (<a href="w15-mig-and-tig-sets.html#gas">as for MIG</a>)</td></tr>
+        <tr><th scope="row">Air flows, no pilot arc</th><td>Consumables: right parts, not worn, fitted in order (<a href="../practice/p102-plasma-gas-torch-service.html#lay-out-the-consumables-in-order">P102</a>); pressure not too high, which blows the start out</td><td>Pilot fuse, pilot resistor, pilot relay coil and contacts, pilot wire in the torch lead; HF or start board (ESAB's service guide lists the fuse, the resistors, the wiring and the starter board)</td></tr>
+        <tr><th scope="row">Pilot arc, but no transfer; it times out</th><td>Work clamp on clean metal, its lead and its connector; torch within transfer distance</td><td>The current sensor and its signal to the control; low output from the inverter</td></tr>
+        <tr><th scope="row">Cuts, but the arc goes out</th><td>Pressure under flow, not just static (<a href="../practice/p102-plasma-gas-torch-service.html#drop">P102</a>); worn nozzle and electrode</td><td>Duty cycle and over-temperature; output faults as in W05</td></tr>
+        <tr><th scope="row">Consumables burn out in minutes</th><td>Water or oil in the air; current too high for the nozzle size</td><td>Pilot relay stuck closed: pilot current keeps flowing during the cut</td></tr>
+        <tr><th scope="row">Blows the mains fuse or trips</th><td>Supply sized for the input current above</td><td>Input bridge and primary switches, as for any inverter set (<a href="w05-fault-cases.html">W05</a>)</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="checks">Bench checks with the set unplugged</h2>
+    <ul class="kit">
+      <li><b>Parts-in-place switch</b><small>Under 1 Ω with the cap fitted, open with it removed, while flexing the torch lead.</small></li>
+      <li><b>Pressure switch</b><small>Closes as the regulator passes its set point and opens below it; the manual gives the value.</small></li>
+      <li><b>Pilot resistor</b><small>Within its marked tolerance (often ±5% or ±10%); a wire-wound part that has run hot often reads open.</small></li>
+      <li><b>Pilot circuit through the torch lead</b><small>Use the manual's figure: on one Hypertherm system the pilot circuit should read 9,000–11,000 Ω, so "continuity" is not a universal rule (<a href="https://xnet.hypertherm.com/docs/en/XPR170_IM/sfr1757540819905.html">Hypertherm XPR manual</a>).</small></li>
+      <li><b>Pilot relay</b><small>Coil resistance against its rating (as for the gas coil in <a href="w15-mig-and-tig-sets.html#gas">W15</a>); contacts open at rest. A relay that clicks but leaves the pilot dead has burnt contacts.</small></li>
+      <li><b>Air solenoid</b><small>Coil resistance against its rating; it opens when fed its voltage from a bench supply.</small></li>
+    </ul>
+    <p>Live tests, the open-circuit voltage and the pilot, follow the service manual's procedure with a mentor, because of the voltage. Load-test a repaired set at its conventional load: 96 V at 40 A.</p>
+
+    <h2 id="video">Watch</h2>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=jUFL5-kjOEo">Powermax Low Gas Pressure Faults for Powermax plasma systems under 50 amps · Hypertherm North America</a><br>Watch how the set reports low pressure, and how the gas test is used before any electronics: the first two rows of the fault table above.</p>
+
+    <h2 id="final-check">Final check before returning a plasma cutter</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Check</th><th scope="col">Pass if</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Interlocks</th><td>No output with the cap removed or the air off; the fault light says so</td></tr>
+        <tr><th scope="row">Starts</th><td>Ten starts out of ten: pilot lights and transfers within the transfer distance, with new consumables</td></tr>
+        <tr><th scope="row">Pilot timeout</th><td>Held away from the plate, the pilot stops after the manual's time</td></tr>
+        <tr><th scope="row">Air</th><td>Pressure under flow at the manual's setting; dry, oil-free air; post-flow runs after release</td></tr>
+        <tr><th scope="row">Output and safety</th><td>Load test at the conventional load (80 + 0.4 I); earth bond and insulation tests as for any set (<a href="w06-repair-return-to-service.html">W06</a>)</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="check-yourself">Check yourself</h2>
+    <details class="quiz"><summary>Air flows when the trigger is pressed, but no pilot arc lights. The consumables are new and correct. What next?</summary><div class="answer"><p>Check the <strong>air pressure is not too high</strong>, then, unplugged, the pilot fuse, the pilot resistor, the pilot relay's coil and contacts and the pilot wire in the torch lead, then the HF or start board.</p></div></details>
+    <details class="quiz"><summary>The pilot lights and touches the plate, but the arc never transfers and stops after a few seconds. Where is the fault?</summary><div class="answer"><p>In the <strong>work return or transfer sensing</strong>: the clamp, its lead and connector, or the current sensor and its signal. The pilot side is working.</p></div></details>
+    <details class="quiz"><summary>What voltage do you load-test a 60 A plasma cutter at?</summary><div class="answer"><p>80 + 0.4 × 60 = <strong>104 V</strong>, the IEC 60974-1 conventional load for plasma cutting.</p></div></details>
+    <details class="quiz"><summary>A customer burns through nozzles in minutes, cutting plain steel at the right current with dry air. What electrical fault could cause it?</summary><div class="answer"><p>A <strong>pilot relay stuck closed</strong>, so pilot current keeps flowing through the nozzle during the cut. Check the relay's contacts and its driver.</p></div></details>
+    <details class="quiz"><summary>Why does a 40 A plasma cutter need a bigger supply than a 120 A stick welder?</summary><div class="answer"><p>Its arc runs at about <strong>96 V against 24.8 V</strong>, so it takes 3.84 kW against 2.98 kW: about 21 A from 230 V at a power factor of 0.9.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can trace the pilot circuit, the work return and the transfer sensor in a plasma cutter.</span></li>
+      <li><input type="checkbox"><span>I can describe the start sequence and say which step a fault stops at.</span></li>
+      <li><input type="checkbox"><span>I can work out the conventional load and the supply current of a cutter.</span></li>
+      <li><input type="checkbox"><span>I can check the interlocks, pilot parts and air solenoid with the set unplugged.</span></li>
+      <li><input type="checkbox"><span>I can return a cutter with ten good starts and a load test.</span></li>
+    </ul>
+    <p>Sources: <a href="https://www.hypertherm.com/resources/articles/pac-systems-starting-problems">Hypertherm on plasma starting problems</a> (sequence, transfer distance, pilot relay and resistor faults), <a href="https://esab.com/esab-university/articles/understanding-pilot-arc-technology/">ESAB on pilot-arc technology</a> and <a href="https://prodcd.lincolnelectric.com/en/Welding-and-Cutting-Resource-Center/Plasma-Cutting-Resource-Center/Process-and-Theory/How-a-Plasma-Cutter-Works">Lincoln Electric on how a plasma cutter works</a>. For intake and the customer record, use <a href="../practice/p64-plasma-cutter-triage.html">P64</a>.</p>
+    <a class="crosslink" href="../practice/p102-plasma-gas-torch-service.html">P102 · Test plasma-cutter gas delivery and service torch consumables</a>
+  </main>
+</div>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-draw"></script>
+</body>
+</html>
