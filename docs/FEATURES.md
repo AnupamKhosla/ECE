@@ -431,7 +431,10 @@
 ## A general foundation for repairing circuit boards (owner, 2026-12-01) — Asked: 1×
 - Owner, 1 Dec: "do you have general foundation of repairing circuit boards?"
 - Found 1 Dec: pieces in T26, P26, P21, P97, P105 and P123, mostly laptop- and phone-specific; no general method.
-- Status: planned for 1 Dec afternoon: a Foundation chapter on repairing any board.
+- Done 1 Dec: Foundation P201 "Repair any circuit board: a general method", after P188: what fails and what killed
+  it, seven steps in order, discharging a 325 V capacitor (RC numbers), in-circuit tests of each part type, finding a
+  shorted part by heat and by millivolts (a widget with a random short on a rail, 0.98 mΩ/mm copper), identifying
+  parts, tools in buying order, three Learn Electronics Repair videos, practice on scrap boards.
 
 ## Welding machines in depth: repair, design, and a production line of custom sets (owner, 2026-12-01) — Asked: 1×
 - Owner, 1 Dec: "welding manchin repair and construction is equally important as bms job kinda stuff. you can go as

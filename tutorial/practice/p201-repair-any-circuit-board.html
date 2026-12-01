@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P201 · Repair any circuit board: a general method</title>
+<meta name="description" content="A repair method that works on any electronic board: take the story, look, measure with the power off, power up with a current limit, find a short by heat or millivolts, follow the signal, test parts in and out of circuit, replace the cause as well as the victim, then prove and record the repair.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-orange">
+</head>
+<body class="book-foundation">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Foundation › Part 5 · Find faults and build complete circuits</div>
+    <span class="eyebrow">Foundation · P201</span>
+    <h1>Repair any circuit board: a general method</h1>
+    <p class="lede">Laptops, welding sets, washing-machine controllers, LED drivers and BMS controllers fail in the same few ways, and one method finds the fault on all of them. Learn the order of work, the power-off and power-on measurements, how to find a shorted part by heat or by millivolts, how to test parts in and out of the board, and why the part that failed is often not the cause.</p>
+    <div class="meta"><span><b>Time</b> 2 hours, then practice on scrap boards</span><span><b>Kit</b> multimeter with diode mode and a 200 mV range, current-limited bench supply, soldering iron, a few dead boards</span><span><b>Before this</b> <a href="p03-multimeter-mastery.html">the multimeter (P03)</a>, <a href="p21-fault-finding.html">the fault-finding method (P21)</a>, <a href="p188-solder-a-door-indicator-pcb.html">soldering a PCB (P188)</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <div class="callout warn"><span class="label">Mains-powered boards</span><p>A board that plugs into the mains, such as a power supply, a TV, a washing-machine controller or a welding set, has a <b>primary side</b> at mains voltage, and its big filter capacitor charges to about 325 V DC (230 V × √2). That capacitor can hold a dangerous charge for minutes after unplugging. Practise this method on <b>low-voltage boards</b> powered from a plug-pack or your bench supply. Work on the primary side of mains equipment only after training, with the board discharged and proved dead, and in Australia only within what your licence allows (<a href="../theory/t09-mains-earthing-safety.html#as-nzs-3000-elv-and-lv-and-the-law">who may do what</a>).</p></div>
+
+    <h2 id="you-will">What you will be able to do</h2>
+    <ul>
+      <li>repair a board in a fixed order, so you never skip the cheap checks or destroy evidence;</li>
+      <li>find a shorted rail and the part shorting it, by heat or by the millivolt method;</li>
+      <li>test resistors, diodes, transistors and capacitors in the board, and know when to lift a leg;</li>
+      <li>name the parts that fail most often and what usually killed them;</li>
+      <li>prove a repair and write a record another technician can follow.</li>
+    </ul>
+
+    <h2 id="what-fails">What actually fails</h2>
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <img src="../assets/photos/capfailed.jpg" width="800" height="600" loading="lazy" decoding="async" alt="Failed radial electrolytic capacitors on a motherboard with domed and leaking vents">
+        <figcaption>Failed electrolytic capacitors: domed vents and dried electrolyte on the tops. The commonest failure of all, usually from heat and age. A flat top does not prove a capacitor good; its ESR may still have risen.<br><small>Photo by Bushytails at English Wikipedia. <a href="https://commons.wikimedia.org/wiki/File:Bad_Capacitor_01.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <img src="../assets/photos/laptopfault.jpg" width="960" height="720" loading="lazy" decoding="async" alt="Microscope close-up of a burnt step-down regulator chip on a laptop board">
+        <figcaption>A step-down regulator that has burnt open, seen under a microscope. Visible damage like this tells you where; the measurements tell you why, and whether something else failed with it.<br><small>Photo by Profpcde, resized. <a href="https://commons.wikimedia.org/wiki/File:Microscope_close-up_of_blown_step-down_regulator_on_laptop_PCB.jpg">Original photo</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>.</small></figcaption>
+      </figure>
+    </div>
+    <p>Most failures come from heat, voltage stress, mechanical stress or water. The same short list covers most boards you will meet:</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Part</th><th scope="col">How it fails</th><th scope="col">What often killed it</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Electrolytic capacitors</th><td>Capacitance falls and ESR rises; vents bulge or leak</td><td>Heat and age (<a href="../theory/t23-capacitor-thermal-failure.html">capacitor ageing</a>); ripple current above rating</td></tr>
+        <tr><th scope="row">Power MOSFETs, IGBTs, triacs</th><td>Short between all three pins, sometimes cracked</td><td>Overcurrent, a failed gate driver, a missing snubber, overheating from a dried heatsink paste</td></tr>
+        <tr><th scope="row">Rectifier diodes and bridges</th><td>Short, or open after a short</td><td>A surge, or a shorted part downstream drawing huge current</td></tr>
+        <tr><th scope="row">Fuses and fusible resistors</th><td>Open</td><td>Almost always something else: a fuse is a messenger. Find what shorted before replacing it.</td></tr>
+        <tr><th scope="row">Regulators and converter chips</th><td>Dead output, output equal to input, or a short to ground</td><td>An input spike, a shorted load, a failed output capacitor</td></tr>
+        <tr><th scope="row">Ceramic capacitors on rails</th><td>Short circuit (often invisible)</td><td>Board flexing, a drop, an input spike</td></tr>
+        <tr><th scope="row">Solder joints</th><td>Ring cracks around heavy parts and connectors; intermittent</td><td>Thermal cycling and vibration</td></tr>
+        <tr><th scope="row">Connectors and cables</th><td>Corroded, loose or burnt pins</td><td>Vibration, current above rating, damp</td></tr>
+        <tr><th scope="row">Anything near water</th><td>Corrosion, leakage between pins</td><td>Liquid; clean with isopropyl alcohol and a brush before anything else</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="method">The method: seven steps, in this order</h2>
+    <p>This is the <a href="p21-fault-finding.html">fault-finding method</a> you already know, made specific to boards. The order matters: each step is cheaper and less risky than the next, and powering up a board with a short on it can turn one dead part into five.</p>
+    <ol class="steps">
+      <li><p><b>Take the story.</b> What exactly happens, when did it start, and what happened just before: a drop, a storm, a liquid, a power cut, someone else's repair? Does it do nothing, or something wrong? Write it down; a good story points at a section of the board before you open it.</p></li>
+      <li><p><b>Look, in good light, under magnification.</b> Both sides of the board. Burnt or cracked parts, domed capacitors, brown patches under hot parts, cracked joints round connectors, corrosion, missing parts, bodged earlier repairs. Smell it. Photograph the board before you touch anything: you will want to know where every part and wire was.</p></li>
+      <li><p><b>Measure with the power off.</b> Discharge large capacitors first (below). Then check the fuse, and measure resistance and diode-mode readings from each power rail to ground, and across the power switches (MOSFET drain–source, rectifier diodes). A rail that reads near 0 Ω is shorted; do not power up until you know why. Compare readings with a known-good board, or with the identical second channel on the same board: comparison beats any table.</p></li>
+      <li><p><b>Power up carefully.</b> Low-voltage boards: from a bench supply with the current limit set just above the board's normal idle draw, and watch the current as you switch on. Mains boards (trained people only): through a series lamp limiter or a variac. Measure each rail where it is made, from the input onwards, and the signals that start each stage, such as enables and power-good lines (<a href="../theory/t27-board-power-sequencing.html">power sequencing</a>).</p></li>
+      <li><p><b>Find the hot part or the missing signal.</b> A short shows itself by heat; a dead section by a missing rail, clock or enable. Use the half-split: check the middle of the chain, then the middle of the half that is wrong.</p></li>
+      <li><p><b>Test the suspect, then find the cause.</b> Confirm the part is bad, in the board or with one leg lifted. Then ask what killed it: a shorted MOSFET usually means its gate driver or snubber failed too, and replacing only the MOSFET kills the new one at switch-on.</p></li>
+      <li><p><b>Replace, prove and record.</b> Fit an identical part or one rated at least as high in every rating that matters (voltage, current, speed, package, temperature). Power up current-limited again, then run the board under real load for long enough to warm up. Write the record: story, readings, what failed, what killed it, what you replaced.</p></li>
+    </ol>
+
+    <h2 id="discharge">Discharge before you touch</h2>
+    <p>A large capacitor can bite long after the board is unplugged. Measure its voltage first; if it is above about 50 V, discharge it through a resistor, never a screwdriver (the spark pits the tip, welds tracks and can damage the capacitor). A 10 kΩ, 5 W resistor on insulated leads does it: a 220 µF capacitor at 325 V (storing ½CV² = 11.6 J) falls below 50 V in about 4 seconds (5 time constants of 2.2 s take it near zero). Measure again before you touch.</p>
+    <div class="formula">V(t) = V<sub>0</sub> × e<sup>−t / RC</sup><small>With R = 10 kΩ and C = 220 µF, RC = 2.2 s, so t = 2.2 × ln(325 ÷ 50) = 4.1 s to fall from 325 V to 50 V.</small></div>
+
+    <h2 id="in-circuit">Test parts in the board</h2>
+    <p>A meter on a part in the board also measures everything connected in parallel with it. So a reading in circuit can be lower than the part's true value, never higher (for resistance). That gives a rule: a resistor reading <b>higher</b> than its marked value in the board is open or drifted; one reading lower may be fine. When in doubt, lift one leg and measure again.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Part</th><th scope="col">Meter setting</th><th scope="col">Healthy, in the board (indicative)</th><th scope="col">Bad</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Resistor</th><td>Ohms, power off</td><td>Marked value or lower</td><td>Higher than marked, or open</td></tr>
+        <tr><th scope="row">Silicon diode</th><td>Diode mode</td><td>0.4–0.7 V forward, open (OL) reversed; Schottky 0.15–0.4 V</td><td>Near 0 V both ways (short) or OL both ways (open)</td></tr>
+        <tr><th scope="row">Bipolar transistor</th><td>Diode mode</td><td>Base–emitter and base–collector each like a diode; collector–emitter open both ways</td><td>Any pair near 0 V</td></tr>
+        <tr><th scope="row">Power MOSFET</th><td>Diode mode</td><td>Source to drain: the body diode, about 0.4–0.7 V one way, OL the other; gate open to both</td><td>Near 0 V between any two pins (the classic three-pin short)</td></tr>
+        <tr><th scope="row">Electrolytic capacitor</th><td>ESR meter, in circuit</td><td>ESR close to a new part of the same value and voltage</td><td>ESR several times higher; or a short</td></tr>
+        <tr><th scope="row">Ceramic capacitor on a rail</th><td>Ohms</td><td>Reads whatever the rail reads</td><td>Find it by heat or millivolts (below): every one on the rail reads the same short</td></tr>
+        <tr><th scope="row">Fuse</th><td>Ohms or continuity</td><td>Under 1 Ω</td><td>Open</td></tr>
+      </tbody>
+    </table></div>
+    <p>Readings that matter are relative: the two halves of a bridge rectifier, the six MOSFETs of a motor drive, the identical channels of an amplifier, the same rail on a working board. If five read alike and one differs, look at that one (the method you used for the drill armature in <a href="../practice/p197-inside-a-corded-power-tool.html#tests">P197</a> is the same idea).</p>
+
+    <h2 id="short">Find the part that shorts a rail</h2>
+    <p>A rail reads 0.2 Ω to ground, and twenty capacitors and three chips sit on it. Every one of them reads the same 0.2 Ω, so the meter alone cannot say which. Two methods can:</p>
+    <ul>
+      <li><b>Heat.</b> Set the bench supply to about 1 V (below the voltage at which any chip on the rail would start working) and a current limit of 1 to 2 A, and feed the rail. The shorted part dissipates the power and warms up: feel with a fingertip, use a thermal camera, or spray the area with freeze spray or wipe it with isopropyl alcohol and watch which part clears first. Raise the current slowly if nothing warms.</li>
+      <li><b>Millivolts.</b> Feed a steady current, say 1 A, into the rail. Current flows along the copper only as far as the short, and copper has resistance: a 0.5 mm track of standard 35 µm copper is about 1.0 mΩ per millimetre, so 1 A drops about 1 mV per millimetre. Measure the voltage from each part on the rail to ground with the meter on its 200 mV range: the readings fall as you approach the short and stop falling beyond it. Coming from the injection point, the first part to show the lowest reading is the shorted one; if every reading is the same, the short is at the first part.</li>
+    </ul>
+    <div class="widget" id="p201-w">
+      <span class="label">Try it: find the shorted capacitor by millivolts</span>
+      <p style="margin:0 0 6px">1 A is injected at the left end of a rail with eight capacitors 12 mm apart. Probe each one, then decide.</p>
+      <div><button type="button" data-c="0" style="font:600 14px var(--sans);padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;margin:4px 6px 4px 0">C1</button><button type="button" data-c="1" style="font:600 14px var(--sans);padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;margin:4px 6px 4px 0">C2</button><button type="button" data-c="2" style="font:600 14px var(--sans);padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;margin:4px 6px 4px 0">C3</button><button type="button" data-c="3" style="font:600 14px var(--sans);padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;margin:4px 6px 4px 0">C4</button><button type="button" data-c="4" style="font:600 14px var(--sans);padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;margin:4px 6px 4px 0">C5</button><button type="button" data-c="5" style="font:600 14px var(--sans);padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;margin:4px 6px 4px 0">C6</button><button type="button" data-c="6" style="font:600 14px var(--sans);padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;margin:4px 6px 4px 0">C7</button><button type="button" data-c="7" style="font:600 14px var(--sans);padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;margin:4px 6px 4px 0">C8</button></div>
+      <svg viewBox="0 0 760 150" role="img" aria-label="A power rail from the injection point on the left, with eight capacitors C1 to C8 spaced along it, each to ground. Probed readings are shown under each capacitor.">
+        <path class="s-line" d="M30 70 H720 M30 110 H720"/>
+        <text class="t t-small t-bold" x="30" y="60">1 A in</text><text class="t t-small" x="30" y="130">ground</text>
+        <g><rect class="f-panel s-line" x="88" y="62" width="24" height="16" rx="2"/><path class="s-thin" d="M100 78 V110"/><text class="t t-small t-bold" x="100" y="52" text-anchor="middle">C1</text></g><g><rect class="f-panel s-line" x="168" y="62" width="24" height="16" rx="2"/><path class="s-thin" d="M180 78 V110"/><text class="t t-small t-bold" x="180" y="52" text-anchor="middle">C2</text></g><g><rect class="f-panel s-line" x="248" y="62" width="24" height="16" rx="2"/><path class="s-thin" d="M260 78 V110"/><text class="t t-small t-bold" x="260" y="52" text-anchor="middle">C3</text></g><g><rect class="f-panel s-line" x="328" y="62" width="24" height="16" rx="2"/><path class="s-thin" d="M340 78 V110"/><text class="t t-small t-bold" x="340" y="52" text-anchor="middle">C4</text></g><g><rect class="f-panel s-line" x="408" y="62" width="24" height="16" rx="2"/><path class="s-thin" d="M420 78 V110"/><text class="t t-small t-bold" x="420" y="52" text-anchor="middle">C5</text></g><g><rect class="f-panel s-line" x="488" y="62" width="24" height="16" rx="2"/><path class="s-thin" d="M500 78 V110"/><text class="t t-small t-bold" x="500" y="52" text-anchor="middle">C6</text></g><g><rect class="f-panel s-line" x="568" y="62" width="24" height="16" rx="2"/><path class="s-thin" d="M580 78 V110"/><text class="t t-small t-bold" x="580" y="52" text-anchor="middle">C7</text></g><g><rect class="f-panel s-line" x="648" y="62" width="24" height="16" rx="2"/><path class="s-thin" d="M660 78 V110"/><text class="t t-small t-bold" x="660" y="52" text-anchor="middle">C8</text></g>
+        <g id="p201-read"></g>
+      </svg>
+      <label>Which capacitor is shorted? <select id="p201-guess"><option value="0">C1</option><option value="1">C2</option><option value="2">C3</option><option value="3">C4</option><option value="4">C5</option><option value="5">C6</option><option value="6">C7</option><option value="7">C8</option></select></label>
+      <div><button type="button" id="p201-check" style="font:600 14px var(--sans);padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;margin:4px 6px 4px 0">Check my answer</button><button type="button" id="p201-new" style="font:600 14px var(--sans);padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;margin:4px 6px 4px 0">New board</button></div>
+      <div class="readings">
+        <div><small>Probes used</small><span class="out" id="p201-n">0</span></div>
+        <div><small>Result</small><span class="out" id="p201-res">–</span></div>
+      </div>
+      <p class="note">Calculated, not measured: 0.98 mΩ per mm of track, 12 mm between capacitors, 1 A, a 15–25 mΩ short and ±0.1 mV of meter noise. Try to find it in four probes or fewer, using the half-split.</p>
+    </div>
+    <script>
+    (() => {
+      const g = id => document.getElementById(id), w = g('p201-w');
+      const STEP = 11.794;
+      let k, rs, probes, used;
+      function fresh() {
+        k = Math.floor(Math.random() * 8); rs = 15 + Math.random() * 10; probes = {}; used = 0;
+        g('p201-read').innerHTML = ''; g('p201-n').textContent = '0'; g('p201-res').textContent = '–';
+      }
+      function reading(i) {
+        const d = Math.max(0, k - i) * STEP;  // track between this capacitor and the short carries the current
+        return d + rs + (Math.random() - 0.5) * 0.2;
+      }
+      w.querySelectorAll('button[data-c]').forEach(b => b.addEventListener('click', () => {
+        const i = +b.dataset.c;
+        if (!(i in probes)) { probes[i] = reading(i); used++; }
+        g('p201-n').textContent = used;
+        g('p201-read').innerHTML = Object.entries(probes).map(([j, v]) =>
+          `<text class="t t-small" x="${100 + j * 80}" y="145" text-anchor="middle">${v.toFixed(1)} mV</text>`).join('');
+      }));
+      g('p201-check').addEventListener('click', () => {
+        const ok = +g('p201-guess').value === k;
+        g('p201-res').textContent = ok ? 'Right: C' + (k + 1) + ' in ' + used + ' probes' : 'No. Look for where the readings stop falling';
+      });
+      g('p201-new').addEventListener('click', fresh);
+      fresh();
+    })();
+    </script>
+    <p>On a real board the rail spreads in two dimensions and runs through vias and planes, so the readings fall less neatly; the rule still holds, and the heat method confirms the answer. Once you have the part, remove it and measure the rail again: if the short has gone, the removed part was it.</p>
+
+    <h2 id="identify">When you do not know what a part is</h2>
+    <ul>
+      <li><b>Read its marking.</b> Small SMD parts carry two- or three-character codes, not part numbers; an SMD code book (searchable online) lists which parts use each code in which package. Check the package and the pin count as well as the code.</li>
+      <li><b>Find the datasheet</b> and read the absolute maximum ratings, the pinout and the typical application circuit. The application circuit is often most of the board (<a href="../theory/t24-measurement-datasheets.html">reading datasheets</a>).</li>
+      <li><b>Get the schematic or boardview</b> if one exists (service manuals, repair forums). Without one, draw the section you are working on: follow the tracks from the part's pins to their neighbours. Ten minutes of drawing saves hours of guessing.</li>
+      <li><b>Compare with a working board</b> or the identical channel next to it. A reading only means something next to what it should be.</li>
+    </ul>
+
+    <h2 id="tools">Tools, in the order to buy them</h2>
+    <ul class="kit">
+      <li><b>Multimeter</b><small>diode mode, continuity, a 200 mV range with 0.1 mV resolution, CAT III rating (you have it from <a href="p03-multimeter-mastery.html">P03</a>)</small></li>
+      <li><b>Bench supply, current-limited</b><small>0–30 V, 0–3 A or 0–5 A, with a current display; ~A$80–200, ₹4,000–10,000. The single most useful repair tool after the meter.</small></li>
+      <li><b>Temperature-controlled soldering iron, flux, desoldering wick and a solder sucker</b><small>you have the iron from P05; add a no-clean flux pen or paste and 2 mm wick</small></li>
+      <li><b>Magnifier or USB microscope, good light</b><small>a 10× loupe at least; a stereo microscope later. ~A$20–150</small></li>
+      <li><b>Isopropyl alcohol (99%) and a brush</b><small>for cleaning flux, dust and corrosion</small></li>
+      <li><b>Hot-air rework station</b><small>for SMD parts and chips (<a href="../practice/p26-smd-rework.html">surface-mount rework</a>); ~A$80–250</small></li>
+      <li><b>Later:</b><small>an ESR meter, freeze spray or a thermal camera, and an oscilloscope (<a href="p15-oscilloscope-logic-analyser.html">P15</a>)</small></li>
+    </ul>
+
+    <h2 id="video">Watch it done</h2>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=6-whqWVs39w">How to find the faulty component on a PCB without schematics: a very practical repair example · Learn Electronics Repair</a><br>A real board, no schematic: watch the order of work, from looking and power-off checks to comparing readings and reasoning about which part is the cause. Then two short-finding methods from the same channel: <a href="https://www.youtube.com/watch?v=01kiy3qtBc0">How to safely use voltage injection to trace short circuits (LER #174)</a>, where the current limit and the feel for heat matter, and <a href="https://www.youtube.com/watch?v=5tV-x7v_eFs">A new way to trace short circuits using basic equipment</a>, which uses the millivolt readings from the widget above.</p>
+
+    <h2 id="practise">Practise on scrap</h2>
+    <p>Collect dead low-voltage boards: router boards, set-top boxes, LED drivers with a 12 V input, toy and appliance controllers, old computer motherboards (powered only through their own low-voltage input). For each one, work through the seven steps and fill in a record. You will not fix every board; the skill is the order of work and the readings, and every board teaches you a failure. When the board's own maker publishes a service manual, follow it.</p>
+
+    <h2 id="final-check">Final check</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Task</th><th scope="col">Pass if</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Order of work</th><td>Three scrap boards, each with a record of the story, photos, power-off readings, current-limited power-up, the fault found (or the point you stopped) and why</td></tr>
+        <tr><th scope="row">Readings</th><td>Diode-mode readings of a bridge rectifier and a power MOSFET in a board, with what each pair should read</td></tr>
+        <tr><th scope="row">Short-finding</th><td>A deliberately shorted capacitor on a scrap rail found by millivolts and confirmed by heat, at no more than 2 A</td></tr>
+        <tr><th scope="row">Discharge</th><td>Work out the time for a 470 µF capacitor at 325 V to fall below 50 V through 10 kΩ (about 8.8 s) and show you measure before touching</td></tr>
+        <tr><th scope="row">Rework</th><td>A through-hole part and an SMD part removed and refitted without lifting a pad (<a href="../practice/p26-smd-rework.html">P26</a>)</td></tr>
+      </tbody>
+    </table></div>
+    <p>Built or calculated? The widget and the numbers on this page are calculated from copper resistivity and the RC formula; the practice is done on your own scrap boards. Specific machines are in their own lessons: laptops in <a href="../practice/p33-laptop-power-diagnostics.html">P33</a> and <a href="../practice/p97-laptop-board-short-isolation.html">P97</a>, welding sets in <a href="../welding/w00-start-here.html">the Welding book</a>, power tools in <a href="../practice/p197-inside-a-corded-power-tool.html">P197</a>.</p>
+
+    <h2 id="check-yourself">Check yourself</h2>
+    <details class="quiz"><summary>A board's input fuse is open. Why should you not just replace it and switch on?</summary><div class="answer"><p>A fuse opens because <strong>something drew too much current</strong>. Unless the cause was a one-off surge, the short is still there and the new fuse will blow, possibly taking more parts with it. Measure the rails and power switches for a short first, then power up current-limited.</p></div></details>
+    <details class="quiz"><summary>In the board, a resistor marked 4.7 kΩ reads 3.1 kΩ. Another, marked 1 kΩ, reads 2.6 kΩ. Which is suspect?</summary><div class="answer"><p>The <strong>1 kΩ one reading 2.6 kΩ</strong>. Parallel paths in the board can only make a reading lower, so a reading higher than marked means the resistor is open or has drifted. The 4.7 kΩ reading 3.1 kΩ may be perfectly good; lift a leg to be sure.</p></div></details>
+    <details class="quiz"><summary>You replace a shorted MOSFET in a power supply, switch on, and the new one fails at once. What did you miss?</summary><div class="answer"><p>The <strong>cause</strong>. Something killed the first MOSFET, often its gate driver, gate resistor or snubber, or a shorted part on its output. Test the parts around it before fitting the next one, and power up through a current limit or lamp limiter.</p></div></details>
+    <details class="quiz"><summary>With 1 A injected into a shorted rail, five capacitors along it, from the injection end, read 45, 33, 21, 21 and 21 mV. Where is the short?</summary><div class="answer"><p>At the <strong>third capacitor</strong>, the first to read 21 mV. Readings fall while current flows along the track towards the short, then stop falling beyond it, because no current flows past the short. The 21 mV is the drop across the short itself and its ground path.</p></div></details>
+    <details class="quiz"><summary>Why use about 1 V, not the rail's normal 5 V, when feeding a shorted rail to find a hot part?</summary><div class="answer"><p>So that <strong>healthy chips on the rail stay off</strong> and do not run partly powered or warm up themselves. At 1 V only the short conducts much, so it is the part that heats.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I follow the seven steps in order and record each one.</span></li>
+      <li><input type="checkbox"><span>I discharge and measure big capacitors before touching a board.</span></li>
+      <li><input type="checkbox"><span>I can test resistors, diodes, transistors and MOSFETs in the board and know when to lift a leg.</span></li>
+      <li><input type="checkbox"><span>I can find a shorted part by heat and by millivolts.</span></li>
+      <li><input type="checkbox"><span>I look for what killed a part before I replace it.</span></li>
+    </ul>
+  </main>
+</div>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-draw"></script>
+</body>
+</html>
