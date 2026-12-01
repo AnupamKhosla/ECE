@@ -49,17 +49,108 @@ python3 plan.py local-samples.csv</code></pre>
 
     <h2>Find the boundaries where each result changes</h2>
     <ol class="steps">
-      <li>Check the empty scene first. The straight interpolation completes with fraction 1.000 and ends at base Y ≈ 0.280 m.</li>
-      <li>Add the fixture as a scene diff and read its ID back. Check the start, the goal configuration from the first run and the middle state from the former line. The middle produces contact with the hand and link 7 even though both end states still pass.</li>
+      <li>Check the empty scene first. The <a href="../theory/t69-robot-paths-collisions-and-planning-scenes.html#ask-separately-for-a-straight-move-and-for-a-detour">straight interpolation</a> completes with fraction 1.000 and ends at base Y ≈ 0.280 m.</li>
+      <li>Add the fixture as a <a href="../theory/t69-robot-paths-collisions-and-planning-scenes.html#define-the-start-goal-and-modeled-world">scene diff</a> and read its ID back. Check the start, the goal configuration from the first run and the middle state from the former line. The middle produces contact with the hand and link 7 even though both end states still pass.</li>
       <li>Run the straight request with collision checks again. The service reports code 1 alongside fraction 0.034 and stops near Y = 0.0097 m. Almost all the requested move remains. A successful service calculation can return a usable prefix for diagnosis.</li>
       <li>Plan to the same goal configuration with RRTConnect and compare the timed solution. In the recorded 61-point example it reaches Y ≈ 0.280 m in 5.94 s. The empty-scene straight result took 2.10 s. The fixture is then removed and the full straight path returns.</li>
     </ol>
     <p>The CSV checks the returned sample configurations with the planner’s state-validity service while each scene is active. The script labels a returned failed route <code>rejected_rrtconnect</code>. A valid recorded sample count and an accepted joint goal do not establish the clearance of a physical tool. <a href="https://github.com/moveit/moveit_msgs/blob/ros2/srv/GetCartesianPath.srv">MoveIt · Cartesian path service fields</a>.</p>
+    <div class="widget" id="p166-w">
+      <span class="label">Interactive · The four recorded routes, flange position</span>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.3em 1em;align-items:end">
+        <label>Route <select id="p166-p" style="display:block;margin-top:4px;width:100%;max-width:none">
+          <option value="clear_cartesian">Empty scene, straight request</option>
+          <option value="blocked_cartesian">Fixture, straight request</option>
+          <option value="fixture_rrtconnect" selected>Fixture, RRTConnect detour</option>
+          <option value="rejected_rrtconnect">Fixture, edge_fraction 0.01, rejected</option>
+        </select></label>
+        <label>Sample <input type="range" id="p166-i" min="0" max="60" value="0" step="1" style="display:block;width:100%"></label>
+      </div>
+      <svg id="p166-g" viewBox="0 0 640 262" role="img" aria-label="Top view and side view of the selected route's flange samples, with the 50 by 50 by 80 millimetre fixture box and the requested straight line." style="margin-top:.6em"></svg>
+      <div class="readings" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+        <div><small>Samples · duration</small><span class="out" id="p166-o1">–</span></div>
+        <div><small>Flange Y first → last, m</small><span class="out" id="p166-o2">–</span></div>
+        <div><small>Share of the 0.28 m move</small><span class="out" id="p166-o3">–</span></div>
+        <div><small>Largest X · Z drift, mm</small><span class="out" id="p166-o4">–</span></div>
+        <div><small>Invalid samples (red dots)</small><span class="out" id="p166-o5">–</span></div>
+        <div><small>This sample · time</small><span class="out" id="p166-o6">–</span></div>
+      </div>
+      <p id="p166-v"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var D = {"clear_cartesian":[[0.0,0.30702,-0.0,0.59027,1],[0.1,0.307033,0.001478,0.590275,1],[0.2,0.307046,0.005913,0.590281,1],[0.3,0.307046,0.013304,0.590281,1],[0.4,0.307046,0.023653,0.590281,1],[0.5,0.307046,0.036964,0.590281,1],[0.6,0.307046,0.053241,0.590281,1],[0.7,0.307046,0.072384,0.590281,1],[0.8,0.307046,0.093356,0.590281,1],[0.9,0.307046,0.115283,0.590281,1],[1.0,0.307046,0.137824,0.590281,1],[1.1,0.307046,0.16083,0.590281,1],[1.2,0.307046,0.184214,0.59028,1],[1.3,0.307046,0.206046,0.590279,1],[1.4,0.307046,0.224799,0.590278,1],[1.5,0.307046,0.240499,0.590278,1],[1.6,0.307046,0.253212,0.590277,1],[1.7,0.307046,0.263179,0.590276,1],[1.8,0.307046,0.270678,0.590275,1],[1.9,0.307046,0.275902,0.590274,1],[2.0,0.307029,0.278997,0.590271,1],[2.0979,0.30702,0.28,0.59027,1]],"blocked_cartesian":[[0.0,0.30702,-0.0,0.59027,1],[0.1,0.307033,0.001478,0.590275,1],[0.2,0.307045,0.005803,0.59028,1],[0.3,0.307025,0.009097,0.590272,1],[0.3614,0.30702,0.009655,0.59027,1]],"fixture_rrtconnect":[[0.0,0.30702,-0.0,0.59027,1],[0.1,0.306949,-0.000209,0.591666,1],[0.2,0.306711,-0.000831,0.595866,1],[0.3,0.30623,-0.001843,0.602892,1],[0.4,0.30538,-0.003204,0.612743,1],[0.5,0.304395,-0.004419,0.621996,1],[0.6,0.303602,-0.005228,0.628435,1],[0.7,0.303202,-0.004477,0.633938,1],[0.8,0.302914,-0.001659,0.641809,1],[0.9,0.302228,0.002453,0.653016,1],[1.0,0.300845,0.007965,0.667594,1],[1.1,0.29836,0.01499,0.685566,1],[1.2,0.294256,0.02363,0.706926,1],[1.3,0.288316,0.033329,0.730172,1],[1.4,0.2808,0.043234,0.753335,1],[1.5,0.27168,0.053227,0.776322,1],[1.6,0.260938,0.063189,0.799043,1],[1.7,0.248571,0.072997,0.821409,1],[1.8,0.234587,0.082525,0.843335,1],[1.9,0.219008,0.091645,0.864733,1],[2.0,0.20187,0.100229,0.885519,1],[2.1,0.183222,0.108152,0.905612,1],[2.2,0.163127,0.115288,0.924933,1],[2.3,0.141661,0.121516,0.943406,1],[2.4,0.119366,0.126629,0.960628,1],[2.5,0.099032,0.130196,0.974849,1],[2.6,0.081514,0.132488,0.986102,1],[2.7,0.067178,0.133852,0.994688,1],[2.8,0.056285,0.13459,1.000863,1],[2.9,0.049011,0.134942,1.004827,1],[3.0,0.045459,0.13508,1.006717,1],[3.1,0.044767,0.136397,1.006943,1],[3.2,0.047141,0.137859,1.005516,1],[3.3,0.052632,0.141096,1.002164,1],[3.4,0.061175,0.146106,0.996757,1],[3.5,0.072643,0.152784,0.989121,1],[3.6,0.086856,0.160982,0.979028,1],[3.7,0.103571,0.170514,0.966213,1],[3.8,0.122356,0.181088,0.950485,1],[3.9,0.140995,0.191435,0.933348,1],[4.0,0.158723,0.201146,0.915455,1],[4.1,0.175507,0.210224,0.896884,1],[4.2,0.191317,0.218676,0.877713,1],[4.3,0.20613,0.226513,0.858021,1],[4.4,0.219929,0.233745,0.837886,1],[4.5,0.232701,0.240387,0.817387,1],[4.6,0.244441,0.246456,0.796601,1],[4.7,0.255145,0.25197,0.775603,1],[4.8,0.264819,0.256948,0.754467,1],[4.9,0.273472,0.261412,0.733263,1],[5.0,0.281117,0.265384,0.712062,1],[5.1,0.287773,0.268886,0.690927,1],[5.2,0.293463,0.271942,0.669922,1],[5.3,0.298109,0.274517,0.649608,1],[5.4,0.30143,0.276437,0.632207,1],[5.5,0.303709,0.277825,0.617919,1],[5.6,0.30522,0.2788,0.606669,1],[5.7,0.306173,0.279453,0.598389,1],[5.8,0.306719,0.279848,0.593019,1],[5.9,0.306954,0.280024,0.590517,1],[5.9378,0.306973,0.280038,0.590314,1]],"rejected_rrtconnect":[[0.0,0.30702,-0.0,0.59027,1],[0.1,0.307713,-0.000628,0.590851,1],[0.2,0.30979,-0.002539,0.592592,1],[0.3,0.313234,-0.005812,0.595484,1],[0.4,0.318017,-0.010578,0.599513,1],[0.5,0.32409,-0.017021,0.604653,1],[0.6,0.331375,-0.025368,0.610868,1],[0.7,0.339758,-0.035891,0.618106,1],[0.8,0.349071,-0.048893,0.626301,1],[0.9,0.359082,-0.064697,0.635365,1],[1.0,0.369478,-0.083627,0.645191,1],[1.1,0.379388,-0.104876,0.655168,1],[1.2,0.388114,-0.127349,0.66476,1],[1.3,0.395542,-0.150885,0.673966,1],[1.4,0.401575,-0.175309,0.682795,1],[1.5,0.406136,-0.200436,0.691266,1],[1.6,0.409169,-0.226068,0.699404,1],[1.7,0.410645,-0.252003,0.707243,1],[1.8,0.410558,-0.278035,0.714821,1],[1.9,0.408927,-0.303958,0.722181,1],[2.0,0.405799,-0.329571,0.729367,1],[2.1,0.401245,-0.354678,0.736427,1],[2.2,0.39536,-0.379097,0.743402,1],[2.3,0.388262,-0.402654,0.750336,1],[2.4,0.380092,-0.425195,0.757263,1],[2.5,0.371456,-0.44559,0.763882,1],[2.6,0.363145,-0.462873,0.76984,1],[2.7,0.355445,-0.477315,0.775131,1],[2.8,0.34856,-0.48919,0.779747,1],[2.9,0.34262,-0.498762,0.783675,1],[3.0,0.337706,-0.506265,0.786903,1],[3.1,0.33386,-0.511895,0.789424,1],[3.2,0.331102,-0.515812,0.791232,1],[3.3,0.329443,-0.518128,0.792325,1],[3.4,0.330399,-0.51874,0.792903,1],[3.5,0.334359,-0.517457,0.792907,1],[3.6,0.338353,-0.515281,0.792383,1],[3.7,0.341707,-0.512584,0.791456,1],[3.8,0.347607,-0.507586,0.789768,1],[3.9,0.356224,-0.499961,0.787326,1],[4.0,0.367441,-0.489424,0.784187,1],[4.1,0.381077,-0.475605,0.780416,1],[4.2,0.396857,-0.458063,0.776091,1],[4.3,0.41439,-0.436305,0.771292,1],[4.4,0.433028,-0.409977,0.766122,1],[4.5,0.450651,-0.381162,0.761056,1],[4.6,0.46651,-0.350765,0.756193,1],[4.7,0.480441,-0.318959,0.751474,1],[4.8,0.492304,-0.285935,0.746836,1],[4.9,0.501978,-0.251897,0.742212,1],[5.0,0.509368,-0.217064,0.737533,1],[5.1,0.514405,-0.18166,0.732732,1],[5.2,0.517043,-0.145916,0.72774,1],[5.3,0.517265,-0.11007,0.722493,1],[5.4,0.515078,-0.074357,0.716928,1],[5.5,0.510518,-0.039012,0.710986,1],[5.6,0.503643,-0.004264,0.704614,1],[5.7,0.494538,0.029664,0.697765,1],[5.8,0.483309,0.062561,0.690399,1],[5.9,0.470085,0.094227,0.682485,1],[6.0,0.455013,0.124476,0.673997,1],[6.1,0.438258,0.15314,0.664921,1],[6.2,0.42,0.180069,0.655252,1],[6.3,0.400437,0.205124,0.644996,1],[6.4,0.381223,0.226678,0.634929,1],[6.5,0.363845,0.243991,0.625774,0],[6.6,0.348664,0.257635,0.617706,0],[6.7,0.335636,0.267497,0.610282,1],[6.8,0.324824,0.273553,0.603273,1],[6.9,0.31658,0.276811,0.597345,1],[7.0,0.310918,0.278745,0.593171,1],[7.1,0.307779,0.279753,0.590842,1],[7.1759,0.307063,0.279976,0.59031,1]]};
+      var BOX = { x: [0.282, 0.332], y: [0.115, 0.165], z: [0.55, 0.63] };
+      function fm(x, d) { var r = +x.toFixed(d); if (r === 0) r = 0; return r.toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d }).replace('-', '−'); }
+      function tx(x, y, t, c, a) { return '<text class="t t-small' + (c ? ' ' + c : '') + '" x="' + x + '" y="' + y + '"' + (a ? ' text-anchor="' + a + '"' : '') + '>' + t + '</text>'; }
+      var Y0 = -0.6, Y1 = 0.35, PW = 290, K = PW / (Y1 - Y0);
+      var PAN = [{ x0: 30, v: 1, lo: 0, hi: 0.55, name: 'Top view: base X against Y' }, { x0: 340, v: 3, lo: 0.5, hi: 1.05, name: 'Side view: base Z against Y' }];
+      function upd() {
+        var key = g('p166-p').value, pts = D[key], sl = g('p166-i');
+        sl.max = pts.length - 1; if (+sl.value > pts.length - 1) sl.value = pts.length - 1;
+        var i = +sl.value, c = pts[i], o = '';
+        PAN.forEach(function (p) {
+          var top = 30, bot = top + (p.hi - p.lo) * K;
+          var sx = function (y) { return (p.x0 + (y - Y0) * K).toFixed(1); }, sy = function (v) { return (bot - (v - p.lo) * K).toFixed(1); };
+          o += '<rect class="f-wash s-line" x="' + p.x0 + '" y="' + top + '" width="' + PW + '" height="' + (bot - top).toFixed(1) + '" style="stroke-width:1"/>' + tx(p.x0, top - 8, p.name, 't-bold');
+          for (var yy = -0.5; yy <= 0.31; yy += 0.25) o += '<path class="s-line" d="M' + sx(yy) + ' ' + bot.toFixed(1) + ' V' + (bot + 4).toFixed(1) + '" style="stroke-width:1"/>' + tx(sx(yy), (bot + 16).toFixed(1), fm(yy, 2), '', 'middle');
+          o += tx(p.x0 + PW, (bot + 30).toFixed(1), 'Y, m', '', 'end');
+          [p.lo + 0.05, p.lo + 0.25, p.lo + 0.45].forEach(function (v) { o += tx(p.x0 + 4, (+sy(v) + 4).toFixed(1), fm(v, 2), ''); });
+          o += tx(p.x0 + 40, top + 14, p.v === 1 ? 'X, m' : 'Z, m');
+          var bv = p.v === 1 ? BOX.x : BOX.z;
+          o += '<rect class="f-red" x="' + sx(BOX.y[0]) + '" y="' + sy(bv[1]) + '" width="' + ((BOX.y[1] - BOX.y[0]) * K).toFixed(1) + '" height="' + ((bv[1] - bv[0]) * K).toFixed(1) + '" style="fill-opacity:.45"/>';
+          o += '<path class="s-line" d="M' + sx(0) + ' ' + sy(pts[0][p.v]) + ' L' + sx(0.28) + ' ' + sy(pts[0][p.v]) + '" style="stroke-width:1;stroke-dasharray:4 3"/>';
+          o += '<polyline class="s-blue" points="' + pts.map(function (q) { return sx(q[2]) + ',' + sy(q[p.v]); }).join(' ') + '" style="fill:none;stroke-width:1.6"/>';
+          pts.forEach(function (q) { o += '<circle class="' + (q[4] ? 'f-blue' : 'f-red') + '" cx="' + sx(q[2]) + '" cy="' + sy(q[p.v]) + '" r="' + (q[4] ? 2 : 4) + '"/>'; });
+          o += '<circle class="s-line" cx="' + sx(c[2]) + '" cy="' + sy(c[p.v]) + '" r="7" style="fill:none;stroke-width:2"/>';
+          o += '<circle class="f-green" cx="' + sx(0.28) + '" cy="' + sy(pts[0][p.v]) + '" r="4"/>';
+        });
+        o += tx(30, 252, 'Dashed: the requested straight line. Green: the goal. Red box: the fixture. Red dots: invalid samples.', '');
+        g('p166-g').innerHTML = o;
+        var last = pts[pts.length - 1], y0 = pts[0][2];
+        var dx = Math.max.apply(null, pts.map(function (q) { return Math.abs(q[1] - pts[0][1]); })), dz = Math.max.apply(null, pts.map(function (q) { return Math.abs(q[3] - pts[0][3]); }));
+        var bad = pts.map(function (q, k) { return q[4] ? null : k; }).filter(function (k) { return k !== null; });
+        g('p166-o1').textContent = pts.length + ' · ' + fm(last[0], 2) + ' s';
+        g('p166-o2').textContent = fm(y0, 3) + ' → ' + fm(last[2], 3);
+        var frac = (last[2] - y0) / 0.28; g('p166-o3').textContent = fm(frac * 100, 1) + '%'; g('p166-o3').style.color = frac > 0.999 ? 'var(--green)' : 'var(--red)';
+        g('p166-o4').textContent = fm(dx * 1000, 1) + ' · ' + fm(dz * 1000, 1);
+        g('p166-o5').textContent = bad.length ? bad.join(', ') : 'none'; g('p166-o5').style.color = bad.length ? 'var(--red)' : 'var(--green)';
+        g('p166-o6').textContent = i + ' · ' + fm(c[0], 2) + ' s'; g('p166-o6').style.color = c[4] ? '' : 'var(--red)';
+        var T = {
+          clear_cartesian: 'Empty scene: the straight request completes, from Y 0 to 0.280 m in ' + fm(last[0], 2) + ' s, with X and Z within ' + fm(Math.max(dx, dz) * 1000, 2) + ' mm of the start. That is the reference straight move.',
+          blocked_cartesian: 'With the fixture, the same straight request stops after ' + pts.length + ' samples at Y ' + fm(last[2], 4) + ' m, ' + fm(frac * 100, 1) + '% of the move. The service call succeeded; the fraction tells you the path did not.',
+          fixture_rrtconnect: 'The detour reaches the goal at Y ' + fm(last[2], 3) + ' m in ' + fm(last[0], 2) + ' s, ' + fm(last[0] / D.clear_cartesian[D.clear_cartesian.length - 1][0], 1) + ' times the straight move’s time. The flange swings ' + fm(dx * 1000, 0) + ' mm in X and rises ' + fm(dz * 1000, 0) + ' mm in Z to pass the fixture. Every recorded sample is valid; only the flange is drawn, not the hand.',
+          rejected_rrtconnect: 'This detour swings to Y ' + fm(Math.min.apply(null, pts.map(function (q) { return q[2]; })), 3) + ' m and reaches the goal, but samples ' + bad.join(' and ') + ' collide after time parameterization, so ValidateSolution rejected it with code 99999. At sample ' + bad[0] + ' the flange point itself is ' + fm((pts[bad[0]][2] - BOX.y[1]) * 1000, 0) + ' mm past the box in Y and ' + fm((pts[bad[0]][1] - BOX.x[1]) * 1000, 0) + ' mm beyond it in X, so the contact is with the hand or a link around it, which a flange trace cannot show.'
+        };
+        g('p166-v').textContent = T[key];
+      }
+      g('p166-p').addEventListener('change', function () { g('p166-i').value = 0; upd(); });
+      g('p166-i').addEventListener('input', upd); upd();
+    })();
+    </script>
 
     <h2>Inspect a route rejected after time parameterization</h2>
-    <p>Stop your simulation launch with Ctrl+C and rerun it with <code>edge_fraction:=0.01</code>. The default 0.001 requests a finer OMPL edge sampling interval for the Panda group. Try several independent runs with each setting. With the larger interval, one observed detour returned 73 points and error code 99999. The pipeline log showed <code>ValidateSolution</code> rejecting it after time parameterization. In that file, samples 65 and 66 collide.</p>
+    <p>Stop your simulation launch with Ctrl+C and rerun it with <code>edge_fraction:=0.01</code>. The default 0.001 requests a finer OMPL edge sampling interval for the Panda group. Try several independent runs with each setting. With the larger interval, one observed detour returned 73 points and error code 99999. The pipeline log showed <code>ValidateSolution</code> rejecting it after <a href="../theory/t69-robot-paths-collisions-and-planning-scenes.html#check-motion-between-samples-and-after-retiming">time parameterization</a>. In that file, samples 65 and 66 collide.</p>
     <p>Keep the fixture, frame and start fixed when comparing runs. The planner samples alternative paths, so a pass or fail on one pair of runs cannot isolate the cause. A path can cut close to a collision boundary after interpolation or retiming. Compare the final validation evidence, point locations and configured checks before changing the target geometry or tuning. <a href="https://moveit.picknik.ai/main/doc/examples/time_parameterization/time_parameterization_tutorial.html">MoveIt · Trajectory time processing</a>.</p>
     <details class="quiz"><summary>What evidence clears the transfer in this exercise?</summary><div class="answer"><p>Use a response that accepts the full intended motion, with valid final states and verified scene contents. For a straight process move require completion of the required segment and its orientation and approach constraints. For a joint-space transfer compare the actual swept path, tool state and final trajectory checks. Keep lead-in and transfer motions separate when the approach must stay straight.</p></div></details>
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>What fraction of the requested 0.28 m did the blocked straight request cover?</summary><div class="answer"><p>0.00966 ÷ 0.28 ≈ <strong>0.034</strong>, matching the reported fraction. The remaining 96.6% was never planned.</p></div></details>
+    <details class="quiz"><summary>How much longer is the timed detour than the empty-scene straight move?</summary><div class="answer"><p>5.94 − 2.10 = <strong>3.84 s longer</strong>, about 2.8 times. Check whether the cycle can afford that before choosing it.</p></div></details>
+    <details class="quiz"><summary>How high does the flange rise on the valid detour?</summary><div class="answer"><p>From Z 0.590 m to 1.007 m, <strong>about 0.42 m</strong>. Check that space for other equipment and people before accepting the route.</p></div></details>
+    <details class="quiz"><summary>How can a route pass the planner and still fail ValidateSolution?</summary><div class="answer"><p>Time parameterization changes the samples that are finally checked. <strong>A path that grazed the fixture between the planner’s checks</strong> can produce a timed sample inside it.</p></div></details>
+    <details class="quiz"><summary>The real gripper reaches 120 mm beyond <code>panda_link8</code>. What must change before trusting these results?</summary><div class="answer"><p>Add <strong>the tool’s frame and collision geometry</strong> to the model, express the target at the tool point and plan again.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I check the scene contents and object IDs before trusting a plan.</span></li>
+      <li><input type="checkbox"><span>I read the Cartesian fraction and end point, not only the service code.</span></li>
+      <li><input type="checkbox"><span>I check that the other axes stay constant on a straight move.</span></li>
+      <li><input type="checkbox"><span>I compare a straight request with a joint-space detour to the same goal.</span></li>
+      <li><input type="checkbox"><span>I locate where a timed path fails validation and keep that evidence.</span></li>
+      <li><input type="checkbox"><span>I keep the flange frame and the real tool frame separate.</span></li>
+    </ul>
+
     <a class="crosslink" href="p160-debug-a-joint-trajectory-controller.html">P160 · Compare planning acceptance with mock controller execution</a>
   </main>
 </div>
