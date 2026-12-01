@@ -237,8 +237,18 @@
   deadline calculator), P155 (decision-rule drawing, stop classifier, restart checker), P160 (feedback-path
   drawing, plot of the measured runs), P161 (state diagram from station.st, replay stepper, wrap calculator), P162
   (journal rules drawing, in-page port of journal.py with injected exits) and P177 (two-histories timeline,
-  observed-trace stepper). Next: P170, P173 and P176 (no questions yet), then P146, P150, P158, P163–P168, P172
-  and P178.
+  observed-trace stepper). Also done 1 Dec: P170 (to-scale crossing drawing, crossing calculator), P173 (harness
+  drawing, plot of the three emulator runs), P176 (shutter timing drawing, exposure calculator), P146 (payload
+  drawing, rate and payback calculator, cycle-trace plot), P150 (TF timing drawing, trace checker, plot of the
+  measured pause), P158 (cell-by-cell map viewer, save-and-reload drawing), P163 (current-path drawing, clamp
+  release calculator), P164 (swapped-pairing drawing, rotation spread checker), P165 (pilot timeline plot, an
+  in-page port of summarize.py with the page's challenge edits), P166 (viewer of the four recorded MoveIt routes),
+  P167 (current-path drawing, braking simulator ported from the netlist, matching its ngspice results), P168
+  (bounded-copy drawing, trace predictor, CSV checker with the program's assertions), P172 (sampling-circuit
+  drawing, acquisition calculator matching the ngspice table) and P178 (fixture drawing, gauge-study viewer that
+  reproduces fixture_study.py with an adjustable guard band). Still open in Part J: P138 has no drawing or widget,
+  and P139, P140, P142, P144, P156, P157 and P159 have no questions yet. A scan on 1 Dec found 51 practice pages
+  with no drawing or widget, mostly in Parts D–H and K (phone, laptop, telecom and blower pages).
 
 ## A beginner tutorial to follow from the start, with clickable parts (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov, after starting P01 as a first-time reader: P01 says "Start with a meter and one AA or AAA cell. Add a
