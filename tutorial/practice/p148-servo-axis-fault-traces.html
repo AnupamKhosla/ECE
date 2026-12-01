@@ -26,7 +26,13 @@
     </figure>
 
     <p class="course-video"><b>Watch.</b> Open ABB’s Signal Analyzer tutorial. Identify the controller signals captured and the time reference before comparing the trace with the exercise. <a href="https://www.abb.com/global/en/areas/robotics/products/software/robotstudio-suite/robotstudio-tutorials">ABB Robotics · RobotStudio tutorial videos</a>.</p>
-    <p>A servo drive can compare the commanded axis position with motor feedback scaled into engineering units. The sign convention here is command minus encoder feedback. The tool can differ further because of deflection, backlash or a loose coupling downstream of that encoder. With a motor-side encoder, 5 motor turns per screw turn and a screw lead of 10 mm per turn, one motor revolution represents 2 mm. Twenty-five forward motor turns nominally give 50 mm. An external scale or dial indicator gives a separate position measurement.</p>
+    <p>A <a href="../theory/t61-servo-dynamics-and-axis-sizing.html#trace-the-three-servo-loops">servo drive</a> can compare the commanded axis position with motor feedback scaled into engineering units. The sign convention here is command minus encoder feedback. The tool can differ further because of deflection, backlash or a loose coupling downstream of that encoder. With a motor-side encoder, 5 motor turns per screw turn and a screw lead of 10 mm per turn, one motor revolution represents 2 mm. Twenty-five forward motor turns nominally give 50 mm. An external scale or dial indicator gives a separate position measurement.</p>
+    <figure>
+      <svg viewBox="0 0 780 292" role="img" aria-label="The drive train: command, drive, motor with its encoder, a 5 to 1 gear and a screw with a 10 millimetre lead moving the tool, with a dial or scale on the tool. One motor revolution is 2 millimetres at the tool, so 25 turns give 50 millimetres. The drive following error spans command to encoder; the downstream error spans encoder to the independent tool reading. An effort limit shows in the first span; backlash, a loose coupling or deflection show only in the second. With an invalid encoder neither can be computed.">
+        <rect class="f-panel s-line" x="20" y="40" width="118" height="60" rx="6" style="stroke-width:1.3"/><text class="t t-small t-bold" x="79" y="60" text-anchor="middle">Command</text><text class="t t-small" x="79" y="76" text-anchor="middle">position</text><text class="t t-small" x="79" y="91" text-anchor="middle">from the profile</text><path class="s-line" d="M138 70 H145" style="stroke-width:1.3"/><path class="f-ink" d="M152 70 l-7 -4 v8 Z"/><rect class="f-panel s-line" x="152" y="40" width="118" height="60" rx="6" style="stroke-width:1.3"/><text class="t t-small t-bold" x="211" y="60" text-anchor="middle">Drive</text><text class="t t-small" x="211" y="76" text-anchor="middle">closes the</text><text class="t t-small" x="211" y="91" text-anchor="middle">position loop</text><path class="s-line" d="M270 70 H277" style="stroke-width:1.3"/><path class="f-ink" d="M284 70 l-7 -4 v8 Z"/><rect class="f-panel s-line" x="284" y="40" width="118" height="60" rx="6" style="stroke-width:1.3"/><text class="t t-small t-bold" x="343" y="60" text-anchor="middle">Motor + encoder</text><text class="t t-small" x="343" y="76" text-anchor="middle">1 rev = 2 mm</text><text class="t t-small" x="343" y="91" text-anchor="middle">at the tool</text><path class="s-line" d="M402 70 H409" style="stroke-width:1.3"/><path class="f-ink" d="M416 70 l-7 -4 v8 Z"/><rect class="f-panel s-line" x="416" y="40" width="118" height="60" rx="6" style="stroke-width:1.3"/><text class="t t-small t-bold" x="475" y="60" text-anchor="middle">Gear 5 : 1</text><text class="t t-small" x="475" y="76" text-anchor="middle">5 motor turns</text><text class="t t-small" x="475" y="91" text-anchor="middle">per screw turn</text><path class="s-line" d="M534 70 H541" style="stroke-width:1.3"/><path class="f-ink" d="M548 70 l-7 -4 v8 Z"/><rect class="f-panel s-line" x="548" y="40" width="118" height="60" rx="6" style="stroke-width:1.3"/><text class="t t-small t-bold" x="607" y="60" text-anchor="middle">Screw + nut</text><text class="t t-small" x="607" y="76" text-anchor="middle">10 mm lead</text><text class="t t-small" x="607" y="91" text-anchor="middle">→ tool</text><path class="s-line" d="M343 100 V118 H211 V106" fill="none" style="stroke-width:1.2;stroke-dasharray:4 3"/><path class="f-ink" d="M211 100 l-4 8 h8 Z"/><text class="t t-small" x="277" y="132" text-anchor="middle">encoder feedback</text><rect class="f-wash s-line" x="680" y="40" width="80" height="60" rx="6" style="stroke-width:1.3"/><text class="t t-small t-bold" x="720" y="60" text-anchor="middle">Dial or</text><text class="t t-small" x="720" y="76" text-anchor="middle">scale on</text><text class="t t-small" x="720" y="91" text-anchor="middle">the tool</text><path class="s-line" d="M666 70 H680" style="stroke-width:1.2;stroke-dasharray:3 2"/><path class="s-blue" d="M79 152 V160 H343 V152" fill="none" style="stroke-width:2"/><text class="t t-small t-blue" x="211" y="178" text-anchor="middle">drive following error = command − encoder</text><path class="s-red" d="M343 196 V204 H720 V196" fill="none" style="stroke-width:2"/><text class="t t-small t-red" x="531" y="222" text-anchor="middle">downstream error = encoder − independent tool position</text><text class="t t-small" x="20" y="250">An effort limit shows in the first span: the motor cannot follow.</text><text class="t t-small" x="20" y="266">Backlash, a loose coupling or deflection show only in the second.</text><text class="t t-small" x="20" y="282">Invalid encoder: neither span can be computed, and the tool reading alone cannot close the job.</text><text class="t t-small t-bold" x="20" y="24">25 motor turns × 2 mm = 50 mm of nominal tool travel</text>
+      </svg>
+      <figcaption>Figure 1. Where each error is measured. Each span catches a different fault, so compute both on the same time base. Drawn for explanation.</figcaption>
+    </figure>
     <div class="formula">Drive following error = commanded position − encoder-based position<br>Downstream error = encoder-based position − independent tool position</div>
     <p>Check the encoder’s validity before calculating either value. A quality flag may go bad while the displayed old position remains. The drive’s current or torque estimate indicates effort, subject to the motor configuration and units. The training trace shows the percentage of the configured torque limit. A reading of 100% marks saturation in this trace. Consult the exact axis model for fault thresholds and response. <a href="https://literature.rockwellautomation.com/idc/groups/literature/documents/um/motion-um001_-en-p.pdf">Rockwell Automation · Position feedback and position-error tolerance</a>.</p>
 
@@ -38,6 +44,57 @@
       <li>Compare A and B during outward travel. Find the first sample where B reaches the torque limit, and note whether following error rises or falls afterwards. Compare C on reversal and D during invalid feedback.</li>
       <li>The training tolerance is ±0.5 mm at the endpoint after settling. Identify which runs can support a position acceptance decision. For B and C, state the smallest diagnostic step that would distinguish two plausible mechanical causes.</li>
     </ol>
+    <div class="widget" id="p148-w">
+      <span class="label">Interactive · Plot the service traces</span>
+      <p style="margin:.2em 0 .4em">The same rows as the download. Plot each run, then work out the diagnoses yourself before opening the answers below.</p>
+      <label>Run <select id="p148-r" style="display:block;margin-top:4px;max-width:220px"><option>A</option><option>B</option><option>C</option><option>D</option></select></label>
+      <svg viewBox="0 0 620 310" id="p148-p" role="img" aria-label="Command, encoder-based and tool position against time, with torque as a percentage of the limit below." style="width:100%;height:auto;margin-top:6px"></svg>
+      <div class="table-wrap"><table id="p148-t"><thead><tr><th scope="col">t, ms</th><th scope="col">Command</th><th scope="col">Encoder</th><th scope="col">Tool</th><th scope="col">Torque</th><th scope="col">Drive error</th><th scope="col">Downstream error</th></tr></thead><tbody></tbody></table></div>
+      <div class="readings">
+        <div><small>Last sample: tool − command</small><span class="out" id="p148-e">–</span></div>
+        <div><small>First sample at 100 % torque</small><span class="out" id="p148-l">–</span></div>
+        <div><small>Feedback invalid from</small><span class="out" id="p148-i">–</span></div>
+      </div>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var D = {"A": [[0, 0.0, 0.0, 0.0, 12, true], [100, 5.0, 4.8, 4.8, 56, true], [200, 10.0, 9.8, 9.7, 45, true], [300, 15.0, 14.8, 14.7, 42, true], [400, 20.0, 19.8, 19.7, 40, true], [500, 25.0, 24.9, 24.8, 42, true], [650, 25.0, 24.9, 24.8, 12, true]], "B": [[0, 0.0, 0.0, 0.0, 12, true], [100, 5.0, 4.8, 4.8, 61, true], [200, 10.0, 9.6, 9.5, 80, true], [300, 15.0, 12.0, 11.9, 100, true], [400, 20.0, 12.8, 12.7, 100, true], [500, 25.0, 13.1, 13.0, 100, true], [650, 25.0, 13.1, 13.0, 16, true]], "C": [[0, 0.0, 0.0, 0.0, 13, true], [300, 15.0, 14.8, 14.7, 47, true], [500, 25.0, 24.9, 24.8, 43, true], [600, 25.0, 25.0, 24.8, 12, true], [650, 24.5, 24.6, 24.8, 28, true], [700, 24.0, 24.1, 24.8, 37, true], [800, 20.0, 20.1, 20.8, 41, true], [1250, 0.0, 0.1, 0.7, 12, true]], "D": [[0, 0.0, 0.0, 0.0, 13, true], [100, 5.0, 4.8, 4.8, 51, true], [200, 10.0, 9.7, 9.7, 42, true], [220, 11.0, null, 10.5, 22, false], [240, 11.0, null, 10.8, 0, false], [650, 11.0, null, 10.8, 0, false]]};
+      function f1(x) { return (Math.abs(x) < 0.05 ? 0 : x).toFixed(1).replace('-', '−'); }
+      function sg(x) { return (x > 0.04 ? '+' : '') + f1(x); }
+      function upd() {
+        var R = D[g('p148-r').value], tmax = R[R.length - 1][0], ymax = 30;
+        var X = function (t) { return 50 + t / tmax * 550; }, Y = function (v) { return 190 - v / ymax * 170; }, T = function (p) { return 300 - p / 100 * 70; };
+        var h = '<path class="s-line" d="M50 20 V190 H600 M50 230 V300 H600" style="stroke-width:1"/>';
+        [0, 10, 20, 30].forEach(function (v) { h += '<text class="t t-small" x="44" y="' + (Y(v) + 4) + '" text-anchor="end">' + v + '</text>'; });
+        h += '<text class="t t-small" x="44" y="' + (T(100) + 4) + '" text-anchor="end">100 %</text><text class="t t-small" x="44" y="304" text-anchor="end">0</text>';
+        h += '<path class="s-red" d="M50 ' + T(100) + ' H600" style="stroke-width:1;stroke-dasharray:4 3"/>';
+        h += '<text class="t t-small" x="600" y="208" text-anchor="end">' + tmax + ' ms</text><text class="t t-small" x="56" y="16">position, mm</text><text class="t t-small" x="56" y="226">torque, % of limit</text>';
+        function line(idx, cls, dash) {
+          var d = '', pen = false;
+          R.forEach(function (r) { var v = r[idx]; if (v === null) { pen = false; return; } d += (pen ? ' L' : ' M') + X(r[0]).toFixed(1) + ' ' + Y(v).toFixed(1); pen = true; });
+          return '<path class="' + cls + '" d="' + d + '" fill="none" style="stroke-width:2' + (dash ? ';stroke-dasharray:' + dash : '') + '"/>';
+        }
+        h += line(1, 's-line', '5 4') + line(2, 's-blue', '') + line(3, 's-red', '');
+        R.forEach(function (r) { h += '<circle class="f-ink" cx="' + X(r[0]).toFixed(1) + '" cy="' + Y(r[3]).toFixed(1) + '" r="2"/>'; });
+        var td = R.map(function (r, i) { return (i ? ' L' : 'M') + X(r[0]).toFixed(1) + ' ' + T(r[4]).toFixed(1); }).join('');
+        h += '<path class="s-line" d="' + td + '" fill="none" style="stroke-width:1.6"/>';
+        var inv = R.filter(function (r) { return !r[5]; });
+        if (inv.length) h += '<rect class="f-red" x="' + X(inv[0][0]).toFixed(1) + '" y="20" width="' + (X(tmax) - X(inv[0][0])).toFixed(1) + '" height="170" style="fill-opacity:.12"/><text class="t t-small t-red" x="' + (X(inv[0][0]) + 6).toFixed(1) + '" y="34">encoder invalid</text>';
+        h += '<path class="s-line" d="M60 204 h22" style="stroke-width:2;stroke-dasharray:5 4"/><text class="t t-small" x="86" y="208">command</text><path class="s-blue" d="M160 204 h22" style="stroke-width:2"/><text class="t t-small" x="186" y="208">encoder-based</text><path class="s-red" d="M290 204 h22" style="stroke-width:2"/><text class="t t-small" x="316" y="208">tool</text>';
+        g('p148-p').innerHTML = h;
+        g('p148-t').tBodies[0].innerHTML = R.map(function (r) {
+          var ok = r[5] && r[2] !== null;
+          return '<tr><td>' + r[0] + '</td><td>' + f1(r[1]) + '</td><td>' + (ok ? f1(r[2]) : '<span style="color:var(--red)">invalid</span>') + '</td><td>' + f1(r[3]) + '</td><td' + (r[4] >= 100 ? ' style="color:var(--red);font-weight:600"' : '') + '>' + r[4] + ' %</td><td>' + (ok ? sg(r[1] - r[2]) : '–') + '</td><td>' + (ok ? sg(r[2] - r[3]) : '–') + '</td></tr>';
+        }).join('');
+        var last = R[R.length - 1], lim = R.filter(function (r) { return r[4] >= 100; })[0];
+        g('p148-e').textContent = sg(last[3] - last[1]) + ' mm';
+        g('p148-l').textContent = lim ? lim[0] + ' ms' : 'never';
+        g('p148-i').textContent = inv.length ? inv[0][0] + ' ms' : 'valid throughout';
+      }
+      g('p148-r').addEventListener('change', upd); upd();
+    })();
+    </script>
     <details class="quiz"><summary>Check the four diagnoses</summary><div class="answer">
       <p><b>A.</b> At 500 ms, command is 25.0 mm, feedback 24.9 mm and measured tool 24.8 mm. The drive and downstream errors are each +0.1 mm. The settled tool is 0.2 mm short and meets the training tolerance.</p>
       <p><b>B.</b> At 300 ms the drive reaches its limit. At 400 ms the +7.2 mm following error is much larger than the +0.1 mm downstream error. The endpoint misses by 12.0 mm. Inspect the loaded path, baseline torque, brake status and load setting before changing gains or fault tolerances. An approved unloaded comparison can distinguish load-dependent effort from binding at a position.</p>
@@ -47,6 +104,22 @@
 
     <h2>Write the return-to-service record</h2>
     <p>Keep drive and motor model, scaling, gear or screw ratio, load, motion profile, trace channel units and software configuration. Record the original trace, change only the item supported by the diagnosis, then repeat both directions and a representative load. For real equipment follow the authorised isolation and stored-energy process, especially for gravity-loaded axes.</p>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>5 motor turns per screw turn and a 10 mm lead. How far does the tool move per motor revolution?</summary><div class="answer"><p><strong>2 mm</strong>, so 25 motor turns give 50 mm nominally.</p></div></details>
+    <details class="quiz"><summary>After the drive reaches 100 % of its torque limit, the following error keeps rising. What does that tell you?</summary><div class="answer"><p>The motor <strong>cannot follow</strong>: effort is the limit. Inspect the load path, brake and binding before changing gains or tolerances.</p></div></details>
+    <details class="quiz"><summary>On reversal the drive error is −0.1 mm and the downstream error −0.7 mm. Where is motion lost?</summary><div class="answer"><p><strong>After the encoder</strong>: play, a coupling or compliance between motor and tool.</p></div></details>
+    <details class="quiz"><summary>The encoder quality flag says invalid but the displayed position has not changed. Use it?</summary><div class="answer"><p><strong>No.</strong> Treat it as missing; an old value can stay on screen after feedback is lost.</p></div></details>
+    <details class="quiz"><summary>The diagnosis points at one cause. What do you change, and what do you repeat?</summary><div class="answer"><p>Change <strong>only that item</strong>, then repeat <strong>both directions</strong> and a representative load against the original trace.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I convert motor feedback to tool units from the gear ratio and lead.</span></li>
+      <li><input type="checkbox"><span>I compute both signed errors for valid rows only.</span></li>
+      <li><input type="checkbox"><span>I find the first torque-limit sample and see what the following error does after it.</span></li>
+      <li><input type="checkbox"><span>I compare both approach directions with an independent indicator.</span></li>
+      <li><input type="checkbox"><span>I record scaling, load, profile and channel units with the trace.</span></li>
+    </ul>
 
     <a class="crosslink" href="p146-robot-cell-acceptance.html">P146 · Tie the closing servo test to a production requirement</a>
   </main>
