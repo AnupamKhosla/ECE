@@ -22,3 +22,11 @@ a higher priority.
   example "P155 cycle ≤9.5 s" and "the pooled P155 hides B’s slow cycles". The wrong text was there from the commit
   that added these pages (5ed278b); how it arose is not recorded. Links to the P155 lesson were left unchanged.
 - Fixed and live on 1 Dec: every percentile use reads P95 again.
+
+## Widget drawings are too small to read on a phone (found while checking W04 and W10, 2026-12-01) — open
+- Not reported by the owner; found on 1 Dec at 11:10 IST by loading W10 and W04 in a 390 px wide frame. The widget
+  drawings shrink with the page, so their 12 px labels show at about 6–7 px. Nothing overflows the screen.
+- Scope: 154 of the site's 162 widget drawings, on 142 pages, are 500 or more units wide. The stylesheet has no
+  narrow-screen rule for widget drawings (`img,svg{max-width:100%}` only).
+- To do: fix it once in `tutorial/assets/style.css` (for example a minimum drawing width inside a sideways-scrolling
+  widget, or larger label text on narrow screens), then check a sample of pages at phone width before deploying.

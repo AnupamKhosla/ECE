@@ -42,6 +42,16 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
 - `image-preview.js/.css`: same-page photo enlargement for links with `data-image-preview` (loaded per page).
 - Colours: `theme.css` tokens, one accent per book family (`--found` Foundation, `--theory`, `--job` for the five
   job books, `--practice`, `--career`, `--tip` welding, `--ref`). `tests/theme.test.mjs` checks their contrast.
+- Widgets (checked 1 Dec 11:10 IST): every published chapter has an inline drawing or an interactive widget except
+  P00, P192, W00, W07 and C23 (route maps, a photo gallery, a manuals list and a career page). Each widget is
+  inline HTML plus a small script in the page itself, `<div class="widget" id="…">` with `<span class="label">`, no
+  shared widget library. Drawings use the stylesheet's SVG classes (`t-small`, `s-line`, `f-panel`, `f-green` …),
+  which follow the light/dark theme; text drawn on a coloured fill uses `f-panel` so it stays readable in both.
+  Widget drawings are hard to read on phones (docs/BUGS.md, open).
+- Self-check questions (`<details class="quiz">`) and a skills checklist are on every published chapter except C21,
+  a job list (scan 1 Dec 10:40 IST).
+- The page edits of 1 Dec were made by generator scripts in `tmp/build-*.py` (gitignored): each reads a page from a
+  named commit with `git show`, checks its anchor text appears once, inserts the widget and writes the page.
 
 ## Photos and videos
 - Local photos in `tutorial/assets/photos/` (credits are in each page's caption; `node tmp/photo-credits.mjs <file>`

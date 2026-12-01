@@ -257,6 +257,12 @@
   (imbalance force against speed), P181 (coil prediction and check), P48 (drawn circuit with a hidden-mistake trainer
   at the test pads), P31 (dipole sizer and antenna comparison), P60 (seven-case evidence trainer) and P133 (part
   ratings against running and start current). P00 (route map) and P192 (parts gallery with 30 photos) need none.
+  The welding book followed on 1 Dec: W08 (current-source characteristic against the load line), W09 (design-point
+  calculator), W10 (unit price split and quote check), W11 (lead milliohm screen), W12 (winding check against the core
+  data), W03 (ten-record cold-reading trainer), W04 (the 9 V switch lab drawn with live readings and a mystery part),
+  W05 (loaded voltage drop and duty-cycle calculators) and W06 (replacement-part trainer). W00 (route map), W07
+  (manuals list) and C23 (career page) need none. Every other chapter already had a drawing or widget. Open defect
+  found while checking them: widget drawings are hard to read on phones (docs/BUGS.md).
 
 ## A beginner tutorial to follow from the start, with clickable parts (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov, after starting P01 as a first-time reader: P01 says "Start with a meter and one AA or AAA cell. Add a
