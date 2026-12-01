@@ -21,6 +21,12 @@
 
     <h2>Separate the wire, the data and the units</h2>
     <p>Electrical transitions are the physical signal. Frames add structure such as identifiers and checks. An application then assigns names, units, byte order and timing to frame fields. A healthy Ethernet link does not prove a BMS point is mapped. A received CAN frame does not establish the value until its payload is decoded against the agreed mapping.</p>
+    <figure>
+      <svg viewBox="0 0 700 234" role="img" aria-label="Three layers of one CAN message. Wire: CANH and CANL waveforms, dominant at about 3.5 and 1.5 volts, recessive both about 2.5 volts; check 60 ohms across the unpowered pair, levels and noise. Frame: start of frame, ID 0x18F, DLC 2, data FA 00, CRC and ACK; check the expected ID, length and error counters. Meaning: DIST_MM equals 0x00FA times 0.1, 25.0 millimetres, bytes little-endian unsigned, sequence 4711, captured 10:00:00.120, arrived 10:00:00.135, quality good; check byte order, scale, units, sequence and age.">
+        <path class="s-red" fill="none" d="M110 45 V45 H150 V30 H190 V30 H230 V45 H270 V30 H310 V45 H350 V45 H390 V30 H430 V45 H470" style="stroke-width:2"/><path class="s-blue" fill="none" d="M110 45 V45 H150 V60 H190 V60 H230 V45 H270 V60 H310 V45 H350 V45 H390 V60 H430 V45 H470" style="stroke-width:2"/><text class="t t-small t-red t-bold" x="104" y="28" text-anchor="end">CANH</text><text class="t t-small t-blue t-bold" x="104" y="66" text-anchor="end">CANL</text><text class="t t-small" x="480" y="24">dominant: about 3.5 V and 1.5 V</text><text class="t t-small" x="480" y="40">recessive: both about 2.5 V</text><text class="t t-small t-accent t-bold" x="480" y="64">check: 60 Ω across the pair</text><text class="t t-small t-accent t-bold" x="480" y="80">unpowered, levels, noise</text><text class="t t-bold" x="8" y="50">1 wire</text><path class="s-line" d="M300 86 V100" style="stroke-width:1.5"/><path class="f-ink" d="M300 106 l-5 -9 h10 z"/><rect class="f-panel s-line" x="110" y="110" width="40" height="30" style="stroke-width:1.5"/><text class="t t-small t-bold" x="130.0" y="130" text-anchor="middle">SOF</text><rect class="f-panel s-line" x="150" y="110" width="90" height="30" style="stroke-width:1.5"/><text class="t t-small t-bold" x="195.0" y="130" text-anchor="middle">ID 0x18F</text><rect class="f-panel s-line" x="240" y="110" width="60" height="30" style="stroke-width:1.5"/><text class="t t-small t-bold" x="270.0" y="130" text-anchor="middle">DLC 2</text><rect class="f-accent-soft s-accent" x="300" y="110" width="100" height="30" style="stroke-width:1.5"/><text class="t t-small t-bold" x="350.0" y="130" text-anchor="middle">data FA 00</text><rect class="f-panel s-line" x="400" y="110" width="60" height="30" style="stroke-width:1.5"/><text class="t t-small t-bold" x="430.0" y="130" text-anchor="middle">CRC</text><rect class="f-panel s-line" x="460" y="110" width="50" height="30" style="stroke-width:1.5"/><text class="t t-small t-bold" x="485.0" y="130" text-anchor="middle">ACK</text><text class="t t-bold" x="8" y="130">2 frame</text><text class="t t-small t-accent t-bold" x="530" y="122">check: expected ID,</text><text class="t t-small t-accent t-bold" x="530" y="138">length, error counters</text><path class="s-line" d="M385 140 V160" style="stroke-width:1.5"/><path class="f-ink" d="M385 166 l-5 -9 h10 z"/><rect class="f-wash s-line" x="110" y="170" width="410" height="56" rx="5" style="stroke-width:1.5"/><text class="t t-small t-bold" x="120" y="190">DIST_MM = 0x00FA × 0.1 = 25.0 mm</text><text class="t t-small" x="120" y="208">bytes little-endian, unsigned · seq 4711</text><text class="t t-small" x="120" y="222">captured 10:00:00.120 · arrived 10:00:00.135 · good</text><text class="t t-bold" x="8" y="200">3 meaning</text><text class="t t-small t-accent t-bold" x="530" y="190">check: byte order, scale,</text><text class="t t-small t-accent t-bold" x="530" y="206">units, sequence, age</text>
+      </svg>
+      <figcaption>Figure 1. One value seen at three layers. A fault at each layer has its own check, and a pass at one layer says nothing about the next. The ID, data and mapping are an example; the bit pattern is schematic, not a real frame. Drawn for explanation.</figcaption>
+    </figure>
     <div class="photo-pair">
       <figure class="course-photo">
         <img src="../assets/photos/labs/can.jpg" width="658" height="960" loading="lazy" decoding="async" alt="Connector used for CAN on equipment at the European Southern Observatory">
@@ -42,7 +48,74 @@
 
     <h2>Measure clock offset and drift before joining traces</h2>
     <p>Two instruments observe the same hardware markers. Clock A records 2.000 and 62.000 s. Clock B records 2.020 and 62.032 s. B is 20 ms ahead at the first marker. Its interval is 60.012 s against A’s 60.000 s, a relative scale difference of 200 parts per million. At A = 32.000 s a linear model predicts B = 32.026 s. Subtracting only the first offset would still leave 6 ms of error at that point.</p>
+    <figure>
+      <svg viewBox="0 0 700 220" role="img" aria-label="Plot of clock B minus clock A, in milliseconds, against clock A in seconds. Marker 1 at A equals 2 seconds is plus 20 milliseconds; marker 2 at A equals 62 seconds is plus 32 milliseconds. A solid line through both rises 0.2 milliseconds per second, 200 parts per million. A dashed line at plus 20 milliseconds is the offset-only model. At A equals 32 seconds the line gives plus 26 milliseconds, 6 milliseconds above the offset-only model.">
+        <path class="s-line" d="M70 26 V180 H640" style="stroke-width:1.2"/><text class="t t-small" x="62" y="184.0" text-anchor="end">0</text><text class="t t-small" x="62" y="146.5" text-anchor="end">10</text><text class="t t-small" x="62" y="109.0" text-anchor="end">20</text><text class="t t-small" x="62" y="71.5" text-anchor="end">30</text><text class="t t-small" x="62" y="34.0" text-anchor="end">40</text><text class="t t-small" x="70.0" y="196" text-anchor="middle">0</text><text class="t t-small" x="150.0" y="196" text-anchor="middle">10</text><text class="t t-small" x="230.0" y="196" text-anchor="middle">20</text><text class="t t-small" x="310.0" y="196" text-anchor="middle">30</text><text class="t t-small" x="390.0" y="196" text-anchor="middle">40</text><text class="t t-small" x="470.0" y="196" text-anchor="middle">50</text><text class="t t-small" x="550.0" y="196" text-anchor="middle">60</text><text class="t t-small" x="630.0" y="196" text-anchor="middle">70</text><path class="s-accent" d="M70.0 106.5 L630.0 54.0" style="stroke-width:2.5"/><path class="s-line" d="M70.0 105.0 H630.0" style="stroke-width:1.2;stroke-dasharray:5 4"/><circle class="f-accent-soft s-accent" cx="86.0" cy="105.0" r="6"/><circle class="f-accent-soft s-accent" cx="566.0" cy="60.0" r="6"/><circle class="f-red s-red" cx="326.0" cy="82.5" r="5"/><path class="s-red" d="M338.0 82.5 V105.0" style="stroke-width:1.5"/><text class="t t-small t-red t-bold" x="344.0" y="97.8">6 ms missed by offset only</text><text class="t t-small t-bold" x="96.0" y="125.0">marker 1: +20 ms</text><text class="t t-small t-bold" x="556.0" y="48.0" text-anchor="end">marker 2: +32 ms</text><text class="t t-small" x="390.0" y="121.0">offset only: +20 ms everywhere</text><text class="t t-small" x="8" y="18">B − A, ms</text><text class="t t-small" x="640" y="214" text-anchor="end">clock A, s</text>
+      </svg>
+      <figcaption>Figure 2. The worked example as a plot. The gap between the clocks grows by 12 ms over 60 s, so a single offset is right only at the first marker. Calculated from the markers above.</figcaption>
+    </figure>
     <p>Fit the mapping on known shared events and check a third event held out from the fit. Mark any clock reset or loss of synchronization as a boundary in the timeline. An arrival stamp includes transport and buffer delays. Use capture stamps for the geometry of moving parts and arrival stamps to diagnose delivery. Keep both with message sequence and the reference clock. <a href="../practice/p150-ros2-navigation-trace.html">P150 · Compare scan, simulation and transform clocks</a> · <a href="../practice/p152-conveyor-robot-tracking.html">P152 · Match image exposure to a belt count</a>.</p>
+
+    <h2 id="map">Map one clock onto another</h2>
+    <p>Enter two shared markers as seen by each clock, a time on clock A to convert, and a third marker held out from the fit. The defaults are the worked example, with a held-out reading of 32.027 s.</p>
+    <div class="widget" id="t38-w">
+      <span class="label">Interactive · Offset and drift from two markers</span>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.4em 1em">
+        <label>Marker 1 on A, s <input type="number" id="t38-a1" value="2.000" step="0.001"></label>
+        <label>Marker 1 on B, s <input type="number" id="t38-b1" value="2.020" step="0.001"></label>
+        <label>Marker 2 on A, s <input type="number" id="t38-a2" value="62.000" step="0.001"></label>
+        <label>Marker 2 on B, s <input type="number" id="t38-b2" value="62.032" step="0.001"></label>
+        <label>Held-out marker on A, s <input type="number" id="t38-a3" value="32.000" step="0.001"></label>
+        <label>Held-out marker on B, s <input type="number" id="t38-b3" value="32.027" step="0.001"></label>
+        <label>Accept residual up to, ms <input type="number" id="t38-tol" value="2" step="0.5" min="0"></label>
+      </div>
+      <div class="readings">
+        <div><small>Offset at marker 1</small><span class="out" id="t38-off">–</span></div>
+        <div><small>Rate difference</small><span class="out" id="t38-ppm">–</span></div>
+        <div><small>Model: held-out on B</small><span class="out" id="t38-pred">–</span></div>
+        <div><small>Offset-only would say</small><span class="out" id="t38-oo">–</span></div>
+        <div><small>Held-out residual</small><span class="out" id="t38-res">–</span></div>
+      </div>
+      <p id="t38-v"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); }, n = function (id) { return parseFloat(g(id).value); };
+      function ms(x) { return (x >= 0 ? '+' : '\u2212') + Math.abs(x * 1000).toFixed(1) + ' ms'; }
+      function upd() {
+        var a1 = n('t38-a1'), b1 = n('t38-b1'), a2 = n('t38-a2'), b2 = n('t38-b2'), a3 = n('t38-a3'), b3 = n('t38-b3'), tol = n('t38-tol');
+        if ([a1, b1, a2, b2, a3, b3, tol].some(isNaN) || a2 === a1) { g('t38-v').textContent = 'Enter every number; the two markers must be at different times.'; return; }
+        var k = (b2 - b1) / (a2 - a1), pred = b1 + k * (a3 - a1), oo = a3 + (b1 - a1), res = b3 - pred;
+        g('t38-off').textContent = ms(b1 - a1);
+        g('t38-ppm').textContent = ((k - 1) * 1e6 >= 0 ? '+' : '\u2212') + Math.abs((k - 1) * 1e6).toFixed(0) + ' ppm';
+        g('t38-pred').textContent = pred.toFixed(4) + ' s'; g('t38-oo').textContent = oo.toFixed(4) + ' s (' + ms(oo - pred) + ')';
+        g('t38-res').textContent = ms(res);
+        var inside = a3 >= Math.min(a1, a2) && a3 <= Math.max(a1, a2);
+        var ok = Math.abs(res * 1000) <= tol;
+        var v = ok && inside ? 'The held-out marker agrees within ' + tol + ' ms: the linear mapping explains the clocks over this span.'
+          : ok ? 'The held-out marker agrees within ' + tol + ' ms, but it lies outside the two fitted markers, so the mapping is being extrapolated; fit with markers that span the whole trace.'
+          : 'The held-out marker misses by ' + ms(res) + ': look for a clock step, a resynchronisation or drift that is not linear, and split the timeline there.';
+        if (Math.abs(oo - pred) * 1000 > tol) v += ' Offset alone would be off by ' + ms(oo - pred) + ' here, more than your limit.';
+        g('t38-v').textContent = v;
+      }
+      ['t38-a1', 't38-b1', 't38-a2', 't38-b2', 't38-a3', 't38-b3', 't38-tol'].forEach(function (id) { g(id).addEventListener('input', upd); }); upd();
+    })();
+    </script>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>A 120 Hz component is sampled at 100 Hz. Where does it appear?</summary><div class="answer"><p>At <strong>20 Hz</strong> (120 − 100). Filter it out before sampling, or sample above 240 Hz.</p></div></details>
+    <details class="quiz"><summary>The Ethernet link light is on and the head end polls the controller, but a temperature reads 2,370 °C. Which layer do you suspect?</summary><div class="answer"><p>The <strong>meaning</strong>: scale, byte order or the wrong register. The wire and the frames are evidently working.</p></div></details>
+    <details class="quiz"><summary>Two clocks agree at 0 s; at 100 s clock B reads 100.015 s. What is the rate difference, and what will B read at 50 s on A?</summary><div class="answer"><p>15 ms in 100 s is <strong>150 ppm</strong>; at 50 s, B reads about <strong>50.0075 s</strong>.</p></div></details>
+    <details class="quiz"><summary>Why measure a timeout with a monotonic clock rather than the wall clock?</summary><div class="answer"><p>A <strong>wall-clock adjustment</strong>, such as a time sync, can jump the time and make fresh data look old or old data look fresh.</p></div></details>
+    <details class="quiz"><summary>Frames keep arriving with the right ID and length, but the sequence counter stopped changing ten minutes ago. Is the value fresh?</summary><div class="answer"><p><strong>No.</strong> The link is alive but the source is frozen; treat the value as stale (<a href="../practice/p169-check-a-can-sample-freshness-timeout.html">P169</a>).</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can name the check that belongs to the wire, the frame and the meaning.</span></li>
+      <li><input type="checkbox"><span>I can predict where an undersampled frequency appears.</span></li>
+      <li><input type="checkbox"><span>I record capture time, arrival time, quality, units and sequence for each value.</span></li>
+      <li><input type="checkbox"><span>I can fit offset and drift from two markers and check a third.</span></li>
+    </ul>
 
     <h2>Related lessons</h2>
     <ul>
