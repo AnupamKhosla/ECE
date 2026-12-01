@@ -714,6 +714,9 @@
     spans, missing square root, saturated dosing valve; split-range positioner ranges and fail actions, gap, overlap
     and unequal gains (Kc 45 rings on the cooling side at a 50 % split, not at 63 %). Remaining crosswalk gaps: an HMI
     screen build (UEEIC0031) and positioner set-up (UEEIC0021).
+  - Done 1 Dec night: P235 configure an HMI tag and its alarms (Automation Part 2; hmi_engine.js runs in the page and
+    in Node): one hour of a tank replayed; the handover settings give 98 alarms with chattering and a flood, the fixed
+    ones 4. A real HMI package (Ignition Maker Edition, FUXA) would need an install and the owner's yes.
 
 ## Do BMS jobs take people without an electrical or HVAC licence? (owner, question, 2026-12-01) — Asked: 2×
 - Owner, 1 Dec: "It just makes be worried that are you sure BMS allow non electric or non hvac license people".

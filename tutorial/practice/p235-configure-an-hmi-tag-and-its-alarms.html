@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P235 · Configure an HMI tag and its alarms: range, deadband, delays, priorities and a bad signal</title>
+<meta name="description" content="Configure a tank-level tag on an HMI the way a commissioning technician does: its range, alarm limits, deadband, on-delays, priorities and what happens when the signal fails. A working screen on this page replays one hour of plant with a surge, a level hovering on a limit, a broken cable and a stuck valve, and counts your alarms against the published alarm-rate benchmarks.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-orange">
+</head>
+<body class="book-auto">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Automation and Instrumentation › Part 2 · PLCs, drives and SCADA</div>
+    <span class="eyebrow">Automation · P235</span>
+    <h1>Configure an HMI tag and its alarms: range, deadband, delays, priorities and a bad signal</h1>
+    <p class="lede">An HMI (human-machine interface) screen shows the operator what the PLC knows. Whether that screen helps or buries the operator depends on settings a technician enters for each tag. Those are its range and units, its alarm limits, a deadband and delays that stop an alarm chattering, a priority that says how urgent it is, and what happens when the signal fails. On this page a working screen replays one hour of a tank. You configure one level tag, count the alarms your settings produce, and check them against the published benchmarks for what an operator can handle.</p>
+    <div class="meta"><span><b>Time</b> 1½ hours</span><span><b>Kit</b> a browser (the screen runs on this page; nothing to install)</span><span><b>Before this</b> <a href="p230-plc-analogue-input-block.html">P230 · the PLC's analogue-input block</a>, <a href="p40-scada-trend-handover.html">P40 · read a SCADA trend</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <img src="../assets/photos/panel.jpg" width="1285" height="679" loading="lazy" decoding="async" alt="Industrial controller modules above numbered field terminals and grey wiring duct">
+        <figcaption>A PLC panel. The HMI reads its tags from a controller like this one over the network. Each tag on the screen is a PLC address, here a scaled analogue input, with the HMI's own settings added on top.<br><small>Photo by Cmarcante. <a href="https://commons.wikimedia.org/wiki/File:PLC_AB_InstaladoV1.JPG">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <img src="../assets/photos/plc.jpg" width="960" height="627" loading="lazy" decoding="async" alt="A small Siemens LOGO PLC beside a DIN-rail power supply">
+        <figcaption>Comparable equipment: a small PLC with a built-in text display. The difference that matters: a display like this shows a few values and messages. An HMI adds a tag database, graphics, alarm handling with priorities and acknowledgement, and trends, for an operator watching many loops at once.<br><small>Photo by MakeMagazinDE, resized. <a href="https://commons.wikimedia.org/wiki/File:Siemens_sps_logo_8_12-24_RCE-03.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</small></figcaption>
+      </figure>
+    </div>
+    <p><b>Built or tested?</b> Simulated. The screen and its alarm engine (<a href="../assets/labs/hmi/hmi_engine.js">hmi_engine.js</a>) were written for this lesson and run in your browser. The numbers in the tables were produced by the same file under Node.js 24.15.0 on 1 Dec 2026. No HMI package or PLC was used. The free packages to practise on next are listed below.</p>
+
+    <h2 id="tag">What an HMI tag holds</h2>
+    <p>The PLC has already turned the 4–20 mA signal into metres (<a href="p230-plc-analogue-input-block.html">P230</a>). The HMI tag adds what the operator needs. Every entry has to agree with the instrument index and the datasheet (<a href="p233-read-a-pid-index-and-datasheets.html">P233</a>).</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Field</th><th scope="col">LT-101 here</th><th scope="col">What goes wrong if it is wrong</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Tag name and description</th><td>LT-101, TK-101 level</td><td>The operator acts on the wrong tank</td></tr>
+        <tr><th scope="row">PLC address and data type</th><td>The scaled REAL from the analogue-input block</td><td>The screen shows another signal, or raw counts</td></tr>
+        <tr><th scope="row">Range and units</th><td>0–2.000 m, shown to 2 decimals</td><td>Every value and every alarm is off by the same factor</td></tr>
+        <tr><th scope="row">Alarm limits and priorities</th><td>HH, H, L, LL, plus a bad-signal alarm</td><td>Missing alarms, or so many that none is read</td></tr>
+        <tr><th scope="row">Deadband and delays</th><td>Shared deadband; on-delays for H and L, and for HH and LL</td><td>Chattering and fleeting alarms</td></tr>
+        <tr><th scope="row">Bad-signal handling</th><td>NAMUR NE 43: below 3.6 mA or above 21 mA is a failed signal</td><td>A broken cable raises false process alarms</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="screen-rules">The design rules this screen follows</h2>
+    <p>The screen below is drawn in the high-performance style of ANSI/ISA-101: grey, with colour kept for abnormal conditions. The table gives the reasons.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Rule</th><th scope="col">Why</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Grey background and equipment; no colour for normal states</th><td>Colour then means one thing, something is wrong, and an alarm stands out at a glance</td></tr>
+        <tr><th scope="row">Analog indicator with the normal band and the alarm limits marked</th><td>The operator sees how close the value is to trouble, not just the number</td></tr>
+        <tr><th scope="row">A trend of the last 10 minutes beside the value</th><td>Direction and rate matter more than the present value</td></tr>
+        <tr><th scope="row">Units with every number</th><td>"1.62" alone could be metres, % or anything else</td></tr>
+        <tr><th scope="row">Priority shown by shape, colour and number together</th><td>It still reads for a colour-blind operator and on a poor monitor</td></tr>
+        <tr><th scope="row">A failed signal shown as failed, not as a number</th><td>A number from a broken cable looks like a real value</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="hour">The hour you are configuring for</h2>
+    <ul>
+      <li><b>0–15 min:</b> steady at 1.50 m with ±0.012 m of surface noise on the reading. At 8 min a pump start sends a 3 s surge up the stilling well, and the reading jumps to 1.67 m.</li>
+      <li><b>15–25 min:</b> the outlet is partly blocked; the level creeps up and hovers between 1.59 and 1.63 m, right on the H limit.</li>
+      <li><b>35–40 min:</b> LT-101's cable is broken. The card sees 3.2 mA, below NE 43's 3.6 mA failure limit.</li>
+      <li><b>45–55 min:</b> the inlet valve sticks open. The level ramps up to 1.88 m, then the operator closes the hand valve and it falls back to 1.50 m.</li>
+    </ul>
+
+    <div class="widget" id="p235-w">
+      <span class="label">HMI tag LT-101: configure, replay the hour, count the alarms</span>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Alarm</th><th scope="col">On</th><th scope="col">Limit, m</th><th scope="col">Priority</th></tr></thead>
+        <tbody id="p235-rows"></tbody>
+      </table></div>
+      <label>Range bottom (LRV), m <input type="number" id="p235-lrv" step="0.1"></label>
+      <label>Range top (URV), m <input type="number" id="p235-urv" step="0.1"></label>
+      <label>Deadband, m <input type="number" id="p235-db" step="0.01" min="0"></label>
+      <label>On-delay for H and L, s <input type="number" id="p235-dhl" step="1" min="0"></label>
+      <label>On-delay for HH and LL, s <input type="number" id="p235-dhh" step="1" min="0"></label>
+      <label>Bad-signal alarm priority <select id="p235-bpri"><option>High</option><option>Medium</option><option>Low</option></select></label>
+      <label><input type="checkbox" id="p235-sup"> Suppress LT-101's process alarms while its signal is bad</label>
+      <div class="lab-controls"><button type="button" id="p235-reset">Back to the handover settings</button></div>
+      <div class="readings">
+        <div><small>Alarms in the hour</small><span class="out" id="p235-total">–</span></div>
+        <div><small>Average per 10 min</small><span class="out" id="p235-avg">–</span></div>
+        <div><small>Worst 10 min</small><span class="out" id="p235-peak">–</span></div>
+        <div><small>Chattering alarms</small><span class="out" id="p235-chat">–</span></div>
+        <div><small>From a bad signal</small><span class="out" id="p235-badn">–</span></div>
+        <div><small>Standing over 30 min</small><span class="out" id="p235-stand">–</span></div>
+        <div><small>Priority mix (High / Medium / Low)</small><span class="out" id="p235-mix">–</span></div>
+      </div>
+      <label>Show the screen at <output id="p235-tl">20:00</output> <input type="range" id="p235-t" min="0" max="60" step="0.25" value="20"></label>
+      <div id="p235-screen"></div>
+      <p class="note" id="p235-jn">–</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Time</th><th scope="col">Alarm</th><th scope="col">Priority</th><th scope="col">Value</th><th scope="col">Returned</th></tr></thead>
+        <tbody id="p235-journal"></tbody>
+      </table></div>
+    </div>
+<script src="../assets/labs/hmi/hmi_engine.js"></script>
+<script>
+(() => {
+  const E = window.HMIEngine, g = id => document.getElementById(id);
+  const KEYS = E.KEYS, COL = { High: '#c8102e', Medium: '#f08a00', Low: '#f2cf00' };
+  const mmss = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.round(s % 60)).padStart(2, '0');
+  g('p235-rows').innerHTML = KEYS.map(k => `<tr><th scope="row">${k}</th><td><input type="checkbox" id="p235-${k}-on"></td>` +
+    `<td><input type="number" id="p235-${k}-lim" step="0.01"></td><td><select id="p235-${k}-pri"><option>High</option>` +
+    `<option>Medium</option><option>Low</option></select></td></tr>`).join('');
+  function setForm(c) {
+    g('p235-lrv').value = c.lrv; g('p235-urv').value = c.urv; g('p235-db').value = c.db;
+    g('p235-dhl').value = c.delayHL; g('p235-dhh').value = c.delayHHLL; g('p235-bpri').value = c.badPri;
+    g('p235-sup').checked = c.suppress;
+    KEYS.forEach(k => { g(`p235-${k}-on`).checked = c[k].on; g(`p235-${k}-lim`).value = c[k].lim; g(`p235-${k}-pri`).value = c[k].pri; });
+  }
+  function readForm() {
+    const n = (id, d) => { const v = parseFloat(g(id).value); return isFinite(v) ? v : d; };
+    const c = { lrv: n('p235-lrv', 0), urv: n('p235-urv', 2), db: Math.max(0, n('p235-db', 0)),
+      delayHL: Math.max(0, Math.round(n('p235-dhl', 0))), delayHHLL: Math.max(0, Math.round(n('p235-dhh', 0))),
+      suppress: g('p235-sup').checked, bad: true, badPri: g('p235-bpri').value };
+    KEYS.forEach(k => { c[k] = { on: g(`p235-${k}-on`).checked, lim: n(`p235-${k}-lim`, E.HANDOVER[k].lim), pri: g(`p235-${k}-pri`).value }; });
+    return c;
+  }
+  let cfg, res;
+  function icon(pri, x, y) {
+    const c = COL[pri], s = 'stroke="#1a1a1a" stroke-width="1.5"';
+    if (pri === 'High') return `<rect x="${x}" y="${y}" width="22" height="22" fill="${c}" ${s}/><text x="${x + 11}" y="${y + 16}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">1</text>`;
+    if (pri === 'Medium') return `<polygon points="${x + 11},${y} ${x + 23},${y + 22} ${x - 1},${y + 22}" fill="${c}" ${s}/><text x="${x + 11}" y="${y + 19}" text-anchor="middle" font-size="13" font-weight="700" fill="#1a1a1a">2</text>`;
+    return `<polygon points="${x + 11},${y - 1} ${x + 23},${y + 11} ${x + 11},${y + 23} ${x - 1},${y + 11}" fill="${c}" ${s}/><text x="${x + 11}" y="${y + 16}" text-anchor="middle" font-size="13" font-weight="700" fill="#1a1a1a">3</text>`;
+  }
+  const RANK = { High: 0, Medium: 1, Low: 2 };
+  function screen() {
+    const t = Math.round(+g('p235-t').value * 60), pv = res.pv[t], bad = res.bad[t];
+    g('p235-tl').textContent = mmss(t);
+    const act = res.events.filter(e => e.t <= t && (e.end === null || e.end > t)).sort((a, b) => RANK[a.pri] - RANK[b.pri] || b.t - a.t);
+    const proc = act.filter(e => e.alarm !== 'BAD PV');
+    const lvlY = m => 260 - Math.max(0, Math.min(2, m)) / 2 * 196;
+    const barY = m => 260 - Math.max(0, Math.min(2, m)) / 2 * 200;
+    const trY = m => 256 - (Math.max(1, Math.min(2, m)) - 1) * 192;
+    let s = `<svg viewBox="0 0 680 340" role="img" aria-label="HMI screen at ${mmss(t)}: LT-101 ${bad ? 'bad signal' : pv.toFixed(2) + ' m'}; ${act.length ? act.map(e => e.alarm + ' ' + e.pri).join(', ') : 'no active alarms'}." style="max-width:100%;height:auto;font-family:inherit">`;
+    s += '<rect x="0" y="0" width="680" height="340" fill="#d6d6d6" stroke="#8a8a8a"/><rect x="0" y="0" width="680" height="30" fill="#bfbfbf"/>';
+    s += `<text x="12" y="20" font-size="13" font-weight="700" fill="#1a1a1a">TK-101 treated-water tank · unit display</text><text x="668" y="20" font-size="13" text-anchor="end" fill="#1a1a1a">minute ${mmss(t)}</text>`;
+    s += '<path d="M10 72 H40 M160 250 H200" stroke="#4a4a4a" stroke-width="4" fill="none"/>';
+    s += '<rect x="40" y="60" width="120" height="202" rx="8" fill="#c6c6c6" stroke="#4a4a4a" stroke-width="2"/>';
+    if (!bad) s += `<rect x="42" y="${lvlY(pv).toFixed(1)}" width="116" height="${(260 - lvlY(pv)).toFixed(1)}" fill="#9a9a9a"/>`;
+    s += '<text x="100" y="282" text-anchor="middle" font-size="13" fill="#1a1a1a">TK-101</text>';
+    s += '<text x="190" y="104" font-size="13" fill="#1a1a1a">LT-101 level</text>';
+    if (bad) s += '<rect x="190" y="112" width="120" height="40" fill="#ffffff" stroke="#1a1a1a" stroke-dasharray="5 3"/><text x="250" y="139" text-anchor="middle" font-size="19" font-weight="700" fill="#1a1a1a">BAD PV</text>';
+    else s += `<rect x="190" y="112" width="120" height="40" fill="#e8e8e8" stroke="#4a4a4a"/><text x="250" y="140" text-anchor="middle" font-size="22" font-weight="700" fill="#111">${pv.toFixed(2)} m</text>`;
+    const top = bad ? act.find(e => e.alarm === 'BAD PV') : proc[0];
+    if (top) s += icon(top.pri, 320, 121) + `<text x="352" y="138" font-size="14" font-weight="700" fill="#1a1a1a">${top.alarm}</text>`;
+    s += '<rect x="410" y="60" width="26" height="200" fill="#e8e8e8" stroke="#4a4a4a"/>';
+    s += `<rect x="411" y="${barY(1.55).toFixed(1)}" width="24" height="${(barY(1.40) - barY(1.55)).toFixed(1)}" fill="#b3b3b3"/>`;
+    KEYS.forEach(k => { if (cfg[k].on) { const y = barY(cfg[k].lim).toFixed(1); s += `<path d="M406 ${y} H440" stroke="#1a1a1a" stroke-width="1.5"/><text x="444" y="${(+y + 4).toFixed(1)}" font-size="11" fill="#1a1a1a">${k}</text>`; } });
+    if (!bad) { const y = barY(pv); s += `<polygon points="398,${(y - 6).toFixed(1)} 408,${y.toFixed(1)} 398,${(y + 6).toFixed(1)}" fill="#1a1a1a"/>`; }
+    s += '<text x="423" y="54" text-anchor="middle" font-size="11" fill="#1a1a1a">2.0 m</text><text x="423" y="274" text-anchor="middle" font-size="11" fill="#1a1a1a">0</text>';
+    s += '<rect x="480" y="64" width="186" height="192" fill="#e8e8e8" stroke="#4a4a4a"/>';
+    [1.25, 1.5, 1.75].forEach(m => { s += `<path d="M480 ${trY(m)} H666" stroke="#c4c4c4"/>`; });
+    ['H', 'HH'].forEach(k => { if (cfg[k].on && cfg[k].lim > 1 && cfg[k].lim < 2) s += `<path d="M480 ${trY(cfg[k].lim).toFixed(1)} H666" stroke="#4a4a4a" stroke-dasharray="4 3"/>`; });
+    let d = '', pen = false;
+    for (let u = Math.max(0, t - 600); u <= t; u += 2) {
+      const x = 666 - (t - u) / 600 * 186;
+      if (res.bad[u]) { pen = false; continue; }
+      d += (pen ? ' L' : ' M') + x.toFixed(1) + ' ' + trY(res.pv[u]).toFixed(1); pen = true;
+    }
+    if (d) s += `<path d="${d}" stroke="#1a1a1a" stroke-width="1.5" fill="none"/>`;
+    s += '<text x="485" y="77" font-size="11" fill="#1a1a1a">2.0 m</text><text x="485" y="251" font-size="11" fill="#1a1a1a">1.0 m</text><text x="573" y="274" text-anchor="middle" font-size="11" fill="#1a1a1a">last 10 minutes</text>';
+    s += '<rect x="10" y="290" width="660" height="44" fill="#e8e8e8" stroke="#4a4a4a"/>';
+    if (!act.length) s += '<text x="22" y="317" font-size="13" fill="#1a1a1a">No active alarms</text>';
+    act.slice(0, 2).forEach((e, i) => { const x = 22 + i * 330; s += icon(e.pri, x, 301) + `<text x="${x + 32}" y="317" font-size="13" fill="#1a1a1a">LT-101 ${e.alarm} · ${e.pri} · since ${mmss(e.t)}</text>`; });
+    if (act.length > 2) s += `<text x="660" y="317" text-anchor="end" font-size="12" fill="#1a1a1a">+${act.length - 2} more</text>`;
+    g('p235-screen').innerHTML = s + '</svg>';
+  }
+  function update() {
+    cfg = readForm(); res = E.run(cfg);
+    const avg = res.average, standing = res.events.filter(e => ((e.end === null ? E.DUR : e.end) - e.t) > 1800);
+    g('p235-total').textContent = res.total;
+    g('p235-avg').textContent = avg.toFixed(2) + (avg <= 1 ? ' (target met)' : avg <= 2 ? ' (manageable)' : ' (too many)');
+    g('p235-peak').textContent = res.peak + (res.peak > 10 ? ' (flood)' : '');
+    g('p235-chat').textContent = res.chattering.length ? res.chattering.join(', ') : 'none';
+    g('p235-badn').textContent = res.duringBad;
+    g('p235-stand').textContent = standing.length ? standing.map(e => e.alarm).join(', ') : 'none';
+    g('p235-mix').textContent = `${res.mix.High} / ${res.mix.Medium} / ${res.mix.Low}`;
+    const rows = res.events.slice(0, 30).map(e => `<tr><td>${mmss(e.t)}</td><td>${e.alarm}</td><td>${e.pri}</td><td>${e.pv.toFixed(3)} m</td><td>${e.end === null ? 'still active' : mmss(e.end)}${e.note ? ' (' + e.note + ')' : ''}</td></tr>`);
+    g('p235-journal').innerHTML = rows.join('');
+    g('p235-jn').textContent = res.total > 30 ? `Alarm journal: the first 30 of ${res.total} alarms.` : `Alarm journal: all ${res.total} alarms.`;
+    screen();
+  }
+  g('p235-w').addEventListener('input', e => { if (e.target.id === 'p235-t') screen(); else update(); });
+  g('p235-w').addEventListener('change', e => { if (e.target.type === 'checkbox' || e.target.tagName === 'SELECT') update(); });
+  g('p235-reset').addEventListener('click', () => { setForm(E.HANDOVER); update(); });
+  setForm(E.HANDOVER); update();
+})();
+</script>
+
+    <h2 id="steps">Order of work</h2>
+    <ol class="steps">
+      <li><b>Replay the handover settings</b> and read the counts. Move the time slider through 15 to 25 minutes and watch H come and go.</li>
+      <li><b>Check the range</b> against the instrument index: LT-101 is 0–2.000 m. Then set URV to 2.5 m to see what a mismatch does, and put it back.</li>
+      <li><b>Set a deadband.</b> It has to be wider than the noise on the reading, here 0.024 m from peak to peak. EEMUA 191's starting value for level is 2 % of range (<a href="https://www.exida.com/Blog/why-should-i-use-an-alarm-deadband">exida, citing EEMUA 191</a>), which is 0.04 m here.</li>
+      <li><b>Set the on-delays.</b> A delay on H and L ignores surges shorter than the delay; 10 s covers the 3 s surge at 8 minutes. Keep HH and LL without a delay, because a delay holds back exactly the alarms with the least time to act.</li>
+      <li><b>Handle the bad signal.</b> Tick the suppression, so a broken cable raises one bad-signal alarm and not false L and LL alarms. Make the bad-signal alarm itself Medium, so that someone fixes the cable.</li>
+      <li><b>Set the priorities</b> by what happens if nobody acts, and how fast. An overflow in a few minutes (HH) is High, a level drifting from normal (H and L) is Low, and a failed instrument is Medium.</li>
+      <li><b>Check the counts</b> against the benchmarks below, then write the tag's alarm settings on a configuration sheet with the reason for each.</li>
+    </ol>
+
+    <h2 id="results">What each change does</h2>
+    <p>From hmi_engine.js on 1 Dec 2026. Your screen gives the same numbers for the same settings.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Settings</th><th scope="col">Alarms in the hour</th><th scope="col">Worst 10 min</th><th scope="col">Chattering</th><th scope="col">From a bad signal</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Handover: no deadband, no delays, all High, no suppression</th><td>98 (H 87, HH 8, L, LL, bad signal)</td><td>42, a flood</td><td>H and HH</td><td>2</td></tr>
+        <tr><th scope="row">Only the 0.04 m deadband</th><td>7, including a 3 s H at 08:00</td><td>3</td><td>none</td><td>2</td></tr>
+        <tr><th scope="row">Only a 10 s delay on H and L</th><td>17 (HH still chatters 8 times)</td><td>8</td><td>HH</td><td>2</td></tr>
+        <tr><th scope="row">Only the suppression</th><td>96</td><td>42, a flood</td><td>H and HH</td><td>0</td></tr>
+        <tr><th scope="row">All four changes and the priorities</th><td>4: H 18:33, bad signal 35:00, H 47:04, HH 50:25</td><td>1</td><td>none</td><td>0</td></tr>
+        <tr><th scope="row">Handover, but URV set to 2.5 m</th><td>7</td><td>3</td><td>none</td><td>2</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li><b>The deadband does most of the work.</b> Without it, every ripple across 1.60 m is a new alarm: 87 of them while the outlet is blocked.</li>
+      <li><b>A delay alone does not fix chattering,</b> because the delay belongs on H and L, not on HH. Once the value has stayed over the limit long enough, the alarm still clears and comes back on every ripple.</li>
+      <li><b>Suppression changes the count by only two,</b> but those two are the alarms that would send an operator to a tank that is not overflowing or emptying.</li>
+      <li><b>The mis-ranged tag looks healthy by count:</b> 7 alarms in the hour. But HH and H each stand for more than 30 minutes at a stretch, and the screen reads 1.88 m for a tank at 1.50 m. Rate figures do not catch a wrong range; checking the tag against the index does.</li>
+    </ul>
+
+    <h2 id="benchmarks">The benchmarks</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Measure</th><th scope="col">Benchmark</th><th scope="col">Source</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Average rate in normal running</th><td>Under 1 new alarm per 10 minutes per operator</td><td><a href="https://library.e.abb.com/public/72f20c70c7b44d889d463db81df5c38d/SCADA%20Alarm%20Management%20White%20Paper.pdf">ABB white paper</a>, citing ISA-18.2</td></tr>
+        <tr><th scope="row">Most an operator can manage, long term</th><td>12 an hour (2 per 10 minutes)</td><td><a href="https://www.chemengonline.com/alarm-management-numbers/">Chemical Engineering, "Alarm Management By the Numbers"</a></td></tr>
+        <tr><th scope="row">Flood</th><td>More than 10 alarms in 10 minutes</td><td><a href="https://www.icheme.org/media/16019/icheme-alarm-management-practical-guide-06_05_2021.pdf">IChemE alarm management guide</a></td></tr>
+        <tr><th scope="row">Chattering</th><td>Commonly, 3 or more activations of one alarm within a minute</td><td>Chemical Engineering, as above</td></tr>
+        <tr><th scope="row">Priority mix</th><td>About 80 % low, 15 % medium, 5 % high across a whole system</td><td>Chemical Engineering, as above ("conventional wisdom")</td></tr>
+      </tbody>
+    </table></div>
+    <p>These figures are for one operator's whole console, which may have hundreds of tags. This lesson's single tag is a small part of that, so one tag that floods on its own is a serious fault. The priority mix only means something across a whole system. For one tag, check instead that its priorities differ for good reasons.</p>
+
+    <h2 id="next">Free HMI software to practise on next</h2>
+    <ul>
+      <li><b>Ignition Maker Edition</b> by Inductive Automation: free with a free account, for personal, non-commercial use only. It has the same tag, alarm and screen tools as the commercial product (<a href="https://docs.inductiveautomation.com/docs/8.3/other-editions/ignition-maker-edition">Inductive Automation's Maker Edition page</a>).</li>
+      <li><b>FUXA</b>: an open-source, web-based SCADA and HMI under the MIT licence (<a href="https://github.com/frangoteam/FUXA">frangoteam/FUXA on GitHub</a>).</li>
+    </ul>
+    <p>Both need installing, and neither was installed or tested for this lesson. When you try one, repeat the exercise: one analogue tag, its range, four alarms with deadband and delays, a bad-quality alarm, and a trend on the screen.</p>
+
+    <h2 id="video">Watch</h2>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=5GEvFF8pGlc">What is High-Performance HMI? · RealPars</a><br>An industrial automation training channel explains grey, high-performance screens. Watch for where colour is used, and compare it with the screen above.</p>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=-QHtutC6-4s">5 Years and Counting: The ISA-18.2 Alarm Management Standard · exida</a><br>A functional-safety consultancy talks through the alarm management standard. Watch for rationalisation, the review that gives every alarm a reason, a response and a priority: what you did for LT-101 here.</p>
+
+    <h2 id="final-check">Final checks</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Check</th><th scope="col">Pass if</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Range</th><td>LRV and URV match the instrument index (0 and 2.000 m), and the screen shows units</td></tr>
+        <tr><th scope="row">Rate</th><td>Average 1 or fewer per 10 minutes over the hour, and no 10 minutes with more than 10</td></tr>
+        <tr><th scope="row">Chattering</th><td>None</td></tr>
+        <tr><th scope="row">Bad signal</th><td>One bad-signal alarm for the broken cable and no process alarms from it</td></tr>
+        <tr><th scope="row">Real events</th><td>The blocked outlet, the stuck valve (H and HH) and the broken cable still each raise an alarm</td></tr>
+        <tr><th scope="row">Priorities</th><td>Not all the same, each with a written reason based on consequence and time to act</td></tr>
+        <tr><th scope="row">Standing</th><td>No alarm active for more than 30 minutes</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="show-it">Show it to an employer</h2>
+    <p>Keep your configuration sheet for LT-101 (range, every alarm with its limit, deadband, delay, priority and reason), the before-and-after counts, and a screenshot of the screen at 20 minutes under each. Describe it as what it is: <i>"Configured a simulated HMI level tag and its alarms, and reduced a one-hour replay from 98 alarms with chattering and a flood to 4 meaningful ones, checked against ISA-18.2 and EEMUA 191 benchmarks."</i></p>
+
+    <h2 id="check-yourself">Check yourself</h2>
+    <details class="quiz"><summary>An H alarm comes and goes every few seconds while the level sits near the limit. What setting fixes it?</summary><div class="answer"><p>A <strong>deadband</strong> wider than the noise: the alarm then clears only when the level has fallen clearly below the limit.</p></div></details>
+    <details class="quiz"><summary>Why not put a 30 s delay on the HH alarm too?</summary><div class="answer"><p>HH is the alarm with the <strong>least time to act</strong>. A delay there spends the operator's time before an overflow.</p></div></details>
+    <details class="quiz"><summary>A cable breaks and the screen shows LL and L on a tank that is full. What was missing?</summary><div class="answer"><p><strong>Bad-signal handling</strong>: the tag should go bad, raise one instrument alarm and suppress its own process alarms.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can set an HMI tag's range and units from the instrument index.</span></li>
+      <li><input type="checkbox"><span>I can choose a deadband and on-delays and explain why HH and LL keep no delay.</span></li>
+      <li><input type="checkbox"><span>I can set up bad-signal handling so a failed transmitter raises one alarm.</span></li>
+      <li><input type="checkbox"><span>I can set priorities from consequence and time to respond.</span></li>
+      <li><input type="checkbox"><span>I can check an alarm count against the published benchmarks.</span></li>
+    </ul>
+    <a class="crosslink" href="p230-plc-analogue-input-block.html">P230 · The PLC's analogue-input block</a>
+    <a class="crosslink" href="p233-read-a-pid-index-and-datasheets.html">P233 · Read a P&amp;ID and its documents</a>
+    <a class="crosslink" href="p40-scada-trend-handover.html">P40 · Read a SCADA trend</a>
+  </main>
+</div>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-draw"></script>
+</body>
+</html>

@@ -96,6 +96,9 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
   `tutorial/assets/labs/ratio-split/ratio_split.py` (standard library; `ratio` and `split` commands write CSVs to the
   working folder). Figure 3 is built by `tmp/build_p234.py` (not in git) from two `split --kc 45` runs; to rebuild it,
   rerun those two commands and redraw from split.csv. Simulated only.
+- P235 HMI tag and alarms (1 Dec, Automation Part 2): `tutorial/assets/labs/hmi/hmi_engine.js` is loaded by the page
+  with a script tag and also runs under Node (`require`), which is how the page's tables were produced. Fixed-seed
+  scenario, so every run gives the same counts. No HMI package installed.
 - T77 hazardous areas and gas detection (1 Dec): theory only, hand-written HTML (no build script); photos are
   comparable equipment from the library, labelled as such.
 - P229 cascade and feedforward (1 Dec): simulator `tutorial/assets/labs/tank-pid/tank_cascade.py` (P227's tank plus a

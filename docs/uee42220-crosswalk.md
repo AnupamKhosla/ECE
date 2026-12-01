@@ -47,7 +47,7 @@ Status: **covered** (a chapter teaches it with an exercise), **partial** (theory
 | UEEIC0041 | Solve problems in pressure measurement components and systems | P37 4–20 mA pressure input, P77, T52 | covered |
 | UEEIC0039 | Solve problems in flow measurement components and systems | C10 mentions; P70 low-flow alarm; T76 how each flowmeter works and fails; P228 DP flow square-root checks | partly covered (1 Dec): calculated, no meter on a bench |
 | UEEIC0038 | Solve problems in density/level measurement components and systems | C10 mentions; P227 uses a level loop; T76 level and density instruments; P228 wet-leg LRV/URV, faults and a five-point calibration | partly covered (1 Dec): calculated, no transmitter on a bench |
-| UEEIC0031 | Set up and configure human-machine interface (HMI) and industrial networks | P14, P207, P19, P226, P40 | partial: no HMI screen build |
+| UEEIC0031 | Set up and configure human-machine interface (HMI) and industrial networks | P14, P207, P19, P226, P40; **P235 (1 Dec)** HMI tag and alarm configuration on an in-page screen | partly covered (1 Dec): tag, alarms and screen simulated in the browser; no HMI package used (Ignition Maker or FUXA would need an install) |
 
 ## TAFE NSW specialty units (32)
 
@@ -83,4 +83,7 @@ course), BSBOPS203, ICTICT214, UEECO0002, UEECO0015, UEECD0035, UEECO0017, UEECO
 7. Done 1 Dec: P233 P&ID, instrument index and datasheet cross-check (UEEIC0047): six planted disagreements.
 8. Done 1 Dec: P234 ratio and split-range control (UEEIC0030) on ratio_split.py: span scaling, square root, valve
    capacity, split-point mA ranges, fail actions, gap, overlap and unequal gains.
-9. Still gaps: an HMI screen build (UEEIC0031), positioner set-up (UEEIC0021).
+9. Done 1 Dec: P235 HMI tag and alarm configuration (UEEIC0031) on hmi_engine.js: range, deadband, on-delays,
+   priorities, bad-signal suppression, counted against ISA-18.2/EEMUA 191 benchmarks. A real HMI package needs an
+   install and the owner's yes.
+10. Still a gap: positioner set-up (UEEIC0021).
