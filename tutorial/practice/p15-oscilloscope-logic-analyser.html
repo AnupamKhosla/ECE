@@ -401,14 +401,14 @@
     <h3>Lab: decode UART</h3>
     <ol class="steps">
       <li><p><b>Install PulseView</b> from the sigrok project's website. On Windows, its installer includes a tool (Zadig) to set up the USB driver for the analyser.</p></li>
-      <li><p><b>Wire</b> analyser GND to Arduino GND and CH0 to the TX pin of the P14 sender sketch (D11), or to D1 for normal <code>Serial</code> output.</p></li>
+      <li><p><b>Wire</b> analyser GND to Arduino GND and CH0 to D1, the Uno’s TX pin. Upload a sketch with <code>Serial.begin(9600);</code> in <code>setup()</code> and <code>Serial.println("Hello from board A"); delay(1000);</code> in <code>loop()</code> (<a href="p11-arduino-first-steps.html">P11</a> shows the pattern). If you later build <a href="p14-serial-buses-modbus.html#uart-the-simplest-serial-link">P14’s two-board link</a>, its sender’s TX on D11 decodes the same way.</p></li>
       <li><p><b>Capture.</b> In PulseView choose the fx2lafw device, sample rate 1 MHz (about 100 samples per bit at 9600 baud), 1 M samples (one second). Click Run.</p></li>
-      <li><p><b>Decode.</b> Add a protocol decoder: UART. Set RX = D0, baud rate 9600, 8 data bits, no parity, 1 stop bit. Set the display format to ASCII. You will read "Hello from board A" across the trace.</p></li>
+      <li><p><b>Decode.</b> Add a protocol decoder: UART. Set RX = D0 (PulseView’s name for analyser channel 0, not the Uno’s pin D0), baud rate 9600, 8 data bits, no parity, 1 stop bit. Set the display format to ASCII. You will read "Hello from board A" across the trace.</p></li>
       <li><p><b>Break it on purpose.</b> Set the decoder to 19 200 baud: you get framing errors and garbage, exactly what a mismatched device sees.</p></li>
     </ol>
     <h3>Lab: decode I²C</h3>
     <ol class="steps">
-      <li><p><b>Wire</b> CH1 to SCL (A5), CH2 to SDA (A4), GND to GND. Run the P14 I²C scanner (press the Uno's reset button to repeat it).</p></li>
+      <li><p><b>Wire</b> CH1 to SCL (A5), CH2 to SDA (A4), GND to GND. You need an I²C sketch and module: copy the I²C scanner from <a href="p14-serial-buses-modbus.html#i-c-many-chips-on-two-wires">P14, I²C section</a> (in the Controls Core book) and fit any small I²C module, such as an OLED display, to A4, A5, 5 V and GND. Press the Uno's reset button to repeat the scan. No module yet? Leave this lab until you have one.</p></li>
       <li><p><b>Capture</b> at 4 MHz or more (at least 10 samples per bit at 400 kHz; 100 kHz needs less). Use a trigger on CH2 falling edge so the capture starts with the first START condition.</p></li>
       <li><p><b>Decode:</b> add the I²C decoder with SCL = D1 and SDA = D2. You will see the scanner trying "Address write 0x01, NACK", "0x02, NACK"… and then "0x3C, ACK" for an OLED (or whatever your module's address is).</p></li>
     </ol>
