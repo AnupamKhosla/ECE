@@ -20,6 +20,12 @@
     <nav class="otp" aria-label="On this page" data-auto></nav>
     <h2>Follow one host write through the controller</h2>
     <p>A drive responds to host requests for logical block addresses. Its flash translation layer records which physical flash pages hold each logical block. NAND can read and program pages and erase larger groups of pages called blocks. To update data, the controller can write a replacement page elsewhere and later reclaim the older space. Wear levelling distributes erase activity. Error correction and spare blocks let the controller deal with some weak pages or unusable blocks behind the interface. This is different from deleting one visible DRAM package on a memory rank. <a href="https://www.kingston.com/en/ssd/data-protection">Kingston on error correction and spare blocks</a> · <a href="https://www.kingston.com/en/blog/pc-performance/overprovisioning">Kingston on over-provisioning</a> · <a href="t49-dram-chips-memory-faults.html">T49 comparison with DRAM</a>.</p>
+    <figure>
+      <svg viewBox="0 0 700 218" role="img" aria-label="The host writes new data to logical block 7. The flash translation layer writes it to an erased page in block B and updates its map from block A page 2 to block B page 0. The old copy in block A becomes a stale page until garbage collection copies block A's valid pages elsewhere and erases the block. A bad block is retired and a spare block takes its place, without the host seeing any change.">
+        <rect class="f-wash s-line" x="10" y="64" width="124" height="48" rx="5" style="stroke-width:1.5"/><text class="t t-small t-bold" x="72" y="84" text-anchor="middle">host writes</text><text class="t t-small" x="72" y="100" text-anchor="middle">new data to LBA 7</text><path class="s-line" d="M134 88 H151" style="stroke-width:1.5"/><path class="f-ink" d="M158 88 l-7 -4 v8 z"/><rect class="f-panel s-line" x="158" y="36" width="160" height="104" rx="5" style="stroke-width:1.5"/><text class="t t-small t-bold" x="238" y="56" text-anchor="middle">FTL map</text><text class="t t-small" x="170" y="80">LBA 6 → A · page 1</text><text class="t t-small t-green t-bold" x="170" y="102">LBA 7 → B · page 0</text><text class="t t-small" x="170" y="124">LBA 8 → A · page 3</text><path class="s-line" d="M318 88 H337" style="stroke-width:1.5"/><path class="f-ink" d="M344 88 l-7 -4 v8 z"/><text class="t t-small t-bold" x="398" y="32" text-anchor="middle">block A</text><rect class="f-blue s-line" x="350" y="40" width="96" height="22" rx="2" style="stroke-width:1;fill-opacity:.25"/><text class="t t-small" x="398" y="55" text-anchor="middle">LBA 5</text><rect class="f-blue s-line" x="350" y="66" width="96" height="22" rx="2" style="stroke-width:1;fill-opacity:.25"/><text class="t t-small" x="398" y="81" text-anchor="middle">LBA 6</text><rect class="f-grey s-line" x="350" y="92" width="96" height="22" rx="2" style="stroke-width:1;fill-opacity:.35"/><text class="t t-small" x="398" y="107" text-anchor="middle">LBA 7, stale</text><rect class="f-blue s-line" x="350" y="118" width="96" height="22" rx="2" style="stroke-width:1;fill-opacity:.25"/><text class="t t-small" x="398" y="133" text-anchor="middle">LBA 8</text><text class="t t-small t-bold" x="510" y="32" text-anchor="middle">block B</text><rect class="f-green s-line" x="462" y="40" width="96" height="22" rx="2" style="stroke-width:1;fill-opacity:.45"/><text class="t t-small" x="510" y="55" text-anchor="middle">LBA 7, new</text><rect class="f-wash s-line" x="462" y="66" width="96" height="22" rx="2" style="stroke-width:1"/><text class="t t-small" x="510" y="81" text-anchor="middle">erased</text><rect class="f-wash s-line" x="462" y="92" width="96" height="22" rx="2" style="stroke-width:1"/><text class="t t-small" x="510" y="107" text-anchor="middle">erased</text><rect class="f-wash s-line" x="462" y="118" width="96" height="22" rx="2" style="stroke-width:1"/><text class="t t-small" x="510" y="133" text-anchor="middle">erased</text><rect class="f-red s-red" x="580" y="40" width="104" height="44" rx="3" style="fill-opacity:.3;stroke-width:1.5"/><text class="t t-small t-bold t-red" x="632" y="58" text-anchor="middle">bad block</text><text class="t t-small" x="632" y="74" text-anchor="middle">retired</text><path class="s-line" d="M632 84 V103" style="stroke-width:1.5"/><path class="f-ink" d="M632 110 l-4 -7 h8 z"/><rect class="f-wash s-line" x="580" y="110" width="104" height="30" rx="3" style="stroke-width:1.5;stroke-dasharray:4 3"/><text class="t t-small" x="632" y="129" text-anchor="middle">spare takes over</text><text class="t t-small" x="10" y="172">Pages are programmed one at a time, but only whole blocks can be erased. The old copy of LBA 7 waits as a stale page;</text><text class="t t-small" x="10" y="190">garbage collection later copies block A’s valid pages elsewhere and erases it. The host never sees any of this:</text><text class="t t-small" x="10" y="208">LBA 7 keeps its number, and a retired block quietly uses up one of the spares.</text>
+      </svg>
+      <figcaption>Figure 1. A rewrite in an SSD goes to a new page; the map, not the data, changes in place. Block and page counts are far larger in a real drive. Drawn for explanation.</figcaption>
+    </figure>
     <div class="photo-pair">
       <figure class="course-photo">
         <div class="photo-annotation">
@@ -58,9 +64,99 @@
         <tr><th scope="row">SATA CRC or vendor-specific health attributes</th><td>A rising supported interface CRC count can point to a connection fault. Media and wear attributes have model-specific meanings.</td><td>Compare cables, ports and manufacturer definitions. Inspect changes over time under comparable conditions.</td></tr>
       </tbody>
     </table></div>
+    <figure>
+      <svg viewBox="0 0 700 178" role="img" aria-label="The path from host to flash: host and driver, then cable, port or slot, then controller and firmware, then the flash translation layer with error correction and spare blocks, then the NAND flash. Below each: resets and timeouts in the system log point at the host side; a rising interface CRC count that follows the cable or port points at the connection; a drive that drops off the bus or reports the wrong capacity or model name points at the controller; rising media errors and falling available spare point at the flash management; percentage used climbing with writes describes wear.">
+        <text class="t t-small t-bold" x="10" y="18">Where each reading points</text><rect class="f-wash s-line" x="10" y="30" width="120" height="46" rx="5" style="stroke-width:1.5"/><text class="t t-small t-bold" x="70" y="50" text-anchor="middle">host and</text><text class="t t-small t-bold" x="70" y="66" text-anchor="middle">driver</text><path class="s-line" d="M130 53 H143" style="stroke-width:1.5"/><path class="f-ink" d="M150 53 l-7 -4 v8 z"/><text class="t t-small" x="12" y="100">resets and timeouts</text><text class="t t-small" x="12" y="116">in the system log</text><rect class="f-panel s-line" x="150" y="30" width="120" height="46" rx="5" style="stroke-width:1.5"/><text class="t t-small t-bold" x="210" y="50" text-anchor="middle">cable, port</text><text class="t t-small t-bold" x="210" y="66" text-anchor="middle">or slot</text><path class="s-line" d="M270 53 H283" style="stroke-width:1.5"/><path class="f-ink" d="M290 53 l-7 -4 v8 z"/><text class="t t-small" x="152" y="100">interface CRC count</text><text class="t t-small" x="152" y="116">rises; it follows</text><text class="t t-small" x="152" y="132">the cable or port</text><rect class="f-panel s-line" x="290" y="30" width="120" height="46" rx="5" style="stroke-width:1.5"/><text class="t t-small t-bold" x="350" y="50" text-anchor="middle">controller</text><text class="t t-small t-bold" x="350" y="66" text-anchor="middle">and firmware</text><path class="s-line" d="M410 53 H423" style="stroke-width:1.5"/><path class="f-ink" d="M430 53 l-7 -4 v8 z"/><text class="t t-small" x="292" y="100">drops off the bus,</text><text class="t t-small" x="292" y="116">wrong capacity</text><text class="t t-small" x="292" y="132">or model name</text><rect class="f-panel s-line" x="430" y="30" width="120" height="46" rx="5" style="stroke-width:1.5"/><text class="t t-small t-bold" x="490" y="50" text-anchor="middle">FTL, ECC and</text><text class="t t-small t-bold" x="490" y="66" text-anchor="middle">spare blocks</text><path class="s-line" d="M550 53 H563" style="stroke-width:1.5"/><path class="f-ink" d="M570 53 l-7 -4 v8 z"/><text class="t t-small" x="432" y="100">media errors rise;</text><text class="t t-small" x="432" y="116">available spare</text><text class="t t-small" x="432" y="132">falls</text><rect class="f-panel s-line" x="570" y="30" width="120" height="46" rx="5" style="stroke-width:1.5"/><text class="t t-small t-bold" x="630" y="50" text-anchor="middle">NAND</text><text class="t t-small t-bold" x="630" y="66" text-anchor="middle">flash</text><text class="t t-small" x="572" y="100">percentage used</text><text class="t t-small" x="572" y="116">climbs with</text><text class="t t-small" x="572" y="132">writes</text><text class="t t-small t-bold" x="10" y="168">Change one thing (cable, port, a known-good drive) and see whether the symptom follows.</text>
+      </svg>
+      <figcaption>Figure 2. Each field in the table belongs to one part of the path. A clean wear reading says nothing about a loose connector. Drawn for explanation.</figcaption>
+    </figure>
     <p>Many NVMe reports show <b>Data Units Written</b>. One reported data unit is 1,000 × 512 bytes, so 80,000,000 units represent about <b>40.96 TB</b> of host writes. The controller can perform additional internal writes. Use the model’s endurance information and the other health evidence together. <a href="https://nvmexpress.org/wp-content/uploads/NVM-Express-Base-Specification-2.0e-2024.07.29-Ratified.pdf">NVM Express SMART and health information definitions</a>.</p>
+
+    <h2 id="health">Read one health report end to end</h2>
+    <p>Type in the fields from an NVMe health log: two readings of the media error count, one before and one after your test. The calculator converts data units to terabytes, compares them with the rating in the model’s datasheet and decodes the critical warning bits. The rated endurance default is only an example; use the figure for the exact model.</p>
+    <div class="widget" id="t50-w">
+      <span class="label">Interactive · NVMe health log reader</span>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.4em 1em">
+        <label>Data units written <input type="number" id="t50-du" value="80000000" min="0" step="1000000"></label>
+        <label>Rated TBW (datasheet) <input type="number" id="t50-tbw" value="600" min="1" step="10"></label>
+        <label>Power-on hours <input type="number" id="t50-poh" value="8760" min="1" step="100"></label>
+        <label>Percentage used (reported) <input type="number" id="t50-pu" value="7" min="0" max="255" step="1"></label>
+        <label>Available spare, % <input type="number" id="t50-sp" value="100" min="0" max="100" step="1"></label>
+        <label>Available spare threshold, % <input type="number" id="t50-th" value="10" min="0" max="100" step="1"></label>
+        <label>Media errors before the test <input type="number" id="t50-m0" value="0" min="0" step="1"></label>
+        <label>Media errors after the test <input type="number" id="t50-m1" value="0" min="0" step="1"></label>
+      </div>
+      <fieldset style="margin:.6em 0;border:1px solid currentColor;border-radius:6px;padding:.4em .8em"><legend>Critical warning bits set</legend>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 1em">
+        <label style="margin:.2em 0"><input type="checkbox" class="t50-b" value="0"> 0: available spare below threshold</label>
+        <label style="margin:.2em 0"><input type="checkbox" class="t50-b" value="1"> 1: temperature outside its threshold</label>
+        <label style="margin:.2em 0"><input type="checkbox" class="t50-b" value="2"> 2: reliability degraded by media or internal errors</label>
+        <label style="margin:.2em 0"><input type="checkbox" class="t50-b" value="3"> 3: media placed in read-only mode</label>
+        <label style="margin:.2em 0"><input type="checkbox" class="t50-b" value="4"> 4: volatile memory backup failed</label>
+        </div>
+      </fieldset>
+      <div class="readings">
+        <div><small>Host writes</small><span class="out" id="t50-tb">–</span></div>
+        <div><small>Share of rated TBW</small><span class="out" id="t50-sh">–</span></div>
+        <div><small>Average writes per day</small><span class="out" id="t50-pd">–</span></div>
+        <div><small>Critical warning byte</small><span class="out" id="t50-cw">–</span></div>
+      </div>
+      <p id="t50-v"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var bx = [].slice.call(document.querySelectorAll('.t50-b'));
+      var NAME = ['available spare below threshold', 'temperature outside its threshold', 'reliability degraded', 'media read-only', 'volatile memory backup failed'];
+      function n(id) { return parseFloat(g(id).value); }
+      function upd() {
+        var du = n('t50-du'), tbw = n('t50-tbw'), poh = n('t50-poh'), pu = n('t50-pu'), sp = n('t50-sp'), th = n('t50-th'), m0 = n('t50-m0'), m1 = n('t50-m1');
+        if ([du, tbw, poh, pu, sp, th, m0, m1].some(isNaN) || tbw <= 0 || poh <= 0) { g('t50-v').textContent = 'Fill in every field with a number; the rating and the hours must be above zero.'; return; }
+        var tb = du * 512000 / 1e12, share = tb / tbw * 100, perDay = tb / (poh / 24) * 1000;
+        var bits = bx.filter(function (b) { return b.checked; }).map(function (b) { return +b.value; });
+        if (sp < th && bits.indexOf(0) < 0) bits.unshift(0);
+        var byte = bits.reduce(function (a, b) { return a | (1 << b); }, 0);
+        g('t50-tb').textContent = tb.toFixed(2) + ' TB';
+        g('t50-sh').textContent = share.toFixed(1) + ' %';
+        g('t50-pd').textContent = perDay >= 1000 ? (perDay / 1000).toFixed(2) + ' TB' : perDay.toFixed(0) + ' GB';
+        g('t50-cw').textContent = '0x' + ('0' + byte.toString(16).toUpperCase()).slice(-2);
+        var v = du.toLocaleString('en') + ' units \u00d7 512,000 bytes \u2248 ' + tb.toFixed(2) + ' TB of host writes, ' + share.toFixed(1) + ' % of the ' + tbw + ' TBW rating. ';
+        var stop = [];
+        if (bits.length) stop.push('critical warning set (' + bits.map(function (b) { return NAME[b]; }).join(', ') + ')');
+        if (m1 > m0) stop.push('media and data integrity errors rose from ' + m0 + ' to ' + m1 + ' during your test');
+        if (m1 < m0) { g('t50-v').textContent = v + 'The error count cannot fall between readings of the same drive: check that both came from the same drive and log.'; return; }
+        if (stop.length) v += 'Stop: ' + stop.join('; ') + '. Do not qualify this drive; protect any data first and follow the model\u2019s guidance.';
+        else {
+          v += 'No warning bits, spare above its threshold and no new media errors during the test. ';
+          if (pu >= 100) v += 'The reported percentage used is ' + pu + ' %: the vendor estimates the rated endurance is used up. The drive may still work, but it is past its rating.';
+          else if (pu > share * 2 + 5) v += 'The reported percentage used (' + pu + ' %) is well above host writes \u00f7 rating. Extra internal writes or a different basis in the vendor\u2019s estimate can explain it; trust the reported field and the model\u2019s documentation.';
+          else v += 'The reported wear agrees roughly with host writes. Wear is one question; detection and stability under a sustained test are another.';
+        }
+        g('t50-v').textContent = v;
+      }
+      ['t50-du', 't50-tbw', 't50-poh', 't50-pu', 't50-sp', 't50-th', 't50-m0', 't50-m1'].forEach(function (id) { g(id).addEventListener('input', upd); });
+      bx.forEach(function (b) { b.addEventListener('change', upd); }); upd();
+    })();
+    </script>
+
     <details><summary>A drive reports 10% used but sometimes disappears. Can you qualify it from the wear reading?</summary><p>First reproduce the disappearance through a reliable native connection and a known-good reference drive. Watch device detection and capacity, temperature, the warning field and changes in error counters. A low wear estimate cannot resolve a stability fault. Stop testing customer data when evidence points to a failing drive, and follow the authorised recovery decision.</p></details>
     <p>A returned drive needs a separate, authorised data-handling procedure. Partition removal and formatting are different from verified sanitisation. Follow the drive-specific instructions and an appropriate sanitisation standard. <a href="https://csrc.nist.gov/pubs/sp/800/88/r2/final">NIST media sanitisation guidance</a>.</p>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>An NVMe report shows 20,000,000 data units written. How much has the host written?</summary><div class="answer"><p>20,000,000 × 512,000 bytes = <strong>10.24 TB</strong>.</p></div></details>
+    <details class="quiz"><summary>A SATA drive’s interface CRC count rises during a copy and stops rising after you change the cable. What failed?</summary><div class="answer"><p>The <strong>connection</strong>, not the flash. Note the reading before and after the change, and keep watching the count.</p></div></details>
+    <details class="quiz"><summary>Percentage used reads 100 %. Is the drive dead?</summary><div class="answer"><p><strong>Not necessarily.</strong> It is the vendor’s estimate that the rated endurance is used up. The drive may still work, but it is past its rating; treat it that way when you decide its use.</p></div></details>
+    <details class="quiz"><summary>Why does a smaller partition not fix a drive that sometimes disappears?</summary><div class="answer"><p>A partition only changes which <strong>logical range</strong> the file system uses. Dropping off the bus points at the controller, its power or the connection.</p></div></details>
+    <details class="quiz"><summary>Why might moving the flash chips to a good board not recover the data?</summary><div class="answer"><p>The <strong>controller’s map and encryption</strong> decide where each block is and how to read it. The chips alone may hold only scrambled pages.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can explain why an SSD writes new data to a new page and what garbage collection does.</span></li>
+      <li><input type="checkbox"><span>I can convert data units written to terabytes and compare the result with the model’s rating.</span></li>
+      <li><input type="checkbox"><span>I decode the critical warning bits and check available spare against its threshold.</span></li>
+      <li><input type="checkbox"><span>I compare error counts before and after a test instead of reading one number.</span></li>
+      <li><input type="checkbox"><span>I tell a connection fault from a media fault by changing one thing at a time.</span></li>
+    </ul>
   </main>
 </div>
 <script src="../assets/toc.js?v=20261201-books"></script>
