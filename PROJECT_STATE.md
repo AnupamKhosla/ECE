@@ -92,6 +92,10 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
   NIST's table). Hand-written HTML; the bench check was not done on real probes.
 - P233 P&ID and documents cross-check (1 Dec, Automation Part 3): hand-written HTML with an inline SVG P&ID; the plant
   and documents are invented. Letter meanings checked against the Engineering ToolBox ISA code table.
+- P234 ratio and split-range control (1 Dec, Automation Part 4): simulator
+  `tutorial/assets/labs/ratio-split/ratio_split.py` (standard library; `ratio` and `split` commands write CSVs to the
+  working folder). Figure 3 is built by `tmp/build_p234.py` (not in git) from two `split --kc 45` runs; to rebuild it,
+  rerun those two commands and redraw from split.csv. Simulated only.
 - T77 hazardous areas and gas detection (1 Dec): theory only, hand-written HTML (no build script); photos are
   comparable equipment from the library, labelled as such.
 - P229 cascade and feedforward (1 Dec): simulator `tutorial/assets/labs/tank-pid/tank_cascade.py` (P227's tank plus a

@@ -34,7 +34,7 @@ Status: **covered** (a chapter teaches it with an exercise), **partial** (theory
 | UEECD0019 | Fabricate, assemble and dismantle utilities industry components | P23 DIN-rail panel | partial |
 | UEEIC0022 | Install instrumentation and control apparatus and associated equipment | P54 mount a sensor, P23 | partial |
 | UEEIC0021 | Find and rectify faults in process final control elements | P78 valve stroke, P56 pneumatic actuator, T42, **P227 stiction** | covered (positioner set-up still a gap) |
-| UEEIC0030 | Set up and adjust advanced PID process control loops | T31 (cascade and feedforward section); P227; P229 cascade and feedforward on a simulator | partly covered (1 Dec): simulated; ratio and split-range loops still a gap |
+| UEEIC0030 | Set up and adjust advanced PID process control loops | T31 (cascade and feedforward section); P227; P229 cascade and feedforward on a simulator; **P234 (1 Dec)** ratio and split-range on ratio_split.py | covered (1 Dec): all on simulators, no plant |
 | UEEIC0029 | Set up and adjust PID control loops | T31, **P227 (1 Dec)** | covered |
 | UEERL0004 | Disconnect - reconnect electrical equipment connected to low voltage (LV) installation wiring | C11 | not for this course (licence: restricted electrical licence) |
 | UEERE0015 | Implement and monitor energy sector environmental and sustainable policies and procedures | none | not for this course |
@@ -81,4 +81,6 @@ course), BSBOPS203, ICTICT214, UEECO0002, UEECO0015, UEECD0035, UEECO0017, UEECO
    gauge, soap test and a temperature-corrected 500 kPa hold; Swagelok part numbers and Australian suppliers. Not built.
 6. Done 1 Dec: P232 thermocouple against a Pt100 (UEEIC0043), tc_check.py checked against NIST's type K table.
 7. Done 1 Dec: P233 P&ID, instrument index and datasheet cross-check (UEEIC0047): six planted disagreements.
-8. Still gaps: ratio and split-range loops (UEEIC0030), an HMI screen build (UEEIC0031), positioner set-up (UEEIC0021).
+8. Done 1 Dec: P234 ratio and split-range control (UEEIC0030) on ratio_split.py: span scaling, square root, valve
+   capacity, split-point mA ranges, fail actions, gap, overlap and unequal gains.
+9. Still gaps: an HMI screen build (UEEIC0031), positioner set-up (UEEIC0021).

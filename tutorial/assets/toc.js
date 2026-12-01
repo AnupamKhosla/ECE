@@ -306,9 +306,10 @@ window.TOC = {
           { n: "P232", file: "practice/p232-check-a-thermocouple-and-a-pt100.html", title: "Check a thermocouple against a Pt100: ice point, cold junction and the wiring faults", d: "Check a type K probe against a Pt100 in ice and hot water, compensate the cold junction by hand and make the four common faults." },
           { n: "P233", file: "practice/p233-read-a-pid-index-and-datasheets.html", title: "Read a P&ID, an instrument index and datasheets, and find what does not agree", d: "Decode every tag on a tank-and-pump P&ID, trace the loops and find the six places where the drawing, the index and the datasheets disagree." }
         ]},
-        { title: "Part 4 · Process control loops", blurb: "Bump-test, tune and fault-find process loops, single, cascade and feedforward, on a free simulator.", chapters: [
+        { title: "Part 4 · Process control loops", blurb: "Bump-test, tune and fault-find process loops, single, cascade, feedforward, ratio and split-range, on a free simulator.", chapters: [
           { n: "P227", file: "practice/p227-free-pid-tuning-lab.html", title: "A free process-control lab: tune a level loop on a simulated tank", d: "Bump-test a simulated tank, calculate lambda tuning, compare five tunings, then find a reversed action and a sticky valve from the trend." },
-          { n: "P229", file: "practice/p229-cascade-and-feedforward.html", title: "Cascade and feedforward on a simulated tank: tune the inner loop first", d: "Add a flow loop under the level loop, tune it first, then measure which disturbances cascade and feedforward each reject, and break them three ways." }
+          { n: "P229", file: "practice/p229-cascade-and-feedforward.html", title: "Cascade and feedforward on a simulated tank: tune the inner loop first", d: "Add a flow loop under the level loop, tune it first, then measure which disturbances cascade and feedforward each reject, and break them three ways." },
+          { n: "P234", file: "practice/p234-ratio-and-split-range-control.html", title: "Ratio and split-range control on a simulator: spans, split points and fail actions", d: "Work out a ratio station's gain from the spans and each split-range positioner's milliamp range and fail action, then see what gaps, overlaps and unequal gains do." }
         ]}
       ]
     },

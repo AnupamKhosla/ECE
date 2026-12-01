@@ -710,6 +710,10 @@
     (UEEIC0030), an HMI screen build (UEEIC0031).
   - Done 1 Dec night: P233 read a P&ID, an instrument index and datasheets (Automation Part 3): an invented tank and
     pump document set with a tag decoder, six planted disagreements and one that only looks wrong, answers as queries.
+  - Done 1 Dec night: P234 ratio and split-range control (Automation Part 4; ratio_split.py): ratio station gain from
+    spans, missing square root, saturated dosing valve; split-range positioner ranges and fail actions, gap, overlap
+    and unequal gains (Kc 45 rings on the cooling side at a 50 % split, not at 63 %). Remaining crosswalk gaps: an HMI
+    screen build (UEEIC0031) and positioner set-up (UEEIC0021).
 
 ## Do BMS jobs take people without an electrical or HVAC licence? (owner, question, 2026-12-01) — Asked: 2×
 - Owner, 1 Dec: "It just makes be worried that are you sure BMS allow non electric or non hvac license people".

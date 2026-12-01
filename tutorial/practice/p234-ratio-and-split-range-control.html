@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P234 · Ratio and split-range control on a simulator: spans, split points and fail actions</title>
+<meta name="description" content="Set up a ratio loop that doses one stream in proportion to a wild flow, and a split-range temperature loop that drives a cooling valve and a hot-water valve from one controller output. Work out the ratio station's gain from the transmitter spans and each positioner's milliamp range and fail action, then use a free Python simulator to see what a wrong span, a missing square root, a gap, an overlap and unequal valve gains do.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-orange">
+</head>
+<body class="book-auto">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Automation and Instrumentation › Part 4 · Process control loops</div>
+    <span class="eyebrow">Automation · P234</span>
+    <h1>Ratio and split-range control on a simulator: spans, split points and fail actions</h1>
+    <p class="lede">Two more standard arrangements finish the set after cascade and feedforward. <b>Ratio control</b> doses one stream in proportion to another that nobody controls. <b>Split-range control</b> lets one controller drive two valves, here cooling water and hot water on one vessel. Neither needs a new kind of controller. Both go wrong in the settings a technician enters: a transmitter span, a square root, a positioner's milliamp range, a valve's fail action. You work those out by hand, then run them on a free simulator, along with the faults that come from getting them wrong.</p>
+    <div class="meta"><span><b>Time</b> 2 hours</span><span><b>Kit</b> a computer with Python 3 (nothing to install), a calculator</span><span><b>Before this</b> <a href="p229-cascade-and-feedforward.html">P229 · cascade and feedforward</a>, <a href="p228-check-dp-flow-and-level.html">P228 · DP flow square roots</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <img src="../assets/photos/commercial/needle-valve-actuator.jpg" width="960" height="720" loading="lazy" decoding="async" alt="A small valve with an electric actuator mounted on a pipe assembly">
+        <figcaption>Comparable equipment: a small valve with an electric actuator. The difference that matters: the two valves in this lesson's split range are air-operated with springs, so each has a fail position, open or shut, chosen for safety. An electric actuator usually stays where it was when its power fails unless it has a spring-return or a backup supply.<br><small>Photo by Ie edits. <a href="https://commons.wikimedia.org/wiki/File:Automated_needle_valve_with_electric_actuator.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <img src="../assets/photos/shop/chiller-pumps.jpg" width="960" height="720" loading="lazy" decoding="async" alt="Two installed chilled-water pumps with connected black pipework">
+        <figcaption>Pumps on a chilled-water loop, the kind of supply that feeds a cooling valve. The cooling side of a split range takes its capacity from this supply's temperature and pressure, which is why it rarely matches the heating side.<br><small>Photo by IanVG, resized. <a href="https://commons.wikimedia.org/wiki/File:MLC_chiller_pump_replacement-1.jpg">Original photo</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>.</small></figcaption>
+      </figure>
+    </div>
+    <p><b>Built or tested?</b> Simulated. Every number and trend on this page comes from <code>ratio_split.py</code>, run on 1 Dec 2026 with Python 3.14.7. No valve, transmitter or controller was used. The plants are deliberately simple: the valves are linear, and the transmitters have no noise and no error.</p>
+
+    <h2 id="simulator">The simulator</h2>
+    <p>Download <a href="../assets/labs/ratio-split/ratio_split.py" download>ratio_split.py</a>. It is one file, standard-library Python 3. Run <code>python3 ratio_split.py -h</code> for every option. Each run writes a CSV you can open in a spreadsheet.</p>
+
+    <h2 id="ratio">Ratio control: dose B in proportion to a wild flow A</h2>
+    <p>Stream A comes from upstream, and this loop cannot change it; it is the <i>wild</i> flow. Stream B must be blended in at R = B ÷ A = 0.25. FT-201 measures A. A ratio station, FY-202, multiplies that reading by a gain and passes it on as the setpoint of the flow loop FIC-202, which moves FV-202 until FT-202 agrees. Ratio control is feedforward from a measured flow (<a href="../theory/t31-feedback-control.html#cascade-and-feedforward">T31 · cascade and feedforward</a>), with a fast flow loop doing the work, as in P229's cascade.</p>
+    <figure>
+      <svg viewBox="0 0 860 300" role="img" aria-label="Ratio loop. Stream A, the wild flow, passes flow transmitter FT-201 (0 to 40 cubic metres per hour) into a blend vessel. Stream B passes control valve FV-202 and flow transmitter FT-202 (0 to 12 cubic metres per hour) into the same vessel. FT-201's signal goes to ratio station FY-202, which multiplies it by the gain K and sends the result as the setpoint of flow controller FIC-202. FIC-202 reads FT-202 and drives FV-202.">
+        <path class="s-line" d="M40 80 H700"/>
+        <text class="t t-small" x="40" y="70">A from upstream (wild flow)</text>
+        <circle class="f-panel s-line" cx="230" cy="36" r="20"/>
+        <text class="t t-small" x="230" y="33" text-anchor="middle">FT</text><text class="t t-small" x="230" y="47" text-anchor="middle">201</text>
+        <path class="s-line" d="M230 56 V80"/>
+        <text class="t t-small" x="256" y="28">0–40 m³/h</text>
+        <path class="s-line s-dash" d="M250 36 H420 V120"/>
+        <circle class="f-panel s-line" cx="420" cy="140" r="20"/><path class="s-line" d="M400 140 H440"/>
+        <text class="t t-small" x="420" y="135" text-anchor="middle">FY</text><text class="t t-small" x="420" y="154" text-anchor="middle">202</text>
+        <text class="t t-bold" x="448" y="136">× K</text>
+        <text class="t t-small" x="448" y="152">ratio station</text>
+        <path class="s-line s-dash" d="M400 140 H320"/>
+        <text class="t t-small" x="340" y="132">SP</text>
+        <circle class="f-panel s-line" cx="300" cy="140" r="20"/><path class="s-line" d="M280 140 H320"/>
+        <text class="t t-small" x="300" y="135" text-anchor="middle">FIC</text><text class="t t-small" x="300" y="154" text-anchor="middle">202</text>
+        <path class="s-line s-dash" d="M280 140 H200 V184"/>
+        <path class="s-line" d="M40 220 H700"/>
+        <text class="t t-small" x="40" y="244">B, dosed</text>
+        <polygon class="f-panel s-line" points="186,208 200,220 186,232"/><polygon class="f-panel s-line" points="214,208 200,220 214,232"/>
+        <path class="s-line" d="M200 220 V196 M188 196 A12 12 0 0 1 212 196 Z"/>
+        <text class="t t-small" x="200" y="252" text-anchor="middle">FV-202</text>
+        <circle class="f-panel s-line" cx="360" cy="180" r="18"/>
+        <text class="t t-small" x="360" y="177" text-anchor="middle">FT</text><text class="t t-small" x="360" y="190" text-anchor="middle">202</text>
+        <path class="s-line" d="M360 198 V220"/>
+        <path class="s-line s-dash" d="M342 180 H300 V160"/>
+        <text class="t t-small" x="384" y="206">0–12 m³/h</text>
+        <rect class="f-panel s-line" x="700" y="56" width="70" height="188" rx="8"/>
+        <text class="t t-small" x="735" y="154" text-anchor="middle">blend</text>
+        <path class="s-line" d="M770 150 H840"/>
+        <text class="t t-small" x="842" y="140" text-anchor="end">out</text>
+      </svg>
+      <figcaption>Figure 1. The ratio loop in the simulator, drawn in the P&amp;ID style of <a href="p233-read-a-pid-index-and-datasheets.html">P233</a>: bubbles with a line are in the control system, dashed lines are signals.</figcaption>
+    </figure>
+
+    <h3>The ratio station's gain depends on the spans</h3>
+    <p>A PLC or DCS often passes flows between blocks as % of span. FT-201's 100 % is 40 m³/h; FT-202's 100 % is 12 m³/h. So a gain of 0.25 between the two % signals does <b>not</b> give a ratio of 0.25:</p>
+    <p class="formula">K (on % signals) = R × span A ÷ span B = 0.25 × 40 ÷ 12 = 0.833</p>
+    <p>With A at 30 m³/h, FT-201 reads 75 %, so FIC-202's setpoint is 0.833 × 75 = 62.5 % of 12 m³/h = 7.5 m³/h, which is 0.25 × 30. If the block works in m³/h instead, R is entered as it is and the spans only matter in each transmitter's scaling. Find out which one your system uses before you type anything.</p>
+
+    <div class="widget" id="p234-r">
+      <span class="label">Ratio station on % signals</span>
+      <label>Ratio R = B ÷ A <input type="number" id="p234-R" value="0.25" step="0.01"></label>
+      <label>Span of FT-201 (A), m³/h <input type="number" id="p234-sa" value="40" step="1"></label>
+      <label>Span of FT-202 (B), m³/h <input type="number" id="p234-sb" value="12" step="1"></label>
+      <label>FT-201 reading, % <input type="number" id="p234-ap" value="75" step="1"></label>
+      <div class="readings">
+        <div><small>Gain K on % signals</small><span class="out" id="p234-k">–</span></div>
+        <div><small>FIC-202 setpoint</small><span class="out" id="p234-sp">–</span></div>
+        <div><small>If K were set to R</small><span class="out" id="p234-bad">–</span></div>
+      </div>
+      <p class="note">The last reading is the common mistake: the ratio typed in as the gain between two % signals with different spans.</p>
+    </div>
+
+    <h3>Run it, then break it three ways</h3>
+    <p>In the run, A starts at 20 m³/h, steps to 30 at 60 s, ramps to 38 between 180 and 240 s, and drops to 25 at 360 s. The run lasts 480 s.</p>
+    <pre><code>python3 ratio_split.py ratio                    # station set from the spans
+python3 ratio_split.py ratio --station percent  # K typed in as 0.25 on % signals
+python3 ratio_split.py ratio --wild dp          # FT-201 is a DP meter; its square root is never taken
+python3 ratio_split.py ratio --b-max 9          # FV-202 can pass only 9 m3/h</code></pre>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Run</th><th scope="col">Steady B ÷ A at A = 20 / 30 / 38 / 25 m³/h</th><th scope="col">Blend over the run</th><th scope="col">B off the ratio</th><th scope="col">Time more than 2 % off</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Set up right</th><td>0.250 at every rate</td><td>0.2496</td><td>9.5 L</td><td>28.4 s</td></tr>
+        <tr><th scope="row">K typed in as R</th><td>0.075 at every rate</td><td>0.0749</td><td>700.6 L</td><td>the whole run</td></tr>
+        <tr><th scope="row">No square root on FT-201</th><td>0.125 / 0.188 / 0.238 / 0.156</td><td>0.1948</td><td>225.0 L</td><td>the whole run</td></tr>
+        <tr><th scope="row">FV-202 too small (9 m³/h)</th><td>0.250 / 0.250 / 0.237 / 0.250</td><td>0.2452</td><td>26.8 L</td><td>160.5 s</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li><b>Set up right,</b> the ratio is held everywhere except just after each change in A, while FV-202 strokes to its new position. When A steps from 20 to 30 m³/h, B ÷ A falls to 0.168 at that instant and is back to 0.2405 after 10 s and to 0.2498 after 30 s. When A drops from 38 to 25, the blend runs rich (0.338 two seconds later) until the valve has closed. Those 9.5 L are why a ratio loop's flow controller is tuned fast and its valve needs a positioner.</li>
+      <li><b>K typed in as R</b> gives a blend that is off by the same factor, 12 ÷ 40, at every rate. That constant factor is the clue.</li>
+      <li><b>No square root:</b> a DP flowmeter's signal follows the square of the flow (<a href="p228-check-dp-flow-and-level.html">P228</a>). Here the ratio is right only at full scale and gets worse as the flow falls: at 20 m³/h the blend is half strength. Take the root once, in the transmitter or in the PLC. Taking it in both is the opposite fault: the blend runs rich at low rates.</li>
+      <li><b>FV-202 too small:</b> at 38 m³/h of A the ratio needs 9.5 m³/h of B and the valve stops at 100 %. Nothing in the ratio loop can fix that. Alarm on FIC-202's output at its limit, or on its deviation, and on a real plant limit A, which is called cross-limiting.</li>
+    </ul>
+    <p>On a real blend an analyser on the outlet (density, conductivity, pH) often trims R slowly, in cascade on top of the ratio. The ratio does the fast work; the analyser corrects for what the flowmeters get wrong.</p>
+
+    <h2 id="split">Split-range control: one output, a cooling valve and a hot-water valve</h2>
+    <p>A 100 L jacketed vessel is held at 50 °C. Most of the time it needs a little heat to make up for losses to the room, but from 300 to 1500 s a reaction in it gives off 12 kW, which must be taken away. One controller, TIC-301, drives both valves. Below the split point its output opens the cooling water TV-301B; above the split point it opens the hot water TV-301A. Since a rising temperature must drive the output down towards cooling, TIC-301 is reverse acting. A building's heating and cooling sequence (<a href="../theory/t31-feedback-control.html#sequences-one-loop-two-valves-and-a-deadband">T31 · sequences</a>) uses the same idea with a deliberate deadband in temperature. A process vessel held at one setpoint is a different case, as the gap run below shows.</p>
+    <figure>
+      <svg viewBox="0 0 760 340" role="img" aria-label="Split-range chart. Horizontal axis: TIC-301 output from 0 to 100 percent, which is 4 to 20 milliamps. Vertical axis: valve opening from 0 to 100 percent. Solid lines show a split at 50 percent: the cooling valve TV-301B is fully open at 0 percent output and shut at 50 percent; the hot-water valve TV-301A is shut at 50 percent and fully open at 100 percent. Dashed lines show a split at 63 percent, where the cooling valve shuts at 63 percent and the hot-water valve opens from 63 to 100 percent.">
+        <path class="s-line" d="M80 40 V240 H680"/>
+        <path class="s-thin s-dash" d="M80 40 H680"/>
+        <text class="t t-small" x="72" y="44" text-anchor="end">100 %</text><text class="t t-small" x="72" y="244" text-anchor="end">0 %</text>
+        <text class="t t-small" x="30" y="146" transform="rotate(-90 30 146)" text-anchor="middle">valve opening</text>
+        <path class="s-blue" d="M80 40 L380 240" style="stroke-width:3"/>
+        <path class="s-red" d="M380 240 L680 40" style="stroke-width:3"/>
+        <path class="s-blue s-dash" d="M80 40 L458 240" style="stroke-width:2"/>
+        <path class="s-red s-dash" d="M458 240 L680 40" style="stroke-width:2"/>
+        <g class="t t-small" text-anchor="middle">
+          <text x="80" y="262">0 %</text><text x="230" y="262">25 %</text><text x="380" y="262">50 %</text><text x="458" y="262">63 %</text><text x="530" y="262">75 %</text><text x="680" y="262">100 %</text>
+          <text x="80" y="280">4 mA</text><text x="230" y="280">8</text><text x="380" y="280">12</text><text x="458" y="280">14.1</text><text x="530" y="280">16</text><text x="680" y="280">20 mA</text>
+        </g>
+        <text class="t t-small" x="380" y="306" text-anchor="middle">TIC-301 output</text>
+        <text class="t t-small t-blue t-bold" x="110" y="32">TV-301B cooling water: air-to-close, fails open</text>
+        <text class="t t-small t-red t-bold" x="680" y="32" text-anchor="end">TV-301A hot water: air-to-open, fails shut</text>
+        <text class="t t-small" x="200" y="330">solid: split at 50 %   ·   dashed: split at 63 %, the same kW per % on both sides</text>
+      </svg>
+      <figcaption>Figure 2. How one output is shared. Each valve's positioner is calibrated to its own part of the 4–20 mA signal.</figcaption>
+    </figure>
+
+    <h3>Set the positioners and check the fail actions</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Valve</th><th scope="col">Positioner input (split at 50 %)</th><th scope="col">Valve and action</th><th scope="col">On loss of air or signal</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">TV-301B cooling water</th><td>4–12 mA: 4 mA open, 12 mA shut, shut above 12 mA</td><td>Air-to-close: more air shuts it</td><td>Opens</td></tr>
+        <tr><th scope="row">TV-301A hot water</th><td>12–20 mA: 12 mA shut, 20 mA open, shut below 12 mA</td><td>Air-to-open: more air opens it</td><td>Shuts</td></tr>
+      </tbody>
+    </table></div>
+    <p>With an exothermic reaction in the vessel, losing the instrument air or the signal must leave cooling on and heating off. An air-to-close cooling valve and an air-to-open hot-water valve do that by their springs, and with this choice both positioners can be calibrated direct, on their own slice of the signal. Check that with the air off before the vessel is ever filled. Most loop-powered positioners also vent the actuator when they lose their signal, so a cut cable gives the same result. Confirm it in the positioner's manual.</p>
+
+    <div class="widget" id="p234-s">
+      <span class="label">Split-range calculator</span>
+      <label>Split point, % of output <input type="number" id="p234-split" value="50" step="1"></label>
+      <label>Gap, % (negative for an overlap) <input type="number" id="p234-gap" value="0" step="1"></label>
+      <label>TIC-301 output, % <input type="number" id="p234-u" value="54.3" step="0.1"></label>
+      <div class="readings">
+        <div><small>Signal</small><span class="out" id="p234-ma">–</span></div>
+        <div><small>Cooling TV-301B</small><span class="out" id="p234-c">–</span></div>
+        <div><small>Hot water TV-301A</small><span class="out" id="p234-h">–</span></div>
+        <div><small>Positioner ranges</small><span class="out" id="p234-rng">–</span></div>
+      </div>
+      <p class="note">54.3 % is where the simulated vessel settles at 50 °C with no reaction: hot water 8.6 % open.</p>
+    </div>
+
+    <h3>Gap, overlap and no gap</h3>
+    <p>TIC-301 is tuned on the heating side. The vessel holds 418 kJ per °C. At 50 °C, a fully open hot-water valve gives 17.5 kW, spread over 50 % of the output, so 0.35 kW per %. That makes the temperature ramp at 0.35 ÷ 418 = 0.000837 °C per second for each % of output. The process integrates, so the SIMC rule for integrating processes applies (P227 used the self-regulating form). The 10 s of pipe, the 20 s jacket lag and the 5 s transmitter lag are all counted as dead time, a cautious θ = 35 s. With λ = θ, Kc = 1 ÷ (0.000837 × 70) = 17 and Ti = 4 × 70 = 280 s.</p>
+    <pre><code>python3 ratio_split.py split                # split at 50 %, no gap
+python3 ratio_split.py split --gap 10       # neither valve open from 45 to 55 %
+python3 ratio_split.py split --gap -10      # both valves open from 45 to 55 %</code></pre>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Run (Kc 17, Ti 280 s)</th><th scope="col">Reaction starts: worst, back within 0.5 °C</th><th scope="col">Reaction stops: worst, back within 0.5 °C</th><th scope="col">IAE, °C·min</th><th scope="col">Heating and cooling at once</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">No gap</th><td>+1.52 °C, 279 s</td><td>−1.47 °C, 266 s</td><td>11.8</td><td>none</td></tr>
+        <tr><th scope="row">10 % gap</th><td>+1.92 °C, 368 s</td><td>−1.56 °C, 368 s</td><td>16.0</td><td>none</td></tr>
+        <tr><th scope="row">10 % overlap</th><td>+1.29 °C, 175 s</td><td>−1.38 °C, 189 s</td><td>9.4</td><td>0.38 kWh in 45 min; 1.06 kW whenever no reaction runs</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li><b>A gap</b> costs time. Each time the vessel switches between needing cooling and needing heat, the integral has to wind across 10 % of output with neither valve moving. The upset when the reaction starts is 26 % bigger, and recovery takes 90 to 100 s longer. In this loop a gap saves no energy, because the controller still holds one setpoint. Many valves also stay shut for the first few % of their signal, so a split calibrated with no gap can still behave like one with a small gap. Stroke each valve near the split point to find out.</li>
+      <li><b>An overlap</b> makes the loop look better and costs money. With no reaction, the controller settles at 53.1 %, with the hot water 14.7 % open and the cooling 3.5 % open. The cooling water removes 1.06 kW that the hot water has just put in. That continues for as long as the vessel sits near the split point, about 9,300 kWh of heat a year if it runs all the time. The temperature trend looks perfect, so only a trend of both valve positions shows it.</li>
+    </ul>
+
+    <h3>Unequal gains: tight tuning that only works on one side</h3>
+    <p>At 50 °C a fully open cooling valve removes 30.1 kW over its 50 % of the output, which is 0.60 kW per %, against 0.35 kW per % for the hot water. The loop's gain is therefore 1.72 times higher when cooling. Suppose someone tightens TIC-301 to Kc 45 while watching the heating side:</p>
+    <pre><code>python3 ratio_split.py split --kc 45               # split at 50 %
+python3 ratio_split.py split --kc 45 --split 63    # split moved so both sides give 0.475 kW per %</code></pre>
+    <figure>
+      <svg viewBox="0 0 860 520" role="img" aria-label="Two-panel trend over 45 minutes. Top: vessel temperature between 48.8 and 51.2 degrees C, setpoint 50. Bottom: TIC-301 output 0 to 100 percent. Red, split at 50 percent: after the reaction starts at 5 minutes the temperature oscillates around 50 degrees and the output swings between about 23 and 43 percent until the reaction stops at 25 minutes; after that it settles without overshoot. Blue, split at 63 percent: both changes settle after crossing the setpoint twice.">
+      <path class="s-line" d="M70.0 40 V240 H830.0"/><path class="s-line" d="M70.0 300 V460 H830.0"/>
+      <path class="s-thin s-dash" d="M70.0 223.3 H830.0"/>
+      <path class="s-thin s-dash" d="M70.0 56.7 H830.0"/>
+      <path class="s-thin" d="M70.0 140.0 H830.0"/>
+      <text class="t t-small" x="64.0" y="227.3" text-anchor="end">49 °C</text>
+      <text class="t t-small" x="64.0" y="144.0" text-anchor="end">50 °C</text>
+      <text class="t t-small" x="64.0" y="60.7" text-anchor="end">51 °C</text>
+      <text class="t t-small" x="64.0" y="464.0" text-anchor="end">0 %</text>
+      <text class="t t-small" x="64.0" y="384.0" text-anchor="end">50 %</text>
+      <text class="t t-small" x="64.0" y="363.2" text-anchor="end">63 %</text>
+      <text class="t t-small" x="64.0" y="304.0" text-anchor="end">100 %</text>
+      <path class="s-thin s-dash" d="M70.0 380.0 H830.0"/>
+      <path class="s-thin s-dash" d="M70.0 359.2 H830.0"/>
+      <text class="t t-small" x="70.0" y="480" text-anchor="middle">0</text>
+      <text class="t t-small" x="154.4" y="480" text-anchor="middle">5</text>
+      <text class="t t-small" x="238.9" y="480" text-anchor="middle">10</text>
+      <text class="t t-small" x="323.3" y="480" text-anchor="middle">15</text>
+      <text class="t t-small" x="407.8" y="480" text-anchor="middle">20</text>
+      <text class="t t-small" x="492.2" y="480" text-anchor="middle">25</text>
+      <text class="t t-small" x="576.7" y="480" text-anchor="middle">30</text>
+      <text class="t t-small" x="661.1" y="480" text-anchor="middle">35</text>
+      <text class="t t-small" x="745.6" y="480" text-anchor="middle">40</text>
+      <text class="t t-small" x="830.0" y="480" text-anchor="middle">45</text>
+      <text class="t t-small" x="450" y="500" text-anchor="middle">minutes</text>
+      <path class="s-thin s-dash" d="M154.4 40 V460"/>
+      <text class="t t-small" x="158.4" y="34">reaction on</text>
+      <path class="s-thin s-dash" d="M492.2 40 V460"/>
+      <text class="t t-small" x="496.2" y="34">reaction off</text>
+      <text class="t t-small t-bold" x="70" y="290">TIC-301 output</text>
+      <text class="t t-small t-bold" x="70" y="22">TT-301 temperature</text>
+      <polyline class="s-red" fill="none" points="70.0,140.0 71.4,140.0 72.8,140.0 74.2,140.0 75.6,140.0 77.0,140.0 78.4,140.0 79.9,140.0 81.3,140.0 82.7,140.0 84.1,140.0 85.5,140.0 86.9,140.0 88.3,140.0 89.7,140.0 91.1,140.0 92.5,140.0 93.9,140.0 95.3,140.0 96.7,140.0 98.1,140.0 99.6,140.0 101.0,140.0 102.4,140.0 103.8,140.0 105.2,140.0 106.6,140.0 108.0,140.0 109.4,140.0 110.8,140.0 112.2,140.0 113.6,140.0 115.0,140.0 116.4,140.0 117.9,140.0 119.3,140.0 120.7,140.0 122.1,140.0 123.5,140.0 124.9,140.0 126.3,140.0 127.7,140.0 129.1,140.0 130.5,140.0 131.9,140.0 133.3,140.0 134.7,140.0 136.1,140.0 137.6,140.0 139.0,140.0 140.4,140.0 141.8,140.0 143.2,140.0 144.6,140.0 146.0,140.0 147.4,140.0 148.8,140.0 150.2,140.0 151.6,140.0 153.0,140.0 154.4,140.0 155.9,135.3 157.3,126.1 158.7,115.1 160.1,103.6 161.5,92.2 162.9,81.5 164.3,72.3 165.7,64.9 167.1,60.0 168.5,57.8 169.9,58.3 171.3,61.8 172.7,67.8 174.1,76.1 175.6,86.2 177.0,97.7 178.4,109.8 179.8,121.8 181.2,133.1 182.6,143.2 184.0,151.4 185.4,157.5 186.8,161.0 188.2,161.9 189.6,160.3 191.0,156.4 192.4,150.7 193.9,143.3 195.3,134.8 196.7,125.4 198.1,115.8 199.5,106.3 200.9,97.6 202.3,90.0 203.7,84.2 205.1,80.3 206.5,78.7 207.9,79.3 209.3,82.3 210.7,87.5 212.1,94.4 213.6,102.8 215.0,112.3 216.4,122.1 217.8,131.8 219.2,140.9 220.6,148.9 222.0,155.3 223.4,159.9 224.8,162.5 226.2,162.8 227.6,161.1 229.0,157.3 230.4,152.0 231.9,145.3 233.3,137.7 234.7,129.4 236.1,121.0 237.5,113.0 238.9,105.8 240.3,99.8 241.7,95.4 243.1,92.8 244.5,92.2 245.9,93.5 247.3,96.8 248.7,101.8 250.1,108.3 251.6,115.8 253.0,123.9 254.4,132.3 255.8,140.3 257.2,147.8 258.6,154.0 260.0,158.8 261.4,162.0 262.8,163.3 264.2,162.8 265.6,160.4 267.0,156.5 268.4,151.2 269.9,144.7 271.3,137.6 272.7,130.2 274.1,122.8 275.5,116.2 276.9,110.3 278.3,105.8 279.7,102.8 281.1,101.3 282.5,101.7 283.9,103.8 285.3,107.6 286.7,112.7 288.1,118.8 289.6,125.7 291.0,132.9 292.4,140.1 293.8,146.8 295.2,152.7 296.6,157.4 298.0,160.8 299.4,162.7 300.8,162.8 302.2,161.4 303.6,158.5 305.0,154.3 306.4,149.0 307.9,142.9 309.3,136.5 310.7,130.0 312.1,123.8 313.5,118.3 314.9,113.8 316.3,110.4 317.7,108.6 319.1,108.2 320.5,109.3 321.9,112.0 323.3,115.8 324.7,120.8 326.1,126.6 327.6,132.7 329.0,139.1 330.4,145.2 331.8,150.6 333.2,155.2 334.6,158.7 336.0,160.8 337.4,161.6 338.8,160.9 340.2,158.9 341.6,155.8 343.0,151.4 344.4,146.4 345.9,140.8 347.3,135.1 348.7,129.5 350.1,124.4 351.5,120.0 352.9,116.6 354.3,114.4 355.7,113.4 357.1,113.8 358.5,115.6 359.9,118.5 361.3,122.4 362.7,127.1 364.1,132.3 365.6,137.8 367.0,143.3 368.4,148.2 369.8,152.6 371.2,156.0 372.6,158.4 374.0,159.6 375.4,159.6 376.8,158.3 378.2,156.0 379.6,152.6 381.0,148.4 382.4,143.8 383.9,138.8 385.3,133.8 386.7,129.1 388.1,125.0 389.5,121.6 390.9,119.2 392.3,117.8 393.7,117.7 395.1,118.7 396.5,120.8 397.9,123.8 399.3,127.6 400.7,131.9 402.1,136.7 403.6,141.3 405.0,145.9 406.4,149.9 407.8,153.3 409.2,155.8 410.6,157.3 412.0,157.8 413.4,157.2 414.8,155.5 416.2,152.9 417.6,149.6 419.0,145.7 420.4,141.4 421.9,137.0 423.3,132.8 424.7,129.0 426.1,125.7 427.5,123.2 428.9,121.6 430.3,121.0 431.7,121.4 433.1,122.8 434.5,125.0 435.9,128.1 437.3,131.7 438.7,135.7 440.1,139.8 441.6,143.8 443.0,147.5 444.4,150.7 445.8,153.3 447.2,154.9 448.6,155.8 450.0,155.6 451.4,154.6 452.8,152.7 454.2,150.0 455.6,146.8 457.0,143.3 458.4,139.4 459.9,135.7 461.3,132.2 462.7,129.1 464.1,126.6 465.5,124.8 466.9,123.9 468.3,123.8 469.7,124.7 471.1,126.3 472.5,128.7 473.9,131.6 475.3,134.9 476.7,138.4 478.1,142.0 479.6,145.3 481.0,148.3 482.4,150.8 483.8,152.6 485.2,153.7 486.6,153.9 488.0,153.3 489.4,152.0 490.8,150.0 492.2,147.4 493.6,149.1 495.0,155.2 496.4,162.8 497.9,171.1 499.3,179.3 500.7,187.2 502.1,194.1 503.5,199.8 504.9,204.2 506.3,207.2 507.7,208.7 509.1,208.8 510.5,207.5 511.9,205.0 513.3,201.5 514.7,197.2 516.1,192.1 517.6,186.6 519.0,180.8 520.4,174.9 521.8,169.2 523.2,163.7 524.6,158.8 526.0,154.3 527.4,150.5 528.8,147.4 530.2,145.0 531.6,143.4 533.0,142.6 534.4,142.6 535.9,143.4 537.3,144.8 538.7,146.9 540.1,149.5 541.5,152.3 542.9,155.3 544.3,158.3 545.7,161.0 547.1,163.3 548.5,165.3 549.9,166.9 551.3,168.0 552.7,168.5 554.1,168.7 555.6,168.3 557.0,167.5 558.4,166.3 559.8,164.9 561.2,163.2 562.6,161.3 564.0,159.3 565.4,157.3 566.8,155.3 568.2,153.3 569.6,151.4 571.0,149.8 572.4,148.2 573.9,147.1 575.3,146.1 576.7,145.3 578.1,144.8 579.5,144.6 580.9,144.6 582.3,144.8 583.7,145.1 585.1,145.6 586.5,146.2 587.9,146.8 589.3,147.6 590.7,148.2 592.1,148.9 593.6,149.6 595.0,150.2 596.4,150.7 597.8,151.0 599.2,151.3 600.6,151.4 602.0,151.4 603.4,151.3 604.8,151.1 606.2,150.8 607.6,150.3 609.0,149.8 610.4,149.3 611.9,148.8 613.3,148.2 614.7,147.6 616.1,147.0 617.5,146.4 618.9,145.9 620.3,145.5 621.7,145.1 623.1,144.8 624.5,144.4 625.9,144.3 627.3,144.1 628.7,144.0 630.1,143.9 631.6,143.9 633.0,144.0 634.4,144.1 635.8,144.2 637.2,144.3 638.6,144.5 640.0,144.6 641.4,144.8 642.8,144.8 644.2,144.9 645.6,145.0 647.0,145.0 648.4,145.0 649.9,145.0 651.3,144.9 652.7,144.8 654.1,144.8 655.5,144.7 656.9,144.5 658.3,144.3 659.7,144.2 661.1,144.0 662.5,143.8 663.9,143.6 665.3,143.4 666.7,143.3 668.1,143.1 669.6,142.9 671.0,142.8 672.4,142.8 673.8,142.6 675.2,142.5 676.6,142.5 678.0,142.4 679.4,142.4 680.8,142.4 682.2,142.3 683.6,142.3 685.0,142.3 686.4,142.4 687.9,142.4 689.3,142.4 690.7,142.4 692.1,142.4 693.5,142.4 694.9,142.4 696.3,142.4 697.7,142.3 699.1,142.3 700.5,142.3 701.9,142.3 703.3,142.2 704.7,142.2 706.1,142.1 707.6,142.0 709.0,142.0 710.4,141.9 711.8,141.8 713.2,141.8 714.6,141.8 716.0,141.7 717.4,141.6 718.8,141.6 720.2,141.5 721.6,141.4 723.0,141.4 724.4,141.4 725.9,141.3 727.3,141.3 728.7,141.3 730.1,141.3 731.5,141.3 732.9,141.3 734.3,141.3 735.7,141.3 737.1,141.3 738.5,141.3 739.9,141.3 741.3,141.2 742.7,141.2 744.1,141.2 745.6,141.2 747.0,141.2 748.4,141.2 749.8,141.1 751.2,141.1 752.6,141.1 754.0,141.0 755.4,141.0 756.8,141.0 758.2,141.0 759.6,140.9 761.0,140.9 762.4,140.9 763.9,140.8 765.3,140.8 766.7,140.8 768.1,140.8 769.5,140.8 770.9,140.8 772.3,140.8 773.7,140.8 775.1,140.8 776.5,140.7 777.9,140.7 779.3,140.7 780.7,140.7 782.1,140.7 783.6,140.7 785.0,140.7 786.4,140.7 787.8,140.6 789.2,140.6 790.6,140.6 792.0,140.6 793.4,140.6 794.8,140.6 796.2,140.6 797.6,140.6 799.0,140.6 800.4,140.5 801.9,140.5 803.3,140.5 804.7,140.5 806.1,140.5 807.5,140.5 808.9,140.5 810.3,140.4 811.7,140.4 813.1,140.4 814.5,140.4 815.9,140.4 817.3,140.4 818.7,140.4 820.1,140.4 821.6,140.4 823.0,140.4 824.4,140.3 825.8,140.3 827.2,140.3 828.6,140.3 830.0,140.3"/>
+      <polyline class="s-red" fill="none" points="70.0,373.1 71.4,373.1 72.8,373.1 74.2,373.1 75.6,373.1 77.0,373.1 78.4,373.1 79.9,373.1 81.3,373.1 82.7,373.1 84.1,373.1 85.5,373.1 86.9,373.1 88.3,373.1 89.7,373.1 91.1,373.1 92.5,373.1 93.9,373.1 95.3,373.1 96.7,373.1 98.1,373.1 99.6,373.1 101.0,373.1 102.4,373.1 103.8,373.1 105.2,373.1 106.6,373.1 108.0,373.1 109.4,373.1 110.8,373.1 112.2,373.1 113.6,373.1 115.0,373.1 116.4,373.1 117.9,373.1 119.3,373.1 120.7,373.1 122.1,373.1 123.5,373.1 124.9,373.1 126.3,373.1 127.7,373.1 129.1,373.1 130.5,373.1 131.9,373.1 133.3,373.1 134.7,373.1 136.1,373.1 137.6,373.1 139.0,373.1 140.4,373.1 141.8,373.1 143.2,373.1 144.6,373.1 146.0,373.1 147.4,373.1 148.8,373.1 150.2,373.1 151.6,373.1 153.0,373.1 154.4,373.1 155.9,377.1 157.3,385.2 158.7,395.0 160.1,405.4 161.5,415.9 162.9,425.9 164.3,434.9 165.7,442.4 167.1,447.9 168.5,451.2 169.9,452.0 171.3,450.4 172.7,446.4 174.1,440.2 175.6,432.4 177.0,423.2 178.4,413.4 179.8,403.4 181.2,393.7 182.6,385.0 184.0,377.7 185.4,372.3 186.8,368.9 188.2,367.7 189.6,368.7 191.0,371.7 192.4,376.5 193.9,382.8 195.3,390.1 196.7,398.3 198.1,406.9 199.5,415.6 200.9,423.8 202.3,431.0 203.7,437.0 205.1,441.2 206.5,443.6 207.9,444.0 209.3,442.4 210.7,438.8 212.1,433.6 213.6,426.9 215.0,419.3 216.4,411.2 217.8,403.0 219.2,395.2 220.6,388.2 222.0,382.4 223.4,378.1 224.8,375.5 226.2,374.8 227.6,376.0 229.0,378.9 230.4,383.2 231.9,388.9 233.3,395.4 234.7,402.7 236.1,410.1 237.5,417.4 238.9,424.1 240.3,429.9 241.7,434.4 243.1,437.4 244.5,438.7 245.9,438.3 247.3,436.2 248.7,432.5 250.1,427.5 251.6,421.5 253.0,414.7 254.4,407.7 255.8,400.8 257.2,394.3 258.6,388.7 260.0,384.3 261.4,381.2 262.8,379.7 264.2,379.7 265.6,381.4 267.0,384.5 268.4,388.9 269.9,394.3 271.3,400.4 272.7,406.9 274.1,413.5 275.5,419.6 276.9,425.1 278.3,429.5 279.7,432.7 281.1,434.5 282.5,434.8 283.9,433.6 285.3,431.0 286.7,427.1 288.1,422.1 289.6,416.4 291.0,410.4 292.4,404.2 293.8,398.4 295.2,393.1 296.6,388.7 298.0,385.5 299.4,383.6 300.8,383.0 302.2,383.8 303.6,386.0 305.0,389.4 306.4,393.8 307.9,398.9 309.3,404.5 310.7,410.2 312.1,415.8 313.5,420.9 314.9,425.2 316.3,428.5 317.7,430.6 319.1,431.4 320.5,430.9 321.9,429.2 323.3,426.2 324.7,422.3 326.1,417.6 327.6,412.4 329.0,407.0 330.4,401.7 331.8,396.9 333.2,392.7 334.6,389.4 336.0,387.2 337.4,386.2 338.8,386.4 340.2,387.8 341.6,390.3 343.0,393.7 344.4,398.0 345.9,402.7 347.3,407.7 348.7,412.7 350.1,417.3 351.5,421.4 352.9,424.7 354.3,427.0 355.7,428.2 357.1,428.3 358.5,427.2 359.9,425.1 361.3,422.0 362.7,418.2 364.1,413.8 365.6,409.2 367.0,404.5 368.4,400.1 369.8,396.2 371.2,392.9 372.6,390.6 374.0,389.2 375.4,388.9 376.8,389.7 378.2,391.4 379.6,394.1 381.0,397.5 382.4,401.5 383.9,405.8 385.3,410.1 386.7,414.3 388.1,418.1 389.5,421.3 390.9,423.7 392.3,425.2 393.7,425.7 395.1,425.2 396.5,423.8 397.9,421.5 399.3,418.4 400.7,414.8 402.1,410.8 403.6,406.7 405.0,402.8 406.4,399.1 407.8,396.0 409.2,393.6 410.6,392.0 412.0,391.4 413.4,391.6 414.8,392.8 416.2,394.8 417.6,397.5 419.0,400.7 420.4,404.4 421.9,408.1 423.3,411.9 424.7,415.3 426.1,418.4 427.5,420.8 428.9,422.4 430.3,423.3 431.7,423.2 433.1,422.4 434.5,420.7 435.9,418.3 437.3,415.3 438.7,412.0 440.1,408.5 441.6,405.0 443.0,401.6 444.4,398.7 445.8,396.4 447.2,394.6 448.6,393.7 450.0,393.6 451.4,394.2 452.8,395.6 454.2,397.7 455.6,400.3 457.0,403.4 458.4,406.6 459.9,409.9 461.3,413.0 462.7,415.9 464.1,418.2 465.5,420.0 466.9,421.0 468.3,421.3 469.7,420.9 471.1,419.7 472.5,417.9 473.9,415.6 475.3,412.8 476.7,409.8 478.1,406.7 479.6,403.7 481.0,401.0 482.4,398.7 483.8,397.0 485.2,395.8 486.6,395.4 488.0,395.7 489.4,396.6 490.8,398.2 492.2,400.3 493.6,398.8 495.0,393.5 496.4,386.5 497.9,379.0 499.3,371.3 500.7,363.8 502.1,357.0 503.5,351.2 504.9,346.4 506.3,342.8 507.7,340.5 509.1,339.3 510.5,339.3 511.9,340.4 513.3,342.4 514.7,345.3 516.1,348.8 517.6,352.8 519.0,357.1 520.4,361.6 521.8,366.1 523.2,370.4 524.6,374.4 526.0,378.0 527.4,381.1 528.8,383.7 530.2,385.6 531.6,387.0 533.0,387.6 534.4,387.6 535.9,386.9 537.3,385.6 538.7,383.7 540.1,381.4 541.5,378.7 542.9,375.9 544.3,373.2 545.7,370.5 547.1,368.1 548.5,366.0 549.9,364.2 551.3,362.9 552.7,361.9 554.1,361.4 555.6,361.3 557.0,361.5 558.4,362.0 559.8,362.9 561.2,364.0 562.6,365.3 564.0,366.7 565.4,368.2 566.8,369.7 568.2,371.2 569.6,372.6 571.0,373.9 572.4,375.0 573.9,376.0 575.3,376.7 576.7,377.3 578.1,377.6 579.5,377.8 580.9,377.7 582.3,377.5 583.7,377.2 585.1,376.6 586.5,376.0 587.9,375.4 589.3,374.6 590.7,373.9 592.1,373.2 593.6,372.5 595.0,371.8 596.4,371.2 597.8,370.8 599.2,370.4 600.6,370.1 602.0,369.9 603.4,369.8 604.8,369.8 606.2,369.9 607.6,370.1 609.0,370.4 610.4,370.7 611.9,371.0 613.3,371.4 614.7,371.8 616.1,372.2 617.5,372.6 618.9,372.9 620.3,373.2 621.7,373.5 623.1,373.7 624.5,373.9 625.9,374.0 627.3,374.1 628.7,374.1 630.1,374.1 631.6,374.0 633.0,373.9 634.4,373.8 635.8,373.6 637.2,373.4 638.6,373.3 640.0,373.1 641.4,372.9 642.8,372.7 644.2,372.6 645.6,372.4 647.0,372.3 648.4,372.2 649.9,372.2 651.3,372.2 652.7,372.1 654.1,372.2 655.5,372.2 656.9,372.3 658.3,372.3 659.7,372.4 661.1,372.5 662.5,372.6 663.9,372.7 665.3,372.8 666.7,372.9 668.1,373.0 669.6,373.1 671.0,373.2 672.4,373.2 673.8,373.2 675.2,373.3 676.6,373.3 678.0,373.3 679.4,373.3 680.8,373.2 682.2,373.2 683.6,373.2 685.0,373.2 686.4,373.1 687.9,373.1 689.3,373.0 690.7,373.0 692.1,372.9 693.5,372.9 694.9,372.9 696.3,372.8 697.7,372.8 699.1,372.8 700.5,372.8 701.9,372.8 703.3,372.8 704.7,372.8 706.1,372.9 707.6,372.9 709.0,372.9 710.4,372.9 711.8,373.0 713.2,373.0 714.6,373.0 716.0,373.0 717.4,373.1 718.8,373.1 720.2,373.1 721.6,373.1 723.0,373.1 724.4,373.1 725.9,373.1 727.3,373.1 728.7,373.1 730.1,373.1 731.5,373.1 732.9,373.1 734.3,373.1 735.7,373.1 737.1,373.1 738.5,373.1 739.9,373.1 741.3,373.0 742.7,373.0 744.1,373.0 745.6,373.0 747.0,373.0 748.4,373.0 749.8,373.0 751.2,373.0 752.6,373.0 754.0,373.0 755.4,373.0 756.8,373.0 758.2,373.1 759.6,373.1 761.0,373.1 762.4,373.1 763.9,373.1 765.3,373.1 766.7,373.1 768.1,373.1 769.5,373.1 770.9,373.1 772.3,373.1 773.7,373.1 775.1,373.1 776.5,373.1 777.9,373.1 779.3,373.1 780.7,373.1 782.1,373.1 783.6,373.1 785.0,373.1 786.4,373.1 787.8,373.1 789.2,373.1 790.6,373.1 792.0,373.1 793.4,373.1 794.8,373.1 796.2,373.1 797.6,373.1 799.0,373.1 800.4,373.1 801.9,373.1 803.3,373.1 804.7,373.1 806.1,373.1 807.5,373.1 808.9,373.1 810.3,373.1 811.7,373.1 813.1,373.1 814.5,373.1 815.9,373.1 817.3,373.1 818.7,373.1 820.1,373.1 821.6,373.1 823.0,373.1 824.4,373.1 825.8,373.1 827.2,373.1 828.6,373.1 830.0,373.1"/>
+      <polyline class="s-blue" fill="none" points="70.0,140.0 71.4,140.0 72.8,140.0 74.2,140.0 75.6,140.0 77.0,140.0 78.4,140.0 79.9,140.0 81.3,140.0 82.7,140.0 84.1,140.0 85.5,140.0 86.9,140.0 88.3,140.0 89.7,140.0 91.1,140.0 92.5,140.0 93.9,140.0 95.3,140.0 96.7,140.0 98.1,140.0 99.6,140.0 101.0,140.0 102.4,140.0 103.8,140.0 105.2,140.0 106.6,140.0 108.0,140.0 109.4,140.0 110.8,140.0 112.2,140.0 113.6,140.0 115.0,140.0 116.4,140.0 117.9,140.0 119.3,140.0 120.7,140.0 122.1,140.0 123.5,140.0 124.9,140.0 126.3,140.0 127.7,140.0 129.1,140.0 130.5,140.0 131.9,140.0 133.3,140.0 134.7,140.0 136.1,140.0 137.6,140.0 139.0,140.0 140.4,140.0 141.8,140.0 143.2,140.0 144.6,140.0 146.0,140.0 147.4,140.0 148.8,140.0 150.2,140.0 151.6,140.0 153.0,140.0 154.4,140.0 155.9,135.3 157.3,126.1 158.7,115.1 160.1,103.6 161.5,92.3 162.9,81.7 164.3,72.3 165.7,64.5 167.1,58.7 168.5,55.1 169.9,53.8 171.3,54.7 172.7,58.0 174.1,63.3 175.6,70.2 177.0,78.6 178.4,87.8 179.8,97.6 181.2,107.3 182.6,116.8 184.0,125.5 185.4,133.1 186.8,139.3 188.2,143.8 189.6,146.8 191.0,148.0 192.4,147.5 193.9,145.4 195.3,142.0 196.7,137.3 198.1,131.9 199.5,125.8 200.9,119.5 202.3,113.3 203.7,107.4 205.1,102.2 206.5,97.8 207.9,94.4 209.3,92.3 210.7,91.4 212.1,91.8 213.6,93.4 215.0,96.1 216.4,99.8 217.8,104.3 219.2,109.3 220.6,114.6 222.0,119.9 223.4,125.2 224.8,130.0 226.2,134.3 227.6,137.8 229.0,140.6 230.4,142.4 231.9,143.3 233.3,143.2 234.7,142.3 236.1,140.6 237.5,138.2 238.9,135.3 240.3,132.1 241.7,128.7 243.1,125.3 244.5,122.0 245.9,119.1 247.3,116.7 248.7,114.8 250.1,113.4 251.6,112.8 253.0,112.9 254.4,113.7 255.8,115.0 257.2,116.9 258.6,119.3 260.0,121.9 261.4,124.8 262.8,127.7 264.2,130.6 265.6,133.2 267.0,135.7 268.4,137.8 269.9,139.3 271.3,140.4 272.7,141.1 274.1,141.2 275.5,140.8 276.9,139.9 278.3,138.8 279.7,137.3 281.1,135.6 282.5,133.8 283.9,131.9 285.3,130.2 286.7,128.6 288.1,127.2 289.6,126.1 291.0,125.3 292.4,124.9 293.8,124.8 295.2,125.2 296.6,125.8 298.0,126.8 299.4,128.0 300.8,129.4 302.2,130.9 303.6,132.5 305.0,134.1 306.4,135.6 307.9,136.9 309.3,138.1 310.7,139.0 312.1,139.7 313.5,140.1 314.9,140.3 316.3,140.1 317.7,139.8 319.1,139.2 320.5,138.4 321.9,137.5 323.3,136.6 324.7,135.6 326.1,134.7 327.6,133.8 329.0,133.0 330.4,132.3 331.8,131.9 333.2,131.6 334.6,131.6 336.0,131.7 337.4,132.0 338.8,132.4 340.2,133.1 341.6,133.8 343.0,134.6 344.4,135.5 345.9,136.3 347.3,137.2 348.7,137.9 350.1,138.6 351.5,139.1 352.9,139.5 354.3,139.8 355.7,139.9 357.1,139.9 358.5,139.8 359.9,139.4 361.3,139.1 362.7,138.6 364.1,138.1 365.6,137.6 367.0,137.1 368.4,136.6 369.8,136.2 371.2,135.8 372.6,135.5 374.0,135.3 375.4,135.3 376.8,135.3 378.2,135.5 379.6,135.7 381.0,136.0 382.4,136.4 383.9,136.8 385.3,137.3 386.7,137.8 388.1,138.2 389.5,138.6 390.9,139.0 392.3,139.3 393.7,139.6 395.1,139.8 396.5,139.8 397.9,139.8 399.3,139.8 400.7,139.7 402.1,139.4 403.6,139.3 405.0,138.9 406.4,138.7 407.8,138.4 409.2,138.2 410.6,137.9 412.0,137.7 413.4,137.5 414.8,137.4 416.2,137.4 417.6,137.4 419.0,137.4 420.4,137.6 421.9,137.8 423.3,137.9 424.7,138.2 426.1,138.4 427.5,138.7 428.9,138.8 430.3,139.1 431.7,139.3 433.1,139.5 434.5,139.7 435.9,139.8 437.3,139.8 438.7,139.8 440.1,139.8 441.6,139.8 443.0,139.7 444.4,139.6 445.8,139.4 447.2,139.3 448.6,139.1 450.0,139.0 451.4,138.8 452.8,138.8 454.2,138.7 455.6,138.6 457.0,138.5 458.4,138.5 459.9,138.6 461.3,138.6 462.7,138.7 464.1,138.8 465.5,138.9 466.9,139.0 468.3,139.2 469.7,139.3 471.1,139.4 472.5,139.6 473.9,139.7 475.3,139.8 476.7,139.8 478.1,139.8 479.6,139.8 481.0,139.8 482.4,139.8 483.8,139.8 485.2,139.8 486.6,139.7 488.0,139.6 489.4,139.5 490.8,139.4 492.2,139.3 493.6,144.0 495.0,153.2 496.4,164.1 497.9,175.6 499.3,186.8 500.7,197.4 502.1,206.8 503.5,214.7 504.9,220.6 506.3,224.4 507.7,225.9 509.1,225.3 510.5,222.3 511.9,217.4 513.3,210.8 514.7,202.8 516.1,193.8 517.6,184.3 519.0,174.7 520.4,165.2 521.8,156.5 523.2,148.8 524.6,142.3 526.0,137.3 527.4,134.0 528.8,132.3 530.2,132.3 531.6,133.8 533.0,136.8 534.4,141.1 535.9,146.2 537.3,151.9 538.7,158.1 540.1,164.2 541.5,170.1 542.9,175.5 544.3,180.1 545.7,183.7 547.1,186.2 548.5,187.6 549.9,187.7 551.3,186.6 552.7,184.4 554.1,181.2 555.6,177.2 557.0,172.6 558.4,167.5 559.8,162.3 561.2,157.2 562.6,152.3 564.0,147.8 565.4,143.9 566.8,140.8 568.2,138.6 569.6,137.3 571.0,136.8 572.4,137.3 573.9,138.4 575.3,140.3 576.7,142.8 578.1,145.8 579.5,148.9 580.9,152.3 582.3,155.4 583.7,158.4 585.1,161.1 586.5,163.3 587.9,164.9 589.3,165.9 590.7,166.3 592.1,166.1 593.6,165.2 595.0,163.7 596.4,161.8 597.8,159.5 599.2,156.8 600.6,154.1 602.0,151.3 603.4,148.6 604.8,146.1 606.2,143.8 607.6,142.0 609.0,140.5 610.4,139.5 611.9,139.0 613.3,139.0 614.7,139.4 616.1,140.2 617.5,141.3 618.9,142.8 620.3,144.3 621.7,146.1 623.1,147.8 624.5,149.5 625.9,151.0 627.3,152.3 628.7,153.3 630.1,154.0 631.6,154.4 633.0,154.4 634.4,154.2 635.8,153.5 637.2,152.7 638.6,151.5 640.0,150.2 641.4,148.8 642.8,147.3 644.2,145.8 645.6,144.4 647.0,143.2 648.4,142.0 649.9,141.1 651.3,140.4 652.7,140.0 654.1,139.8 655.5,139.9 656.9,140.2 658.3,140.7 659.7,141.3 661.1,142.2 662.5,143.0 663.9,143.9 665.3,144.8 666.7,145.7 668.1,146.4 669.6,147.0 671.0,147.5 672.4,147.8 673.8,147.9 675.2,147.8 676.6,147.7 678.0,147.3 679.4,146.8 680.8,146.1 682.2,145.3 683.6,144.6 685.0,143.8 686.4,143.0 687.9,142.3 689.3,141.7 690.7,141.1 692.1,140.7 693.5,140.3 694.9,140.2 696.3,140.2 697.7,140.3 699.1,140.4 700.5,140.7 701.9,141.1 703.3,141.5 704.7,142.0 706.1,142.4 707.6,142.9 709.0,143.3 710.4,143.7 711.8,144.0 713.2,144.2 714.6,144.3 716.0,144.3 717.4,144.3 718.8,144.1 720.2,143.9 721.6,143.6 723.0,143.3 724.4,142.8 725.9,142.4 727.3,142.0 728.7,141.6 730.1,141.3 731.5,140.9 732.9,140.7 734.3,140.4 735.7,140.3 737.1,140.3 738.5,140.3 739.9,140.3 741.3,140.4 742.7,140.6 744.1,140.8 745.6,141.0 747.0,141.3 748.4,141.5 749.8,141.8 751.2,141.9 752.6,142.1 754.0,142.3 755.4,142.3 756.8,142.4 758.2,142.3 759.6,142.3 761.0,142.3 762.4,142.1 763.9,141.9 765.3,141.7 766.7,141.5 768.1,141.3 769.5,141.1 770.9,140.8 772.3,140.7 773.7,140.5 775.1,140.3 776.5,140.3 777.9,140.2 779.3,140.2 780.7,140.2 782.1,140.3 783.6,140.3 785.0,140.4 786.4,140.5 787.8,140.7 789.2,140.8 790.6,140.9 792.0,141.0 793.4,141.1 794.8,141.2 796.2,141.3 797.6,141.3 799.0,141.3 800.4,141.3 801.9,141.3 803.3,141.2 804.7,141.1 806.1,141.0 807.5,140.9 808.9,140.8 810.3,140.7 811.7,140.6 813.1,140.4 814.5,140.3 815.9,140.3 817.3,140.3 818.7,140.2 820.1,140.2 821.6,140.2 823.0,140.2 824.4,140.2 825.8,140.3 827.2,140.3 828.6,140.3 830.0,140.4"/>
+      <polyline class="s-blue" fill="none" points="70.0,354.1 71.4,354.1 72.8,354.1 74.2,354.1 75.6,354.1 77.0,354.1 78.4,354.1 79.9,354.1 81.3,354.1 82.7,354.1 84.1,354.1 85.5,354.1 86.9,354.1 88.3,354.1 89.7,354.1 91.1,354.1 92.5,354.1 93.9,354.1 95.3,354.1 96.7,354.1 98.1,354.1 99.6,354.1 101.0,354.1 102.4,354.1 103.8,354.1 105.2,354.1 106.6,354.1 108.0,354.1 109.4,354.1 110.8,354.1 112.2,354.1 113.6,354.1 115.0,354.1 116.4,354.1 117.9,354.1 119.3,354.1 120.7,354.1 122.1,354.1 123.5,354.1 124.9,354.1 126.3,354.1 127.7,354.1 129.1,354.1 130.5,354.1 131.9,354.1 133.3,354.1 134.7,354.1 136.1,354.1 137.6,354.1 139.0,354.1 140.4,354.1 141.8,354.1 143.2,354.1 144.6,354.1 146.0,354.1 147.4,354.1 148.8,354.1 150.2,354.1 151.6,354.1 153.0,354.1 154.4,354.1 155.9,358.0 157.3,366.2 158.7,376.0 160.1,386.4 161.5,396.8 162.9,406.8 164.3,415.9 165.7,423.8 167.1,430.1 168.5,434.5 169.9,437.0 171.3,437.5 172.7,436.0 174.1,432.7 175.6,427.9 177.0,421.7 178.4,414.6 179.8,406.9 181.2,399.0 182.6,391.2 184.0,384.0 185.4,377.6 186.8,372.3 188.2,368.3 189.6,365.6 191.0,364.4 192.4,364.7 193.9,366.4 195.3,369.3 196.7,373.2 198.1,378.0 199.5,383.4 200.9,389.2 202.3,394.9 203.7,400.5 205.1,405.6 206.5,410.0 207.9,413.6 209.3,416.2 210.7,417.7 212.1,418.1 213.6,417.5 215.0,415.9 216.4,413.4 217.8,410.1 219.2,406.3 220.6,402.2 222.0,397.9 223.4,393.6 224.8,389.6 226.2,386.0 227.6,383.0 229.0,380.6 230.4,379.0 231.9,378.2 233.3,378.2 234.7,378.9 236.1,380.4 237.5,382.4 238.9,385.0 240.3,387.8 241.7,390.9 243.1,394.1 244.5,397.1 245.9,400.0 247.3,402.4 248.7,404.5 250.1,406.0 251.6,406.9 253.0,407.3 254.4,407.1 255.8,406.3 257.2,405.1 258.6,403.4 260.0,401.4 261.4,399.2 262.8,396.9 264.2,394.6 265.6,392.4 267.0,390.3 268.4,388.6 269.9,387.2 271.3,386.3 272.7,385.7 274.1,385.6 275.5,385.9 276.9,386.6 278.3,387.6 279.7,388.9 281.1,390.5 282.5,392.1 283.9,393.8 285.3,395.5 286.7,397.0 288.1,398.4 289.6,399.6 291.0,400.5 292.4,401.1 293.8,401.4 295.2,401.3 296.6,401.0 298.0,400.4 299.4,399.5 300.8,398.5 302.2,397.3 303.6,396.1 305.0,394.8 306.4,393.6 307.9,392.5 309.3,391.5 310.7,390.7 312.1,390.1 313.5,389.8 314.9,389.7 316.3,389.8 317.7,390.1 319.1,390.6 320.5,391.3 321.9,392.0 323.3,392.9 324.7,393.8 326.1,394.7 327.6,395.6 329.0,396.4 330.4,397.0 331.8,397.6 333.2,397.9 334.6,398.1 336.0,398.1 337.4,398.0 338.8,397.7 340.2,397.3 341.6,396.8 343.0,396.1 344.4,395.5 345.9,394.8 347.3,394.2 348.7,393.5 350.1,393.0 351.5,392.5 352.9,392.2 354.3,392.0 355.7,391.9 357.1,391.9 358.5,392.0 359.9,392.3 361.3,392.6 362.7,393.0 364.1,393.5 365.6,393.9 367.0,394.4 368.4,394.9 369.8,395.3 371.2,395.7 372.6,396.0 374.0,396.2 375.4,396.4 376.8,396.4 378.2,396.4 379.6,396.2 381.0,396.0 382.4,395.7 383.9,395.4 385.3,395.1 386.7,394.7 388.1,394.4 389.5,394.0 390.9,393.7 392.3,393.5 393.7,393.2 395.1,393.1 396.5,393.0 397.9,393.0 399.3,393.1 400.7,393.2 402.1,393.4 403.6,393.6 405.0,393.8 406.4,394.1 407.8,394.3 409.2,394.6 410.6,394.8 412.0,395.0 413.4,395.2 414.8,395.3 416.2,395.4 417.6,395.5 419.0,395.4 420.4,395.4 421.9,395.3 423.3,395.2 424.7,395.0 426.1,394.8 427.5,394.6 428.9,394.4 430.3,394.2 431.7,394.1 433.1,393.9 434.5,393.8 435.9,393.7 437.3,393.7 438.7,393.6 440.1,393.7 441.6,393.7 443.0,393.8 444.4,393.9 445.8,394.0 447.2,394.2 448.6,394.3 450.0,394.4 451.4,394.6 452.8,394.7 454.2,394.8 455.6,394.9 457.0,394.9 458.4,394.9 459.9,394.9 461.3,394.9 462.7,394.9 464.1,394.8 465.5,394.7 466.9,394.6 468.3,394.5 469.7,394.4 471.1,394.3 472.5,394.2 473.9,394.1 475.3,394.1 476.7,394.0 478.1,394.0 479.6,394.0 481.0,394.0 482.4,394.0 483.8,394.0 485.2,394.1 486.6,394.2 488.0,394.2 489.4,394.3 490.8,394.4 492.2,394.4 493.6,390.6 495.0,382.5 496.4,372.8 497.9,362.5 499.3,352.1 500.7,342.1 502.1,333.0 503.5,325.1 504.9,318.8 506.3,314.2 507.7,311.4 509.1,310.7 510.5,311.9 511.9,314.8 513.3,319.4 514.7,325.2 516.1,332.1 517.6,339.6 519.0,347.3 520.4,355.0 521.8,362.2 523.2,368.8 524.6,374.3 526.0,378.6 527.4,381.6 528.8,383.2 530.2,383.3 531.6,382.1 533.0,379.6 534.4,376.0 535.9,371.6 537.3,366.4 538.7,360.9 540.1,355.3 541.5,349.8 542.9,344.6 544.3,340.1 545.7,336.3 547.1,333.4 548.5,331.5 549.9,330.6 551.3,330.8 552.7,332.0 554.1,334.0 555.6,336.9 557.0,340.4 558.4,344.2 559.8,348.4 561.2,352.5 562.6,356.5 564.0,360.2 565.4,363.5 566.8,366.1 568.2,368.1 569.6,369.3 571.0,369.8 572.4,369.5 573.9,368.5 575.3,366.8 576.7,364.7 578.1,362.1 579.5,359.2 580.9,356.2 582.3,353.2 583.7,350.4 585.1,347.7 586.5,345.5 587.9,343.7 589.3,342.4 590.7,341.7 592.1,341.5 593.6,341.9 595.0,342.7 596.4,344.0 597.8,345.7 599.2,347.7 600.6,349.8 602.0,352.0 603.4,354.2 604.8,356.3 606.2,358.2 607.6,359.7 609.0,361.0 610.4,361.9 611.9,362.3 613.3,362.4 614.7,362.0 616.1,361.4 617.5,360.4 618.9,359.1 620.3,357.7 621.7,356.1 623.1,354.5 624.5,352.9 625.9,351.5 627.3,350.2 628.7,349.1 630.1,348.2 631.6,347.7 633.0,347.4 634.4,347.5 635.8,347.8 637.2,348.3 638.6,349.1 640.0,350.1 641.4,351.2 642.8,352.3 644.2,353.5 645.6,354.6 647.0,355.7 648.4,356.6 649.9,357.4 651.3,357.9 652.7,358.3 654.1,358.5 655.5,358.4 656.9,358.2 658.3,357.7 659.7,357.2 661.1,356.4 662.5,355.6 663.9,354.8 665.3,354.0 666.7,353.2 668.1,352.4 669.6,351.8 671.0,351.3 672.4,350.9 673.8,350.6 675.2,350.6 676.6,350.6 678.0,350.8 679.4,351.2 680.8,351.6 682.2,352.2 683.6,352.8 685.0,353.4 686.4,354.0 687.9,354.6 689.3,355.1 690.7,355.6 692.1,356.0 693.5,356.2 694.9,356.4 696.3,356.4 697.7,356.3 699.1,356.2 700.5,355.9 701.9,355.6 703.3,355.2 704.7,354.8 706.1,354.3 707.6,353.9 709.0,353.5 710.4,353.1 711.8,352.8 713.2,352.5 714.6,352.4 716.0,352.3 717.4,352.3 718.8,352.3 720.2,352.5 721.6,352.7 723.0,352.9 724.4,353.2 725.9,353.5 727.3,353.9 728.7,354.2 730.1,354.5 731.5,354.7 732.9,355.0 734.3,355.1 735.7,355.2 737.1,355.3 738.5,355.3 739.9,355.2 741.3,355.1 742.7,355.0 744.1,354.8 745.6,354.6 747.0,354.4 748.4,354.1 749.8,353.9 751.2,353.7 752.6,353.5 754.0,353.4 755.4,353.2 756.8,353.2 758.2,353.1 759.6,353.1 761.0,353.2 762.4,353.3 763.9,353.4 765.3,353.5 766.7,353.7 768.1,353.9 769.5,354.0 770.9,354.2 772.3,354.4 773.7,354.5 775.1,354.6 776.5,354.7 777.9,354.7 779.3,354.8 780.7,354.7 782.1,354.7 783.6,354.6 785.0,354.5 786.4,354.4 787.8,354.3 789.2,354.2 790.6,354.1 792.0,354.0 793.4,353.9 794.8,353.8 796.2,353.7 797.6,353.6 799.0,353.6 800.4,353.6 801.9,353.6 803.3,353.6 804.7,353.7 806.1,353.8 807.5,353.8 808.9,353.9 810.3,354.0 811.7,354.1 813.1,354.2 814.5,354.3 815.9,354.3 817.3,354.4 818.7,354.4 820.1,354.4 821.6,354.4 823.0,354.4 824.4,354.4 825.8,354.4 827.2,354.3 828.6,354.3 830.0,354.2"/>
+      <text class="t t-small t-red t-bold" x="600" y="22">split at 50 %</text>
+      <text class="t t-small t-blue t-bold" x="700" y="22">split at 63 %</text>
+      </svg>
+      <figcaption>Figure 3. TIC-301 at Kc 45, Ti 280 s, from the 1 Dec runs. With the split at 50 % (red), the cooling side is still oscillating when the reaction stops 20 minutes later: in its last five minutes the temperature swings from 49.79 to 50.23 °C and the output from 22.9 to 42.9 %. The heating side is back within 0.5 °C in 95 s without overshoot. With the split at 63 % (blue), the two sides respond alike: back within 0.5 °C after about 220 s and within 0.1 °C after 9 to 11 minutes.</figcaption>
+    </figure>
+    <p>The split point that gives both sides the same gain divides the output in proportion to the two capacities: 30.1 ÷ (30.1 + 17.5) = 63 %. Moving it is a positioner calibration (cooling 4–14.1 mA, hot water 14.1–20 mA) and does not change the controller. The other fixes are gain scheduling (one Kc for each side) or simply tuning on the side with the higher gain. Real valves are not linear, and the cooling capacity changes with the water temperature, so check the gains on the plant from a small bump on each side.</p>
+
+    <h2 id="steps">Order of work</h2>
+    <ol class="steps">
+      <li>Download the simulator and run <code>ratio_split.py ratio</code>. Read the transient at 60 s and at 360 s.</li>
+      <li>Work out the ratio station's gain for the two spans by hand, and check it with the calculator. Then run <code>--station percent</code> and explain the factor.</li>
+      <li>Run <code>--wild dp</code>. Work out the blend at 20 m³/h by hand: (20 ÷ 40)² × 40 × 0.25 = 2.5 m³/h of B, a ratio of 0.125.</li>
+      <li>Run <code>--b-max 9</code> and say which alarm would have told the operator.</li>
+      <li>For the split range, write the positioner range and fail action of each valve, and say why each fails the way it does.</li>
+      <li>Run the three split cases and fill in the table. Work out the heat lost to fighting in the overlap case from the steady valve positions.</li>
+      <li>Work out the kW per % on each side and the equal-gain split point, then run the two Kc 45 cases.</li>
+      <li>Write the queries or changes you would raise on a real plant for each fault you made.</li>
+    </ol>
+
+    <h2 id="faults">What you see on a plant</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Symptom</th><th scope="col">First suspect</th><th scope="col">How to prove it</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Blend off by the same factor at every rate</th><td>Ratio gain entered without the spans, or one transmitter re-ranged without the station being changed</td><td>Compare both transmitters' ranges with the station's configuration</td></tr>
+        <tr><th scope="row">Blend right at full rate, lean at low rates</th><td>No square root on a DP wild flow (rich at low rates: square root taken twice)</td><td>Check where the root is taken: transmitter, card or block</td></tr>
+        <tr><th scope="row">Blend lean only at high rates</th><td>Dosing valve or pump at its limit</td><td>Trend FIC-202's output: it sits at 100 %</td></tr>
+        <tr><th scope="row">Temperature fine, both valves a little open</th><td>Split-range overlap</td><td>Trend both valve positions together</td></tr>
+        <tr><th scope="row">Slow recovery whenever the load changes from heating to cooling</th><td>A gap at the split point, or a valve that only opens a few % into its range</td><td>Stroke each valve slowly near the split point</td></tr>
+        <tr><th scope="row">Loop hunts only while cooling, or only while heating</th><td>Unequal gains on the two sides</td><td>A small bump on each side; compare the ramp rates</td></tr>
+        <tr><th scope="row">Vessel heats up after an instrument-air failure</th><td>Wrong fail action on a valve</td><td>Isolate the air on each valve in turn and watch it move</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="video">Watch</h2>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=TTQvGyoE7WM">Blending Process - Introduction to Ratio Control · LearnChemE</a><br>A university chemical-engineering channel introduces ratio control on a blending process. Watch for which flow is measured and which is manipulated, and compare it with FT-201 and FIC-202 here.</p>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=PYhnNIHidBM">Split-ranged control valves (exclusive) · BTCInstrumentation</a><br>An instrumentation instructor shows two valves sharing one controller output with no overlap. Watch for which valve moves over each part of the signal, and compare it with Figure 2.</p>
+
+    <h2 id="final-check">Final checks</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Check</th><th scope="col">Pass if</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Ratio gain</th><td>K = 0.833 for the two spans, and FIC-202's setpoint at 30 m³/h of A = 62.5 % (7.5 m³/h)</td></tr>
+        <tr><th scope="row">Ratio run</th><td>The blend over the correct run is within 0.5 % of 0.25 (0.2488 to 0.2513); the simulator gives 0.2496</td></tr>
+        <tr><th scope="row">Ratio faults</th><td>Each of the three faults explained, with its steady B ÷ A worked by hand to within 0.001</td></tr>
+        <tr><th scope="row">Positioners</th><td>Both milliamp ranges and both fail actions written, with the reason for each</td></tr>
+        <tr><th scope="row">Gap and overlap</th><td>Table filled in from your own runs; the overlap's steady fighting heat worked out as 1.06 kW ± 0.05</td></tr>
+        <tr><th scope="row">Equal-gain split</th><td>Split point worked out as 63 % ± 1, with positioner ranges 4–14.1 and 14.1–20 mA</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="show-it">Show it to an employer</h2>
+    <p>Keep your hand calculations, the two tables and the Figure 3 runs from your own computer. Describe it as what it is, for example: <i>"Set up a simulated ratio loop and split-range temperature loop: ratio gain from transmitter spans, positioner split ranges and fail actions, and the effect of gaps, overlaps and unequal valve gains measured on the simulator."</i></p>
+
+    <h2 id="check-yourself">Check yourself</h2>
+    <details class="quiz"><summary>A blend is 30 % weak at every flow rate. First suspect?</summary><div class="answer"><p>A <strong>gain error in the ratio station</strong>, usually the spans: R entered as a gain between % signals, or one flow transmitter re-ranged without the station being changed.</p></div></details>
+    <details class="quiz"><summary>Why does the cooling valve on a reacting vessel fail open?</summary><div class="answer"><p>Because the reaction <strong>gives off heat</strong>: if the air or signal is lost, cooling must stay on and heating must stop. An air-to-close cooling valve opens on its spring.</p></div></details>
+    <details class="quiz"><summary>The temperature is on setpoint with the hot-water valve at 15 % and the cooling valve at 4 %. Anything wrong?</summary><div class="answer"><p><strong>Yes</strong>: the split ranges overlap and the two are fighting. The control looks fine, but heat is being added and removed at the same time.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can work out a ratio station's gain from two transmitter spans.</span></li>
+      <li><input type="checkbox"><span>I can recognise a span error, a missing square root and a saturated valve from a blend's error pattern.</span></li>
+      <li><input type="checkbox"><span>I can set split-range positioner ranges and choose each valve's fail action.</span></li>
+      <li><input type="checkbox"><span>I can explain what a gap and an overlap at the split point cost.</span></li>
+      <li><input type="checkbox"><span>I can find the equal-gain split point from the two valves' capacities.</span></li>
+    </ul>
+    <a class="crosslink" href="p229-cascade-and-feedforward.html">P229 · Cascade and feedforward</a>
+    <a class="crosslink" href="p227-free-pid-tuning-lab.html">P227 · A free process-control lab</a>
+    <a class="crosslink" href="../theory/t31-feedback-control.html">T31 · Feedback control</a>
+  </main>
+</div>
+<script>
+(() => {
+  const g = id => document.getElementById(id);
+  const f = (x, d) => isFinite(x) ? x.toFixed(d) : '–';
+  function ratio() {
+    const R = +g('p234-R').value, sa = +g('p234-sa').value, sb = +g('p234-sb').value, ap = +g('p234-ap').value;
+    const k = R * sa / sb, sp = Math.min(100, k * ap), bad = R * ap;
+    g('p234-k').textContent = f(k, 3);
+    g('p234-sp').textContent = f(sp, 1) + ' % = ' + f(sp / 100 * sb, 2) + ' m³/h' + (k * ap > 100 ? ' (over range)' : '');
+    g('p234-bad').textContent = f(bad / 100 * sb, 2) + ' m³/h, ratio ' + f(bad / 100 * sb / (ap / 100 * sa), 3);
+  }
+  function split() {
+    const s = +g('p234-split').value, gap = +g('p234-gap').value, u = Math.max(0, Math.min(100, +g('p234-u').value));
+    const lo = s - gap / 2, hi = s + gap / 2, c = v => Math.max(0, Math.min(100, v)), ma = p => 4 + 16 * p / 100;
+    const cool = lo > 0 ? c((lo - u) / lo * 100) : 0, heat = hi < 100 ? c((u - hi) / (100 - hi) * 100) : 0;
+    g('p234-ma').textContent = f(ma(u), 2) + ' mA';
+    g('p234-c').textContent = f(cool, 1) + ' % open';
+    g('p234-h').textContent = f(heat, 1) + ' % open';
+    g('p234-rng').textContent = 'cooling 4–' + f(ma(lo), 1) + ' mA, hot water ' + f(ma(hi), 1) + '–20 mA';
+  }
+  ['p234-R', 'p234-sa', 'p234-sb', 'p234-ap'].forEach(id => g(id).addEventListener('input', ratio));
+  ['p234-split', 'p234-gap', 'p234-u'].forEach(id => g(id).addEventListener('input', split));
+  ratio(); split();
+})();
+</script>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-draw"></script>
+</body>
+</html>
