@@ -40,9 +40,9 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
 ## Course structure (1 Dec 2026; DECISIONS.md, "Build now")
 - `tutorial/assets/toc.js` is the whole catalogue: books → parts → chapters `{n, file, title, d, planned?}`. Each
   book also has `group` (the heading it sits under), `title` and `short` (used in each page's eyebrow).
-- Books in order: Foundation (start here, about 32 lessons), Theory (look up why), the job books Controls Core, BMS
-  Technician, Fire and Security, Field Service, Automation and Instrumentation, then the Library: Practice Library,
-  Job Market and Careers, Welding Equipment, Reference Shelf.
+- Books in order: Foundation (start here, about 32 lessons), Pathway (also under "Start here", 2 Dec), Theory (look
+  up why), the job books Controls Core, BMS Technician, Fire and Security, Field Service, Automation and
+  Instrumentation, then the Library: Practice Library, Job Market and Careers, Welding Equipment, Reference Shelf.
 - Chapter IDs and file paths never change when a chapter moves to another book; thousands of in-text references use
   them. Files stay in `practice/`, `theory/`, `career/`, `welding/`, `reference/` whatever book they are in.
 - A chapter marked `planned: true` shows as "planned" in the sidebar and is skipped by the tests until written.
@@ -53,6 +53,13 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
   occupations they lead to with Jobs and Skills Australia's numbers employed and median pay (ANZSCO basis, no longer
   updated), where BMS fits and the licence line, textbooks and training gear, and evidence to show employers. Sources:
   docs/australian-tafe-research.md.
+- Pathway book (`id: "pathway"`, 2 Dec; DECISIONS.md, "Pathway book"): an adult with a technical or IT past getting
+  an Australian apprenticeship that leads into HVAC controls and BMS. Part 1 "Choose the route": C27 how an
+  apprenticeship works in Victoria, C28 which trade (refrigeration, electrical, instrumentation), C29 inside the
+  refrigeration trade (units, the restricted electrical licence), C30 pay and what the four years cost (calculator),
+  C31 trade into BMS (planned). Part 2 "Get taken on": C32 applications, C33 extra-low-voltage projects, C34 aptitude
+  test, C35 first year (planned). Evidence: docs/career-target-analysis.md, "Pathway research (2 Dec 2026)". Mechanical
+  and fitter trades are left out on purpose. Personal details of the owner stay out of the book (public repo).
 - Practice Library Part L, "Power tools, household wiring and motor starters" (1 Dec afternoon): P197 corded tools,
   P198 cordless tools and packs, P199 household wiring, P200 contactors and a DOL starter, P204 (1 Dec) the
   electrician's verification tests before switch-on (bench part on a cable drum), P205 (1 Dec) test and tag under

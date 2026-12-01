@@ -52,6 +52,25 @@ window.TOC = {
       ]
     },
     {
+      id: "pathway", group: "Start here", title: "Pathway: an apprenticeship into HVAC and BMS", short: "Pathway",
+      blurb: "For an adult changing careers with a technical or IT past: how Australian apprenticeships work, which trade to choose, what it pays, how it leads into building controls, and how to get taken on.",
+      parts: [
+        { title: "Part 1 · Choose the route", blurb: "How apprenticeships work, the three trades that lead to BMS, what they pay and how each reaches building controls.", chapters: [
+          { n: "C27", file: "career/c27-how-apprenticeships-work.html", title: "How an apprenticeship works in Victoria", d: "The employer, the training contract, TAFE, pay and incentives, group training organisations, the pre-apprenticeship and the timeline from first call to licence." },
+          { n: "C28", file: "career/c28-which-trade-apprenticeship.html", title: "Which apprenticeship: refrigeration, electrical or instrumentation", d: "The three trades that lead into building controls, side by side: what is taught, the licence, how crowded the first-year adverts are and what tradespeople say." },
+          { n: "C29", file: "career/c29-inside-the-refrigeration-trade.html", title: "Inside the refrigeration and air-conditioning trade: how technical and how electrical", d: "Unit by unit, how much of the trade is electrical, what a fridgie may and may not wire, the day's work, and where an IT or electronics past helps." },
+          { n: "C30", file: "career/c30-can-a-trade-pay-a-living.html", title: "Can a trade pay a real living?", d: "Pay from first-year apprentice to qualified tradesperson to BMS technician, from awards, government data and live adverts, and what the four years cost." },
+          { n: "C31", file: "career/c31-from-a-trade-into-bms.html", title: "From a trade into BMS: four routes compared", d: "Refrigeration then controls, electrician then controls, an instrumentation apprenticeship at a controls firm, and IT into integration: time, pay and odds.", planned: true }
+        ]},
+        { title: "Part 2 · Get taken on", blurb: "Tickets, applications, the aptitude test, projects that show what you can do, and the first year.", chapters: [
+          { n: "C32", file: "career/c32-get-taken-on.html", title: "Get taken on: tickets, the pre-apprenticeship, applications and interviews", d: "Where adult apprentices are actually hired, what to have before you apply, how to present a technical past without overselling it, and the trial day.", planned: true },
+          { n: "C33", file: "career/c33-projects-that-show-hvac-bms-skill.html", title: "Projects that show an HVAC or BMS employer you can do the work", d: "Legal, low-cost builds at extra-low voltage that match first-year tasks: controls wiring, sensors, a fan-coil sequence, a trend and a service report.", planned: true },
+          { n: "C34", file: "career/c34-apprenticeship-aptitude-test.html", title: "Practise the apprenticeship aptitude test", d: "The kinds of questions employers and group trainers use, with worked practice in maths, reading, mechanical and electrical reasoning.", planned: true },
+          { n: "C35", file: "career/c35-first-year-adult-apprentice.html", title: "Your first year as an adult apprentice", d: "Money, the body, TAFE blocks, the logbook, being the oldest apprentice on site, and moving towards controls from day one.", planned: true }
+        ]}
+      ]
+    },
+    {
       id: "theory", group: "Look up why", title: "Theory Book", short: "Theory",
       blurb: "The physics under each component, from Class 12 up. Intuition first, then the numbers.",
       parts: [

@@ -787,5 +787,6 @@
   4. Electrical licence into BMS, or a BMS apprenticeship: which works?
   5. Then books or guides that help get the apprenticeship, including hands-on HVAC and BMS projects to show employers.
   6. Not mechanical fitter or similar mechanical trades.
-- Status: started 2 Dec; book "Pathway" in tutorial/assets/toc.js.
+- Status: in progress. 2 Dec: book "Pathway" in tutorial/assets/toc.js; C27–C30 published (how an apprenticeship works,
+  which trade, inside the refrigeration trade, pay and the cost of the four years). C31–C35 planned.
 

@@ -630,3 +630,46 @@ host firms; Victoria's Big Build apprenticeships take registrations of interest
 Victoria's Free TAFE list, open to permanent residents living in Victoria
 (https://www.vu.edu.au/courses/HLT54121, https://www.vic.gov.au/sites/default/files/2026-04/Free_TAFE_v5.pdf).
 
+## Pathway research (2 Dec 2026, for the Pathway book)
+
+Sources read on 2 Dec; the Pathway book (C27–C35) is built from these.
+
+- Trade content, from training.gov.au: UEE32225 Certificate III in Air Conditioning and Refrigeration (current;
+  UEE32220 has the same core) is 1,210 weighting points, 1,070 of them core. Core electrical units: UEECD0042 ELV
+  circuits 40, UEERA0031 control-system faults 60, UEERA0044 single-phase motors and controls 40, UEERA0045
+  three-phase motors 30, UEERA0092 LV RAC circuits 40, UEERL0001/0002 cords and plugs 20+20, UEERL0004 disconnect
+  and reconnect 60, UEERL0005 LV equipment faults 20: 330 points, 27% of the qualification. UEEIC0013 (PLC programs,
+  60) is an elective. The qualification states it meets the requirement for restricted electrical work in most states.
+- UEE31225 Certificate III in Instrumentation and Control (current, 30 Jul 2025): 1,060 points, 920 core: DC and ELV
+  circuits, PLC programs, PID loops, HMI set-up, pressure/flow/level/temperature measurement, UEERL0004. "No
+  licensing ... requirements apply". Johnson Controls hosts I&C apprentices (UEE31220) for BMS work (SEEK listing in
+  SA; Reddit 2024: a JCI I&C apprenticeship offer, "they mostly work with air condition").
+- Victoria: refrigerated air-conditioning work is a plumbing class registered and licensed by the Building and Plumbing
+  Commission (bpc.vic.gov.au; apprentice form PRS-APP-007), alongside the national ARC refrigerant handling licence.
+  Electrical work on RAC equipment needs Energy Safe Victoria's Restricted Electrical Worker licence: class 2
+  disconnect/reconnect, class 1 adds fault finding; RAC Cert III/IV holders are among the eligible trades
+  (energysafe.vic.gov.au).
+- Pre-apprenticeship: 22682VIC Certificate II in Electrotechnology (Pre-vocational), RMIT, a Free TAFE priority course,
+  introduces electrical and RAC work; Victoria University runs 22499VIC/22682VIC with credit into RAC and electrical.
+- Pay: JSA (ANZSCO, Feb 2026 LFS): AC&R mechanics 29,700 employed, median $2,100 a week, median age 31; electricians
+  197,300, $2,191, 33. MA000025 (covers a refrigeration/air-conditioning stream): adult apprentice first year 80% of
+  electrical worker grade 5, $25.87/h from 1 Jul 2026 (pay-calculator-australia.com; official pay guide not read).
+  SEEK, All Melbourne, 2 Dec: refrigeration mechanic 193 adverts, 20 with pay: mostly $50–65/h, $90–120k + vehicle;
+  A-grade electrician 301 adverts: mostly $50–65/h, $95–150k; BMS technician 115 adverts: $120–130k + vehicle,
+  service engineer $130–160k, one BMS service engineer $80–95k.
+- Incentives (DEWR, July 2026): Priority Hiring Incentive to employers up to $2,500 in year one ($1,000 + $1,500);
+  KAP employer incentive $2,000 + $3,000; from 1 Jan 2027 employers with 200+ staff lose the Priority Hiring Incentive
+  (GTOs excepted). UEE32225 and UEE30820 are on the priority list (GOTAFE). Honeywell's Pacific apprenticeships need
+  citizenship or permanent residency.
+- Victorian recognised GTOs (VRQA list, updated 23 Oct 2026) include AI Group, G-Force Employment Solutions, MEGT,
+  NECA, Programmed Skilled Workforce, Skillinvest, ECB Group Training, Apprenticeship Careers Australia, ATEL, ATEP,
+  The Apprenticeship Factory, Victorian Group Training.
+- Reddit, 2 Dec (26 more threads, tmp/reddit/): RAC is short of tradespeople ("employers are fighting over us with
+  sign on bonuses"); a 41-year-old was "the best apprentice i ever had"; fridgie licence covers fault finding and
+  like-for-like replacement on refrigeration equipment, not installation wiring; sparky to fridgie gets more credit
+  than fridgie to sparky (NSW); commercial HVAC to BMS is a common move ("very hard to hire experienced people",
+  "$50/hr matched pay", "put yourself through Niagara training"); IT background earns no credit in an electrical
+  apprenticeship ("There are no shortcuts"; "you will likely know less than an 18 year old kid who had done a
+  pre-ap"); commercial security (access control, CCTV) uses IT skills without a full apprenticeship; the body and the
+  four years at about $25/h are the main warnings for people in their 40s.
+
