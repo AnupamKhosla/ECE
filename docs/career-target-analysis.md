@@ -569,3 +569,25 @@ Air conditioning and Refrigeration Industry Board says refrigeration apprentices
 (https://www.arctick.org/media/42396/arc-media-release-20260202-financial-support-for-rac-apprentices-and-employers.pdf;
 amounts not checked).
 
+First-year electrical adverts, checked the same night (SEEK "apprentice electrician", All Melbourne VIC: 361 results;
+24 of 32 on page 1 were apprentice titles, many for 2nd–4th years only):
+
+| Advert | Age | Applicants | Notes |
+| --- | --- | ---: | --- |
+| Lord Energy, 1st–3rd year, residential solar and batteries, $25–35/h | 3d | 94 | same pace as the others; it is new |
+| Eventpower Solutions, 1st year, temporary power for events | 4d | 363 | wants Cert II pre-apprenticeship, forklift licence |
+| Pro FX, 1st–3rd year, solar and batteries | 18d | 776 | pre-apprenticeship preferred |
+| Electrico Group, 1st–2nd year, commercial | 27d | 1,563 | pre-apprenticeship not required |
+
+People do get in: NCVER counted 2,675 electrician apprentice commencements in Australia in the December quarter 2025
+alone, up 18.2% (https://ncver.edu.au/news-and-events/media-releases/trade-commencements-rise-in-the-december-quarter,-as-non-trade-declines-continue).
+SEEK counts applications, not people, and many apprenticeships are filled through group training organisations,
+pre-apprenticeship courses and direct calls without an advert.
+
+How an apprenticeship starts in Victoria (VRQA and Apprenticeships Victoria): find an employer or a group training
+organisation; the employer contacts an Apprentice Connect Australia Provider (free), who arranges the training contract
+naming the qualification and the training provider; the VRQA registers it; the training provider then contacts the
+apprentice. No TAFE approval is needed first. A pre-apprenticeship is unpaid and can shorten the apprenticeship by 3–12
+months (https://www2.vrqa.vic.gov.au/start-apprenticeship-or-traineeship,
+https://www.apprenticeships.vic.gov.au/how-get-started).
+
