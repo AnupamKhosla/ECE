@@ -230,8 +230,15 @@
   P174 (QoS matching simulator from check_qos.py), P137 (proof chains, route planner from each lab's stated time),
   C16 (case record builder, quote calculator), C18 (role-family chart, advert sorter), C19 (gap-check drawing,
   pilot tally, rupee job calculator), C20 (route drawing, fit check against the six open adverts) and R04
-  (hold-point drawing, W03 worked example that fills the sheet). Next: R05, then the robotics practicals that
-  still have no drawing or widget (P141, P143, P145, P148, P149, P152, P155, P160–P162, P177).
+  (hold-point drawing, W03 worked example that fills the sheet). Also done 1 Dec: R05 (source drawing, picker,
+  session-record checker); robotics practice P141 (publisher drawing, bring-up trainer), P143 (two-frame drawing,
+  editable fit), P145 (dispatch trainer, reservation timeline, capacity calculator), P148 (drive-train drawing,
+  trace plotter from the lab CSV), P149 (ownership timeline, holder trainer), P152 (belt-frame drawing, pick
+  deadline calculator), P155 (decision-rule drawing, stop classifier, restart checker), P160 (feedback-path
+  drawing, plot of the measured runs), P161 (state diagram from station.st, replay stepper, wrap calculator), P162
+  (journal rules drawing, in-page port of journal.py with injected exits) and P177 (two-histories timeline,
+  observed-trace stepper). Next: P170, P173 and P176 (no questions yet), then P146, P150, P158, P163–P168, P172
+  and P178.
 
 ## A beginner tutorial to follow from the start, with clickable parts (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov, after starting P01 as a first-time reader: P01 says "Start with a meter and one AA or AAA cell. Add a
