@@ -95,6 +95,59 @@
       <li>Switch on briefly. Read the DC voltage across the resistor and then across the two exposed wire ends just inside the current clips. Switch off. Compute current from resistor volts divided by measured ohms, then coil resistance from coil volts divided by current. For example 2.88 V across 33.0 Ω gives 87.3 mA. A reading of 0.121 V across the coil gives 1.39 Ω.</li>
       <li>Use 1.1–1.7 Ω at room temperature as a screening band for this exact practice coil. Check 60 counted turns, two secure ties, stable repeat readings and no visible enamel damage. A resistance check can miss a shorted turn. A rewind shop can compare coils on the same core or check an armature against a good one using a suitable growler and a documented insulation test. Keep this sample on the AA bench fixture.</li>
     </ol>
+
+    <div class="widget" id="p181-w">
+      <span class="label">Interactive · Predict the coil, then check your readings</span>
+      <p>The first row predicts the resistance from the wire. The second row turns your two voltage readings into current and coil resistance. The loaded values are the page’s worked example.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.3em 1em;align-items:end">
+        <label>Turns <input type="number" id="p181-n" value="60" min="0" step="1" style="display:block;max-width:none;width:100%"></label>
+        <label>Mean turn length, mm <input type="number" id="p181-l" value="101" min="0" step="1" style="display:block;max-width:none;width:100%"></label>
+        <label>Both tails together, mm <input type="number" id="p181-t" value="200" min="0" step="10" style="display:block;max-width:none;width:100%"></label>
+        <label>Wire resistance, Ω/m <input type="number" id="p181-k" value="0.221" min="0" step="0.001" style="display:block;max-width:none;width:100%"></label>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.3em 1em;align-items:end;margin-top:.5em">
+        <label>Measured resistor, Ω <input type="number" id="p181-r" value="33.0" min="0" step="0.1" style="display:block;max-width:none;width:100%"></label>
+        <label>Volts across the resistor <input type="number" id="p181-vr" value="2.88" min="0" step="0.01" style="display:block;max-width:none;width:100%"></label>
+        <label>Volts across the coil <input type="number" id="p181-vc" value="0.121" min="0" step="0.001" style="display:block;max-width:none;width:100%"></label>
+      </div>
+      <div class="readings" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+        <div><small>Wire length</small><span class="out" id="p181-o1">–</span></div>
+        <div><small>Predicted resistance</small><span class="out" id="p181-o2">–</span></div>
+        <div><small>Test current</small><span class="out" id="p181-o3">–</span></div>
+        <div><small>Measured resistance</small><span class="out" id="p181-o4">–</span></div>
+        <div><small>Against 1.1–1.7 Ω</small><span class="out" id="p181-o5">–</span></div>
+        <div><small>With one shorted turn</small><span class="out" id="p181-o6">–</span></div>
+      </div>
+      <p id="p181-v" role="status"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function fm(x, d) { var r = +x.toFixed(d); if (r === 0) r = 0; return r.toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d }).replace('-', '−'); }
+      var IDS = ['p181-n', 'p181-l', 'p181-t', 'p181-k', 'p181-r', 'p181-vr', 'p181-vc'];
+      var v = function (id) { var x = parseFloat(g(id).value); return isFinite(x) && x > 0 ? x : 0; };
+      function calc() {
+        var N = Math.round(v('p181-n')), len = (N * v('p181-l') + v('p181-t')) / 1000, pred = len * v('p181-k');
+        var R = v('p181-r'), I = R > 0 ? v('p181-vr') / R : 0, Rc = I > 0 ? v('p181-vc') / I : 0;
+        g('p181-o1').textContent = fm(len, 2) + ' m';
+        g('p181-o2').textContent = fm(pred, 2) + ' Ω';
+        g('p181-o3').textContent = I > 0 ? fm(I * 1000, 1) + ' mA' : '–';
+        g('p181-o4').textContent = Rc > 0 ? fm(Rc, 2) + ' Ω' : '–';
+        var ok = Rc >= 1.1 && Rc <= 1.7;
+        g('p181-o5').textContent = Rc > 0 ? (ok ? 'Inside' : 'Outside') : '–';
+        g('p181-o5').style.color = Rc > 0 ? (ok ? 'var(--green)' : 'var(--red)') : '';
+        var sh = N > 1 && Rc > 0 ? Rc * (N - 1) / N : 0;
+        g('p181-o6').textContent = sh > 0 ? fm(sh, 2) + ' Ω' : '–';
+        var msg = '';
+        if (I > 0.1) msg += 'The current is above 100 mA: check the resistor value and the cells. ';
+        if (Rc > 0 && pred > 0) { var dv = Math.abs(Rc - pred) / pred * 100; msg += dv < 1 ? 'The measurement matches the prediction within 1%. ' : 'The measurement is ' + fm(dv, 0) + '% ' + (Rc >= pred ? 'above' : 'below') + ' the prediction. '; }
+        if (sh > 0) msg += 'One shorted turn would only take ' + fm((Rc - sh) * 1000, 0) + ' mΩ off the reading and still pass the band, which is why a resistance check can miss it.';
+        g('p181-v').textContent = msg;
+      }
+      IDS.forEach(function (id) { g(id).addEventListener('input', calc); });
+      calc();
+    })();
+    </script>
     <p>For a custom powered motor, the rewind shop needs the lead map and turn data plus operating temperature, rated speed and load. Ask for the slot-insulation system, measured winding resistance, commutator and shaft runout, and balance report in the job quote. Prove the completed motor and impeller in their intended guarded enclosure before any duty or sales claim. <a href="https://www.testinstrumentations.com/product-details/armature-growler-tester">Test Instrumentation, India · Growler example, confirm 50 Hz suitability when quoting</a> · <a href="p180-fit-a-blower-shaft-and-bearings.html">P180 · Measure shaft runout by hand</a> · <a href="p136-build-a-workbench-blower-and-particle-filter.html">P136 · Measure installed airflow</a>.</p>
     <h2>Check yourself</h2>
     <details class="quiz"><summary>About 6.26 m of wire at 0.221 Ω/m. What resistance do you expect?</summary><div class="answer"><p>6.26 × 0.221 ≈ <strong>1.38 Ω</strong>.</p></div></details>

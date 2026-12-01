@@ -85,6 +85,58 @@
       <li>Mark the four tightened collars with witness lines. Check that the shaft turns through a full revolution with even drag and that the lines stay aligned after 20 hand rotations and three push-pull cycles. Store the measured dimensions and both runout readings with a build ID. <a href="../assets/labs/bench-air/shaft-inspection.csv" download>Download the inspection record</a>.</li>
     </ol>
     <p>Runout describes geometric motion at the probe. Rotor balance depends on the rotating mass distribution. An illustrative 1 g offset 30 mm from centre produces about 3 N of alternating force at 3,000 rpm and 12 N at 6,000 rpm using <var>F</var> = <var>mrω</var>². A powered blower needs its own load and fit analysis, axial retention, wheel speed rating, balancing, guards and final run testing. <a href="https://www.skf.com/group/products/rolling-bearings/principles-of-rolling-bearing-selection/bearing-selection-process/bearing-interfaces/selecting-fits">SKF · How to select running bearing fits</a> · <a href="p136-build-a-workbench-blower-and-particle-filter.html">P136 · Measure a guarded blower’s airflow</a>.</p>
+
+    <div class="widget" id="p180-w">
+      <span class="label">Interactive · Imbalance force grows with speed squared</span>
+      <p>Set the stray mass, how far it sits from the axis and the shaft speed. The curve is <var>F</var> = <var>mrω</var>², with ω = 2π × rpm ÷ 60.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.3em 1em;align-items:end">
+        <label>Stray mass, g <input type="number" id="p180-m" value="1" min="0" step="0.1" style="display:block;max-width:none;width:100%"></label>
+        <label>Radius from the axis, mm <input type="number" id="p180-r" value="30" min="0" step="1" style="display:block;max-width:none;width:100%"></label>
+      </div>
+      <label>Speed: <b id="p180-nv">3,000 rpm</b> <input type="range" id="p180-n" min="0" max="8000" step="100" value="3000" style="display:block;width:100%"></label>
+      <svg id="p180-g" viewBox="0 0 560 220" role="img" aria-label="Force rising as the square of speed, with a marker at the chosen speed" style="margin-top:.6em"></svg>
+      <div class="readings" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+        <div><small>Angular speed</small><span class="out" id="p180-o1">–</span></div>
+        <div><small>Alternating force</small><span class="out" id="p180-o2">–</span></div>
+        <div><small>Same as the weight of</small><span class="out" id="p180-o3">–</span></div>
+        <div><small>At double the speed</small><span class="out" id="p180-o4">–</span></div>
+      </div>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function fm(x, d) { var r = +x.toFixed(d); if (r === 0) r = 0; return r.toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d }).replace('-', '−'); }
+      var NS = 'http://www.w3.org/2000/svg'; function el(n, a, t) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (t !== undefined) e.textContent = t; return e; }
+      var v = function (id) { var x = parseFloat(g(id).value); return isFinite(x) && x > 0 ? x : 0; };
+      function F(m, r, n) { var w = 2 * Math.PI * n / 60; return m / 1000 * r / 1000 * w * w; }
+      function calc() {
+        var m = v('p180-m'), r = v('p180-r'), n = +g('p180-n').value, f = F(m, r, n);
+        g('p180-nv').textContent = fm(n, 0) + ' rpm';
+        g('p180-o1').textContent = fm(2 * Math.PI * n / 60, 0) + ' rad/s';
+        g('p180-o2').textContent = fm(f, 1) + ' N';
+        g('p180-o3').textContent = fm(f / 9.81 * 1000, 0) + ' g';
+        g('p180-o4').textContent = fm(4 * f, 1) + ' N';
+        var fmax = F(m, r, 8000), top = 1;
+        if (fmax > 0) { var e10 = Math.pow(10, Math.floor(Math.log10(fmax))); top = [1, 2, 2.5, 5, 10].map(function (k) { return k * e10; }).filter(function (t) { return t >= fmax; })[0]; }
+        var X0 = 62, X1 = 540, Y0 = 180, Y1 = 14;
+        var X = function (q) { return X0 + q / 8000 * (X1 - X0); }, Y = function (p) { return Y0 - p / top * (Y0 - Y1); };
+        var svg = g('p180-g'); while (svg.firstChild) svg.removeChild(svg.firstChild);
+        svg.appendChild(el('path', { d: 'M' + X0 + ' ' + Y1 + 'V' + Y0 + 'H' + X1, 'class': 's-line', fill: 'none' }));
+        [0, 2000, 4000, 6000, 8000].forEach(function (q) { svg.appendChild(el('text', { x: X(q), y: Y0 + 16, 'class': 't-small', 'text-anchor': 'middle' }, fm(q, 0))); });
+        [0, 0.5, 1].forEach(function (k) { var t = k * top, dp = Math.abs(t - Math.round(t)) < 1e-9 ? 0 : Math.abs(t * 10 - Math.round(t * 10)) < 1e-9 ? 1 : 2; svg.appendChild(el('text', { x: X0 - 6, y: Y(t) + 4, 'class': 't-small', 'text-anchor': 'end' }, fm(t, dp))); });
+        svg.appendChild(el('text', { x: (X0 + X1) / 2, y: Y0 + 34, 'class': 't-small', 'text-anchor': 'middle' }, 'shaft speed, rpm'));
+        svg.appendChild(el('text', { x: 14, y: (Y0 + Y1) / 2, 'class': 't-small', 'text-anchor': 'middle', transform: 'rotate(-90 14 ' + (Y0 + Y1) / 2 + ')' }, 'force, N'));
+        var d = '';
+        for (var j = 0; j <= 40; j++) { var q = 8000 * j / 40; d += (j ? 'L' : 'M') + X(q).toFixed(1) + ' ' + Y(F(m, r, q)).toFixed(1); }
+        svg.appendChild(el('path', { d: d, 'class': 's-red', fill: 'none', 'stroke-width': 2.5 }));
+        svg.appendChild(el('line', { x1: X(n), y1: Y(f), x2: X(n), y2: Y0, 'class': 's-line', 'stroke-dasharray': '2 3' }));
+        svg.appendChild(el('circle', { cx: X(n), cy: Y(f), r: 6, 'class': 'f-amber s-line' }));
+        svg.appendChild(el('text', { x: X(n) + (n < 1500 ? 10 : -10), y: Y(f) - 10, 'class': 't-small t-bold', 'text-anchor': n < 1500 ? 'start' : 'end' }, fm(f, 1) + ' N'));
+      }
+      ['p180-m', 'p180-r', 'p180-n'].forEach(function (id) { g(id).addEventListener('input', calc); });
+      calc();
+    })();
+    </script>
     <h2>Check yourself</h2>
     <details class="quiz"><summary>The dial reads +0.02 mm and −0.01 mm over a turn. What is the TIR, and does it pass?</summary><div class="answer"><p>0.02 − (−0.01) = <strong>0.03 mm</strong>, inside the 0.05 mm screening target.</p></div></details>
     <details class="quiz"><summary>The bearing measures 6.98 mm wide. What depth range is the left pocket?</summary><div class="answer"><p>B + 0.05 to 0.10 mm: <strong>7.03–7.08 mm</strong>.</p></div></details>

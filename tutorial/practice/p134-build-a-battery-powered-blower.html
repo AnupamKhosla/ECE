@@ -207,6 +207,60 @@
     </table></div>
     <p>Measure flow with a straight duct that collects the entire guarded outlet. For a 100 mm circular duct, aim for 750 mm of straight run before the probe plane and 300 mm after it. Measure multiple points across two diameters using the probe maker’s traverse pattern. Multiply average velocity by the duct area. Around 1.06 m/s mean velocity gives 30 m³/h in this duct. Record the duct and adapter with the result. <a href="https://tsi.com/getmedia/fe3b2fcc-316e-4cb0-9657-243f15465dce/TSI-106-A4?ext=.pdf">TSI · Duct traverse procedure</a> · <a href="https://www.youtube.com/watch?v=snwbPOpL4Ok">TSI · Set up a duct traverse on a VelociCalc</a> · <a href="p136-build-a-workbench-blower-and-particle-filter.html">P136 · Filter experiments</a>.</p>
     <p>A 6 Ah pack stores about 76.8 Wh nominally. Assuming 80% usable capacity, 86% conversion efficiency and 9.84 W at the blower gives about 5.4 hours as a calculation. Use the recorded runtime as the result.</p>
+
+    <div class="widget" id="p134-w">
+      <span class="label">Interactive · Where the pack’s energy goes</span>
+      <p>Change the pack, the usable fraction, the converter efficiency or the blower power. The bars follow the energy from the label to the blower. This is a calculation; the measured runtime is the result that counts.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.3em 1em;align-items:end">
+        <label>Pack nominal voltage, V <input type="number" id="p134-v" value="12.8" min="0" step="0.1" style="display:block;max-width:none;width:100%"></label>
+        <label>Pack capacity, Ah <input type="number" id="p134-a" value="6" min="0" step="0.5" style="display:block;max-width:none;width:100%"></label>
+        <label>Usable capacity, % <input type="number" id="p134-u" value="80" min="0" step="1" style="display:block;max-width:none;width:100%"></label>
+        <label>Converter efficiency, % <input type="number" id="p134-e" value="86" min="0" step="1" style="display:block;max-width:none;width:100%"></label>
+        <label>Blower power, W <input type="number" id="p134-p" value="9.84" min="0" step="0.01" style="display:block;max-width:none;width:100%"></label>
+        <label>Pack voltage when full, V <input type="number" id="p134-f" value="14.6" min="0" step="0.1" style="display:block;max-width:none;width:100%"></label>
+      </div>
+      <svg id="p134-g" viewBox="0 0 560 150" role="img" aria-label="Three bars: energy on the label, usable energy and energy reaching the blower" style="margin-top:.6em"></svg>
+      <div class="readings" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+        <div><small>Stored on the label</small><span class="out" id="p134-o1">–</span></div>
+        <div><small>Reaching the blower</small><span class="out" id="p134-o2">–</span></div>
+        <div><small>Estimated runtime</small><span class="out" id="p134-o3">–</span></div>
+        <div><small>Pack current, nominal</small><span class="out" id="p134-o4">–</span></div>
+        <div><small>Blower straight on the pack?</small><span class="out" id="p134-o5">–</span></div>
+      </div>
+      <p id="p134-msg" role="status"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function fm(x, d) { var r = +x.toFixed(d); if (r === 0) r = 0; return r.toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d }).replace('-', '−'); }
+      var NS = 'http://www.w3.org/2000/svg'; function el(n, a, t) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (t !== undefined) e.textContent = t; return e; }
+      var IDS = ['p134-v', 'p134-a', 'p134-u', 'p134-e', 'p134-p', 'p134-f'];
+      var v = function (id) { var x = parseFloat(g(id).value); return isFinite(x) && x > 0 ? x : 0; };
+      function calc() {
+        var V = v('p134-v'), A = v('p134-a'), u = v('p134-u') / 100, e = v('p134-e') / 100, P = v('p134-p'), full = v('p134-f');
+        var stored = V * A, usable = stored * u, out = usable * e, hrs = P > 0 ? out / P : 0, I = V > 0 && e > 0 ? P / e / V : 0;
+        g('p134-o1').textContent = fm(stored, 1) + ' Wh';
+        g('p134-o2').textContent = fm(out, 1) + ' Wh';
+        g('p134-o3').textContent = P > 0 ? fm(hrs, 1) + ' h' : '–';
+        g('p134-o4').textContent = I > 0 ? fm(I, 2) + ' A' : '–';
+        var direct = full <= 13.8;
+        g('p134-o5').textContent = direct ? 'Within 13.8 V' : 'No, ' + fm(full, 1) + ' V';
+        g('p134-o5').style.color = direct ? 'var(--green)' : 'var(--red)';
+        g('p134-msg').textContent = (direct ? 'A full pack stays within the blower’s 13.8 V rating. ' : 'A full pack is above the blower’s 13.8 V rating, so the regulator is needed. ')
+          + 'Of ' + fm(stored, 1) + ' Wh on the label, ' + fm(stored - usable, 1) + ' Wh stays in the pack and ' + fm(usable - out, 1) + ' Wh heats the converter.';
+        var svg = g('p134-g'); while (svg.firstChild) svg.removeChild(svg.firstChild);
+        var X0 = 150, X1 = 470, M = Math.max(stored, 1);
+        [['On the label', stored, 'f-grey'], ['Usable', usable, 'f-amber'], ['At the blower', out, 'f-green']].forEach(function (b, i) {
+          var y = 14 + i * 44, w = b[1] / M * (X1 - X0);
+          svg.appendChild(el('text', { x: X0 - 10, y: y + 20, 'class': 't-small', 'text-anchor': 'end' }, b[0]));
+          svg.appendChild(el('rect', { x: X0, y: y, width: Math.max(w, 1), height: 30, 'class': b[2] + ' s-line' }));
+          svg.appendChild(el('text', { x: X0 + w + 8, y: y + 20, 'class': 't-small t-bold' }, fm(b[1], 1) + ' Wh'));
+        });
+      }
+      IDS.forEach(function (id) { g(id).addEventListener('input', calc); });
+      calc();
+    })();
+    </script>
     <p>Record drawing revision, pack and module lot, material and fastener checks, airflow, temperature, wiring and rework for each serial number. Keep the first passing case as the fit reference and use its hole layout to make a drill fixture. For sale, confirm the finished device, pack and charger classifications and the applicable producer obligations. <a href="https://www.bis.gov.in/wp-content/uploads/2019/03/IS-16046_Part-2_2018-final-1.pdf">BIS · Portable lithium battery test report</a> · <a href="https://cpcb.nic.in/uploads/hwmd/Notice_for_BMW.pdf">CPCB · Battery producer registration</a>.</p>
     <h2>Check yourself</h2>
     <details class="quiz"><summary>Why does the build put a regulator between the pack and the blower?</summary><div class="answer"><p>A full pack reaches <strong>14.6 V</strong>, but the blower is rated only up to 13.8 V.</p></div></details>
