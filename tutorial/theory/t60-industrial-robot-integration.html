@@ -38,11 +38,94 @@
 
     <h2>Assign interfaces and authority</h2>
     <p>A cell PLC can own sequencing and part records, the robot controller can own arm motion, and a vision system can report pose and inspection outcome. Agree who requests work, who acknowledges it, which ID each message carries and what independent signal proves the part actually moved. Check startup, lost messages, stale reports, incorrect job IDs and restart while the fixture is occupied. For fieldbus I/O record both directions from the controller’s viewpoint, wire or register number, representation, update interval and the treatment of stale data. <a href="https://www.universal-robots.com/articles/ur/interface-communication/profinet-how-to-guide-e-series/">Universal Robots · Example PROFINET signal mapping</a>.</p>
+    <figure>
+      <svg viewBox="0 0 700 278" role="img" aria-label="Sequence diagram with three participants: the cell PLC, which owns sequence and part records; the robot controller, which owns arm motion; and the fixture sensor, the independent proof. The PLC sends a load request with job 42; the robot acknowledges 42, moves the part, then reports done 42; separately the fixture sensor reports the part present on its own wire; then the PLC clears the request. Failures to test: a lost acknowledgement, a done message with an old job ID, a sensor that disagrees with the robot, and a restart with the fixture occupied.">
+        <rect class="f-panel s-line" x="35" y="6" width="170" height="40" rx="5" style="stroke-width:1.5"/><text class="t t-small t-bold" x="120" y="23" text-anchor="middle">cell PLC</text><text class="t t-small" x="120" y="39" text-anchor="middle">sequence, part records</text><path class="s-line" d="M120 46 V236" style="stroke-width:1;stroke-dasharray:4 3"/><rect class="f-panel s-line" x="265" y="6" width="170" height="40" rx="5" style="stroke-width:1.5"/><text class="t t-small t-bold" x="350" y="23" text-anchor="middle">robot controller</text><text class="t t-small" x="350" y="39" text-anchor="middle">arm motion</text><path class="s-line" d="M350 46 V236" style="stroke-width:1;stroke-dasharray:4 3"/><rect class="f-panel s-line" x="495" y="6" width="170" height="40" rx="5" style="stroke-width:1.5"/><text class="t t-small t-bold" x="580" y="23" text-anchor="middle">fixture sensor</text><text class="t t-small" x="580" y="39" text-anchor="middle">independent proof</text><path class="s-line" d="M580 46 V236" style="stroke-width:1;stroke-dasharray:4 3"/><path class="s-blue" d="M120 72 H342" style="stroke-width:1.6"/><path class="f-blue" d="M350 72 l-8 -4 v8 z"/><text class="t t-small t-bold" x="235.0" y="67" text-anchor="middle">request: load, job 42</text><path class="s-line" d="M350 100 H128" style="stroke-width:1.6"/><path class="f-ink" d="M120 100 l8 -4 v8 z"/><text class="t t-small " x="235.0" y="95" text-anchor="middle">acknowledge 42</text><rect class="f-wash s-line" x="300" y="112" width="100" height="26" rx="3" style="stroke-width:1"/><text class="t t-small" x="350" y="129" text-anchor="middle">moves the part</text><path class="s-line" d="M580 158 H128" style="stroke-width:1.6"/><path class="f-ink" d="M120 158 l8 -4 v8 z"/><text class="t t-small t-bold" x="465" y="153" text-anchor="middle">part present (its own wire)</text><path class="s-blue" d="M350 186 H128" style="stroke-width:1.6"/><path class="f-blue" d="M120 186 l8 -4 v8 z"/><text class="t t-small t-bold" x="235.0" y="181" text-anchor="middle">done 42</text><path class="s-line" d="M120 214 H342" style="stroke-width:1.6"/><path class="f-ink" d="M350 214 l-8 -4 v8 z"/><text class="t t-small " x="235.0" y="209" text-anchor="middle">request cleared</text><text class="t t-small t-red t-bold" x="10" y="254">Test the failures too: a lost acknowledgement, a “done” carrying an old job ID,</text><text class="t t-small t-red t-bold" x="10" y="270">a sensor that disagrees with the robot, and a restart with the fixture occupied.</text>
+      </svg>
+      <figcaption>Figure 1. One load handshake. Every message carries the job ID, and a signal the robot does not produce confirms that the part actually moved. Drawn for explanation; real signal names come from the cell’s interface list.</figcaption>
+    </figure>
     <p>Machine safety covers the complete application. Consider exposed motion, dropped loads, pinch points, tooling, stored energy, loading, cleaning, jam recovery and maintenance. A collaborative-capable arm is one component of that assessment. Qualified people determine the required safeguards, design the safety-related functions and validate them for the installed application. The training labs model ordinary sequence logic and document the independent acceptance boundary. <a href="https://www.iso.org/standard/73934.html">ISO 10218-2 scope</a> · <a href="https://www.safeworkaustralia.gov.au/doc/model-code-practice-managing-risks-plant-workplace">Safe Work Australia · Plant risk management</a>.</p>
 
     <h2>Understand what a factory demonstration proves</h2>
     <p>A virtual controller can help confirm program structure and sequence behavior. It depends on accurate geometry, load, timing and I/O models. Factory acceptance testing (FAT) checks agreed requirements before shipment. Site acceptance testing (SAT) repeats relevant checks with installed interfaces, actual utilities, station layout, part mix and operators. The two tests can have different required evidence. Record the configuration used for each. <a href="https://www.abb.com/global/en/areas/robotics/products/software/robotstudio-suite">ABB RobotStudio · Virtual controller example</a>.</p>
     <p>If a product must leave the line every 9 s, one serial station taking 11 s limits the sustained rate even if the robot itself completes its move in 4 s. Follow part flow, wait, rework and changeover. Choose a measurement window that includes the delays within the contract scope. Compare good output, cycle percentiles, recovery time and the conditions covered by the trial.</p>
+
+    <h2 id="rate">Find the station that sets the rate</h2>
+    <p>Each station’s time is how long one part occupies it. Identical stations in parallel share the work. The slowest effective station sets the sustained rate, whatever the robot’s own move time. Defaults follow the example above: a 9 s takt and an 11 s machine.</p>
+    <div class="widget" id="t60-w">
+      <span class="label">Interactive · Line rate and bottleneck</span>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Station</th><th scope="col">Time per part, s</th><th scope="col">In parallel</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">infeed conveyor</th><td><input type="number" class="t60-t" value="3" min="0.1" step="0.5" aria-label="infeed conveyor: time per part in seconds" style="width:6em"></td><td><select class="t60-p" aria-label="infeed conveyor: stations in parallel"><option selected>1</option><option>2</option><option>3</option></select></td></tr>
+          <tr><th scope="row">robot load and unload</th><td><input type="number" class="t60-t" value="4" min="0.1" step="0.5" aria-label="robot load and unload: time per part in seconds" style="width:6em"></td><td><select class="t60-p" aria-label="robot load and unload: stations in parallel"><option selected>1</option><option>2</option><option>3</option></select></td></tr>
+          <tr><th scope="row">CNC machining</th><td><input type="number" class="t60-t" value="11" min="0.1" step="0.5" aria-label="CNC machining: time per part in seconds" style="width:6em"></td><td><select class="t60-p" aria-label="CNC machining: stations in parallel"><option selected>1</option><option>2</option><option>3</option></select></td></tr>
+          <tr><th scope="row">vision inspection</th><td><input type="number" class="t60-t" value="5" min="0.1" step="0.5" aria-label="vision inspection: time per part in seconds" style="width:6em"></td><td><select class="t60-p" aria-label="vision inspection: stations in parallel"><option selected>1</option><option>2</option><option>3</option></select></td></tr>
+          <tr><th scope="row">outfeed and packing</th><td><input type="number" class="t60-t" value="2" min="0.1" step="0.5" aria-label="outfeed and packing: time per part in seconds" style="width:6em"></td><td><select class="t60-p" aria-label="outfeed and packing: stations in parallel"><option selected>1</option><option>2</option><option>3</option></select></td></tr>
+          </tbody>
+      </table></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.4em 1em;margin-top:.5em">
+        <label>Required takt, s per part <input type="number" id="t60-tk" value="9" min="0.5" step="0.5"></label>
+        <label>Availability, % <input type="number" id="t60-av" value="90" min="10" max="100" step="1"></label>
+        <label>Good parts, % <input type="number" id="t60-y" value="98" min="10" max="100" step="1"></label>
+      </div>
+      <svg viewBox="0 0 600 200" id="t60-g" role="img" aria-label="Effective time per part for each station as a bar, with the required takt time as a line." style="width:100%;height:auto;margin:6px 0"></svg>
+      <div class="readings">
+        <div><small>Bottleneck</small><span class="out" id="t60-b">–</span></div>
+        <div><small>Good parts per hour</small><span class="out" id="t60-r">–</span></div>
+        <div><small>Required per hour</small><span class="out" id="t60-q">–</span></div>
+      </div>
+      <p id="t60-v"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      var names = ['infeed conveyor', 'robot load and unload', 'CNC machining', 'vision inspection', 'outfeed and packing'];
+      var ts = [].slice.call(document.querySelectorAll('.t60-t')), ps = [].slice.call(document.querySelectorAll('.t60-p'));
+      function upd() {
+        var tk = parseFloat(g('t60-tk').value), av = parseFloat(g('t60-av').value) / 100, y = parseFloat(g('t60-y').value) / 100;
+        var eff = ts.map(function (el, i) { return parseFloat(el.value) / +ps[i].value; });
+        if (eff.some(isNaN) || isNaN(tk) || isNaN(av) || isNaN(y) || tk <= 0 || eff.some(function (e) { return e <= 0; })) { g('t60-v').textContent = 'Enter times above zero for every station.'; return; }
+        var bi = 0; eff.forEach(function (e, i) { if (e > eff[bi]) bi = i; });
+        var rate = 3600 / eff[bi] * av * y, req = 3600 / tk;
+        g('t60-b').textContent = names[bi] + ', ' + eff[bi].toFixed(1) + ' s'; g('t60-r').textContent = Math.floor(rate); g('t60-q').textContent = Math.ceil(req);
+        var mx = Math.max(Math.max.apply(null, eff), tk) * 1.15, X = function (t) { return 170 + t / mx * 410; };
+        var h = '';
+        eff.forEach(function (e, i) {
+          var yy = 14 + i * 34, over = e > tk;
+          h += '<text class="t t-small' + (i === bi ? ' t-bold' : '') + '" x="160" y="' + (yy + 16) + '" text-anchor="end">' + names[i] + '</text>';
+          h += '<rect class="' + (over ? 'f-red' : 'f-blue') + '" x="170" y="' + yy + '" width="' + (X(e) - 170).toFixed(1) + '" height="22" rx="2" style="fill-opacity:' + (over ? '.6' : '.35') + '"/>';
+          h += '<text class="t t-small" x="' + (X(e) + 6).toFixed(1) + '" y="' + (yy + 16) + '">' + e.toFixed(1) + ' s' + (+ps[i].value > 1 ? ' (' + ps[i].value + ' in parallel)' : '') + '</text>';
+        });
+        h += '<path class="s-red" d="M' + X(tk).toFixed(1) + ' 8 V184" style="stroke-width:2;stroke-dasharray:6 4"/><text class="t t-small t-red t-bold" x="' + X(tk).toFixed(1) + '" y="196" text-anchor="middle">takt ' + tk + ' s</text>';
+        g('t60-g').innerHTML = h;
+        var v = 'The ' + names[bi] + ' station takes ' + eff[bi].toFixed(1) + ' s per part, so the line can make at most ' + Math.floor(3600 / eff[bi]) + ' parts an hour; with ' + (av * 100).toFixed(0) + ' % availability and ' + (y * 100).toFixed(0) + ' % good parts that is about ' + Math.floor(rate) + ' good parts an hour against ' + Math.ceil(req) + ' required. ';
+        if (rate >= req) v += 'The line meets the rate, with ' + ((rate / req - 1) * 100).toFixed(0) + ' % to spare. Confirm it with a measured trial that includes waits, rework and changeovers.';
+        else if (eff[bi] > tk) v += 'This station is slower than the takt. A faster robot changes nothing; split the work, add a parallel station or shorten this one.';
+        else v += 'Every station is inside the takt, but stops and scrap take the output below the requirement. Work on availability and quality, not cycle time.';
+        g('t60-v').textContent = v;
+      }
+      ts.forEach(function (el) { el.addEventListener('input', upd); }); ps.forEach(function (el) { el.addEventListener('change', upd); });
+      ['t60-tk', 't60-av', 't60-y'].forEach(function (id) { g(id).addEventListener('input', upd); }); upd();
+    })();
+    </script>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>The line needs a part every 9 s. The CNC takes 11 s and the robot 4 s. What is the most the line can make in an hour, ignoring stops?</summary><div class="answer"><p>3600 ÷ 11 ≈ <strong>327 parts</strong>, short of the 400 that a 9 s takt needs. The robot’s 4 s does not matter.</p></div></details>
+    <details class="quiz"><summary>A second identical CNC is added in parallel. What happens to that station, and which station limits the line now?</summary><div class="answer"><p>The CNC station now takes <strong>5.5 s per part</strong> and still limits the line, with vision inspection at 5 s close behind. Both are inside the 9 s takt, so availability and scrap now decide whether 400 an hour is met.</p></div></details>
+    <details class="quiz"><summary>The robot reports “done 42”, but the fixture sensor says the fixture is empty. What should the PLC do?</summary><div class="answer"><p><strong>Stop the sequence and flag the mismatch.</strong> The independent sensor exists to catch this case. Do not start the next job until the part’s location is known.</p></div></details>
+    <details class="quiz"><summary>The factory acceptance test passed. Why repeat checks at the site?</summary><div class="answer"><p>The site adds the <strong>installed interfaces, the real utilities, the layout, the part mix and the operators</strong>. Record the configuration used in each test.</p></div></details>
+    <details class="quiz"><summary>The arm is sold as collaborative. Does that make the cell safe?</summary><div class="answer"><p><strong>No.</strong> Safety belongs to the whole application: tool, part, fixture, pinch points, loading and maintenance. Qualified people assess it and validate the safeguards.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can choose a robot architecture for a job and name its first checks.</span></li>
+      <li><input type="checkbox"><span>I can write a handshake in which every message carries a job ID and a separate signal confirms the move.</span></li>
+      <li><input type="checkbox"><span>I test lost, stale and wrong-ID messages and restart with a part in the fixture.</span></li>
+      <li><input type="checkbox"><span>I can find the bottleneck station and tell a cycle-time problem from an availability problem.</span></li>
+      <li><input type="checkbox"><span>I keep sequence logic and safety functions separate, and know who validates the safety functions.</span></li>
+    </ul>
+
 
     <p><a href="../practice/p144-robot-plc-handshake.html">P144 · Prove the robot handshake</a> → <a href="../practice/p146-robot-cell-acceptance.html">P146 · Write and review acceptance tests</a>.</p>
   </main>
