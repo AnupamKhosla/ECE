@@ -15,7 +15,7 @@
     <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Practice Library › Part J · Robotics from bench to production</div>
     <span class="eyebrow">Practice · P168</span>
     <h1>Measure a control task waiting on FreeRTOS</h1>
-    <p class="lede">Run the same three-task workload with a binary semaphore and a mutex. Compare which task runs while control waits, what priority the logger runs at, and whether the shared-resource wait fits a 25-tick exercise budget.</p>
+    <p class="lede">Run the same three-task workload with a binary semaphore and a mutex. Compare which task runs while control waits, what priority the logger runs at, and whether the shared-resource wait fits a <a href="../theory/t70-rtos-priorities-blocking-and-deadlines.html#calculate-a-small-response-time-budget">25-tick exercise budget</a>.</p>
     <div class="meta"><span><b>Time</b> 45–70 min</span><span><b>Before this</b> <a href="../theory/t70-rtos-priorities-blocking-and-deadlines.html">T70 · Tasks, blocking and deadlines</a> · Basic C and terminal use</span></div>
     <nav class="otp" aria-label="On this page" data-auto></nav>
 
@@ -45,15 +45,150 @@ timeout 10 ./build/robot_task_latency mutex &gt; mutex.csv</code></pre>
         <tr><th scope="row">Mutex</th><td>Logger</td><td>3</td><td>8 ticks</td><td>Pass for this run</td></tr>
       </tbody>
     </table></div>
-    <p>Check that the logger entered the critical section before control arrived. In the semaphore case it already owned the token when analysis started, so the high-priority wait includes the analysis interval. Changing that object to a mutex keeps the logger at priority 3 for its remaining work and lets the controller take the buffer before analysis starts. The lab measures resource wait in scheduler ticks. Target execution time, real interrupt latency, stack margin and actuator reaction need separate evidence.</p>
+    <p>Check that the logger entered the critical section before control arrived. In the semaphore case it already owned the token when analysis started, so the high-priority wait includes the analysis interval. Changing that object to a mutex <a href="../theory/t70-rtos-priorities-blocking-and-deadlines.html#see-the-inversion-in-three-tasks">keeps the logger at priority 3</a> for its remaining work and lets the controller take the buffer before analysis starts. The lab measures resource wait in scheduler ticks. Target execution time, real interrupt latency, stack margin and actuator reaction need separate evidence.</p>
     <h2>Reproduce a missed deadline with the mutex</h2>
     <ol>
       <li>Change <code>LOGGER_WORK_TICKS</code> from <code>8</code> to <code>35</code>, rebuild and run mutex mode. Predict which task will run first and whether the wait will cross 25 ticks.</li>
       <li>Split a real logging operation into a bounded copy inside the lock and slow formatting or I/O after release. Explain who owns each buffer and what happens if logging cannot keep up. Re-run with eight ticks inside the lock as the shortened model.</li>
-      <li>Write a test record with release event, resource owner, maximum observed wait, load conditions, deadline and observed late behavior. On a real target repeat with a timestamp or GPIO marker that has known resolution and instrumentation overhead.</li>
+      <li>Write a test record with release event, resource owner, maximum observed wait, load conditions, deadline and <a href="../theory/t70-rtos-priorities-blocking-and-deadlines.html#decide-what-a-late-task-may-do">observed late behavior</a>. On a real target repeat with a timestamp or GPIO marker that has known resolution and instrumentation overhead.</li>
     </ol>
+    <figure>
+      <svg viewBox="0 0 760 326" role="img" aria-label="Top: a block diagram. The control task writes into a shared buffer guarded by a mutex. The logger copies it into its own private buffer while holding the lock, then formats and writes it to a file or UART after release, at priority 1. Below, two schedules with the mutex. With all 35 ticks of logging inside the lock, control waits 35 ticks, past the 25-tick budget, while the logger runs at inherited priority 3; analysis runs after. With an 8-tick copy inside the lock, control waits 8 ticks; analysis then runs for 80 ticks, and the logger formats for 27 ticks afterwards at priority 1.">
+        <rect class="f-panel s-line" x="10" y="26" width="100" height="32" rx="4" style="stroke-width:1.2"/><text class="t t-small t-bold" x="60.0" y="46" text-anchor="middle">control task</text><rect class="f-panel s-line" x="160" y="26" width="150" height="32" rx="4" style="stroke-width:1.2"/><text class="t t-small t-bold" x="235.0" y="46" text-anchor="middle">shared buffer, mutex</text><rect class="f-panel s-line" x="390" y="26" width="170" height="32" rx="4" style="stroke-width:1.2"/><text class="t t-small t-bold" x="475.0" y="46" text-anchor="middle">logger’s private buffer</text><rect class="f-panel s-line" x="640" y="26" width="110" height="32" rx="4" style="stroke-width:1.2"/><text class="t t-small t-bold" x="695.0" y="46" text-anchor="middle">file or UART</text><path class="s-line" d="M110 42 H154" style="stroke-width:1.4"/><polygon class="f-ink" points="160,42 152,37 152,47"/><text class="t t-small" x="135.0" y="74" text-anchor="middle">write</text><path class="s-line" d="M310 42 H384" style="stroke-width:1.4"/><polygon class="f-ink" points="390,42 382,37 382,47"/><text class="t t-small" x="350.0" y="74" text-anchor="middle">copy, lock held</text><path class="s-line" d="M560 42 H634" style="stroke-width:1.4"/><polygon class="f-ink" points="640,42 632,37 632,47"/><text class="t t-small" x="600.0" y="74" text-anchor="middle">format, write</text><text class="t t-small" x="600" y="88" text-anchor="middle">after release, at priority 1</text><text class="t t-bold" x="10" y="118">All 35 ticks of logging inside the lock</text><text class="t t-small" x="104" y="144" text-anchor="end">control</text><text class="t t-small" x="104" y="166" text-anchor="end">analysis</text><text class="t t-small" x="104" y="188" text-anchor="end">logger</text><rect class="f-amber" x="110.0" y="133" width="175.0" height="15" style="fill-opacity:0.85"/><text class="t t-small" x="114.0" y="144.5">waits 35 ticks</text><rect class="f-blue" x="290.0" y="155" width="400.0" height="15" style="fill-opacity:0.55"/><text class="t t-small" x="294.0" y="166.5">analysis, 80 ticks</text><rect class="f-green" x="110.0" y="177" width="175.0" height="15" style="fill-opacity:0.8"/><text class="t t-small" x="114.0" y="188.5">copy + format, priority 3</text><text class="t t-bold" x="10" y="208">An 8-tick copy inside the lock, 27 ticks of formatting after release</text><text class="t t-small" x="104" y="234" text-anchor="end">control</text><text class="t t-small" x="104" y="256" text-anchor="end">analysis</text><text class="t t-small" x="104" y="278" text-anchor="end">logger</text><rect class="f-amber" x="110.0" y="223" width="40.0" height="15" style="fill-opacity:0.85"/><text class="t t-small" x="154.0" y="234.5">waits 8 ticks</text><rect class="f-blue" x="155.0" y="245" width="400.0" height="15" style="fill-opacity:0.55"/><text class="t t-small" x="159.0" y="256.5">analysis, 80 ticks</text><rect class="f-green" x="110.0" y="267" width="40.0" height="15" style="fill-opacity:0.8"/><rect class="f-green" x="555.0" y="267" width="135.0" height="15" style="fill-opacity:0.4"/><text class="t t-small" x="559.0" y="278.5">format, priority 1</text><text class="t t-small" x="154.0" y="278.5">copy, priority 3</text><path class="s-red" d="M235.0 128 V153 M235.0 218 V243 M235.0 286 V296" style="stroke-width:1.6;stroke-dasharray:4 2"/><text class="t t-small t-red" x="235.0" y="320" text-anchor="middle">control’s 25-tick budget</text><path class="s-line" d="M110 290 H740" style="stroke-width:1"/><path class="s-line" d="M110.0 290 V294" style="stroke-width:1"/><text class="t t-small" x="110.0" y="306" text-anchor="middle">0</text><path class="s-line" d="M235.0 290 V294" style="stroke-width:1"/><text class="t t-small" x="235.0" y="306" text-anchor="middle">25</text><path class="s-line" d="M360.0 290 V294" style="stroke-width:1"/><text class="t t-small" x="360.0" y="306" text-anchor="middle">50</text><path class="s-line" d="M485.0 290 V294" style="stroke-width:1"/><text class="t t-small" x="485.0" y="306" text-anchor="middle">75</text><path class="s-line" d="M610.0 290 V294" style="stroke-width:1"/><text class="t t-small" x="610.0" y="306" text-anchor="middle">100</text><path class="s-line" d="M735.0 290 V294" style="stroke-width:1"/><text class="t t-small" x="735.0" y="306" text-anchor="middle">125</text><text class="t t-small" x="740" y="320" text-anchor="end">ticks after the logger takes the lock</text>
+      </svg>
+      <figcaption>Figure 1. Step 2’s design: keep only a bounded copy inside the lock. The control wait follows the time the lock is held, not the total logging work. Drawn for explanation; the 27-tick split is illustrative, and the logger’s formatting waits behind analysis because it runs at priority 1.</figcaption>
+    </figure>
     <p>In 15 runs of each original variant, the binary semaphore wait was 88–89 ticks and the mutex wait was 8 ticks. The 35-tick variant still let the logger run next at priority 3. The measured wait was 35 ticks, over the exercise budget.</p>
     <details class="quiz"><summary>Does a 35-tick critical section hit the 25-tick budget once it inherits priority?</summary><div class="answer"><p>No. The logger still needs roughly 35 ticks before it can release the mutex. Inheritance keeps analysis from running ahead of it. The remaining hold time still dominates the control wait.</p></div></details>
+    <div class="widget" id="p168-w">
+      <span class="label">Interactive · Predict the trace, then check your own CSV</span>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.3em 1em;align-items:end">
+        <label>Resource <select id="p168-m" style="display:block;margin-top:4px;width:100%;max-width:none"><option value="binary">binary semaphore</option><option value="mutex">mutex</option></select></label>
+        <label>LOGGER_WORK_TICKS (lock held) <input type="number" id="p168-lw" value="8" min="1" max="200" step="1" style="display:block;max-width:none"></label>
+        <label>Logger work after release, ticks <input type="number" id="p168-lp" value="0" min="0" max="200" step="1" style="display:block;max-width:none"></label>
+        <label>ANALYSIS_WORK_TICKS <input type="number" id="p168-aw" value="80" min="1" max="300" step="1" style="display:block;max-width:none"></label>
+        <label>Budget, ticks <input type="number" id="p168-b" value="25" min="1" max="300" step="1" style="display:block;max-width:none"></label>
+      </div>
+      <svg id="p168-g" viewBox="0 0 640 128" role="img" aria-label="Predicted schedule of control, analysis and logger." style="margin-top:.6em"></svg>
+      <div class="readings">
+        <div><small>Runs first after control blocks</small><span class="out" id="p168-o1">–</span></div>
+        <div><small>Logger priority on resuming</small><span class="out" id="p168-o2">–</span></div>
+        <div><small>Control wait, ticks</small><span class="out" id="p168-o3">–</span></div>
+        <div><small>Against the budget</small><span class="out" id="p168-o4">–</span></div>
+      </div>
+      <pre id="p168-csv" style="font-size:.82em;margin-top:.6em"></pre>
+      <p id="p168-v"></p>
+      <p style="margin:.8em 0 .3em"><b>Check a run.</b> Paste the CSV that one or both commands printed. The lab’s own recorded run is loaded.</p>
+      <textarea id="p168-in" rows="8" spellcheck="false" style="width:100%;font-family:var(--mono, monospace);font-size:.82em">mode,sequence,tick_from_start,event,effective_priority
+binary,1,0,logger_takes,1
+binary,2,0,control_waits,3
+binary,3,0,analysis_starts,2
+binary,4,80,analysis_finishes,2
+binary,5,80,logger_resumes,1
+binary,6,88,logger_gives,1
+binary,7,89,control_takes,3
+mutex,1,0,logger_takes,1
+mutex,2,0,control_waits,3
+mutex,3,0,logger_resumes,3
+mutex,4,8,logger_gives,3
+mutex,5,8,control_takes,3
+mutex,6,9,analysis_starts,2
+mutex,7,89,analysis_finishes,2</textarea>
+      <p style="margin:.3em 0"><button type="button" id="p168-k">Check the pasted CSV</button></p>
+      <pre id="p168-out" style="font-size:.82em;white-space:pre-wrap"></pre>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function tx(x, y, t, c, a) { return '<text class="t t-small' + (c ? ' ' + c : '') + '" x="' + x + '" y="' + y + '"' + (a ? ' text-anchor="' + a + '"' : '') + '>' + t + '</text>'; }
+      var ORDER = {
+        binary: ['logger_takes', 'control_waits', 'analysis_starts', 'analysis_finishes', 'logger_resumes', 'logger_gives', 'control_takes'],
+        mutex: ['logger_takes', 'control_waits', 'logger_resumes', 'logger_gives', 'control_takes', 'analysis_starts', 'analysis_finishes']
+      };
+      function predict(mode, W, P, A) {
+        if (mode === 'binary') return {
+          ev: [['logger_takes', 0, 1], ['control_waits', 0, 3], ['analysis_starts', 0, 2], ['analysis_finishes', A, 2], ['logger_resumes', A, 1], ['logger_gives', A + W, 1], ['control_takes', A + W, 3]],
+          seg: [[0, 0, A + W, 'f-amber', 'waits ' + (A + W)], [1, 0, A, 'f-blue', 'analysis'], [2, A, A + W, 'f-green', 'lock, p1'], [2, A + W, A + W + P, 'f-green', 'p1']],
+          first: 'analysis', prio: 1, wait: A + W };
+        return {
+          ev: [['logger_takes', 0, 1], ['control_waits', 0, 3], ['logger_resumes', 0, 3], ['logger_gives', W, 3], ['control_takes', W, 3], ['analysis_starts', W, 2], ['analysis_finishes', W + A, 2]],
+          seg: [[0, 0, W, 'f-amber', 'waits ' + W], [1, W, W + A, 'f-blue', 'analysis'], [2, 0, W, 'f-green', 'lock, p3'], [2, W + A, W + A + P, 'f-green', 'p1']],
+          first: 'logger', prio: 3, wait: W };
+      }
+      function upd() {
+        var mode = g('p168-m').value, W = Math.max(1, Math.round(+g('p168-lw').value || 1)), P = Math.max(0, Math.round(+g('p168-lp').value || 0)), A = Math.max(1, Math.round(+g('p168-aw').value || 1)), bud = Math.max(1, +g('p168-b').value || 25);
+        var r = predict(mode, W, P, A), end = Math.max(A + W + P, bud) + 4, X0 = 70, X1 = 625, sx = function (t) { return (X0 + t / end * (X1 - X0)).toFixed(1); }, o = '';
+        ['control', 'analysis', 'logger'].forEach(function (n, k) { o += tx(X0 - 6, 26 + k * 26, n, '', 'end'); });
+        r.seg.forEach(function (sg) {
+          if (sg[2] <= sg[1]) return;
+          var y = 14 + sg[0] * 26, w = +sx(sg[2]) - +sx(sg[1]);
+          o += '<rect class="' + sg[3] + '" x="' + sx(sg[1]) + '" y="' + y + '" width="' + w.toFixed(1) + '" height="16" style="fill-opacity:' + (sg[4] === 'p1' ? .4 : .75) + '"/>';
+          if (w > sg[4].length * 6.6 + 6) o += tx((+sx(sg[1]) + 4).toFixed(1), y + 12, sg[4]);
+        });
+        o += '<path class="s-red" d="M' + sx(bud) + ' 8 V94" style="stroke-width:1.2;stroke-dasharray:5 3"/>' + tx((+sx(bud) + 4).toFixed(1), 8, 'budget ' + bud, 't-red');
+        o += '<path class="s-line" d="M' + X0 + ' 96 H' + X1 + '" style="stroke-width:1"/>';
+        var step = end > 200 ? 50 : end > 80 ? 25 : end > 30 ? 10 : 5;
+        for (var t = 0; t <= end; t += step) o += '<path class="s-line" d="M' + sx(t) + ' 96 V100" style="stroke-width:1"/>' + tx(sx(t), 112, String(t), '', 'middle');
+        o += tx(X1, 126, 'ticks from logger_takes', '', 'end');
+        g('p168-g').innerHTML = o;
+        g('p168-o1').textContent = r.first; g('p168-o2').textContent = r.prio; g('p168-o3').textContent = r.wait;
+        var ok = r.wait <= bud; g('p168-o4').textContent = ok ? 'pass' : 'miss by ' + (r.wait - bud); g('p168-o4').style.color = ok ? 'var(--green)' : 'var(--red)';
+        g('p168-csv').textContent = 'mode,sequence,tick_from_start,event,effective_priority\n' + r.ev.map(function (e, i) { return mode + ',' + (i + 1) + ',' + e[1] + ',' + e[0] + ',' + e[2]; }).join('\n');
+        var why = mode === 'binary'
+          ? 'A binary semaphore has no owner, so the logger stays at priority 1. Analysis at priority 2 runs its ' + A + ' ticks first, and control waits for analysis plus the ' + W + ' ticks left in the lock.'
+          : 'The mutex records the logger as its owner, so it inherits priority 3 when control blocks. Analysis cannot run ahead, and control waits only for the ' + W + ' ticks of work left inside the lock.';
+        g('p168-v').textContent = why + (P ? ' The ' + P + ' ticks of logging after release run at priority 1 and do not delay control.' : '') + ' The host run recorded some events one tick later than this prediction (binary control_takes at 89, mutex analysis_starts at 9).';
+      }
+      function check() {
+        var lines = g('p168-in').value.trim().split(/\r?\n/).filter(function (l) { return l.trim(); }), out = [], bud = Math.max(1, +g('p168-b').value || 25);
+        if (!lines.length || lines[0].trim() !== 'mode,sequence,tick_from_start,event,effective_priority') { g('p168-out').textContent = 'The first line should be the header: mode,sequence,tick_from_start,event,effective_priority'; return; }
+        var by = {};
+        lines.slice(1).forEach(function (l, i) {
+          if (l.trim() === 'mode,sequence,tick_from_start,event,effective_priority') return;
+          var c = l.split(',').map(function (x) { return x.trim(); });
+          if (c.length !== 5) { out.push('Line ' + (i + 2) + ': expected five fields'); return; }
+          (by[c[0]] = by[c[0]] || []).push({ seq: +c[1], tick: +c[2], ev: c[3], pr: +c[4] });
+        });
+        Object.keys(by).forEach(function (m) {
+          var rows = by[m].sort(function (a, b) { return a.seq - b.seq; }), exp = ORDER[m];
+          if (!exp) { out.push(m + ': unknown mode'); return; }
+          var flags = [], names = rows.map(function (r) { return r.ev; });
+          if (names.join() !== exp.join()) flags.push('order differs from the expected ' + exp.join(' → '));
+          for (var i = 1; i < rows.length; i++) if (rows[i].tick < rows[i - 1].tick) flags.push('tick goes backwards at sequence ' + rows[i].seq);
+          var res = rows.filter(function (r) { return r.ev === 'logger_resumes'; })[0], w = rows.filter(function (r) { return r.ev === 'control_waits'; })[0], t = rows.filter(function (r) { return r.ev === 'control_takes'; })[0];
+          var want = m === 'mutex' ? 3 : 1;
+          if (res && res.pr !== want) flags.push('logger resumed at priority ' + res.pr + ', expected ' + want);
+          var line = m + ': ';
+          if (w && t) { var wt = t.tick - w.tick; line += 'control wait ' + wt + ' ticks, ' + (wt <= bud ? 'within' : 'over') + ' the ' + bud + '-tick budget'; } else line += 'control_waits or control_takes missing';
+          if (res) line += '; logger resumed at priority ' + res.pr;
+          var first = rows.filter(function (r, k) { return k > 0 && rows[k - 1].ev === 'control_waits'; })[0];
+          if (first) line += '; next event ' + first.ev;
+          out.push(line + (flags.length ? '\n  CHECK: ' + flags.join('; ') : '\n  Order and priority match the program’s assertions.'));
+        });
+        g('p168-out').textContent = out.join('\n');
+      }
+      ['p168-lw', 'p168-lp', 'p168-aw', 'p168-b'].forEach(function (id) { g(id).addEventListener('input', upd); });
+      g('p168-m').addEventListener('change', upd);
+      g('p168-k').addEventListener('click', check); upd(); check();
+    })();
+    </script>
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>Why does the binary semaphore wait include all 80 ticks of analysis?</summary><div class="answer"><p>A binary semaphore has <strong>no owner</strong>, so the kernel cannot raise the logger’s priority. Analysis at priority 2 outranks the logger at 1 and runs to completion while control waits.</p></div></details>
+    <details class="quiz"><summary>With the mutex, how long can the logger hold the lock and still meet 25 ticks?</summary><div class="answer"><p>About <strong>25 ticks</strong> of work, minus a tick of margin for host tick delivery. Inheritance removes analysis from the wait but not the lock hold time.</p></div></details>
+    <details class="quiz"><summary>Analysis is shortened to 20 ticks with the binary semaphore and 8 logger ticks. Does control meet 25 ticks?</summary><div class="answer"><p>No. 20 + 8 = <strong>28 ticks</strong>, three over the budget. The wait still depends on an unrelated task’s length.</p></div></details>
+    <details class="quiz"><summary>The logger copies in 8 ticks and formats for 27 after release. When does its formatting finish in the mutex run?</summary><div class="answer"><p>Around <strong>tick 116</strong>: control takes at 8, analysis runs 80 ticks, then the logger formats at priority 1. Check that its private buffer is not overwritten before then.</p></div></details>
+    <details class="quiz"><summary>The logger cannot keep up with new samples. What should the design do?</summary><div class="answer"><p>Keep the lock short and <strong>drop or count samples in a defined way</strong>, for example by overwriting the oldest and incrementing an overrun counter. Never let control wait on slow output.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I order same-tick events by sequence and read the wait from the trace.</span></li>
+      <li><input type="checkbox"><span>I predict which task runs when a higher-priority task blocks.</span></li>
+      <li><input type="checkbox"><span>I check a lock holder’s effective priority in the trace.</span></li>
+      <li><input type="checkbox"><span>I choose a mutex for a shared resource that has an owner.</span></li>
+      <li><input type="checkbox"><span>I keep only a bounded copy inside a lock and do slow work after release.</span></li>
+      <li><input type="checkbox"><span>I repeat timing on the real target with a marker of known resolution.</span></li>
+    </ul>
+
     <a class="crosslink" href="p153-close-the-loop-on-a-real-wheel.html">Practice P153 · Apply the timing checks to an encoder and motor loop</a>
   </main>
 </div>
