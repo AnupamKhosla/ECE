@@ -766,3 +766,10 @@ Sources read on 2 Dec; the Pathway book (C27–C35) is built from these.
 - Reddit, 2 Dec: a UK-born adult's Feb 2025 post on landing a union-agreement apprenticeship (binder with tickets, work
   photos, tailored cover letter, NECA 100% pre-selection result; cover letter to every contractor on the ETU list).
   Added to C32, C33, C34.
+- BMS/controls/instrumentation apprenticeships on SEEK Melbourne, 2 Dec 2026: none. Nearest: Hitec Security electronic
+  security apprentice (Bayswater, "interest in electronics, networking", 106 applicants); Otis lift electrical apprentice
+  Jan 2027 intake (closed 27 Nov; pre-apprenticeship holders accepted; full working rights); Evolution Electrical takes
+  licensed security installers as electrical apprentices ($28-35/h, Hillside, 704 applicants). Reddit: security
+  qualification gave RPL for much of electrotechnology; senior security techs ~$60+/h; VIC installer licence needs two
+  referees of 12 months. A 15-year IT worker's AI-polished pitch was torn apart (Mar 2026): generic strengths and the
+  employer incentive are not selling points. Added to C23, C31, C32.
