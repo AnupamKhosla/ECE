@@ -43,6 +43,18 @@ a higher priority.
   on-screen keyboard (`bMEAjGq8Q7Q`, 52 s), and Lon.TV's June 2023 review of the 13IRU8 opened at its Keyboard & Pen
   chapter (`guUK1fbBAl8`, from 5:00), labelled as an independent reviewer.
 
+## Three dead external links: Modbus spec, Sunon fan datasheet, a closed job advert (link check, 2026-12-01) — fixed
+- Not reported by the owner; found on 1 Dec at 11:50 IST by `tmp/check-external.py` (895 of 1,177 external links
+  checked; SEEK skipped by the standing rule; Wikimedia, de.wikipedia and gomeasure stopped after a 429).
+- Dead: P175's Modbus application protocol PDF (404; modbus.org moved it), P190's Sunon MF40100V1-1000U-G99 datasheet
+  on vikiwat.com (HTTP 451 in a browser too) and C21's Aussie Broadband LinkedIn advert (404, closed).
+- Fixed on 1 Dec: P175 links modbus.org's current V1.1b3 PDF (section 6.3 checked); P190 links Sunon USA's own G99
+  datasheet at page 6, the dimension drawing; C21 says the listing has closed (the careers page sits behind a bot
+  check, so no unchecked link was put in its place).
+- Not defects: 140 answers of 403 and 33 timeouts or certificate errors came from shops and government sites that
+  refuse scripted requests; element14, ST and Jobs and Skills Australia pages opened normally in a browser. GitHub
+  answered 503 and its "Unicorn" error page during the check.
+
 ## Widget drawings are too small to read on a phone (found while checking W04 and W10, 2026-12-01) — fixed
 - Not reported by the owner; found on 1 Dec at 11:10 IST by loading W10 and W04 in a 390 px wide frame. The widget
   drawings shrink with the page, so their 12 px labels show at about 6–7 px. Nothing overflows the screen.

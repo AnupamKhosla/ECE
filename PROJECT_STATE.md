@@ -77,6 +77,10 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
   pages for YouTube ids). 200 means playable; a 403 can be embedding switched off, so open the watch page and read
   `ytInitialPlayerResponse.playabilityStatus` before replacing a video. On 1 Dec all but P129's two Lenovo videos
   played; those two were replaced (docs/BUGS.md).
+- Other external links: 1,177 distinct URLs on 405 hosts (1 Dec). `python3 tmp/check-external.py` checks the list in
+  `tmp/external-urls.json` with one polite queue per host and stops a host on a 429; it skips SEEK. Many shops and
+  government sites answer 403 or time out for any script, so only a 404, 410 or 451 (or a page that also fails in a
+  browser) counts as dead.
 
 ## Tests
 - Run each file on its own: `node --test tests/catalogue.test.mjs tests/theme.test.mjs tests/robotics.test.mjs`.
