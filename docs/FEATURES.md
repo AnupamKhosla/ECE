@@ -427,6 +427,11 @@
   starter" (contactor terminals and AC-3 rating, overload set from a nameplate, a DOL ladder widget with three
   wiring faults to try, no-volt release, reversing interlocks, starter faults, a 24 V build with LC1D09BD and LRD06
   checked on Schneider's pages). Fixed wiring stays the electrician's; both builds are 24 V only.
+- Done 1 Dec: P204 "Prove a circuit is safe before switch-on" (Part L): the five verification tests (earth
+  continuity, insulation resistance, polarity, fault-loop impedance, RCD), R1 + R2 from length and size, maximum Zs for
+  type B and C breakers, how one bad circuit hides in a whole-board insulation reading, what a BMS tech disconnects
+  before an insulation test, a cable-drum bench exercise and how to read a test sheet. Calculated from first principles;
+  site limits pointed to AS/NZS 3000 clauses 8.3.6 and 8.3.9 and Table 8.2. T09, P199 and W06 link to it.
 
 ## More HVAC that helps in a BMS job (owner, 2026-12-01) — Asked: 1×
 - Owner, 1 Dec: "things about hvac which may help me in bms job".

@@ -35,7 +35,8 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
   C23 fire and security, C24 field service, C25 automation (1 Dec). Written on 1 Dec: P193 (five field signal types),
   P194 (BMS service call), P195 (fire detector zone), P196 (instrument loop check). No chapter is planned now.
 - Practice Library Part L, "Power tools, household wiring and motor starters" (1 Dec afternoon): P197 corded tools,
-  P198 cordless tools and packs, P199 household wiring, P200 contactors and a DOL starter. Their builds run on 24 V
+  P198 cordless tools and packs, P199 household wiring, P200 contactors and a DOL starter, P204 (1 Dec) the
+  electrician's verification tests before switch-on (bench part on a cable drum). Their builds run on 24 V
   from the P23 panel; theory pages T09, T19, T28, T34 and T74 link back to them.
 - Foundation P201 (1 Dec), after P188: a general board-repair method that the laptop, welding and power-tool
   lessons build on.
