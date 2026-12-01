@@ -40,6 +40,69 @@
 
     <p>Measure the supplied antenna, then the dipole at the same height and location, and finally the supplied antenna again. On each run, note an approximate station level and adjacent clear noise-floor level using identical display settings. The difference is a comparative indicator. Record any audio dropouts. Repeat with the dipole rotated by 90° about its feed point, then move it about a quarter wavelength indoors and repeat. Keep the cable routing as consistent as possible.</p>
     <p>If many stations distort together or the floor rises sharply, reduce receiver gain and rerun the comparison. If the two baseline trials differ substantially, repeat when conditions are steadier. If you own an analyser, practise calibrated S11 first with a known 50 Ω termination and an open on a disconnected bench fixture. Keep the reception comparison as a separate measurement.</p>
+
+    <div class="widget" id="p31-w">
+      <span class="label">Interactive · Size the dipole, then compare the two antennas</span>
+      <p>Move the slider to your station. The drawing gives the starting length of each leg from λ ≈ 300 ÷ <var>f</var>; trim from there using your own results. Then enter both antennas’ station and noise-floor readings, taken with the same gain and bandwidth. The loaded readings are the page’s sample.</p>
+      <label>Station frequency: <b id="p31-fv">100.0 MHz</b> <input type="range" id="p31-f" min="88" max="108" step="0.1" value="100" style="display:block;width:100%"></label>
+      <svg id="p31-g" viewBox="0 0 600 170" role="img" aria-label="A dipole: two equal legs either side of a centre feed point, with the coax running down from the centre" style="margin-top:.6em"></svg>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.3em 1em;align-items:end;margin-top:.6em">
+        <label>Supplied antenna: station, dB <input type="number" id="p31-s1" value="-49" step="1" style="display:block;max-width:none;width:100%"></label>
+        <label>Supplied antenna: noise floor, dB <input type="number" id="p31-n1" value="-68" step="1" style="display:block;max-width:none;width:100%"></label>
+        <label>Dipole: station, dB <input type="number" id="p31-s2" value="-45" step="1" style="display:block;max-width:none;width:100%"></label>
+        <label>Dipole: noise floor, dB <input type="number" id="p31-n2" value="-60" step="1" style="display:block;max-width:none;width:100%"></label>
+      </div>
+      <div class="readings" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+        <div><small>Wavelength</small><span class="out" id="p31-o1">–</span></div>
+        <div><small>Each leg to start</small><span class="out" id="p31-o2">–</span></div>
+        <div><small>Supplied: station above floor</small><span class="out" id="p31-o3">–</span></div>
+        <div><small>Dipole: station above floor</small><span class="out" id="p31-o4">–</span></div>
+      </div>
+      <p id="p31-v" role="status"></p>
+    </div>
+    <script>
+    (function () {
+      var g = function (id) { return document.getElementById(id); };
+      function fm(x, d) { var r = +x.toFixed(d); if (r === 0) r = 0; return r.toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d }).replace('-', '−'); }
+      var NS = 'http://www.w3.org/2000/svg';
+      function el(n, a, t) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (t !== undefined) e.textContent = t; return e; }
+      var v = function (id) { var x = parseFloat(g(id).value); return isFinite(x) ? x : 0; };
+      function calc() {
+        var f = +g('p31-f').value, lam = 300 / f, leg = lam / 4;
+        g('p31-fv').textContent = fm(f, 1) + ' MHz';
+        g('p31-o1').textContent = fm(lam, 2) + ' m';
+        g('p31-o2').textContent = fm(leg, 2) + ' m';
+        var svg = g('p31-g'); while (svg.firstChild) svg.removeChild(svg.firstChild);
+        var add = function (n, a, t) { svg.appendChild(el(n, a, t)); };
+        var C = 300, px = 220 / 0.85, L = leg * px, Y = 60;
+        add('line', { x1: C - 6 - L, y1: Y, x2: C - 6, y2: Y, 'class': 's-blue', 'stroke-width': 4 });
+        add('line', { x1: C + 6, y1: Y, x2: C + 6 + L, y2: Y, 'class': 's-blue', 'stroke-width': 4 });
+        add('rect', { x: C - 10, y: Y - 8, width: 20, height: 16, rx: 3, 'class': 'f-panel s-line' });
+        add('line', { x1: C, y1: Y + 8, x2: C, y2: Y + 70, 'class': 's-line', 'stroke-width': 3 });
+        add('text', { x: C + 10, y: Y + 62, 'class': 't-small' }, 'coax to the receiver');
+        add('text', { x: C - 16, y: Y - 14, 'class': 't-small', 'text-anchor': 'end' }, 'centre conductor');
+        add('text', { x: C + 16, y: Y - 14, 'class': 't-small' }, 'shield');
+        [[C - 6 - L, C - 6], [C + 6, C + 6 + L]].forEach(function (s) {
+          var y = Y + 26;
+          add('line', { x1: s[0], y1: y, x2: s[1], y2: y, 'class': 's-line' });
+          add('path', { d: 'M' + s[0] + ' ' + (y - 5) + 'v10M' + s[1] + ' ' + (y - 5) + 'v10', 'class': 's-line' });
+          add('text', { x: (s[0] + s[1]) / 2, y: y + 16, 'class': 't-small t-bold', 'text-anchor': 'middle' }, fm(leg, 2) + ' m');
+        });
+        add('text', { x: C, y: 160, 'class': 't-small', 'text-anchor': 'middle' }, 'whole dipole about ' + fm(lam / 2, 2) + ' m, half a wavelength');
+        var a = v('p31-s1') - v('p31-n1'), b = v('p31-s2') - v('p31-n2');
+        g('p31-o3').textContent = fm(a, 0) + ' dB';
+        g('p31-o4').textContent = fm(b, 0) + ' dB';
+        g('p31-o3').style.color = a > b ? 'var(--green)' : '';
+        g('p31-o4').style.color = b > a ? 'var(--green)' : '';
+        var louder = v('p31-s2') > v('p31-s1');
+        g('p31-v').textContent = a === b ? 'Both antennas give the same separation: decide on audio dropouts and repeat the baseline.'
+          : (b > a ? 'The dipole lifts the station ' + fm(b - a, 0) + ' dB further above the noise.' : 'The supplied antenna keeps the station ' + fm(a - b, 0) + ' dB further above the noise' + (louder ? ', even though the dipole shows the stronger station: its noise floor rose more.' : '.'))
+          + ' Repeat the baseline with identical settings before you trust the difference.';
+      }
+      ['p31-f', 'p31-s1', 'p31-n1', 'p31-s2', 'p31-n2'].forEach(function (id) { g(id).addEventListener('input', calc); });
+      calc();
+    })();
+    </script>
     <h2>Check yourself</h2>
     <details class="quiz"><summary>How long should each dipole leg be for a 100 MHz station?</summary><div class="answer"><p>λ ≈ 300 ÷ 100 = 3 m, so each leg starts near a quarter wave: <strong>about 0.75 m</strong>.</p></div></details>
     <details class="quiz"><summary>And for a station at 88 MHz?</summary><div class="answer"><p>300 ÷ 88 ≈ 3.41 m, so each leg starts near <strong>0.85 m</strong>.</p></div></details>
