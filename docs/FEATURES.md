@@ -467,6 +467,11 @@
   clears and a 30 mA RCD does (RA × IΔn ≤ 50 V, 1667 Ω; above 200 Ω may not be stable, from the IET), the
   fall-of-potential test with the 62% plateau check (3.1% spread with C at 60 m, 6.2% at 30 m in the example soil),
   neutral–earth voltage and earth pit care. Calculated; nothing tested. P211 and T74 link to it.
+- Done 1 Dec: P215 "Repair an electric water heater (geyser): element, thermostat, cut-out and valve" (Part L,
+  after P214): the parts and wiring (Figure 1), a symptom-cause-test table, the dead tests in order (2 kW element
+  26.45 Ω and 8.7 A; insulation to the tank at 500 V, 1 MΩ minimum; earth 1 Ω), heat-up time (25 L from 15 to
+  60 °C: 1.31 kWh, 39 min), what scale does, and replacing an element (fill before switching on). Calculated;
+  nothing tested. P199, P211 and P214 link to it.
 
 ## More HVAC that helps in a BMS job (owner, 2026-12-01) — Asked: 1×
 - Owner, 1 Dec: "things about hvac which may help me in bms job".
