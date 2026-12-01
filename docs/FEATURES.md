@@ -298,7 +298,11 @@
   comes later. A second scan (fixed to read `../practice/` links) found four more: P109 and P110 need the scope
   taught in P15 but came before it, so both now follow P15 at the end of Part 4; P107 listed P21 and P108 listed P24
   without using them, so those were dropped. P107 also runs from the three-cell pack now, and its "repair the joint"
-  step is spelt out. No Foundation prerequisite points forward now. Next: P05 onward.
+  step is spelt out. No Foundation prerequisite points forward now. P05 read 1 Dec: no gap found. P182 read 1 Dec:
+  the transistor step now gives the 2N3904's lead order (flat face towards you: E, B, C) with a diode-test check,
+  the quiz names the resistors by value, and its "Next" is P06. The breadboard series' "Next" links (P184 → P185 →
+  P186 → P187) jumped several lessons ahead in the book; they now say "Later in this book", and P185 says how to
+  rebuild P184's divider. Next: P06 onward.
 
 ## Does the course cover buck converters? Check for missing core topics (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov: "Do we have buck converter topic in our books? If you missed this meaning you would have missed many
