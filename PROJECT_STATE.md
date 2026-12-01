@@ -8,8 +8,9 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
 - Live at https://anupamkhosla.github.io/ECE/ from the public repo AnupamKhosla/ECE. Every push to `main` runs
   `.github/workflows/pages.yml`, which copies `tutorial/` to the site root, drops `_template.html`, and writes small
   redirect pages so old `/ECE/tutorial/...` addresses still work. GitHub Pages is free for a public repo.
-- Check a deploy with `gh run list --repo AnupamKhosla/ECE --limit 5`. On 1 Dec one run failed at deploy-pages with
-  "No artifacts named github-pages" (a GitHub-side hiccup); the next push deployed everything. Re-run or push again.
+- Check a deploy with `gh run list --repo AnupamKhosla/ECE --limit 5`. Twice on 1 Dec a run failed at deploy-pages
+  with "No artifacts named github-pages" although the upload step had passed (a GitHub-side hiccup). The fix both
+  times: `gh run rerun <run id> --repo AnupamKhosla/ECE` (or the next push).
 - Each run (1 Dec) warns that actions/checkout@v4, configure-pages@v5, upload-pages-artifact@v3 and deploy-pages@v4
   target the deprecated Node.js 20 and are forced onto Node.js 24. Deploys still succeed; move the workflow to the
   actions' Node 24 releases when convenient and watch the next run.
