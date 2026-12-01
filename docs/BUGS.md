@@ -102,3 +102,13 @@ a higher priority.
   artifact(s)" 0.37 s after the upload; the retry 20 s later found it, deployed ("Reported success!") and the run
   passed (run 46619896495). A manual switch (`gh workflow run pages.yml -f test_retry=true`) makes the first try fail
   on purpose, to test the retry again later.
+
+## The "capacitor photo" cap.jpg is a chart, not a photo (found while building P208, 2026-12-01) — open
+- Not reported by the owner; found on 1 Dec at 16:50 IST in a headless check of P208. `tutorial/assets/photos/cap.jpg` is
+  Elcap's chart of electrolytic capacitor families (Commons E-cap-family-14-02-02.jpg), but five lessons caption and
+  describe it as a photo of real capacitors: P07, P182, P185, P187 and P192. AGENTS.md wants a real photo for
+  photographic evidence.
+- P208 uses the real failed-capacitor photo (capfailed.jpg) instead. The five pages are still to fix: either label the
+  chart as a chart, or show a real photo of electrolytic capacitors (a Commons photo can be hotlinked with credits;
+  saving a new photo into the repo needs the owner's yes).
+

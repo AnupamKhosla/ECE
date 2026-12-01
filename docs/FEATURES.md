@@ -420,6 +420,11 @@
   hill starts kill MOSFETs, with numbers), precharge, a fault table, bench tests (bridge diode test, four-wire
   winding check, back-EMF, halls, throttle), MOSFET replacement, a three-LED hall tester to build and final checks.
   Text research only; video is TI's own "Trapezoidal commutation" page. P198 and W19 link to it.
+- Done 1 Dec: P208 "Repair a ceiling fan and its regulator" (Part L): the capacitor-run motor, capacitor symptoms and
+  test (2.5 µF passes 0.181 A on 230 V), the three-wire winding test, resistance, capacitor-step and triac regulators
+  (a resistor regulator wastes 16.5 W at the step where the fan takes 26.6 W, rough model), BLDC fans, fan-coil speed
+  relays and their interlock on a BMS, a fault table and final checks. Calculated, not repaired for the page. P199 and
+  P206 link to it.
 
 ## Household electricity, basic electrician practice and relays (owner, 2026-12-01) — Asked: 1×
 - Owner, 1 Dec: "house hold electricity, relays, stuff used in practical basic electrician".
