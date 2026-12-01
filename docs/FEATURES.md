@@ -222,7 +222,11 @@
   (drawings of each idea, a calculator, simulator or hidden-fault trainer per chapter, questions and checklists).
   Also done 1 Dec: phone and laptop repair T47–T51 and T57, and the whole robotics run T58–T69 (each with drawings
   of its worked examples, a calculator, simulator or trainer that reproduces the chapter's numbers, questions and
-  a checklist). Next: T20, T22 and T75.
+  a checklist). Also done 1 Dec: T20, T22, T75 and T33; robotics practice P154, P153, P179, P28, P42, P44, P47 and
+  P57 (P57's controller runs the simulator's decision() and matches all ten worksheet rows); P53, P49, P169, P93,
+  P27, P30, P58, P61 and P62 (drawings, a simulator, calculator or trainer each, questions and checklists). Widget
+  text inputs now share the number-input style (21 pages). Next: P147, P151, P171, P174, then C16, C18–C20 and
+  R04–R05.
 
 ## A beginner tutorial to follow from the start, with clickable parts (owner, 2026-11-30) — Asked: 1×
 - Owner, 30 Nov, after starting P01 as a first-time reader: P01 says "Start with a meter and one AA or AAA cell. Add a
