@@ -93,10 +93,10 @@
     <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=NfcgA1axPLo">Basic Electricity - Resistance and Ohm's law · Afrotechmods</a><br>A short bench demonstration of resistance and Ohm's law. Pause at each example, predict the current before it is shown, and check that you wrote the unit: the habit that saves marks in the test.</p>
 
     <h2 id="practice-test">Timed practice test</h2>
-    <p>Choose a length and start. The timer runs while you answer; aim for about one minute per question. Questions with numbers change each time you start, so you can repeat the test. Scores are kept only on this page.</p>
+    <p>Choose a length and start. The timer runs while you answer; aim for about one minute per question. Questions with numbers change each time you start, so you can repeat the test. Scores are kept only on this page. To rehearse a written test such as NECA's maths test, switch <b>Answers</b> to typed: the numeracy and electrical questions then take a typed number (units are optional) instead of a choice.</p>
     <div class="widget" id="c34-w">
       <span class="label">Interactive · Apprenticeship aptitude practice test</span>
-      <div class="lab-controls"><label>Questions <select id="c34-n"><option value="12">12</option><option value="20" selected>20</option><option value="37">All 37</option></select></label> <button type="button" id="c34-go">Start</button> <span id="c34-time" aria-live="off"></span></div>
+      <div class="lab-controls"><label>Questions <select id="c34-n"><option value="12">12</option><option value="20" selected>20</option><option value="37">All 37</option></select></label> <label>Answers <select id="c34-m"><option value="c" selected>Choose from options</option><option value="t">Type the numbers</option></select></label> <button type="button" id="c34-go">Start</button> <span id="c34-time" aria-live="off"></span></div>
       <ol id="c34-q"></ol>
       <div class="lab-controls"><button type="button" id="c34-mark" disabled>Mark my answers</button></div>
       <p id="c34-v" aria-live="polite"></p>
@@ -107,6 +107,14 @@
       var R = function (a, b) { return a + Math.floor(Math.random() * (b - a + 1)); };
       var P = function (x) { return Math.round(x * 100) / 100; };
       var fmt = function (x) { return P(x).toLocaleString('en-AU'); };
+      function nums(x) { return String(x).replace(/(\d),(?=\d{3}(?!\d))/g, '$1').match(/\d*\.?\d+/g) || []; }
+      function same(typed, right) {
+        var a = nums(typed), b = nums(right);
+        return a.length > 0 && a.length === b.length && b.every(function (y, i) {
+          var d = Math.abs(parseFloat(a[i]) - parseFloat(y)), dy = (y.split('.')[1] || '').length, dx = (a[i].split('.')[1] || '').length;
+          return d < 1e-9 || (dy === 2 && dx > 2 && d <= 0.005 + 1e-9);
+        });
+      }
       function opts(right, wrong) { var o = [right].concat(wrong); for (var i = o.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = o[i]; o[i] = o[j]; o[j] = t; } return {o: o, a: o.indexOf(right)}; }
       var BANK = [
         ['Numeracy', function () { var n = R(3, 5), l = R(30, 80) / 10, s = R(5, 20) / 10, t = n * l + s; var q = opts(fmt(t) + ' m', [fmt(t + l) + ' m', fmt(n * l) + ' m', fmt(t + s) + ' m']);
@@ -160,10 +168,11 @@
       function start() {
         var n = +g('c34-n').value, idx = BANK.map(function (_, i) { return i; });
         for (var i = idx.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = idx[i]; idx[i] = idx[j]; idx[j] = t; }
-        cur = idx.slice(0, n).sort(function (a, b) { return a - b; }).map(function (k) { var q = BANK[k][1](); q.s = BANK[k][0]; return q; });
+        var typed = g('c34-m').value === 't';
+        cur = idx.slice(0, n).sort(function (a, b) { return a - b; }).map(function (k) { var q = BANK[k][1](); q.s = BANK[k][0]; q.ty = typed && (q.s === 'Numeracy' || q.s === 'Electrical') && /\d/.test(q.o[q.a]); return q; });
         g('c34-q').innerHTML = cur.map(function (q, i) {
-          return '<li style="margin:.7em 0"><small>' + q.s + '</small><br>' + q.t + '<div>' + q.o.map(function (o, j) {
-            return '<label style="display:block"><input type="radio" name="c34-' + i + '" value="' + j + '"> ' + o + '</label>'; }).join('') + '</div><p class="c34-e" hidden></p></li>';
+          return '<li style="margin:.7em 0"><small>' + q.s + '</small><br>' + q.t + '<div>' + (q.ty ? '<label>Answer <input type="text" inputmode="decimal" autocomplete="off" name="c34-' + i + '" style="width:12em"></label>' : q.o.map(function (o, j) {
+            return '<label style="display:block"><input type="radio" name="c34-' + i + '" value="' + j + '"> ' + o + '</label>'; }).join('')) + '</div><p class="c34-e" hidden></p></li>';
         }).join('');
         g('c34-mark').disabled = false; g('c34-v').textContent = '';
         t0 = Date.now(); clearInterval(tick);
@@ -173,7 +182,8 @@
         clearInterval(tick);
         var by = {}, right = 0, items = g('c34-q').children;
         cur.forEach(function (q, i) {
-          var c = g('c34-q').querySelector('input[name="c34-' + i + '"]:checked'), ok = c && +c.value === q.a;
+          var c = q.ty ? g('c34-q').querySelector('input[name="c34-' + i + '"]') : g('c34-q').querySelector('input[name="c34-' + i + '"]:checked');
+          var ok = !!c && (q.ty ? same(c.value, q.o[q.a]) : +c.value === q.a);
           by[q.s] = by[q.s] || [0, 0]; by[q.s][1]++; if (ok) { by[q.s][0]++; right++; }
           var e = items[i].querySelector('.c34-e'); e.hidden = false;
           e.innerHTML = (ok ? '<b>Right.</b> ' : '<b>Answer: ' + q.o[q.a] + '.</b> ') + q.e;
