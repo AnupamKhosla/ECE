@@ -477,6 +477,12 @@
   at 139 and 266 V (Figure 1 staircase), the time delay, why 150 V in makes 7 A out draw 9.8 A, a fault table, dead
   and bench tests with a variac, and the contact-drop test (5 A: 0.1 V good, 1.5 V and 7.5 W burnt). Calculated;
   nothing built or tested. P200 and P210 link to it.
+- Done 1 Dec: P217 "Find why a fridge is not cooling: compressor, starter, overload, thermostat and defrost"
+  (Part L, after P216): the wiring (Figure 1: thermostat, PTC starter on S and R, overload on C), finding C, R and S
+  from three readings (12 + 18.5 = 30.5 Ω), inverter fridges, a fault table that separates electrical faults from
+  refrigerant ones (R600a flammable; gas work for a refrigeration technician), why a compressor must wait, frost-free
+  defrost (150 W heater 353 Ω), current and energy (140 W at 40%: 1.34 kWh a day). Calculated; nothing tested. P210
+  and P216 link to it.
 
 ## More HVAC that helps in a BMS job (owner, 2026-12-01) — Asked: 1×
 - Owner, 1 Dec: "things about hvac which may help me in bms job".
