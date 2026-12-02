@@ -23,8 +23,11 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
   that since 2ff7381 (docs/BUGS.md). Wrangler's Cloudflare login vanished from this Mac between 19:19 and 19:34 on
   1 Dec, cause unknown; the owner signed in again at ~19:58 (`wrangler login --browser=false`, link opened in his
   Chrome: the plain `wrangler login` opened its page where he could not see it). Expired again on 2 Dec at 07:16
-  IST ("Your auth token has expired and could not be refreshed"); Firebase still deploys, so until the owner signs in
-  again run `deploy-mirrors.py --only firebase`, then `--only pages` once he has. GitHub Pages updates on every push.
+  IST ("Your auth token has expired and could not be refreshed"). Signed in again on 2 Dec at about 14:00 IST at the
+  owner's request ("have it login in my browser"): `npx wrangler login --browser=false` run in the background, its link
+  opened with the browser bridge (`/open`) in the owner's Chrome, where he was already signed in to Cloudflare, and
+  "Authorize" clicked there. Wrangler waits only about 2 minutes for that click; two earlier tries timed out. Pages
+  deployed again the same minute. GitHub Pages updates on every push.
 - Check a deploy with `gh run list --repo AnupamKhosla/ECE --limit 5`. Three times on 1 Dec a run failed at
   deploy-pages with "No artifacts named github-pages" although the upload step had passed (a GitHub-side hiccup), and
   each failure emailed the owner. Since 1 Dec 15:20 IST pages.yml retries the deploy itself, after 20 s and 60 s, so a
