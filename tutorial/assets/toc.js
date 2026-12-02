@@ -47,7 +47,9 @@ window.TOC = {
           { n: "P190", file: "practice/p190-build-a-guarded-fan-with-rotation-proof.html", title: "Build a guarded 5 V fan with rotation proof", d: "Solder a relay driver and commission a real fan on the ESP32 ventilation panel, with independent tachometer feedback." },
           { n: "P191", file: "practice/p191-build-a-supervised-door-input.html", title: "Build a door input that detects its own wiring faults", d: "Build a two-wire supervised contact that recognises a shut door, open door, open cable and short." },
           { n: "P124", file: "practice/p124-foundation-mixed-signal-capstone.html", title: "Commission a complete low-voltage sensor and alarm", d: "Combine a loaded source, analog filter, threshold and visible output in one circuit, then locate a hidden fault using the first bad measurement." },
-          { n: "P126", file: "practice/p126-electronics-foundation-mastery-route.html", title: "Electronics foundations from first circuit to fault isolation", d: "Work through electricity, measurement, components, analog and digital signals, assembly and system diagnosis with practical checkpoints." }
+          { n: "P126", file: "practice/p126-electronics-foundation-mastery-route.html", title: "Electronics foundations from first circuit to fault isolation", d: "Work through electricity, measurement, components, analog and digital signals, assembly and system diagnosis with practical checkpoints." } ]},
+        { title: "Part 6 · Heating and cooling on the bench", blurb: "The air conditioner measured from the outside with your own sensors: its air temperatures, the water it removes, its power and its COP.", chapters: [
+          { n: "P238", file: "practice/p238-measure-an-air-conditioner-from-outside.html", title: "Measure an air conditioner from the outside: air temperatures, condensate, power and COP", d: "Build a four-probe DS18B20 logger, match the probes in ice, then work out a working unit's cooling output and COP without opening it, and cross-check with the outdoor air." }
         ]}
       ]
     },

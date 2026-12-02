@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P238 · Measure an air conditioner from the outside: air temperatures, condensate, power and COP</title>
+<meta name="description" content="Build a four-probe temperature logger with an ESP32 and waterproof DS18B20 probes, then measure a working air conditioner without opening it: the air temperature drop, the water it removes, the power it draws, its cooling output and its COP.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-orange">
+<link rel="stylesheet" href="../assets/image-preview.css?v=20261201-draw">
+</head>
+<body class="book-foundation">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Foundation › Part 6 · Heating and cooling on the bench</div>
+    <span class="eyebrow">Foundation · P238</span>
+    <h1>Measure an air conditioner from the outside: air temperatures, condensate, power and COP</h1>
+    <p class="lede">An air conditioner moves heat, and you can measure how much without opening it. Build a four-probe temperature logger, then measure how much the air cools across the indoor unit, how much water it collects and how much power it draws. From those numbers, work out the cooling output and the coefficient of performance (COP). These are the first numbers a refrigeration apprentice learns to read, and you get them using only the electronics you already know.</p>
+    <div class="meta"><span><b>Time</b> 2 hours to build and check the logger, then 90 minutes with the air conditioner</span><span><b>Status</b> Calculated with example values; no unit was measured for this page</span><span><b>Before this</b> <a href="p12-sensors-adc.html">P12 · Sensors and the ADC</a>, <a href="p189-build-a-mini-bms-panel.html">P189 · The ESP32 panel</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <div class="callout warn"><span class="label">What this lesson does not do</span><p>Nothing here opens the refrigerant circuit, connects gauges or removes a cover. In Australia that work needs a refrigerant handling licence, and work inside the electrical box needs an electrical licence (see <a href="../career/c29-inside-the-refrigeration-trade.html">C29</a>). On many outdoor units, the cover over the pipe valves also covers the power terminals, so leave it in place. Measure only pipe you can see without removing anything. Keep the probes and your hands away from the outdoor fan's grille while it runs.</p></div>
+
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <a class="image-preview-figure" href="../assets/photos/foundation/ds18b20-to92.jpg" data-image-preview="DS18B20 temperature sensor chip beside a coin" data-preview-source="p238-ds-photo" aria-label="Enlarge the DS18B20 photograph" aria-haspopup="dialog">
+          <img src="../assets/photos/foundation/ds18b20-to92.jpg" width="250" height="250" loading="lazy" decoding="async" alt="Bare DS18B20 temperature sensor beside a coin with its three leads">
+        </a>
+        <figcaption>The DS18B20 sensor chip, with a coin for scale. A waterproof probe holds the same chip sealed inside a steel tube at the end of a three-wire cable, and is the version you will clip in an airstream or tape to a pipe.<br><small>Photo by SparkFun Electronics. <a id="p238-ds-photo" href="https://commons.wikimedia.org/wiki/File:SparkFun_DS18B20_1.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <a class="image-preview-figure" href="https://upload.wikimedia.org/wikipedia/commons/d/d8/Inside_of_split_type_ac_outdoor_unit.jpg" data-image-preview="Inside a split air conditioner's outdoor unit" data-preview-source="p238-outdoor-photo" aria-label="Enlarge the outdoor unit photograph" aria-haspopup="dialog">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/d/d8/Inside_of_split_type_ac_outdoor_unit.jpg" width="960" height="720" loading="lazy" decoding="async" alt="The inside of a split air conditioner's outdoor unit with its cover off, showing the compressor, the fan and the condenser coil">
+        </a>
+        <figcaption>What sits behind the outdoor unit's panels: the compressor, the fan and the condenser coil. You will not open it. In this lesson you measure the air going through the coil and the pipe leaving the unit, from the outside.<br><small>Photo by Amila Ruwan 20. <a id="p238-outdoor-photo" href="https://commons.wikimedia.org/wiki/File:Inside_of_split_type_ac_outdoor_unit.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</small></figcaption>
+      </figure>
+    </div>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=pPRJqDoVCXc">HVAC 098 ΔT Delta T Delta Temperature · Love2HVAC with Ty Branaman</a><br>A US instructor explains the air temperature difference across a cooling coil. The difference that matters: US systems are mostly ducted and quoted in °F (a 20 °F difference is 11 K), while this lesson measures a wall-mounted split unit in °C. Watch how the target difference depends on the conditions instead of being one fixed number.</p>
+
+    <h2 id="idea">What you will measure, and why it works</h2>
+    <p>Air going through the indoor coil gets colder and drier. Cooling it takes away <a href="../career/c03-hvac-for-technicians.html#heat-temperature-and-latent-heat">sensible heat</a>, which you measure with two thermometers. Drying it takes away <a href="../career/c03-hvac-for-technicians.html#coil-condensate">latent heat</a>, which you measure by collecting the water. The sum is the unit's cooling output. Divide it by the electrical power going in and you have the COP: how many kilowatts of heat the unit moves for each kilowatt it uses.</p>
+    <div class="formula">Sensible cooling (kW) = 1.2 × 1.005 × airflow (m³/s) × ΔT (K)
+      <small>1.2 kg/m³ is the density of room air and 1.005 kJ/kg·K its specific heat, the figures in <a href="../career/c03-hvac-for-technicians.html#heat-temperature-and-latent-heat">C03</a>. ΔT is the return air temperature minus the supply air temperature.</small></div>
+    <div class="formula">Latent cooling (kW) = water collected (kg) × 2,450 kJ/kg ÷ time (s) &nbsp;·&nbsp; COP = (sensible + latent) ÷ electrical input (kW)
+      <small>One litre of condensate is about 1 kg. Power, energy and <a href="../theory/t03-power-energy-heat.html#efficiency">efficiency</a> are in T03.</small></div>
+    <p>The same heat, plus the electrical input, comes out at the outdoor unit. That gives you a cross-check: work out how much the outdoor air should warm up, then measure it.</p>
+
+    <h2 id="parts">Collect parts and tools</h2>
+    <p>Reuse the ESP32 board, USB cable and breadboard from <a href="p189-build-a-mini-bms-panel.html">P189</a>. Prices were taken from search listings on 2 December 2026, so check the shop before you buy.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Quantity and part</th><th scope="col">Specification</th><th scope="col">Sources</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">4 · Waterproof temperature probes <span class="preview-links"><a class="preview-trigger" href="../assets/photos/foundation/ds18b20-to92.jpg" data-image-preview="DS18B20 sensor chip; the probe seals this chip in a steel tube" data-preview-source="p238-ds-photo" aria-haspopup="dialog">View sensor chip</a></span></th><td>DS18B20 in a stainless tube on a three-wire cable of at least 0.9 m; ±0.5 °C from −10 to +85 °C, 12-bit (0.0625 °C steps), 3.0–5.5 V. The wire colours vary between batches, so check the seller's sheet.</td><td><a href="https://core-electronics.com.au/waterproof-ds18b20-digital-temperature-sensor-extras.html">Core Electronics · Adafruit 381, 91 cm, about A$21</a> · <a href="https://robocraze.com/products/ds18b20-waterproof-temperature-sensor-probe-1m-range-7semi">Robocraze · 7Semi, 1 m, about ₹220</a> · <a href="https://www.analog.com/media/en/technical-documentation/data-sheets/DS18B20.pdf">DS18B20 datasheet</a></td></tr>
+        <tr><th scope="row">1 · <a href="p192-meet-the-parts-and-tools.html#part-resistor" data-part="resistor">Resistor</a></th><td>4.7 kΩ, ¼ W: the 1-Wire pull-up from <a href="p12-sensors-adc.html">P12</a></td><td>From your P182 kit</td></tr>
+        <tr><th scope="row">1 · Plug-in power meter</th><td>Reads watts and kWh between the socket and the unit's plug. Its current rating must cover the unit's nameplate current. Use it only on a unit that plugs into a socket (a portable or window unit, or an Indian split unit on a 16 A socket). A split unit wired to an isolator, as Australian split systems are (<a href="p210-split-and-vrf-air-conditioners.html">P210</a>), cannot be measured without electrical work. For those, record the nameplate's rated input and say so in your results.</td><td><a href="https://www.jaycar.com.au/mains-power-meter/p/MS6115">Jaycar MS6115, 10 A plug, about A$20</a> · <a href="https://robu.in/product/amicisense-digital-socket-power-meter">Robu · amiciSense 16 A socket power meter</a></td></tr>
+        <tr><th scope="row">1 · Measuring jug</th><td>1 L, marked every 50 mL or finer; a kitchen scale (1 g) is better</td><td>Any kitchen shop</td></tr>
+        <tr><th scope="row">1 roll each · Tape</th><td>Foam pipe-insulation tape (to hold a probe on a pipe and keep outside air off it) and PVC electrical tape</td><td>Hardware store</td></tr>
+        <tr><th scope="row">1 · The unit's specification sheet</th><td>Indoor and outdoor fan airflow at each fan speed (m³/h or m³/min), rated cooling capacity and rated input. Search the model number on the indoor unit's label.</td><td>The maker's website</td></tr>
+      </tbody>
+    </table></div>
+    <p>Tools: a laptop with the Arduino IDE and the ESP32 board package from P189, the OneWire and DallasTemperature libraries from P12, a phone timer, a ruler, small cable ties and a bowl of crushed ice and water for the probe check.</p>
+
+    <h2 id="wire">1 · Wire four probes on one bus</h2>
+    <figure>
+      <svg viewBox="0 0 760 300" role="img" aria-label="Wiring diagram. The ESP32's 3V3 pin feeds a red rail, GND a black rail and GPIO4 a yellow data rail. A 4.7 kilohm resistor joins the 3V3 rail and the data rail. Four waterproof probes each connect their red, black and data wires to the three rails.">
+        <rect class="f-panel s-line" x="20" y="60" width="150" height="180" rx="6"/><text class="t t-bold" x="95" y="90" text-anchor="middle">ESP32</text>
+        <text class="t t-small" x="160" y="132" text-anchor="end">3V3</text><text class="t t-small" x="160" y="172" text-anchor="end">GPIO4</text><text class="t t-small" x="160" y="212" text-anchor="end">GND</text>
+        <path class="s-line" d="M170 128 H260"/><path class="s-line" d="M170 168 H260"/><path class="s-line" d="M170 208 H260"/>
+        <path class="s-line" d="M260 128 H720"/><text class="t t-small" x="730" y="132">3V3 rail (red)</text>
+        <path class="s-line" d="M260 168 H720"/><text class="t t-small" x="730" y="172">data (DQ)</text>
+        <path class="s-line" d="M260 208 H720"/><text class="t t-small" x="730" y="212">GND (black)</text>
+        <rect class="f-accent-soft s-line" x="283" y="138" width="24" height="22" rx="2"/><path class="s-line" d="M295 128 V138"/><path class="s-line" d="M295 160 V168"/><text class="t t-small" x="320" y="154">4.7 kΩ</text>
+        <g><rect class="f-panel s-line" x="380" y="232" width="60" height="44" rx="4"/><text class="t t-small" x="410" y="258" text-anchor="middle">probe 1</text><path class="s-thin" d="M395 232 V128"/><path class="s-thin" d="M410 232 V168"/><path class="s-thin" d="M425 232 V208"/></g>
+        <g><rect class="f-panel s-line" x="465" y="232" width="60" height="44" rx="4"/><text class="t t-small" x="495" y="258" text-anchor="middle">probe 2</text><path class="s-thin" d="M480 232 V128"/><path class="s-thin" d="M495 232 V168"/><path class="s-thin" d="M510 232 V208"/></g>
+        <g><rect class="f-panel s-line" x="550" y="232" width="60" height="44" rx="4"/><text class="t t-small" x="580" y="258" text-anchor="middle">probe 3</text><path class="s-thin" d="M565 232 V128"/><path class="s-thin" d="M580 232 V168"/><path class="s-thin" d="M595 232 V208"/></g>
+        <g><rect class="f-panel s-line" x="635" y="232" width="60" height="44" rx="4"/><text class="t t-small" x="665" y="258" text-anchor="middle">probe 4</text><path class="s-thin" d="M650 232 V128"/><path class="s-thin" d="M665 232 V168"/><path class="s-thin" d="M680 232 V208"/></g>
+        <text class="t t-small" x="380" y="40">Each probe: red to 3V3, black to GND, data to DQ.</text>
+        <text class="t t-small" x="380" y="58">Check the colours on your probe's sheet first.</text>
+      </svg>
+      <figcaption>Figure 1. A drawing for this lesson: four probes in parallel on one 1-Wire bus, with one pull-up for the whole bus. Each probe has its own address, so the ESP32 reads them one by one.</figcaption>
+    </figure>
+    <ol class="steps">
+      <li><p>With the USB cable unplugged, make three rails on the breadboard: 3V3, data and GND. Fit the 4.7 kΩ resistor between 3V3 and data. Wire ESP32 3V3, GPIO4 and GND to the rails.</p></li>
+      <li><p>Push each probe's three wires into the rails. If the ends are too soft, crimp or solder a short header pin on each (as in <a href="p05-soldering-wiring.html">P05</a>). Tie the cables to the breadboard edge so a pull on a probe does not pull the wires out.</p></li>
+      <li><p>Before plugging in, measure resistance from 3V3 to GND: it should not read a short. A probe with its power wires swapped gets hot within seconds, which is the same trap as in P12.</p></li>
+    </ol>
+
+    <h2 id="code">2 · Load the logger</h2>
+    <pre><code>#include &lt;OneWire.h&gt;
+#include &lt;DallasTemperature.h&gt;
+
+const int BUS_PIN = 4;                 // DQ, with 4.7 kΩ to 3V3
+OneWire bus(BUS_PIN);
+DallasTemperature probes(&amp;bus);
+DeviceAddress addr[4];
+float offset[4] = {0, 0, 0, 0};        // fill in after the ice check (step 3)
+int found = 0;
+
+void setup() {
+  Serial.begin(115200);
+  probes.begin();
+  found = probes.getDeviceCount();
+  Serial.printf("# %d probes found\n", found);
+  for (int i = 0; i &lt; found &amp;&amp; i &lt; 4; i++) {
+    probes.getAddress(addr[i], i);
+    probes.setResolution(addr[i], 12);
+  }
+  Serial.println("seconds,p1,p2,p3,p4");
+}
+
+void loop() {
+  probes.requestTemperatures();        // about 0.75 s at 12 bits
+  Serial.print(millis() / 1000);
+  for (int i = 0; i &lt; 4; i++) {
+    Serial.print(',');
+    if (i &lt; found) Serial.print(probes.getTempC(addr[i]) + offset[i], 2);
+  }
+  Serial.println();
+  delay(9250);                         // one line about every 10 s
+}</code></pre>
+    <p>Open the Serial Monitor at 115200 baud. It should report 4 probes. A reading of −127 means a probe did not answer: check its data wire and the pull-up. A reading of 85 means it was read before it finished converting, as in <a href="p12-sensors-adc.html">P12</a>. The bus always lists the probes in the same order, so hold one probe in your hand, watch which column rises, and tag that cable P1. Do the same for the others.</p>
+
+    <h2 id="check-probes">3 · Check the probes against each other</h2>
+    <p>The air temperature drop is the difference between two probes, so the probes must agree. Each one may be up to 0.5 °C out, so two could disagree by 1.0 K. On a 12 K drop that is an 8% error before you start.</p>
+    <ol class="steps">
+      <li><p>Put all four probe tips together in a jug of crushed ice topped up with water and stir. After two minutes, log a minute of readings. Each probe should read within 0.5 °C of 0 °C, as the datasheet promises.</p></li>
+      <li><p>Set each probe's offset to minus its average ice reading. For example, a probe reading +0.19 °C gets −0.19. Type the offsets into the sketch and upload it again.</p></li>
+      <li><p>Tie the four tips together and hang them in still room air, away from your body and the window, for ten minutes. After the offsets, they should agree within 0.2 K. If one does not, look for a damaged tube or a loose wire before you trust it.</p></li>
+    </ol>
+
+    <h2 id="place">4 · Place the probes on the unit</h2>
+    <figure>
+      <svg viewBox="0 0 860 330" role="img" aria-label="Probe positions. Indoor unit: probe 1 is 20 mm in front of the top intake grille, probe 2 is 50 mm below the outlet louvre at the centre, and a jug sits under the drain hose outlet. Outdoor unit: probe 3 is 100 mm from the rear coil in the incoming air, probe 4 is 150 mm in front of the fan grille, moved between three positions, and probe 1 can be moved to the larger pipe on bare copper, under foam tape.">
+        <rect class="f-panel s-dash s-thin" x="20" y="20" width="390" height="290" rx="6"/><text class="t t-small t-bold" x="215" y="40" text-anchor="middle">indoor unit (side view)</text>
+        <rect class="f-accent-soft s-line" x="110" y="80" width="200" height="90" rx="14"/><text class="t t-small" x="210" y="130" text-anchor="middle">indoor unit</text>
+        <path class="s-thin" d="M130 80 V68 H290 V80"/><text class="t t-small" x="210" y="62" text-anchor="middle">intake grille (room air in)</text>
+        <circle class="f-ink" cx="210" cy="74" r="5"/><text class="t t-small" x="320" y="78">P1 return air, 20 mm in front of the grille</text>
+        <path class="s-line" d="M150 170 L135 200"/><text class="t t-small" x="125" y="218" text-anchor="middle">louvre</text>
+        <circle class="f-ink" cx="200" cy="222" r="5"/><text class="t t-small" x="212" y="226">P2 supply air, 50 mm below the louvre, centre</text>
+        <path class="s-line" d="M300 170 V280"/><rect class="f-panel s-line" x="282" y="280" width="40" height="24" rx="3"/><text class="t t-small" x="330" y="296">jug under the drain hose</text>
+        <rect class="f-panel s-dash s-thin" x="450" y="20" width="390" height="290" rx="6"/><text class="t t-small t-bold" x="645" y="40" text-anchor="middle">outdoor unit (top view)</text>
+        <rect class="f-accent-soft s-line" x="520" y="110" width="230" height="110" rx="6"/><text class="t t-small" x="635" y="170" text-anchor="middle">outdoor unit</text>
+        <path class="s-line" d="M520 108 H750"/><text class="t t-small" x="635" y="98" text-anchor="middle">rear coil (air in)</text>
+        <circle class="f-ink" cx="635" cy="70" r="5"/><text class="t t-small" x="645" y="74">P3 air in, 100 mm from the coil</text>
+        <path class="s-line" d="M520 222 H750"/><text class="t t-small" x="635" y="240" text-anchor="middle">fan grille (air out)</text>
+        <circle class="f-ink" cx="580" cy="272" r="5"/><circle class="f-ink" cx="635" cy="272" r="5"/><circle class="f-ink" cx="690" cy="272" r="5"/><text class="t t-small" x="635" y="296" text-anchor="middle">P4 air out, 150 mm out: left, centre, right</text>
+        <path class="s-line" d="M750 150 H800"/><path class="s-line" d="M750 180 H800"/><circle class="f-ink" cx="790" cy="150" r="5"/><text class="t t-small" x="790" y="134" text-anchor="middle">larger pipe</text>
+      </svg>
+      <figcaption>Figure 2. A drawing for this lesson: where each probe goes, with distances. Airflow is shown for cooling mode. The larger of the two pipes is the cold suction line only in cooling; in heating it carries hot gas.</figcaption>
+    </figure>
+    <ol class="steps">
+      <li><p><b>Indoor.</b> Set the unit to cooling, high fan, louvre fixed (not swinging) and a set point well below the room's temperature so the compressor keeps running. Clip P1 in the air entering the intake grille, 20 mm out and not touching it. Hang P2 in the middle of the outlet airstream, 50 mm below the louvre: the coldest stable spot you can find. Never push a probe through the grille. An infrared thermometer pointed at the louvre reads the plastic, not the air, so use the probes.</p></li>
+      <li><p><b>Water.</b> Find where the condensate hose ends, usually outside the wall. Put the jug under it.</p></li>
+      <li><p><b>Outdoor.</b> P3 goes in the air entering the coil, 100 mm from the fins. P4 goes in the air leaving the fan, 150 mm from the grille, and you move it left, centre and right; the air leaving is not the same temperature everywhere. Tie the cables so they cannot reach the fan.</p></li>
+      <li><p><b>Pipe (optional).</b> If a length of the larger pipe is bare copper and visible without removing anything, lay a probe tube along it, tape it with PVC tape and wrap 100 mm of foam tape around it. Never cut the pipe insulation.</p></li>
+    </ol>
+
+    <h2 id="run">5 · Run it and record</h2>
+    <ol class="steps">
+      <li><p>Let the unit run for at least 15 minutes before you start recording, with doors and windows shut. The temperatures must settle, and the drain tray must fill before water drips steadily.</p></li>
+      <li><p>Start the hour. Log P1 and P2 every 10 seconds. Empty the jug when you start, and write down the power meter's kWh reading.</p></li>
+      <li><p>Halfway through, move the ESP32 and laptop outdoors and log P3 and P4 (three positions, two minutes each) and the pipe for ten minutes. Then bring P1 and P2 back.</p></li>
+      <li><p>At the end of the hour, read the kWh again and weigh or measure the water.</p></li>
+    </ol>
+
+    <h2 id="work-it-out">6 · Work it out</h2>
+    <p>Paste the log into a spreadsheet and average each column over the hour. These are example numbers for a wall split rated at 3.5 kW of cooling; use your own.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Quantity</th><th scope="col">Example</th><th scope="col">Working</th></tr></thead>
+      <tbody>
+        <tr><td>Return air (P1) and supply air (P2)</td><td>25.0 °C and 13.0 °C</td><td>ΔT = 12.0 K</td></tr>
+        <tr><td>Indoor airflow, high fan (specification sheet)</td><td>600 m³/h</td><td>600 ÷ 3,600 = 0.167 m³/s</td></tr>
+        <tr><td>Sensible cooling</td><td>2.41 kW</td><td>1.2 × 1.005 × 0.167 × 12.0</td></tr>
+        <tr><td>Condensate in 60 minutes</td><td>0.85 L</td><td>0.85 × 2,450 ÷ 3,600 = 0.58 kW latent</td></tr>
+        <tr><td>Total cooling</td><td>2.99 kW</td><td>2.41 + 0.58</td></tr>
+        <tr><td>Electrical input (power meter, kWh used in the hour)</td><td>0.86 kWh</td><td>0.86 kW average</td></tr>
+        <tr><td>COP (cooling)</td><td>3.5</td><td>2.99 ÷ 0.86</td></tr>
+        <tr><td>Heat rejected outdoors</td><td>3.85 kW</td><td>2.99 + 0.86</td></tr>
+        <tr><td>Outdoor airflow (specification sheet)</td><td>2,000 m³/h = 0.556 m³/s</td><td>Predicted outdoor ΔT = 3.85 ÷ (1.2 × 1.005 × 0.556) = 5.7 K</td></tr>
+        <tr><td>Outdoor air in (P3) and out (P4, average of three)</td><td>33.0 °C and 39.1 °C</td><td>Measured outdoor ΔT = 6.1 K</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li><b>The cross-check.</b> 5.7 K predicted and 6.1 K measured agree within 7%. Air at 36 °C is about 5% less dense than room air at 20 °C, so the same heat warms it a little more: corrected, the prediction is 6.1 K. If yours differ by more than about a third, check the airflow figures and the probe positions before you believe either number.</li>
+      <li><b>The weakest number is the airflow.</b> A specification sheet figure assumes clean filters and a clean coil. A dusty filter reduces the airflow, so the real cooling is lower than your sum. Two well-matched probes are worth more than a better thermometer.</li>
+      <li><b>Compare with the nameplate.</b> The rated capacity and input are measured in a test room under standard conditions, so your room on your day will differ. A COP well above the rated figure usually means the airflow figure is too high; a unit cannot beat its rating by much.</li>
+    </ul>
+
+    <h2 id="read-the-log">7 · Read the log over time</h2>
+    <ul>
+      <li><b>A fixed-speed unit</b> switches its compressor off when the room reaches the set point. The supply air warms within a minute and the power drops to the fan's few tens of watts, then both come back. Count the cycles in an hour.</li>
+      <li><b>An inverter unit</b> slows its compressor instead. The supply air temperature drifts up slowly, and the power falls smoothly instead of switching between on and off.</li>
+      <li><b>A falling ΔT over a long run</b> at constant room temperature can mean ice forming on the coil. Look for frost on the larger pipe.</li>
+    </ul>
+
+    <h2 id="patterns">What the readings suggest, and who checks next</h2>
+    <p>These patterns tell you where to look; they do not prove a fault. <a href="https://www.hvacrschool.com/what-should-the-air-delta-t-be-air-temperature-split">HVAC School</a>, a US training site, says the drop across a working coil is generally between 14 and 23 °F (about 8–13 K) but varies widely with the fan and the load. Humid air gives a smaller drop, because more of the cooling goes into drying it. Your own unit's figure, recorded when it is known to be working, is the better baseline.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Reading</th><th scope="col">What it suggests</th><th scope="col">Next step</th></tr></thead>
+      <tbody>
+        <tr><td>ΔT larger than your baseline, weak air from the louvre</td><td>Too little airflow: a dusty filter or coil, or fan speed on low</td><td>Clean the filters (an owner's job in the manual), then measure again</td></tr>
+        <tr><td>ΔT small, larger pipe near room temperature, compressor running</td><td>Little refrigerant boiling in the indoor coil: low charge or a restriction</td><td>A licensed refrigeration technician with gauges (superheat, <a href="p210-split-and-vrf-air-conditioners.html#superheat">P210</a>)</td></tr>
+        <tr><td>Frost on the larger pipe or the indoor coil</td><td>Low airflow or low charge</td><td>Run on fan only to thaw, check the filters, then call a technician if it returns</td></tr>
+        <tr><td>Outdoor fan running, compressor silent, power only tens of watts on a fixed-speed unit</td><td>Compressor not starting: capacitor, overload or contactor</td><td>Electrical checks in <a href="p210-split-and-vrf-air-conditioners.html#electrical">P210</a>, by a licensed person</td></tr>
+        <tr><td>Outdoor ΔT large, power higher than usual</td><td>Air not getting through the outdoor coil: dirt, leaves, or hot air going round again</td><td>Clear the space around the unit, then measure again</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="final-check">Final checks</h2>
+    <ul>
+      <li>All four probes read within 0.5 °C of 0 °C in ice, and within 0.2 K of each other in still air after the offsets.</li>
+      <li>The unit ran at least 15 minutes before recording, and water was dripping steadily when timing started.</li>
+      <li>The airflow and rated figures you used are written next to the model number and fan speed they belong to.</li>
+      <li>The predicted and measured outdoor ΔT agree within about a third, or you have written down why not.</li>
+      <li>No cover was removed, nothing was cut, and every probe cable was tied away from the fan.</li>
+    </ul>
+
+    <h2 id="check-yourself">Check yourself</h2>
+    <details class="quiz"><summary>Your probes read 25.0 and 14.0 °C on a unit whose specification sheet gives 540 m³/h on high fan. What is the sensible cooling?</summary><div class="answer"><p>540 ÷ 3,600 = 0.15 m³/s. 1.2 × 1.005 × 0.15 × 11.0 = 1.99 kW.</p></div></details>
+    <details class="quiz"><summary>Why match the probes in ice before measuring a 12 K drop?</summary><div class="answer"><p>Each probe can be 0.5 °C out, so two can disagree by 1.0 K: an 8% error on 12 K. Offsets from a shared reference cancel most of that, because the drop depends only on the difference between the probes.</p></div></details>
+    <details class="quiz"><summary>The water collected in an hour is 1.2 L. How much cooling went into drying the air?</summary><div class="answer"><p>1.2 × 2,450 ÷ 3,600 = 0.82 kW of latent cooling.</p></div></details>
+    <details class="quiz"><summary>Your sum gives a COP of 6 on a unit rated at 3.5. What is the most likely mistake?</summary><div class="answer"><p>The airflow figure: the specification sheet's high-fan airflow was used while the fan ran slower, or a dirty filter cut the real airflow. The unit cannot beat its rating by that much.</p></div></details>
+    <details class="quiz"><summary>Why does the outdoor air warm up more than the heat taken from the room would explain?</summary><div class="answer"><p>The outdoor coil gives off the room's heat plus the electrical energy the compressor put in: 2.99 + 0.86 = 3.85 kW in the example.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can wire several DS18B20 probes on one bus and tell them apart.</span></li>
+      <li><input type="checkbox"><span>I can match probes against ice and apply offsets.</span></li>
+      <li><input type="checkbox"><span>I can work out sensible and latent cooling and a COP from my own measurements.</span></li>
+      <li><input type="checkbox"><span>I can check my result with the outdoor air's temperature rise.</span></li>
+      <li><input type="checkbox"><span>I know which readings point to a licensed technician, and I did not open anything.</span></li>
+    </ul>
+  </main>
+</div>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-draw"></script>
+<script src="../assets/image-preview.js?v=20261201-draw"></script>
+</body>
+</html>
