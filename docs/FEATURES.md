@@ -853,6 +853,17 @@
   documents are saved in docs/sources/apprentice-money with text copies and a README. The private answer page has a new
   section A with his one-step plan. Still open: save the 2027 guidelines and priority list when DEWR publishes them.
 
+## Does an instrumentation apprenticeship give a licence like an electrician's? (owner, 2026-12-02) — Asked: 1×
+- Owner, 2 Dec, quoting the answer page's ranking (3. Instrumentation: the closest to electronics, but there are few
+  places): "soes the third give me  license like elctritiion? answer this in the page".
+- What is asked: whether the instrumentation and control apprenticeship ends with an electrical licence like the
+  electrician's (A grade), or a lesser one; answer on the private answer page.
+- Status: done 2 Dec. No electrician's licence: training.gov.au says no licensing applies to UEE31225, and Energy Safe's
+  A grade needs UEE30820 (or the electrical-fitter route), 12 months' installation work and the LEA. UEE31225's core
+  includes UEECD0007 and UEERL0004 (the restricted licence's Class 2 units), so it leads to the restricted licence.
+  UEE40420 (Cert IV Electrical – Instrumentation) requires UEE30820 or a licence to enrol. Answered in section A2 of
+  the answer page; C28's licence row corrected and C40 given a licence note.
+
 ## Improve the books: HVAC and other trades in Pathway, then Theory, Foundation and Practice (owner, 2026-12-02) — Asked: 1×
 - Owner, 2 Dec: "work non stop and improve our books across the whole areas ... now dont focus on pathway sections of
   electrician, focus on hvac and other trades and then work in theory foundation and practicale, we might need new
