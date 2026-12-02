@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P239 · Build a cold-room controller: set point, differential, short-cycle delay, defrost and alarms</title>
+<meta name="description" content="Program the ESP32 panel as a cold-room temperature controller: a set point and differential, minimum on and off times that protect the compressor, a timed off-cycle defrost, a drip delay, and delayed high-temperature, door and probe alarms. Test it with a probe in iced water and in a simulated room, and map each setting to the names on Danfoss and Dixell controllers.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-orange">
+<link rel="stylesheet" href="../assets/image-preview.css?v=20261201-draw">
+</head>
+<body class="book-foundation">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Foundation › Part 6 · Heating and cooling on the bench</div>
+    <span class="eyebrow">Foundation · P239</span>
+    <h1>Build a cold-room controller: set point, differential, short-cycle delay, defrost and alarms</h1>
+    <p class="lede">Every cool room, display fridge and freezer has a small controller behind a two-button display, which decides when the compressor runs, when the coil defrosts and when to raise an alarm. Refrigeration technicians set these controllers up and read them on every service call. Program your ESP32 panel to do the same job, test each rule with a probe in iced water, then watch a simulated room run for a day in a few minutes.</p>
+    <div class="meta"><span><b>Time</b> 2–3 hours</span><span><b>Status</b> Logic checked in a simulation for this page; not yet bench-tested</span><span><b>Before this</b> <a href="p190-build-a-guarded-fan-with-rotation-proof.html">P190 · The relay-driven fan</a>, <a href="p238-measure-an-air-conditioner-from-outside.html">P238 · The probe logger</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <a class="image-preview-figure" href="../assets/photos/shop/cold-room.jpg" data-image-preview="A walk-in cold room" data-preview-source="p239-room-photo" aria-label="Enlarge the cold room photograph" aria-haspopup="dialog">
+          <img src="../assets/photos/shop/cold-room.jpg" width="960" height="877" loading="lazy" decoding="async" alt="A walk-in cold room with an insulated door and panels">
+        </a>
+        <figcaption>A walk-in cold room. Its controller, usually mounted beside the door, holds the room's temperature, defrosts the coil and raises the alarm that brings a technician out.<br><small>Photo by Ostar dcsf, resized. <a id="p239-room-photo" href="https://commons.wikimedia.org/wiki/File:Cold_Room.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <a class="image-preview-figure" href="../assets/photos/relaymechanism.jpg" data-image-preview="An opened relay showing its coil and contacts" data-preview-source="p239-relay-photo" aria-label="Enlarge the relay photograph" aria-haspopup="dialog">
+          <img src="../assets/photos/relaymechanism.jpg" width="960" height="605" loading="lazy" decoding="async" alt="An opened electromechanical relay showing the coil and switched contacts">
+        </a>
+        <figcaption>Comparable part: an opened relay like the one on your P190 board. A cold-room controller's compressor output is a relay of this kind. On a room-sized system it switches the coil of a bigger contactor, which in turn switches the compressor.<br><small>Photo by David Boettcher, resized. <a id="p239-relay-photo" href="https://commons.wikimedia.org/wiki/File:Relay_Parts.jpg">Original photo</a> · Public domain.</small></figcaption>
+      </figure>
+    </div>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=z05DaYINRjE">Danfoss ERC 213 quick start guide · Danfoss North America</a><br>The maker's own set-up video for a common cold-room controller; its printed quick start guide links to it. The difference that matters: the real controller picks a ready-made application and sets dozens of parameters from it, while you write the rules yourself. Watch which settings are asked for first, and compare them with the table below.</p>
+
+    <h2 id="rules">The rules a cold-room controller follows</h2>
+    <ul>
+      <li><b>Set point and differential.</b> The compressor stops when the room falls to the set point and starts again when it has warmed by the differential. This is <a href="../career/c03-hvac-for-technicians.html#on-off-hysteresis">on/off control with hysteresis</a>, the same idea as the comparator in <a href="p186-breadboard-comparator.html">P186</a>. Dixell's manuals put it the same way: cut-in at set point plus differential, cut-out at the set point.</li>
+      <li><b>Minimum off and on times.</b> Each compressor start draws several times its running current (the locked-rotor current in <a href="p210-split-and-vrf-air-conditioners.html#electrical">P210</a>) and heats its windings. A minimum off time, often called the anti-short-cycle delay, stops a compressor being restarted straight after it stops, whatever the temperature does.</li>
+      <li><b>Start-up delay.</b> After a power cut, outputs wait before switching, so a row of compressors does not start at the same instant.</li>
+      <li><b>Defrost.</b> Moisture from the room freezes on the cold coil and blocks the air. Every few hours the controller stops cooling until the ice has gone. In a room kept above freezing, room air blown over the coil is enough to melt it (an off-cycle or "natural" defrost). Colder rooms need heaters, as in the frost-free fridge in <a href="p217-find-why-a-fridge-is-not-cooling.html#defrost">P217</a>. The defrost ends when a probe on the coil shows it is warm, or after a maximum time.</li>
+      <li><b>Drip delay.</b> After defrost, cooling waits a little longer so the meltwater drains before the coil freezes again.</li>
+      <li><b>Alarms with delays.</b> A high-temperature alarm waits before sounding, and waits longer after start-up and defrost, when a warm room is expected. A door left open and a failed probe raise alarms too.</li>
+    </ul>
+
+    <h2 id="names">The same settings on real controllers</h2>
+    <p>The values in the middle column are this lesson's example settings for a room held at about 3–5 °C. They are not the makers' defaults. Real values come from the room's design and the equipment.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Setting</th><th scope="col">In this sketch</th><th scope="col">Danfoss ERC 213</th><th scope="col">Dixell XR series</th></tr></thead>
+      <tbody>
+        <tr><td>Set point: compressor stops here</td><td><code>SETPOINT</code> 3.0 °C</td><td>r00</td><td>Set</td></tr>
+        <tr><td>Differential: starts at set point + this</td><td><code>DIFF</code> 2.0 K</td><td>r01</td><td>Hy</td></tr>
+        <tr><td>Lowest and highest set point allowed</td><td>not used</td><td>r02, r03</td><td>LS, US</td></tr>
+        <tr><td>Minimum compressor on time</td><td><code>MIN_ON</code> 60 s</td><td>c01</td><td>–</td></tr>
+        <tr><td>Minimum compressor off time (anti-short-cycle)</td><td><code>MIN_OFF</code> 180 s</td><td>c02</td><td>AC</td></tr>
+        <tr><td>Outputs held off after power-up</td><td><code>START_DELAY</code> 60 s</td><td>o01</td><td>–</td></tr>
+        <tr><td>Time between defrosts</td><td><code>DEF_EVERY</code> 6 h</td><td>d03</td><td>IdF</td></tr>
+        <tr><td>Longest defrost</td><td><code>DEF_MAX</code> 20 min</td><td>d04</td><td>MdF</td></tr>
+        <tr><td>Coil temperature that ends defrost</td><td><code>DEF_STOP</code> 2.0 °C</td><td>d02</td><td>dtE</td></tr>
+        <tr><td>Drip delay</td><td><code>DRIP</code> 2 min</td><td>d06</td><td>–</td></tr>
+        <tr><td>High-temperature alarm limit</td><td><code>ALARM_HIGH</code> 8.0 °C</td><td>A13</td><td>–</td></tr>
+        <tr><td>Alarm delay, normal running</td><td><code>ALARM_DELAY</code> 30 min</td><td>A03</td><td>–</td></tr>
+        <tr><td>Alarm delay after start-up or defrost</td><td><code>ALARM_DELAY_DEF</code> 90 min</td><td>A12</td><td>–</td></tr>
+      </tbody>
+    </table></div>
+    <p>Sources: the ERC 213 parameter list in <a href="https://www.hvacrschool.com/danfoss-erc213-parameters-review/">HVAC School's review of the controller</a>, and Dixell's <a href="https://webapps.emerson.com/Dixell/Content/Pages/Manuals/XR-CX/XR30CX/XR30CX-GB.pdf">XR30CX manual</a>. A dash means this page has not checked the Dixell name; look it up in the manual for the model in front of you. On a Dixell, a flashing compressor light means the anti-short-cycle delay is holding the compressor off, which explains a common "it won't start" call.</p>
+
+    <h2 id="parts">Collect parts and tools</h2>
+    <p>Nothing new to buy. Use the P189 panel with its door switch, button and three lamps, the P190 relay and fan as a stand-in for the compressor, and one or two waterproof DS18B20 probes from <a href="p238-measure-an-air-conditioner-from-outside.html#parts">P238</a> with the 4.7 kΩ pull-up. For the tests, bring a mug of crushed ice and water and a phone timer.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Signal</th><th scope="col">ESP32 pin</th><th scope="col">Hardware, as already wired</th></tr></thead>
+      <tbody>
+        <tr><td>Room probe, then coil probe</td><td>GPIO4</td><td>DS18B20 bus with 4.7 kΩ to 3V3 (P238). The first probe found is the room probe; a second one is the coil probe.</td></tr>
+        <tr><td>Door shut</td><td>GPIO32</td><td>Reed contact to GND: closed means shut (P189)</td></tr>
+        <tr><td>Manual defrost</td><td>GPIO23</td><td>The P189 reset button</td></tr>
+        <tr><td>Compressor command</td><td>GPIO25</td><td>Green lamp and the P190 relay with its fan</td></tr>
+        <tr><td>Defrost lamp</td><td>GPIO26</td><td>The P189 yellow lamp, now meaning defrost or drip</td></tr>
+        <tr><td>Alarm lamp</td><td>GPIO27</td><td>The P189 alarm lamp</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="states">How the program is arranged</h2>
+    <figure>
+      <svg viewBox="0 0 860 250" role="img" aria-label="State diagram. Start-up goes to Off after the start-up delay. Off goes to On when the room reaches set point plus differential and the minimum off time has passed. On goes back to Off when the room reaches the set point and the minimum on time has passed. Off or On go to Defrost when the defrost interval has passed or the button is pressed. Defrost goes to Drip when the coil reaches the stop temperature or the maximum time passes. Drip goes to Off after the drip delay.">
+        <rect class="f-panel s-line" x="20" y="95" width="110" height="50" rx="8"/><text class="t t-small t-bold" x="75" y="125" text-anchor="middle">START-UP</text>
+        <rect class="f-panel s-line" x="220" y="40" width="110" height="50" rx="8"/><text class="t t-small t-bold" x="275" y="70" text-anchor="middle">OFF</text>
+        <rect class="f-accent-soft s-line" x="460" y="40" width="110" height="50" rx="8"/><text class="t t-small t-bold" x="515" y="70" text-anchor="middle">ON</text>
+        <rect class="f-panel s-line" x="460" y="170" width="110" height="50" rx="8"/><text class="t t-small t-bold" x="515" y="200" text-anchor="middle">DEFROST</text>
+        <rect class="f-panel s-line" x="220" y="170" width="110" height="50" rx="8"/><text class="t t-small t-bold" x="275" y="200" text-anchor="middle">DRIP</text>
+        <path class="s-line" d="M130 112 L220 72"/><text class="t t-small" x="120" y="80">start-up delay</text>
+        <path class="s-line" d="M330 56 H460"/><text class="t t-small" x="395" y="34" text-anchor="middle">room ≥ set point + differential</text><text class="t t-small" x="395" y="48" text-anchor="middle">and off ≥ minimum off time</text>
+        <path class="s-line" d="M460 78 H330"/><text class="t t-small" x="395" y="100" text-anchor="middle">room ≤ set point and on ≥ minimum on time</text>
+        <path class="s-line" d="M515 90 V170"/><text class="t t-small" x="525" y="128">interval passed</text><text class="t t-small" x="525" y="142">or button pressed</text>
+        <path class="s-line" d="M460 195 H330"/><text class="t t-small" x="395" y="240" text-anchor="middle">coil ≥ stop temperature, or maximum time</text>
+        <path class="s-line" d="M275 170 V90"/><text class="t t-small" x="200" y="134" text-anchor="end">drip delay over</text>
+        <text class="t t-small" x="600" y="60">Alarms run alongside every state:</text><text class="t t-small" x="600" y="76">high temperature (delayed), door open,</text><text class="t t-small" x="600" y="92">probe failed.</text>
+      </svg>
+      <figcaption>Figure 1. A drawing for this lesson: the controller as a state machine, the pattern from <a href="p27-firmware-state-machine.html">P27</a>. Only the ON state runs the compressor. From OFF, defrost also starts when the interval has passed.</figcaption>
+    </figure>
+
+    <h2 id="code">The sketch</h2>
+    <p>Install the OneWire and DallasTemperature libraries as in <a href="p12-sensors-adc.html">P12</a>. Start with <code>SIM = true</code>: the program then ignores the probes and runs a simulated room 60 times faster than real time, so one real minute is one simulated hour.</p>
+    <pre><code>// P239 cold-room controller: thermostat, short-cycle protection, defrost and alarms
+#include &lt;OneWire.h&gt;
+#include &lt;DallasTemperature.h&gt;
+
+// Example settings for a room held at 3-5 °C (names on real controllers are in the table)
+const float SETPOINT = 3.0, DIFF = 2.0;          // °C, K
+const float MIN_ON = 60, MIN_OFF = 180, START_DELAY = 60;            // s
+const float DEF_EVERY = 6 * 3600.0, DEF_MAX = 20 * 60, DRIP = 120;   // s
+const float DEF_STOP = 2.0;                      // °C on the coil probe
+const float ALARM_HIGH = 8.0;                    // °C
+const float ALARM_DELAY = 30 * 60, ALARM_DELAY_DEF = 90 * 60, DOOR_ALARM = 120;  // s
+
+const bool SIM = true;                 // true: simulated room; false: real probes
+const float SPEED = SIM ? 60 : 1;      // controller seconds per real second
+
+const int BUS = 4, DOOR = 32, BUTTON = 23, COMP = 25, DEF_LAMP = 26, ALARM_LAMP = 27;
+OneWire bus(BUS);
+DallasTemperature probes(&amp;bus);
+DeviceAddress roomProbe, coilProbe;
+bool haveCoil = false;
+
+enum State { STARTUP, OFF, ON, DEFROST, DRIPPING };
+const char* NAMES[] = {"startup", "off", "on", "defrost", "drip"};
+State state = STARTUP;
+double t = 0, since = 0, lastStop = -1e9, lastDefrost = 0, highSince = -1, doorSince = -1;
+float room = 20, coil = 20;            // °C
+unsigned long lastMs;
+
+void enter(State s) {
+  if (state == ON &amp;&amp; s != ON) lastStop = t;   // remember when the compressor stopped
+  if (s == DEFROST) lastDefrost = t;
+  state = s;
+  since = t;
+  digitalWrite(COMP, state == ON);
+  digitalWrite(DEF_LAMP, state == DEFROST || state == DRIPPING);
+}
+
+void readTemperatures(double dt) {
+  if (SIM) {                           // a room that leaks heat in, and a coil that follows it
+    bool cooling = (state == ON);
+    room += ((25.0 - room) / 7200.0 - (cooling ? 30.0 / 7200.0 : 0)) * dt;
+    float target = cooling ? room - 8 : room;
+    coil += (target - coil) / 120.0 * dt;
+    return;
+  }
+  probes.requestTemperatures();        // about 0.75 s
+  room = probes.getTempC(roomProbe);
+  coil = haveCoil ? probes.getTempC(coilProbe) : room;
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(DOOR, INPUT_PULLUP);
+  pinMode(BUTTON, INPUT_PULLUP);
+  pinMode(COMP, OUTPUT);
+  pinMode(DEF_LAMP, OUTPUT);
+  pinMode(ALARM_LAMP, OUTPUT);
+  if (!SIM) {
+    probes.begin();
+    probes.getAddress(roomProbe, 0);
+    haveCoil = probes.getAddress(coilProbe, 1);
+  }
+  lastMs = millis();
+  enter(STARTUP);
+  Serial.println("seconds,room,coil,state,alarm");
+}
+
+void loop() {
+  unsigned long ms = millis();
+  double dt = (ms - lastMs) / 1000.0 * SPEED;
+  lastMs = ms;
+  t += dt;
+  readTemperatures(dt);
+
+  bool probeFault = room &lt; -55 || room &gt; 84;    // -127: no answer; 85: power-on value
+  bool doorOpen = digitalRead(DOOR) == HIGH;
+  bool wantDefrost = t - lastDefrost &gt;= DEF_EVERY;
+  if (digitalRead(BUTTON) == LOW &amp;&amp; (state == OFF || state == ON)) wantDefrost = true;
+  // With a failed probe, run a fixed cycle (10 min on, 20 min off) to keep the stock cold
+  bool callForCooling = probeFault ? fmod(t, 1800) &lt; 600 : room &gt;= SETPOINT + DIFF;
+  bool satisfied      = probeFault ? fmod(t, 1800) &gt;= 600 : room &lt;= SETPOINT;
+
+  switch (state) {
+    case STARTUP:
+      if (t - since &gt;= START_DELAY) enter(OFF);
+      break;
+    case OFF:
+      if (wantDefrost) enter(DEFROST);
+      else if (callForCooling &amp;&amp; t - lastStop &gt;= MIN_OFF) enter(ON);
+      break;
+    case ON:
+      if (t - since &gt;= MIN_ON &amp;&amp; (wantDefrost || satisfied)) enter(wantDefrost ? DEFROST : OFF);
+      break;
+    case DEFROST:
+      if (((haveCoil || SIM) &amp;&amp; coil &gt;= DEF_STOP) || t - since &gt;= DEF_MAX) enter(DRIPPING);
+      break;
+    case DRIPPING:
+      if (t - since &gt;= DRIP) enter(OFF);
+      break;
+  }
+
+  // Alarms: high temperature with a longer allowance after start-up or defrost, door, probe
+  if (room &gt; ALARM_HIGH &amp;&amp; !probeFault) { if (highSince &lt; 0) highSince = t; } else highSince = -1;
+  double allowance = (t - lastDefrost &lt; ALARM_DELAY_DEF) ? ALARM_DELAY_DEF : ALARM_DELAY;
+  if (doorOpen) { if (doorSince &lt; 0) doorSince = t; } else doorSince = -1;
+  bool alarm = (highSince &gt;= 0 &amp;&amp; t - highSince &gt;= allowance)
+            || (doorSince &gt;= 0 &amp;&amp; t - doorSince &gt;= DOOR_ALARM) || probeFault;
+  digitalWrite(ALARM_LAMP, alarm);
+
+  static double lastPrint = -1e9;
+  if (t - lastPrint &gt;= (SIM ? 60 : 10)) {
+    lastPrint = t;
+    Serial.printf("%.0f,%.2f,%.2f,%s,%d\n", t, room, coil, NAMES[state], alarm);
+  }
+  delay(SIM ? 100 : 1000);
+}</code></pre>
+    <p>Two details matter. The minimum off time is measured from <code>lastStop</code>, the moment the compressor last stopped, so it also covers a stop for defrost. The coil probe can end a defrost only if one is fitted; without it, every defrost runs for the full <code>DEF_MAX</code>.</p>
+
+    <h2 id="simulate">1 · Run a simulated day</h2>
+    <p>The simulated room sits in 25 °C surroundings, gains heat at a rate set by a 2-hour time constant, and loses 15 K per hour to the compressor when it runs. It behaves like the capacitor charging through a resistor in <a href="p185-breadboard-rc-delay.html">P185</a>: the warmer the surroundings relative to the room, the faster it warms.</p>
+    <ol class="steps">
+      <li><p>Upload with <code>SIM = true</code> and open the Serial Monitor. With the door switch shut, the fan should start about one second after reset (60 simulated seconds).</p></li>
+      <li><p>Watch the pull-down from 20 °C. In the same model run for this page, the room reached 3.0 °C after 8,280 simulated seconds: 2 hours 18 minutes, or 2 minutes 18 seconds on your screen. The high-temperature alarm stayed off: the room fell below 8 °C after 80 simulated minutes, inside the 90-minute allowance after start-up. With the normal 30-minute delay, a start from warm would have raised a false alarm.</p></li>
+      <li><p>Count the cycles. Once the room has settled, the compressor ran for 1,614 s (about 27 minutes) and rested for 690 s (11½ minutes) each cycle: on 70% of the time. Copy the log into a spreadsheet and plot the room temperature: it saw-tooths between 3.0 and 5.0 °C.</p></li>
+      <li><p>At the 6-hour mark the defrost lamp lights and the fan stops. In the model the coil probe reached 2.0 °C after 174 seconds, then the 2-minute drip ran, and the room peaked at 5.0–5.2 °C before cooling caught up. A real coil takes longer, because it sits at 0 °C until all the ice has melted; the simulation has no ice in it.</p></li>
+    </ol>
+
+    <h2 id="bench">2 · Test each rule with a real probe</h2>
+    <p>Set <code>SIM = false</code>, fit the probe, and upload. To save waiting, you may lower <code>DEF_MAX</code> to 120 s and <code>ALARM_DELAY</code> to 60 s for these tests; put them back afterwards.</p>
+    <ol class="steps">
+      <li><p><b>Start-up delay.</b> With the probe in room air (about 20–25 °C), press reset. The fan must stay off for 60 s, then start, because the room is far above 5.0 °C.</p></li>
+      <li><p><b>Cut-out.</b> Put the probe in the iced water. The fan stops when the log shows 3.0 °C or below.</p></li>
+      <li><p><b>Anti-short-cycle.</b> Within a minute, lift the probe into the air. It passes 5.0 °C quickly, but the fan must stay off until 180 s after it stopped. Time it. This is the delay a technician sees as "the compressor will not start".</p></li>
+      <li><p><b>Minimum on time.</b> As soon as the fan starts, put the probe back in the ice. The fan must run for 60 s before it stops.</p></li>
+      <li><p><b>Defrost.</b> Press the button while the fan runs. The yellow lamp lights and the fan stops. With a second probe fitted as the coil probe, warm it in your hand: the defrost ends when it passes 2.0 °C, then the drip delay holds the fan off for two minutes. Without a coil probe it ends after <code>DEF_MAX</code>.</p></li>
+      <li><p><b>Door alarm.</b> Separate the door magnet for two minutes. The alarm lamp lights, and goes out when you shut it.</p></li>
+      <li><p><b>Probe failure.</b> Unplug the probe's data wire. The log shows −127, the alarm lamp lights, and the fan runs the fixed 10-minute-on, 20-minute-off cycle. Commercial controllers offer the same choice: what the compressor does when its probe fails.</p></li>
+    </ol>
+
+    <h2 id="faults">Reading a real controller on a service call</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">What the customer says</th><th scope="col">What to check on the controller</th></tr></thead>
+      <tbody>
+        <tr><td>"The room is warm but the compressor isn't running."</td><td>Is a delay active: start-up, anti-short-cycle, defrost or drip? On a Dixell the compressor light flashes during the anti-short-cycle delay. Wait it out before you go looking for an electrical fault.</td></tr>
+        <tr><td>"The compressor starts and stops every few minutes."</td><td>A differential set too small, or minimum times set to zero. Also a probe sitting in the cold air leaving the coil instead of the room air.</td></tr>
+        <tr><td>"The temperature alarm goes off after every defrost."</td><td>The alarm delay after defrost is shorter than the defrost and recovery, or the defrost runs to its maximum time because the coil probe has fallen off the coil.</td></tr>
+        <tr><td>"There's ice all over the coil."</td><td>Defrosts too far apart, ending too early (stop temperature too low or probe in the wrong place), or the door is left open and lets moist air in.</td></tr>
+        <tr><td>"The display shows a probe error."</td><td>Compare the probe with a reference thermometer, as in <a href="p68-cold-room-probe.html">P68</a>; check the cable and the connector before you replace the controller.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="final-check">Final checks</h2>
+    <ul>
+      <li>In simulation, the room settles between 3.0 and 5.0 °C, and the alarm lamp stays off through the pull-down and every defrost.</li>
+      <li>On the bench, the fan never starts within 180 s of stopping and never stops within 60 s of starting. Time three of each.</li>
+      <li>A defrost always ends within <code>DEF_MAX</code>, and cooling stays off for the drip delay afterwards.</li>
+      <li>A door left open for 2 minutes, and an unplugged probe, both light the alarm lamp.</li>
+      <li>Every test setting you shortened is back to its listed value.</li>
+    </ul>
+
+    <h2 id="check-yourself">Check yourself</h2>
+    <details class="quiz"><summary>The set point is 3.0 °C and the differential 2.0 K. At what temperatures does the compressor start and stop?</summary><div class="answer"><p>It starts at 5.0 °C and stops at 3.0 °C, unless a minimum time or defrost holds it.</p></div></details>
+    <details class="quiz"><summary>The compressor stopped 90 s ago and the room is already at 5.5 °C. What happens, and when?</summary><div class="answer"><p>Nothing yet. The minimum off time of 180 s has another 90 s to run, then the compressor starts.</p></div></details>
+    <details class="quiz"><summary>Why does an off-cycle defrost work in a 3 °C room but not in a −20 °C freezer?</summary><div class="answer"><p>Off-cycle defrost melts the ice with room air blown over the coil, which only works when that air is above 0 °C. A freezer's air is far below freezing, so it needs electric heaters or hot gas.</p></div></details>
+    <details class="quiz"><summary>Without a coil probe, how does a defrost end?</summary><div class="answer"><p>By time: it runs for the maximum defrost time every time, whether the ice has gone or not.</p></div></details>
+    <details class="quiz"><summary>In the simulation, the compressor ran 1,614 s and rested 690 s per cycle. What fraction of the time did it run, and what does a rising figure over the summer tell you?</summary><div class="answer"><p>1,614 ÷ (1,614 + 690) = 70%. A rising run fraction means more heat getting in or less cooling: a warmer plant room, a door left open, a dirty condenser or a refrigerant problem.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can explain set point and differential and predict the cut-in and cut-out temperatures.</span></li>
+      <li><input type="checkbox"><span>I can show a minimum off time and a minimum on time working, and time them.</span></li>
+      <li><input type="checkbox"><span>I can explain why defrost ends on coil temperature or on time, and what drip delay is for.</span></li>
+      <li><input type="checkbox"><span>I can find the same settings on a Danfoss or Dixell controller's parameter list.</span></li>
+      <li><input type="checkbox"><span>I can name the delays to rule out before calling a compressor faulty.</span></li>
+    </ul>
+  </main>
+</div>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-draw"></script>
+<script src="../assets/image-preview.js?v=20261201-draw"></script>
+</body>
+</html>
