@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>T78 · The refrigeration cycle: saturation, superheat, subcooling and COP</title>
+<meta name="description" content="How an air conditioner moves heat: boiling point and pressure, the four steps of the vapour-compression cycle on a pressure-enthalpy diagram, superheat, subcooling and flash gas, and the cycle's COP worked with real R32 property data from NIST, including what a dirty condenser and low airflow do to it.">
+<script src="../assets/theme.js?v=20261105-theme"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261201-orange">
+<link rel="stylesheet" href="../assets/image-preview.css?v=20261201-draw">
+</head>
+<body class="book-theory">
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <div class="crumbs"><a href="../index.html">ECE Workbench</a> › Theory Book › Part 11 · Commercial field equipment</div>
+    <span class="eyebrow">Theory · T78</span>
+    <h1>The refrigeration cycle: saturation, superheat, subcooling and COP</h1>
+    <p class="lede">An air conditioner moves heat from a cool room into hotter outdoor air. It does this by making a refrigerant boil at low pressure inside the room and condense at high pressure outside. This chapter works through the cycle with real property data for R32, the example refrigerant here. You will see where each number a technician talks about comes from: saturation temperature, superheat, subcooling and the coefficient of performance (COP). You will also see what a dirty condenser or a clogged filter does to the cycle.</p>
+    <div class="meta"><span><b>Reading</b> 35 min</span><span><b>Before this</b> <a href="t03-power-energy-heat.html">T03 power, energy and heat</a></span><span><b>Bench exercise</b> <a href="../practice/p238-measure-an-air-conditioner-from-outside.html">P238 · measure an air conditioner from the outside</a></span></div>
+    <nav class="otp" aria-label="On this page" data-auto></nav>
+
+    <div class="photo-pair">
+      <figure class="course-photo">
+        <a class="image-preview-figure" href="../assets/photos/shop/cold-room.jpg" data-image-preview="A walk-in cold room with evaporator units on the ceiling" data-preview-source="t78-room-photo" aria-label="Enlarge the cold room photograph" aria-haspopup="dialog">
+          <img src="../assets/photos/shop/cold-room.jpg" width="960" height="877" loading="lazy" decoding="async" alt="A walk-in cold room with strip curtains, shelving and evaporator fans on the ceiling">
+        </a>
+        <figcaption>The evaporator side: the fan units on this cold room's ceiling each hold a finned coil. Inside the coil the refrigerant boils at a temperature below the room's, so heat flows from the air into it.<br><small>Photo by Ostar dcsf, resized. <a id="t78-room-photo" href="https://commons.wikimedia.org/wiki/File:Cold_Room.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</small></figcaption>
+      </figure>
+      <figure class="course-photo">
+        <a class="image-preview-figure" href="https://upload.wikimedia.org/wikipedia/commons/d/d8/Inside_of_split_type_ac_outdoor_unit.jpg" data-image-preview="Inside a split air conditioner's outdoor unit" data-preview-source="t78-outdoor-photo" aria-label="Enlarge the outdoor unit photograph" aria-haspopup="dialog">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/d/d8/Inside_of_split_type_ac_outdoor_unit.jpg" width="960" height="720" loading="lazy" decoding="async" alt="The inside of a split air conditioner's outdoor unit with its cover off, showing the compressor, the fan and the condenser coil">
+        </a>
+        <figcaption>The other half: a split system's outdoor unit with its cover off. The compressor raises the gas's pressure; in the coil behind the fan the gas condenses and gives its heat to the outdoor air.<br><small>Photo by Amila Ruwan 20. <a id="t78-outdoor-photo" href="https://commons.wikimedia.org/wiki/File:Inside_of_split_type_ac_outdoor_unit.jpg">Original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</small></figcaption>
+      </figure>
+    </div>
+
+    <h2 id="saturation">A boiling point that depends on pressure</h2>
+    <p>Water boils at 100 °C at sea level and at a lower temperature on a mountain, where the pressure is lower. Every liquid behaves this way. A refrigerant is a liquid chosen to boil at a few degrees above freezing at a pressure a small compressor can handle. It must also condense well above outdoor temperature at a pressure the pipes can hold.</p>
+    <p>While liquid and vapour are both present, as they are inside a working evaporator or condenser, <b>pressure and temperature are locked together</b>. That pair is the <b>saturation</b> pressure and temperature. This is why a technician can read a coil's boiling temperature from a pressure gauge: the gauge's temperature scale for each refrigerant is this table.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Saturation temperature</th><th scope="col">Pressure, kPa absolute</th><th scope="col">Gauge reading, kPa</th><th scope="col">Heat to boil 1 kg (latent heat), kJ</th></tr></thead>
+      <tbody>
+        <tr><td>−10 °C</td><td>583</td><td>481</td><td>330</td></tr>
+        <tr><td>0 °C</td><td>813</td><td>712</td><td>315</td></tr>
+        <tr><td><b>5 °C</b> (the example evaporator)</td><td><b>951</b></td><td><b>850</b></td><td>307</td></tr>
+        <tr><td>10 °C</td><td>1,107</td><td>1,006</td><td>299</td></tr>
+        <tr><td>25 °C</td><td>1,690</td><td>1,588</td><td>271</td></tr>
+        <tr><td>35 °C</td><td>2,190</td><td>2,089</td><td>249</td></tr>
+        <tr><td>40 °C</td><td>2,478</td><td>2,377</td><td>237</td></tr>
+        <tr><td><b>45 °C</b> (the example condenser)</td><td><b>2,795</b></td><td><b>2,694</b></td><td>224</td></tr>
+        <tr><td>55 °C</td><td>3,520</td><td>3,419</td><td>194</td></tr>
+      </tbody>
+    </table></div>
+    <p><small>R32 saturation data from the <a href="https://webbook.nist.gov/chemistry/fluid/">NIST Chemistry WebBook</a> (fluid properties, difluoromethane), read on 2 December 2026. A gauge reads the pressure above the atmosphere's, so gauge = absolute − 101 kPa at sea level. Other refrigerants have their own tables; the unit's rating plate names its refrigerant.</small></p>
+    <p>The last column shows why boiling is used at all. Turning 1 kg of R32 from liquid into vapour at 5 °C takes 307 kJ without any change in its temperature. Warming the same kilogram of vapour by 1 K takes only about 1.3 kJ.</p>
+
+    <h2 id="cycle">The four steps on one chart</h2>
+    <p>Engineers draw the cycle on a <b>pressure–enthalpy (P–h) diagram</b>. Enthalpy is the energy carried by each kilogram of refrigerant, in kJ/kg. Only differences matter, so the zero point is a convention: NIST sets 200 kJ/kg for saturated liquid at 0 °C. The curved line is the <b>saturation dome</b>. Left of it the refrigerant is all liquid, right of it all vapour, and under it a boiling or condensing mixture. A horizontal line under the dome is a change at constant pressure, and so at constant temperature.</p>
+    <figure>
+      <svg viewBox="0 0 860 430" role="img" aria-label="Pressure-enthalpy diagram of R32 with its saturation dome and an ideal cycle: boiling at 5 degrees C and 951 kPa absolute from point 4 to point 1, compressed to 2,795 kPa at point 2, condensed at 45 degrees C to point 3, and expanded at constant enthalpy back to point 4."><rect class="f-panel s-thin" x="90" y="30" width="710" height="340"/><path class="s-thin" d="M90 342 H800"/><text class="t t-small" x="82" y="346" text-anchor="end">500</text><path class="s-thin" d="M90 255 H800"/><text class="t t-small" x="82" y="259" text-anchor="end">1,000</text><path class="s-thin" d="M90 168 H800"/><text class="t t-small" x="82" y="172" text-anchor="end">2,000</text><path class="s-thin" d="M90 117 H800"/><text class="t t-small" x="82" y="121" text-anchor="end">3,000</text><path class="s-thin" d="M90 53 H800"/><text class="t t-small" x="82" y="57" text-anchor="end">5,000</text><path class="s-thin" d="M166 370 V376"/><text class="t t-small" x="166" y="392" text-anchor="middle">200</text><path class="s-thin" d="M317 370 V376"/><text class="t t-small" x="317" y="392" text-anchor="middle">300</text><path class="s-thin" d="M468 370 V376"/><text class="t t-small" x="468" y="392" text-anchor="middle">400</text><path class="s-thin" d="M619 370 V376"/><text class="t t-small" x="619" y="392" text-anchor="middle">500</text><path class="s-thin" d="M770 370 V376"/><text class="t t-small" x="770" y="392" text-anchor="middle">600</text><path class="s-line" fill="none" d="M117,363 L122,354 L126,347 L130,339 L134,332 L138,326 L141,320 L145,314 L148,308 L152,303 L155,297 L158,292 L161,288 L164,283 L167,279 L170,274 L173,270 L176,266 L178,262 L181,258 L183,255 L186,251 L188,248 L191,244 L193,241 L196,238 L198,235 L200,232 L202,229 L205,226 L207,223 L209,220 L211,217 L213,215 L215,212 L217,210 L219,207 L221,205 L223,202 L225,200 L227,197 L229,195 L231,193 L233,191 L235,189 L237,187 L238,184 L240,182 L242,180 L244,178 L246,176 L247,174 L249,173 L251,171 L252,169 L254,167 L256,165 L258,163 L259,162 L261,160 L262,158 L264,157 L266,155 L267,153 L269,152 L270,150 L272,149 L274,147 L275,146 L277,144 L278,143 L280,141 L281,140 L283,138 L284,137 L286,135 L287,134 L289,133 L290,131 L292,130 L293,129 L294,127 L296,126 L297,125 L299,123 L300,122 L302,121 L303,120 L304,118 L306,117 L307,116 L309,115 L310,114 L311,112 L313,111 L314,110 L316,109 L317,108 L318,107 L320,106 L321,104 L322,103 L324,102 L325,101 L326,100 L328,99 L329,98 L331,97 L332,96 L333,95 L335,94 L336,93 L337,92 L339,91 L340,90 L341,89 L343,88 L344,87 L345,86 L347,85 L348,84 L349,83 L351,82 L352,82 L353,81 L355,80 L356,79 L357,78 L359,77 L360,76 L361,75 L363,74 L364,74 L365,73 L367,72 L368,71 L369,70 L371,69 L372,69 L373,68 L375,67 L376,66 L378,65 L379,65 L380,64 L382,63 L383,62 L385,61 L386,61 L387,60 L389,59 L390,58 L392,58 L393,57 L395,56 L396,55 L398,55 L399,54 L401,53 L402,52 L404,52 L405,51 L407,50 L409,50 L410,49 L412,48 L414,47 L415,47 L417,46 L419,45 L421,45 L423,44 L425,43 L427,43 L429,42 L431,41 L433,41 L435,40 L438,39 L440,39 L443,38 L446,37 L450,37 L454,36 L460,35 L470,35 L509,35 L522,35 L529,36 L534,37 L539,37 L542,38 L546,39 L548,39 L551,40 L554,41 L556,41 L558,42 L560,43 L562,43 L564,44 L566,45 L568,45 L569,46 L571,47 L572,47 L574,48 L575,49 L577,50 L578,50 L579,51 L581,52 L582,52 L583,53 L584,54 L586,55 L587,55 L588,56 L589,57 L590,58 L591,58 L592,59 L593,60 L594,61 L595,61 L596,62 L597,63 L598,64 L599,65 L600,65 L600,66 L601,67 L602,68 L603,69 L604,69 L604,70 L605,71 L606,72 L607,73 L608,74 L608,74 L609,75 L610,76 L610,77 L611,78 L612,79 L612,80 L613,81 L614,82 L614,82 L615,83 L616,84 L616,85 L617,86 L618,87 L618,88 L619,89 L619,90 L620,91 L620,92 L621,93 L622,94 L622,95 L623,96 L623,97 L624,98 L624,99 L625,100 L625,101 L626,102 L626,103 L627,104 L627,106 L628,107 L628,108 L629,109 L629,110 L629,111 L630,112 L630,114 L631,115 L631,116 L632,117 L632,118 L632,120 L633,121 L633,122 L634,123 L634,125 L634,126 L635,127 L635,129 L635,130 L636,131 L636,133 L636,134 L637,135 L637,137 L637,138 L638,140 L638,141 L638,143 L639,144 L639,146 L639,147 L639,149 L640,150 L640,152 L640,153 L640,155 L641,157 L641,158 L641,160 L641,162 L642,163 L642,165 L642,167 L642,169 L642,171 L642,173 L643,174 L643,176 L643,178 L643,180 L643,182 L643,184 L644,187 L644,189 L644,191 L644,193 L644,195 L644,197 L644,200 L644,202 L644,205 L644,207 L644,210 L644,212 L644,215 L644,217 L644,220 L644,223 L644,226 L644,229 L644,232 L644,235 L644,238 L644,241 L644,244 L644,248 L644,251 L643,255 L643,258 L643,262 L643,266 L643,270 L642,274 L642,279 L642,283 L641,288 L641,292 L641,297 L640,303 L640,308 L639,314 L639,320 L638,326 L637,332 L637,339 L636,347 L635,354 L634,363"/><path class="s-accent" fill="none" stroke-width="3" d="M280,261 L653,261 L720,126 L280,126 Z"/><circle class="f-accent" cx="280" cy="261" r="5"/><text class="t t-bold" x="262" y="279">4</text><circle class="f-accent" cx="653" cy="261" r="5"/><text class="t t-bold" x="661" y="279">1</text><circle class="f-accent" cx="720" cy="126" r="5"/><text class="t t-bold" x="730" y="120">2</text><circle class="f-accent" cx="280" cy="126" r="5"/><text class="t t-bold" x="262" y="120">3</text><text class="t t-small" x="166" y="75" text-anchor="middle">liquid</text><text class="t t-small" x="468" y="196" text-anchor="middle">liquid + vapour</text><text class="t t-small" x="468" y="211" text-anchor="middle">(boiling or condensing)</text><text class="t t-small" x="762" y="300" text-anchor="middle">vapour</text><text class="t t-small t-bold" x="468" y="281" text-anchor="middle">evaporator: boils at 5 °C</text><text class="t t-small" x="468" y="296" text-anchor="middle">takes in 247 kJ/kg</text><text class="t t-small t-bold" x="468" y="102" text-anchor="middle">condenser: condenses at 45 °C</text><text class="t t-small" x="468" y="117" text-anchor="middle">gives out 291 kJ/kg</text><text class="t t-small t-bold" x="736" y="194">compressor</text><text class="t t-small" x="736" y="209">adds 45 kJ/kg</text><text class="t t-small t-bold" x="288" y="224">expansion valve</text><text class="t t-small" x="288" y="239">no work, no heat</text><text class="t t-small" x="445" y="412" text-anchor="middle">specific enthalpy, kJ/kg (NIST reference state)</text><text class="t t-small" x="22" y="200" text-anchor="middle" transform="rotate(-90 22 200)">pressure, kPa absolute (log scale)</text></svg>
+      <figcaption>Drawing calculated from NIST data, not measured: the ideal cycle for R32 boiling at 5 °C and condensing at 45 °C, with 5 K of superheat and 5 K of subcooling. Compression is drawn as a straight line between its two calculated end points.</figcaption>
+    </figure>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Point</th><th scope="col">Where in the unit</th><th scope="col">Pressure, kPa abs</th><th scope="col">Temperature</th><th scope="col">State</th><th scope="col">Enthalpy, kJ/kg</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">1</th><td>Compressor inlet (suction line)</td><td>951</td><td>10 °C</td><td>vapour, 5 K superheat</td><td>522.4</td></tr>
+        <tr><th scope="row">2</th><td>Compressor outlet (discharge line)</td><td>2,795</td><td>80 °C (ideal)</td><td>hot vapour</td><td>567.1</td></tr>
+        <tr><th scope="row">3</th><td>Condenser outlet (liquid line)</td><td>2,795</td><td>40 °C</td><td>liquid, 5 K subcooling</td><td>275.6</td></tr>
+        <tr><th scope="row">4</th><td>Evaporator inlet, after the expansion valve</td><td>951</td><td>5 °C</td><td>78% liquid, 22% vapour by mass</td><td>275.6</td></tr>
+      </tbody>
+    </table></div>
+    <ol class="steps">
+      <li><b>4 → 1, the evaporator.</b> The cold mixture boils at 5 °C, taking heat from the room air blown across the coil. When the last liquid has boiled, the vapour warms a further 5 K before it leaves the coil.</li>
+      <li><b>1 → 2, the compressor.</b> It squeezes the vapour to almost three times its pressure (2,795 ÷ 951 = 2.9). The work it does goes into the gas, which leaves hotter than anything around it: 80 °C even in an ideal compressor.</li>
+      <li><b>2 → 3, the condenser.</b> The hot gas first cools to 45 °C, then condenses at 45 °C. That is 10 K above the 35 °C outdoor air in this example, so heat flows out of it. The liquid then cools another 5 K before it leaves the coil.</li>
+      <li><b>3 → 4, the expansion valve</b> (or a capillary tube). It drops the pressure without doing work or exchanging heat, so the enthalpy stays the same and the line is vertical. At the lower pressure the liquid is far above its boiling point. Part of it boils at once (<b>flash gas</b>), and that cools the rest from 40 °C to 5 °C.</li>
+    </ol>
+
+    <h2 id="superheat">Superheat and subcooling, physically</h2>
+    <p><b>Superheat</b> is how far the gas at the evaporator outlet has warmed above its boiling temperature. It is measured as suction-line temperature minus the saturation temperature at the suction pressure. Superheat is proof that every drop has boiled. A compressor is built to squeeze gas; liquid does not compress, and liquid arriving at the compressor can damage it. Too much superheat means the opposite: the coil is starved, with the last part of it doing no boiling (<a href="../practice/p210-split-and-vrf-air-conditioners.html#superheat">P210</a> lists the causes).</p>
+    <p><b>Subcooling</b> is how far the liquid has cooled below its condensing temperature: condensing saturation temperature minus liquid-line temperature. It proves that only liquid reaches the expansion valve. It also adds capacity. With 5 K of subcooling each kilogram arrives at point 4 with 275.6 kJ instead of 286.3 kJ. It can then take in 246.8 kJ from the room instead of 236.1 kJ, which is 4.5% more cooling from the same flow.</p>
+    <p class="formula">flash fraction at 4 = (h₄ − h<sub>liquid, 5 °C</sub>) ÷ (h<sub>vapour, 5 °C</sub> − h<sub>liquid, 5 °C</sub>) = (275.6 − 208.8) ÷ (516.1 − 208.8) = 0.22</p>
+    <p>So 22% of the refrigerant boils in the valve just to cool the rest; it never takes heat from the room. The warmer the liquid arrives, the bigger that share. This is the same subcooling effect seen from the other side.</p>
+
+    <h2 id="cop">The energy balance and the COP</h2>
+    <p>Per kilogram of refrigerant, the cycle's three energy flows come straight from the enthalpies:</p>
+    <p class="formula">taken from the room: q<sub>e</sub> = h₁ − h₄ = 522.4 − 275.6 = 246.8 kJ/kg<br>added by the compressor: w = h₂ − h₁ = 567.1 − 522.4 = 44.7 kJ/kg<br>given to the outdoor air: q<sub>c</sub> = h₂ − h₃ = 291.5 kJ/kg = q<sub>e</sub> + w</p>
+    <p>The <b>coefficient of performance</b> is the cooling divided by the work that buys it: <b>COP = 246.8 ÷ 44.7 = 5.5</b> for this ideal cycle. A COP above 1 breaks no law of physics. The compressor's work is not turned into cold; it carries heat uphill, and the outdoor coil rejects the room's heat plus the work. That sum is the cross-check <a href="../practice/p238-measure-an-air-conditioner-from-outside.html">P238</a> makes on the outdoor air.</p>
+    <p>No cycle between these two temperatures can beat the <b>Carnot limit</b>, worked in kelvin:</p>
+    <p class="formula">COP<sub>Carnot</sub> = T<sub>evap</sub> ÷ (T<sub>cond</sub> − T<sub>evap</sub>) = 278.15 ÷ (318.15 − 278.15) = 7.0</p>
+    <p>A real unit gets less than the ideal cycle's 5.5. The compressor has friction, leaks past its valves and heats the gas more than the ideal; the motor and its inverter have losses; and both fans need power. The example unit in P238 measured a COP of 3.5 with all of these included. Also note that the coils run colder and hotter than the air around them: the evaporator boils at 5 °C to cool room air, and the condenser condenses at 45 °C to heat 35 °C air. Bigger coils and more airflow narrow those gaps, and every kelvin narrowed raises the COP.</p>
+    <p><b>How much refrigerant moves.</b> For 3.5 kW of cooling the flow is 3.5 ÷ 246.8 = 0.0142 kg/s, about 51 kg an hour. At the suction the gas occupies 0.040 m³ per kg, so the compressor must swallow 0.57 litres a second. Turning 50 times a second, it would need to sweep 11 cm³ per turn if it filled perfectly (a calculation, not a particular compressor).</p>
+
+    <h2 id="what-moves-cop">What a dirty condenser and low airflow do</h2>
+    <p>The same calculation, repeated with NIST data for two common faults, shows why technicians chase coil temperatures. Each case keeps 5 K of superheat and 5 K of subcooling and assumes an ideal compressor at the same speed:</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Case</th><th scope="col">Boils at</th><th scope="col">Condenses at</th><th scope="col">Pressure ratio</th><th scope="col">Discharge (ideal)</th><th scope="col">COP (ideal)</th><th scope="col">Cooling from the same compressor</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Normal</th><td>5 °C</td><td>45 °C</td><td>2.9</td><td>80 °C</td><td>5.5</td><td>100%</td></tr>
+        <tr><th scope="row">Dirty outdoor coil</th><td>5 °C</td><td>55 °C</td><td>3.7</td><td>97 °C</td><td>4.1 (−26%)</td><td>91%</td></tr>
+        <tr><th scope="row">Low indoor airflow (clogged filter)</th><td>0 °C</td><td>45 °C</td><td>3.4</td><td>85 °C</td><td>4.7 (−14%)</td><td>85%</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li><b>A blocked outdoor coil</b> cannot shed heat at 45 °C, so the condensing temperature and pressure rise until it can. The compressor works harder for every kilogram and the gas leaves hotter: 17 K hotter even in the ideal case. A real compressor runs hotter still, which is why units carry protection against both high pressure and high discharge temperature.</li>
+      <li><b>A clogged filter</b> starves the indoor coil of air, so the refrigerant boils colder. Colder suction gas is thinner: 0.047 m³/kg instead of 0.040. A compressor that sweeps a fixed volume therefore moves 15% less refrigerant, and the cooling falls with it. Keep going and the coil drops below 0 °C and ices up.</li>
+      <li>An inverter unit can speed its compressor up to win back the lost cooling, but the lower COP means it uses more power to do it. A climbing kWh count with no change in the weather is often a coil or filter problem, not an electrical one.</li>
+    </ul>
+
+    <h2 id="field">What you can measure without gauges</h2>
+    <p>Connecting refrigerant gauges is licensed work in Australia (<a href="../career/c29-inside-the-refrigeration-trade.html">C29</a>). The rest of the cycle shows itself from outside the pipework:</p>
+    <ul>
+      <li><b>Air temperatures</b> across both coils, and the outdoor unit's power, give the cooling and the COP (<a href="../practice/p238-measure-an-air-conditioner-from-outside.html">P238</a>).</li>
+      <li><b>Pipe temperatures</b> with a strapped-on probe: in cooling mode the suction line should be cool, often wet with condensation, and the liquid line warm. Turning a pipe temperature into superheat or subcooling needs the saturation temperature, which needs the pressure; that step belongs to the licensed technician.</li>
+      <li><b>Controller data:</b> many units report their coil and discharge temperatures to a BMS gateway (<a href="../practice/p210-split-and-vrf-air-conditioners.html">P210</a>). A discharge temperature far above the ideal-cycle figure points to the condenser or the charge.</li>
+    </ul>
+    <a class="crosslink" href="../practice/p238-measure-an-air-conditioner-from-outside.html">Bench exercise · P238 measure an air conditioner from the outside</a>
+
+    <h2 id="video">Watch</h2>
+    <p class="course-video"><b>Watch on YouTube</b> · <a href="https://www.youtube.com/watch?v=lfuiVg8WSQ0">AC Pressures, Subcooling and Superheat · HVAC School</a><br>Bryan Orr of HVAC School presents pressures, superheat and subcooling at a technicians' training event in 2022. The difference that matters: US gauges read psig and °F, and US systems are mostly ducted and often use other refrigerants. Australian gauges read kPa and °C, and this chapter's example is R32. The logic is the same. As you watch, note each time a pressure is turned into a temperature, and compare it with the table above.</p>
+
+    <h2 id="sources">Where the numbers come from</h2>
+    <p>All properties are from the <a href="https://webbook.nist.gov/chemistry/fluid/">NIST Chemistry WebBook's fluid data</a> for R32 (difluoromethane), read on 2 December 2026: the saturation table, and constant-pressure tables at 813, 951, 2,795 and 3,520 kPa. Point 2 is found where the 2,795 kPa table reaches the same entropy as point 1 (2.1588 kJ/kg·K), which is the ideal compressor. Point 3 uses saturated-liquid enthalpy at 40 °C, because the effect of the extra pressure on a liquid is small. Everything on this page is calculated, not measured on a unit.</p>
+
+    <h2>Check yourself</h2>
+    <details class="quiz"><summary>A gauge on an R32 unit's suction line reads 850 kPa. At what temperature is the evaporator boiling?</summary><div class="answer"><p>850 kPa gauge is about 951 kPa absolute, which is R32's saturation pressure at <strong>5 °C</strong>.</p></div></details>
+    <details class="quiz"><summary>The evaporator boils at 5 °C and the suction line reads 18 °C. What is the superheat, and what does it suggest?</summary><div class="answer"><p><strong>13 K</strong>, which is high. Too little refrigerant is reaching the coil, so its last part has nothing left to boil. Possible causes are a leak or a restriction; the diagnosis is a licensed technician's job.</p></div></details>
+    <details class="quiz"><summary>The ideal cycle's COP is 5.5. Where does the energy that leaves the outdoor coil come from?</summary><div class="answer"><p>From the room <strong>and</strong> the compressor: 246.8 + 44.7 = 291.5 kJ for every kilogram. The compressor moves heat; it doesn't turn its work into cold.</p></div></details>
+    <details class="quiz"><summary>Why does a blocked outdoor coil raise the compressor's discharge temperature?</summary><div class="answer"><p>The coil can only shed the heat at a higher condensing temperature, so the pressure rises. A higher pressure ratio means more compression work per kilogram, and that work ends up in the gas: 97 °C instead of 80 °C in the ideal case.</p></div></details>
+    <details class="quiz"><summary>Why does more subcooling give more cooling from the same refrigerant flow?</summary><div class="answer"><p>Colder liquid makes less <strong>flash gas</strong> in the expansion valve, so more of each kilogram is still liquid when it enters the evaporator and can boil there by taking heat from the room.</p></div></details>
+
+    <h2>Skills checklist</h2>
+    <ul class="checklist">
+      <li><input type="checkbox"><span>I can convert a gauge pressure to a saturation temperature with a refrigerant's table.</span></li>
+      <li><input type="checkbox"><span>I can name the four points of the cycle, where each sits in the unit and what state the refrigerant is in.</span></li>
+      <li><input type="checkbox"><span>I can explain what superheat and subcooling each prove, and calculate them from a pressure and a pipe temperature.</span></li>
+      <li><input type="checkbox"><span>I can work the cooling, the compressor work, the heat rejected and the COP from four enthalpies.</span></li>
+      <li><input type="checkbox"><span>I can explain why a dirty condenser and a clogged filter each lower the COP.</span></li>
+    </ul>
+    <a class="crosslink" href="../practice/p210-split-and-vrf-air-conditioners.html">P210 · Split and VRF air conditioners</a>
+    <a class="crosslink" href="../practice/p239-build-a-cold-room-controller.html">P239 · Build a cold-room controller</a>
+    <a class="crosslink" href="t45-commercial-hvac-device-signals.html">T45 · Commercial HVAC devices, signals and independent proof</a>
+  </main>
+</div>
+<script src="../assets/toc.js?v=20261201-books"></script>
+<script src="../assets/app.js?v=20261201-draw"></script>
+<script src="../assets/image-preview.js?v=20261201-draw"></script>
+</body>
+</html>

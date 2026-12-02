@@ -828,5 +828,6 @@
   after each hour of work.
 - Status: in progress. Done and deployed 2 Dec: Pathway C38; new Foundation Part 6 "Heating and cooling
   on the bench" with P238 (measure an air conditioner from the outside: air temperature drop, condensate, power,
-  COP) and P239 (a cold-room controller: differential, short-cycle delay, defrost, alarms). Next: copper-tube
-  practice (cut, flare, braze with nitrogen, pressure test, no refrigerant) and a refrigeration-cycle theory chapter.
+  COP) and P239 (a cold-room controller: differential, short-cycle delay, defrost, alarms); Theory T78, the
+  refrigeration cycle with NIST R32 data. Next: copper-tube practice (cut, flare, braze with nitrogen, pressure test,
+  no refrigerant).

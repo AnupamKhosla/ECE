@@ -22,7 +22,9 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
   uploads only changed files (seconds). Cloudflare Pages drops ".html" from addresses (/theory/t73-x); app.js handles
   that since 2ff7381 (docs/BUGS.md). Wrangler's Cloudflare login vanished from this Mac between 19:19 and 19:34 on
   1 Dec, cause unknown; the owner signed in again at ~19:58 (`wrangler login --browser=false`, link opened in his
-  Chrome: the plain `wrangler login` opened its page where he could not see it).
+  Chrome: the plain `wrangler login` opened its page where he could not see it). Expired again on 2 Dec at 07:16
+  IST ("Your auth token has expired and could not be refreshed"); Firebase still deploys, so until the owner signs in
+  again run `deploy-mirrors.py --only firebase`, then `--only pages` once he has. GitHub Pages updates on every push.
 - Check a deploy with `gh run list --repo AnupamKhosla/ECE --limit 5`. Three times on 1 Dec a run failed at
   deploy-pages with "No artifacts named github-pages" although the upload step had passed (a GitHub-side hiccup), and
   each failure emailed the owner. Since 1 Dec 15:20 IST pages.yml retries the deploy itself, after 20 s and 60 s, so a
@@ -73,6 +75,9 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
   programs the P189/P190 panel as a cold-room controller (differential, minimum on/off times, defrost, drip, delayed
   alarms), mapped to Danfoss ERC 213 and Dixell parameter names. Both calculated or simulated, not bench-tested; their
   sketches pass a clang syntax check against stub headers (no Arduino toolchain on the Mac). No refrigerant handling.
+- Theory T78 (2 Dec, Part 11 after T45): the refrigeration cycle worked with NIST WebBook data for R32 (saturation table,
+  P–h diagram drawn from the data, superheat, subcooling, flash gas, COP vs Carnot, dirty condenser and low airflow).
+  Calculated, not measured. Linked from P210, P238 and C03; it links back to P238 as its bench exercise.
 - Practice Library Part L, "Power tools, household wiring and motor starters" (1 Dec afternoon): P197 corded tools,
   P198 cordless tools and packs, P199 household wiring, P200 contactors and a DOL starter, P204 (1 Dec) the
   electrician's verification tests before switch-on (bench part on a cable drum), P205 (1 Dec) test and tag under
