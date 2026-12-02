@@ -64,8 +64,10 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
   leads": C37 data centres (construction vs operations, the citizenship/NV1 rule most Melbourne entry routes set, a
   roster-vs-day-job pay calculator). All published 2 Dec. Evidence: docs/career-target-analysis.md, "Pathway research (2 Dec 2026)". Mechanical
   and fitter trades are left out on purpose. Personal details of the owner stay out of the book (public repo).
-  C38 (2 Dec, end of Part 1): trades close to electronics (rail signalling and traction, lifts, forklift technicians)
-  and paid technician jobs that use an electronics background, from SEEK, Metro Trains' careers site and Reddit, 2 Dec.
+  C38 (2 Dec, end of Part 1; rewritten the same day after the owner said only licences count): licences close to
+  electronics: electrician (rail signalling, lifts), refrigeration, ESV's restricted licence in the Electronics or
+  Instrumentation class through a job, CASA B2 avionics, ACMA open cabling, NMI verifier. Jobs with no licence
+  (forklift technician, relay tester, instrument technician) are named only as left out. Sources read 2 Dec 2026.
 - Foundation Part 6 "Heating and cooling on the bench" (2 Dec): P238 measures an air conditioner from the outside
   (four DS18B20 probes on the ESP32, air ΔT, condensate, a plug-in power meter, COP, outdoor-air cross-check); P239
   programs the P189/P190 panel as a cold-room controller (differential, minimum on/off times, defrost, drip, delayed

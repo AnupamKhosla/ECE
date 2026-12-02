@@ -807,10 +807,17 @@
 - Status: in progress. Answer page first, then book work (Pathway C33 and a new chapter if needed). Only true claims:
   real work and real projects, documented; nothing that passes off unlicensed work as trade experience.
 
-## Trades close to electronics besides electrical and HVAC (owner, 2026-12-02) — Asked: 1×
+## Trades close to electronics besides electrical and HVAC (owner, 2026-12-02) — Asked: 2×
 - Owner, 2 Dec: "what other kinda of trades are there apart from elect and hvac that can help me. i wanna stay close to
   electronics work, like train elctrician etc."
-- Status: done 2 Dec for the first round. Answered on the private answer page (rail signalling, lifts, forklift
+- Asked again 2 Dec (count 2, missed the point): "https://au.seek.com/job/96137715 doesnt seem to give me a licecnse
+  like electric or hvac, I asked you specifically only things that give me license which sets me apart from normal
+  people. http://127.0.0.1:8765/answers-2dec.html improve this page again". Only routes that end in a licence or a
+  legally required registration count; jobs without one are not answers to this question.
+- Status: done again 2 Dec (second ask). The answer page's section 5 is rewritten around licences only (restricted
+  electrical licence in the Electronics/Instrumentation class through a job, refrigeration, electrician, CASA B2
+  avionics, ACMA cabling, NMI verifier), sourced from Energy Safe, CASA, Qantas, ACMA, NMI and SEEK on 2 Dec. C38 in
+  the book is rewritten the same way (the course-wide principle), and the non-licence jobs are removed. First round: Answered on the private answer page (rail signalling, lifts, forklift
   technicians, earn-now technician jobs), then Pathway C38 "Trades close to electronics" from SEEK adverts, Metro
   Trains' careers site and r/AusElectricians and r/forkliftmechanics threads, all read 2 Dec 2026.
 
