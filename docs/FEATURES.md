@@ -859,7 +859,7 @@
 - What is asked: whether the instrumentation and control apprenticeship ends with an electrical licence like the
   electrician's (A grade), or a lesser one; answer on the private answer page.
 - Status: done 2 Dec. No electrician's licence: training.gov.au says no licensing applies to UEE31225, and Energy Safe's
-  A grade needs UEE30820 (or the electrical-fitter route), 12 months' installation work and the LEA. UEE31225's core
+  A grade needs UEE30820 (or the electrical-fitter route), an apprenticeship with at least 12 months' installation work, and the LEA. UEE31225's core
   includes UEECD0007 and UEERL0004 (the restricted licence's Class 2 units), so it leads to the restricted licence.
   UEE40420 (Cert IV Electrical – Instrumentation) requires UEE30820 or a licence to enrol. Answered in section A2 of
   the answer page; C28's licence row corrected and C40 given a licence note.
