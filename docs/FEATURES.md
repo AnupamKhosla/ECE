@@ -810,11 +810,16 @@
 ## Trades close to electronics besides electrical and HVAC (owner, 2026-12-02) — Asked: 1×
 - Owner, 2 Dec: "what other kinda of trades are there apart from elect and hvac that can help me. i wanna stay close to
   electronics work, like train elctrician etc."
-- Status: in progress. Live SEEK and Reddit check, then a Pathway chapter.
+- Status: done 2 Dec for the first round. Answered on the private answer page (rail signalling, lifts, forklift
+  technicians, earn-now technician jobs), then Pathway C38 "Trades close to electronics" from SEEK adverts, Metro
+  Trains' careers site and r/AusElectricians and r/forkliftmechanics threads, all read 2 Dec 2026.
 
 ## Improve the books: HVAC and other trades in Pathway, then Theory, Foundation and Practice (owner, 2026-12-02) — Asked: 1×
 - Owner, 2 Dec: "work non stop and improve our books across the whole areas ... now dont focus on pathway sections of
   electrician, focus on hvac and other trades and then work in theory foundation and practicale, we might need new
   foundation sections for hvac etc". Answers to his questions go on a page opened in his browser first. Deploy live
   after each hour of work.
-- Status: in progress.
+- Status: in progress. Done and deployed 2 Dec: Pathway C38; new Foundation Part 6 "Heating and cooling
+  on the bench" with P238 (measure an air conditioner from the outside: air temperature drop, condensate, power,
+  COP) and P239 (a cold-room controller: differential, short-cycle delay, defrost, alarms). Next: copper-tube
+  practice (cut, flare, braze with nitrogen, pressure test, no refrigerant) and a refrigeration-cycle theory chapter.
