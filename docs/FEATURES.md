@@ -801,3 +801,20 @@
   apprenticeships advertised; Schneider vendor apprenticeships from year 2); C23 security-to-electrical bridge; C32/C33
   evidence on interview binders, polished IT pitches and code-heavy projects that count against applicants (item 5).
 
+## Projects to build in India, shown to Australian trade employers with Australian tickets (owner, 2026-12-02) — Asked: 1×
+- Owner, 2 Dec: "find what can i make in india like a dummy AC portable a welding machine etc and showcase myself as a
+  tradie from india with aussie tickets so i can get into some trade."
+- Status: in progress. Answer page first, then book work (Pathway C33 and a new chapter if needed). Only true claims:
+  real work and real projects, documented; nothing that passes off unlicensed work as trade experience.
+
+## Trades close to electronics besides electrical and HVAC (owner, 2026-12-02) — Asked: 1×
+- Owner, 2 Dec: "what other kinda of trades are there apart from elect and hvac that can help me. i wanna stay close to
+  electronics work, like train elctrician etc."
+- Status: in progress. Live SEEK and Reddit check, then a Pathway chapter.
+
+## Improve the books: HVAC and other trades in Pathway, then Theory, Foundation and Practice (owner, 2026-12-02) — Asked: 1×
+- Owner, 2 Dec: "work non stop and improve our books across the whole areas ... now dont focus on pathway sections of
+  electrician, focus on hvac and other trades and then work in theory foundation and practicale, we might need new
+  foundation sections for hvac etc". Answers to his questions go on a page opened in his browser first. Deploy live
+  after each hour of work.
+- Status: in progress.
