@@ -70,6 +70,10 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
   electronics: electrician (rail signalling, lifts), refrigeration, ESV's restricted licence in the Electronics or
   Instrumentation class through a job, CASA B2 avionics, ACMA open cabling, NMI verifier. Jobs with no licence
   (forklift technician, relay tester, instrument technician) are named only as left out. Sources read 2 Dec 2026.
+  C39 (2 Dec, after C38): the restricted electrical licence step by step: Class 1/2 scope, Energy Safe's licence
+  categories, the six steps through a job (employer letter required), 2027 fees (both classes at VU $3,936.45;
+  Class 2 alone $2,688.45), time (no time served; processing time unpublished), overseas degrees, and the 41
+  Melbourne SEEK adverts of 2 Dec with applicant counts.
 - Foundation Part 6 "Heating and cooling on the bench" (2 Dec): P238 measures an air conditioner from the outside
   (four DS18B20 probes on the ESP32, air ΔT, condensate, a plug-in power meter, COP, outdoor-air cross-check); P239
   programs the P189/P190 panel as a cold-room controller (differential, minimum on/off times, defrost, drip, delayed

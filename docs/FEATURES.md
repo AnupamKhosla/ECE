@@ -821,6 +821,19 @@
   technicians, earn-now technician jobs), then Pathway C38 "Trades close to electronics" from SEEK adverts, Metro
   Trains' careers site and r/AusElectricians and r/forkliftmechanics threads, all read 2 Dec 2026.
 
+## The restricted electrical licence (Electronics/Instrumentation classes): more in the book, and does that route give a full-time job and the licence? (owner, 2026-12-02) — Asked: 1×
+- Owner, 2 Dec, pasting the answer page's restricted-licence row: "add more infor about these thigns in our book and
+  update the dummy page. i have [his skills assessment, kept in private memory] would that pathweay give me a full
+  time job and in 4 years i get restreicted license?"
+- What is asked: (1) more on the restricted licence in the book (steps, classes, courses, costs, assessment, the jobs
+  that ask for it); (2) the answer page updated; (3) a plain answer: does this route lead to a full-time job, and is
+  the licence four years away? Answer from Energy Safe's own pages, not memory.
+- Status: done 2 Dec. Answered at the top of the private answer page (section 0): no time-served rule, the job comes
+  first (employer's letter), the degree assessment is supporting evidence that Energy Safe judges case by case, the route
+  with 2027 dates and fees, and 41 Melbourne SEEK adverts read that day with applicant counts. New Pathway chapter C39
+  (the restricted licence step by step); C38's cost figure corrected ($3,936 both classes at VU; the old figure left out
+  the assessments) and linked to C39.
+
 ## Improve the books: HVAC and other trades in Pathway, then Theory, Foundation and Practice (owner, 2026-12-02) — Asked: 1×
 - Owner, 2 Dec: "work non stop and improve our books across the whole areas ... now dont focus on pathway sections of
   electrician, focus on hvac and other trades and then work in theory foundation and practicale, we might need new
