@@ -834,6 +834,25 @@
   (the restricted licence step by step); C38's cost figure corrected ($3,936 both classes at VU; the old figure left out
   the assessments) and linked to C39.
 
+## Victorian and federal apprenticeship grants and subsidies in Pathway, and the best all-in-one route (owner, 2026-12-02) — Asked: 2× (2 Dec, 2 Dec)
+- Owner, 2 Dec: "https://www.apprenticeships.vic.gov.au/victorian-programs-and-initiatives -- have all these kind of
+  grants and subsidies documented too in our pathway. [personal details kept in private memory] see the best pathway
+  opportunities for me i can get full time job plus apprenticeship plus grants from goveernemnt menvlourne all in one
+  go."
+- Owner, 2 Dec (again, mid-work): "https://www.dewr.gov.au/skills-support-individuals/resources/australian-apprenticeships-incentive-system-guidelines
+  things liek this etc downlaod in our repo. you know what to do now, if we can get money help and i start work as
+  apprentice adult all in one go that will be bingo". So: save the official guidelines, factsheets and FAQs (DEWR,
+  Victoria) in the repo as the book's sources, and answer the one-go route for an adult apprentice.
+- What is asked: (1) every Victorian program on that page, and grants and subsidies like them (federal ones too),
+  documented in the Pathway book with who qualifies, citizens and permanent residents alike; (2) the
+  best route for him in Melbourne that gives a full-time paid job, an apprenticeship and government money together,
+  answered on the private answer page.
+- Status: done 2 Dec. New Pathway chapter C40 (money for an adult apprentice in Victoria: every federal payment,
+  loan and Victorian program, the residency rule quoted from the guidelines, which trades earn the $10,000 KAP payment,
+  how to claim, what to tell an employer, SEEK applicant counts). C27 and C35 link to it. The official DEWR and Victorian
+  documents are saved in docs/sources/apprentice-money with text copies and a README. The private answer page has a new
+  section A with his one-step plan. Still open: save the 2027 guidelines and priority list when DEWR publishes them.
+
 ## Improve the books: HVAC and other trades in Pathway, then Theory, Foundation and Practice (owner, 2026-12-02) — Asked: 1×
 - Owner, 2 Dec: "work non stop and improve our books across the whole areas ... now dont focus on pathway sections of
   electrician, focus on hvac and other trades and then work in theory foundation and practicale, we might need new

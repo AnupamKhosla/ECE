@@ -165,10 +165,24 @@ contradicting it. Goals are in [GOALS.md](GOALS.md).
   help: how to get taken on, and hands-on projects in HVAC and BMS to show employers.
 - Ruled out by the owner: mechanical fitter and similar mechanical trades ("completly opposite of what i am"), even
   though they were the least crowded first-year adverts on 1 Dec.
-- The route should use his IT and electronics background, and its pay has to be weighed against an early-retirement
-  goal he gave (by 40).
+- The route should use his IT and electronics background, and its pay has to be weighed against his long-term
+  goals (kept in private notes, not in this public repo).
 - Work rule, same as before: work without stopping, deploy to the live sites about every hour.
 - Privacy: the repository is public, so personal details (work-rights status, age, personal goals beyond what the
   book needs) are kept out of the repo and the book; the book is written for any adult career changer with an IT or
   engineering background.
+
+## Official sources saved in the repo; apprentice money in Pathway C40 (owner, 2026-12-02)
+
+- The owner, 2 Dec: "https://www.dewr.gov.au/skills-support-individuals/resources/australian-apprenticeships-incentive-system-guidelines
+  things liek this etc downlaod in our repo", after asking for all Victorian grants and subsidies to be documented in
+  the Pathway book, with the best route to "full time job plus apprenticeship plus grants ... all in one go".
+- So official documents behind the book's money and eligibility claims are kept in `docs/sources/<topic>/`: the
+  original PDF, a plain-text copy in `text/`, and a README listing version dates, source pages, licence and the rules
+  most often needed. First set: `docs/sources/apprentice-money` (DEWR guidelines, FAQs, KAP factsheet, payments
+  overview, priority list v5.2, support-loan guidelines; Victoria's Skills First eligibility guidelines).
+- Not committed: documents that print a named person's direct phone or email (the Premier's SEC Apprenticeship Academy
+  release lists a staffer's mobile); those stay in the gitignored tmp/ and are cited by link.
+- DEWR content is CC BY 4.0 (© Commonwealth of Australia) except logos, the Coat of Arms and images.
+- The money chapter is Pathway C40, after C39 in Part 1; C27 and C35 link to it.
 

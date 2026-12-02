@@ -74,6 +74,16 @@ docs/BUGS.md; the career evidence in docs/career-target-analysis.md.
   categories, the six steps through a job (employer letter required), 2027 fees (both classes at VU $3,936.45;
   Class 2 alone $2,688.45), time (no time served; processing time unpublished), overseas degrees, and the 41
   Melbourne SEEK adverts of 2 Dec with applicant counts.
+  C40 (2 Dec, after C39): money for an adult apprentice in Victoria: the federal incentive payments (KAP $10,000 to
+  the apprentice, AATSP $2,500, employer KAP $4,000 from 2027 for employers under 200 staff, Priority Hiring $2,500),
+  the support loan, LAFHA, Free TAFE for new apprentices 2027 (electrician, plumbing and four others; not AC&R),
+  Skills First, Apprenticeships Victoria's free services, the SEC Apprenticeship Academy; residency rule (citizen or
+  permanent resident at the start date, no waiting period; Centrelink differs); KAP trades from priority list v5.2.
+- Official source documents (2 Dec): docs/sources/apprentice-money holds DEWR's incentive guidelines, FAQs, KAP
+  factsheet, payments overview, priority list v5.2 and support-loan guidelines, and Victoria's Skills First
+  eligibility guidelines, each with a text copy in text/ and a README of the rules most often needed. DEWR refuses
+  curl, so its files were fetched inside a Chrome tab through the chess-ai browser bridge (/eval with fetch, base64
+  back to a project file). The 2027 guidelines and priority list are still to be saved when published.
 - Foundation Part 6 "Heating and cooling on the bench" (2 Dec): P238 measures an air conditioner from the outside
   (four DS18B20 probes on the ESP32, air ΔT, condensate, a plug-in power meter, COP, outdoor-air cross-check); P239
   programs the P189/P190 panel as a cold-room controller (differential, minimum on/off times, defrost, drip, delayed
